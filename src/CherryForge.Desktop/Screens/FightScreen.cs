@@ -1,0 +1,223 @@
+using CherryForge.Branding;
+using CherryForge.Core.Fight;
+using CherryForge.Desktop.Graphics;
+using CherryForge.Desktop.Input;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+
+namespace CherryForge.Desktop.Screens;
+
+// The fight itself: reads input, ticks the Match, plays sounds and sparks, draws everything.
+//   F1 = collision boxes and state info, P = pause, F5 = restart, Esc = back to arena select
+public sealed class FightScreen : IScreen
+{
+    private readonly CherryForgeGame _game;
+    private readonly Assets _assets;
+    private readonly Arena _arena;
+    private readonly int _arenaIndex;
+    private readonly GameMode _mode;
+    private readonly Match _match;
+    private readonly CpuController? _p1Cpu;
+    private readonly CpuController? _p2Cpu;
+    private readonly HitSparks _sparks = new();
+    private readonly HudRenderer _hud;
+    private readonly Random _shakeRandom = new(3);
+
+    private long _tick;
+    private int _shake;
+    private bool _paused;
+    private bool _showDebug;
+
+    public FightScreen(CherryForgeGame game, Arena arena, int arenaIndex, GameMode mode)
+    {
+        _game = game;
+        _assets = game.Assets;
+        _arena = arena;
+        _arenaIndex = arenaIndex;
+        _mode = mode;
+        _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont);
+
+        // P1 gets the first character, P2 the second if there is one - otherwise the same one in another colour
+        var characters = _assets.Characters;
+        var p1 = new Fighter(characters[0], playerNumber: 1, paletteNumber: 1);
+        var p2 = new Fighter(characters[Math.Min(1, characters.Count - 1)], playerNumber: 2, paletteNumber: characters.Count > 1 ? 1 : 2);
+        _match = new Match(arena.Stage, p1, p2);
+
+        if (mode == GameMode.Watch)
+            _p1Cpu = new CpuController(seed: 11);
+        if (mode != GameMode.VsHuman)
+            _p2Cpu = new CpuController(seed: 22);
+    }
+
+    public void Update(InputState input)
+    {
+        if (input.Pressed(Keys.Escape) || input.Pressed(0, Buttons.Back))
+        {
+            _game.ShowSelect();
+            return;
+        }
+
+        if (input.Pressed(Keys.F5))
+        {
+            _game.StartFight(_arenaIndex, _mode);
+            return;
+        }
+
+        if (input.Pressed(Keys.F1))
+            _showDebug = !_showDebug;
+        if (input.Pressed(Keys.P))
+            _paused = !_paused;
+
+        if (_paused)
+            return;
+
+        _tick++;
+        var keys = input.Keyboard;
+        var p1Input = _p1Cpu?.NextInput(_match.P1, _match.P2)
+            ?? PlayerControls.Read(keys, input.Pad(0), KeyboardLayout.PlayerOne);
+        var p2Input = _p2Cpu?.NextInput(_match.P2, _match.P1)
+            ?? PlayerControls.Read(keys, input.Pad(1), KeyboardLayout.PlayerTwo);
+
+        _match.Tick(p1Input, p2Input);
+
+        foreach (var matchEvent in _match.Events)
+            HandleEvent(matchEvent);
+
+        _sparks.Update();
+        if (_shake > 0)
+            _shake--;
+
+        if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 600))
+            _game.ShowSelect();
+    }
+
+    private void HandleEvent(MatchEvent e)
+    {
+        var sounds = _assets.Sounds;
+        switch (e.Kind)
+        {
+            case MatchEventKind.Swing:
+                sounds.Play("swing", 0.3f);
+                break;
+            case MatchEventKind.Hit:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Light);
+                sounds.Play("hit_light", 0.8f);
+                break;
+            case MatchEventKind.HeavyHit:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                sounds.Play("hit_heavy", 0.9f);
+                _shake = Math.Max(_shake, 6);
+                break;
+            case MatchEventKind.Guard:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
+                sounds.Play("block", 0.7f);
+                break;
+            case MatchEventKind.KnockOut:
+                sounds.Play("ko", 1f);
+                _shake = Math.Max(_shake, 14);
+                break;
+            case MatchEventKind.FloorImpact:
+                _shake = Math.Max(_shake, 4);
+                break;
+            case MatchEventKind.Fight:
+                sounds.Play("fight", 0.6f);
+                break;
+            case MatchEventKind.RoundCall:
+                _sparks.Clear();
+                break;
+        }
+    }
+
+    public void Draw(SpriteBatch batch)
+    {
+        var device = _game.GraphicsDevice;
+        var stage = _arena.Stage;
+        float cameraX = _match.CameraX;
+        float cameraY = _match.CameraY;
+
+        // the fight at stage resolution
+        device.SetRenderTarget(_assets.World.Target);
+        device.Clear(Color.Black);
+
+        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 0, cameraX, cameraY, _tick);
+
+        batch.Begin(samplerState: SamplerState.PointClamp);
+        var (back, front) = DrawOrder();
+        _assets.FighterRenderer.DrawShadow(batch, back, stage, cameraX, cameraY);
+        _assets.FighterRenderer.DrawShadow(batch, front, stage, cameraX, cameraY);
+        _assets.FighterRenderer.Draw(batch, back, stage, cameraX, cameraY, _tick);
+        _assets.FighterRenderer.Draw(batch, front, stage, cameraX, cameraY, _tick);
+        batch.End();
+
+        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 1, cameraX, cameraY, _tick);
+
+        batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp);
+        _sparks.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
+        batch.End();
+
+        if (_showDebug)
+        {
+            batch.Begin(samplerState: SamplerState.PointClamp);
+            _assets.FighterRenderer.DrawBoxes(batch, _assets.Primitives, _match.P1, stage, cameraX, cameraY);
+            _assets.FighterRenderer.DrawBoxes(batch, _assets.Primitives, _match.P2, stage, cameraX, cameraY);
+            batch.End();
+        }
+
+        device.SetRenderTarget(null);
+        device.Clear(Color.Black);
+
+        // scale the fight up to the window, shaking it on big hits
+        var area = _game.CanvasArea();
+        if (_shake > 0)
+        {
+            float pixel = area.Width / (float)WorldView.Width;
+            area.Offset((int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2),
+                        (int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2));
+        }
+
+        batch.Begin(samplerState: SamplerState.PointClamp);
+        batch.Draw(_assets.World.Target, area, Color.White);
+        batch.End();
+
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
+        _hud.Draw(batch, _match, _tick);
+        DrawFooter(batch);
+        batch.End();
+    }
+
+    // whoever is attacking is drawn on top
+    private (Fighter Back, Fighter Front) DrawOrder() =>
+        _match.P1.State == FighterState.Attack && _match.P2.State != FighterState.Attack
+            ? (_match.P2, _match.P1)
+            : (_match.P1, _match.P2);
+
+    private void DrawFooter(SpriteBatch batch)
+    {
+        var small = _assets.SmallFont;
+        float bottom = CherryForgeGame.CanvasHeight - 26;
+
+        if (_paused)
+        {
+            _assets.Primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, BrandColours.Background * 0.6f);
+            _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(CherryForgeGame.CanvasWidth / 2f, 330), BrandColours.Text, 0.9f);
+            small.DrawCentred(batch, "P to carry on   F5 restart   Esc arena select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), BrandColours.Text * 0.7f);
+            return;
+        }
+
+        if (_showDebug)
+        {
+            small.Draw(batch, DebugLine(_match.P1), new Vector2(40, 620), BrandColours.Text * 0.85f, 0.75f);
+            small.DrawRightAligned(batch, DebugLine(_match.P2), new Vector2(CherryForgeGame.CanvasWidth - 40, 620), BrandColours.Text * 0.85f, 0.75f);
+        }
+
+        small.DrawCentred(batch, "F1 hitboxes   P pause   F5 restart   Esc menu", new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
+            BrandColours.Text * 0.35f, 0.7f);
+    }
+
+    private static string DebugLine(Fighter fighter)
+    {
+        string move = fighter.ActiveState != null ? $" state {fighter.ActiveState.Number}" : "";
+        return $"{fighter.State}{move}  anim {fighter.AnimNumber}  elem {fighter.FrameIndex + 1}  x {fighter.X:0} y {fighter.Y:0}";
+    }
+}

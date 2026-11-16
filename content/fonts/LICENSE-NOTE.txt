@@ -1,0 +1,4 @@
+These atlases were baked from Inter (Inter Bold and Inter Display Bold), part of the
+WebCherry brand fonts. Inter is licensed under the SIL Open Font License 1.1.
+
+Each font is a PNG (white glyphs on transparent) plus a .txt with the glyph positions.

@@ -1,0 +1,79 @@
+; Forge Core - original CherryForge test arena (WebCherry)
+; Inside the forge, with the furnace glowing behind the fighters.
+
+[Info]
+name = "Forge Core"
+displayname = "Forge Core"
+versiondate = 11,16,2026
+mugenversion = 1.0
+author = "WebCherry"
+
+[Camera]
+startx = 0
+starty = 0
+boundleft = -150
+boundright = 150
+boundhigh = -25
+boundlow = 0
+verticalfollow = .2
+tension = 60
+
+[PlayerInfo]
+p1startx = -70
+p1starty = 0
+p1facing = 1
+p2startx = 70
+p2starty = 0
+p2facing = -1
+leftbound = -1000
+rightbound = 1000
+
+[Bound]
+screenleft = 15
+screenright = 15
+
+[StageInfo]
+zoffset = 200
+autoturn = 1
+resetBG = 1
+localcoord = 320, 240
+xscale = 1
+yscale = 1
+
+[Shadow]
+intensity = 110
+color = 0,0,0
+yscale = .3
+
+[BGdef]
+spr = forge-core.sff
+
+[BG Back wall]
+type = normal
+spriteno = 0, 0
+start = 0, 0
+delta = .3, .3
+tile = 1, 0
+
+[BG Furnace]
+type = normal
+spriteno = 1, 0
+start = 0, 190
+delta = .55, .55
+mask = 1
+
+[BG Pillars]
+type = normal
+spriteno = 2, 0
+start = -120, 0
+delta = .75, .75
+mask = 1
+tile = 1, 0
+tilespacing = 204, 0
+
+[BG Floor]
+type = parallax
+spriteno = 10, 0
+start = 0, 188
+delta = .9, .9
+xscale = 1, 1.5

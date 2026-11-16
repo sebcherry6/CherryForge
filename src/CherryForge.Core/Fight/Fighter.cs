@@ -1,0 +1,262 @@
+using CherryForge.Core.Characters;
+using CherryForge.Core.Cns;
+
+namespace CherryForge.Core.Fight;
+
+// One player's fighter during a match.
+// The class is split over a few files:
+//   Fighter.cs            position, physics and the per-tick update
+//   Fighter.Animation.cs  AIR playback
+//   Fighter.Control.cs    turning input into walking, jumping, guarding and attacks
+//   Fighter.Combat.cs     hit boxes, taking hits, knockdowns
+//
+// Positions are in stage coordinates: x = 0 is the middle of the stage, y = 0 is the ground, up is negative.
+public sealed partial class Fighter
+{
+    public Character Character { get; }
+    public int PlayerNumber { get; }
+    public int PaletteNumber { get; }
+    private CharacterConstants Constants => Character.Constants;
+
+    public float X { get; private set; }
+    public float Y { get; private set; }
+
+    // VelX is relative to facing (positive = forward), like MUGEN
+    public float VelX { get; private set; }
+    public float VelY { get; private set; }
+    public int Facing { get; private set; } = 1;
+
+    public int Life { get; private set; }
+    public int MaxLife => Constants.Life;
+    public int Power { get; private set; }
+    public int MaxPower => Constants.MaxPower;
+
+    public FighterState State { get; private set; }
+    public int StateTime { get; private set; }
+
+    // the match turns this off during intros, round calls and after a KO
+    public bool ControlEnabled { get; set; }
+
+    // while above 0 the fighter is frozen (the little stop when a hit lands)
+    public int HitPause { get; internal set; }
+
+    public bool IsKnockedOut { get; private set; }
+    public bool StartedMoveThisTick { get; private set; }
+
+    public CommandRecognizer Commands { get; } = new();
+    private FighterInput _input;
+
+    public bool IsAirborne => Y < 0 || VelY < 0;
+
+    public Fighter(Character character, int playerNumber, int paletteNumber)
+    {
+        Character = character;
+        PlayerNumber = playerNumber;
+        PaletteNumber = paletteNumber;
+        Life = MaxLife;
+    }
+
+    public void ResetForRound(float x, int facing, bool playIntro)
+    {
+        X = x;
+        Y = 0;
+        VelX = 0;
+        VelY = 0;
+        Facing = facing;
+        Life = MaxLife;
+        IsKnockedOut = false;
+        HitPause = 0;
+        JuggleCount = 0;
+        Commands.Clear();
+
+        if (playIntro && HasAnim(190))
+            SetState(FighterState.Intro, 190, loop: false);
+        else
+            SetState(FighterState.Stand, 0);
+    }
+
+    // one tick (1/60 s). Hit pause, collisions, pushing and the camera are the Match's job.
+    public void Update(FighterInput input, Fighter opponent)
+    {
+        StartedMoveThisTick = false;
+        Landed = false;
+        _input = ControlEnabled ? input : FighterInput.None;
+        Commands.Record(_input, Facing);
+
+        StateTime++;
+        RunState(opponent);
+        ApplyPhysics();
+        AdvanceAnimation();
+    }
+
+    // during hit pause the fighter is frozen, but inputs still go into the command buffer
+    // so a special can be lined up while the hit lands
+    internal void BufferInput(FighterInput input) =>
+        Commands.Record(ControlEnabled ? input : FighterInput.None, Facing, frozen: true);
+
+    // the Match calls this when the opponent has moved to the other side
+    internal bool CanTurn =>
+        !IsAirborne && HitPause == 0
+        && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch or FighterState.Land or FighterState.Guard;
+
+    internal void TurnAround()
+    {
+        Facing = -Facing;
+        VelX = 0;
+
+        if (State == FighterState.Crouch || (State == FighterState.Guard && AnimNumber == 131))
+            SetState(FighterState.Crouch, HasAnim(6) ? 6 : 11, loop: false);
+        else
+            SetState(FighterState.Stand, HasAnim(5) ? 5 : 0, loop: false);
+    }
+
+    private void RunState(Fighter opponent)
+    {
+        switch (State)
+        {
+            case FighterState.Intro:
+                if (AnimFinished)
+                    SetState(FighterState.Stand, 0);
+                break;
+
+            case FighterState.Stand:
+            case FighterState.Walk:
+            case FighterState.Crouch:
+            case FighterState.Guard:
+                HandleGroundControl(opponent);
+                break;
+
+            case FighterState.JumpStart:
+                if (StateTime >= Math.Max(2, Animation?.TotalTime ?? 3))
+                    TakeOff();
+                break;
+
+            case FighterState.Air:
+                HandleAirControl();
+                break;
+
+            case FighterState.Land:
+                if (AnimFinished || StateTime >= 4)
+                    SetState(FighterState.Stand, 0);
+                break;
+
+            case FighterState.Run:
+                UpdateRun(opponent);
+                break;
+
+            case FighterState.Attack:
+                UpdateAttack();
+                break;
+
+            case FighterState.GuardHit:
+            case FighterState.HitStun:
+                UpdateStun();
+                break;
+
+            case FighterState.Down:
+                if (!IsKnockedOut && StateTime >= 50)
+                    SetState(FighterState.GetUp, HasAnim(5120) ? 5120 : 0, loop: false);
+                break;
+
+            case FighterState.GetUp:
+                if (AnimFinished)
+                    SetState(FighterState.Stand, 0);
+                break;
+        }
+    }
+
+    private void ApplyPhysics()
+    {
+        bool wasAirborne = IsAirborne;
+
+        X += VelX * Facing;
+        Y += VelY;
+
+        if (wasAirborne)
+        {
+            VelY += Constants.Gravity;
+            if (Y >= 0 && VelY > 0)
+            {
+                Y = 0;
+                OnLanding();
+            }
+            return;
+        }
+
+        ApplyGroundFriction();
+    }
+
+    private void ApplyGroundFriction()
+    {
+        float friction = State switch
+        {
+            FighterState.Stand or FighterState.Land or FighterState.Guard => Constants.StandFriction,
+            FighterState.Crouch => Constants.CrouchFriction,
+            FighterState.Attack => ActiveState?.Physics switch
+            {
+                'S' => Constants.StandFriction,
+                'C' => Constants.CrouchFriction,
+                _ => 1f
+            },
+            FighterState.Down or FighterState.GetUp => 0.8f,
+            FighterState.Intro or FighterState.Win or FighterState.Lose => 0f,
+            _ => 1f // walking, running and hit states set their own speed
+        };
+
+        VelX *= friction;
+        if (Math.Abs(VelX) < 0.05f)
+            VelX = 0;
+    }
+
+    private void OnLanding()
+    {
+        switch (State)
+        {
+            case FighterState.Fall:
+                LandFromFall();
+                break;
+
+            case FighterState.Air:
+            case FighterState.Attack:
+            case FighterState.GuardHit:
+            case FighterState.HitStun:
+                VelX = 0;
+                VelY = 0;
+                SetState(FighterState.Land, HasAnim(47) ? 47 : 0, loop: false);
+                break;
+
+            default:
+                VelY = 0;
+                break;
+        }
+    }
+
+    private void SetState(FighterState state, int anim, bool loop = true)
+    {
+        State = state;
+        StateTime = 0;
+        ChangeAnim(anim, loop);
+
+        if (state != FighterState.Attack)
+        {
+            ActiveState = null;
+            ActiveHitDef = null;
+        }
+    }
+
+    // Match moves fighters apart when they overlap, and keeps them on screen
+    internal void Nudge(float dx) => X += dx;
+
+    internal void ClampX(float min, float max) => X = Math.Clamp(X, min, max);
+
+    internal void AddPower(int amount) => Power = Math.Clamp(Power + amount, 0, MaxPower);
+
+    internal void SetPower(int power) => Power = Math.Clamp(power, 0, MaxPower);
+
+    // the half widths the Match uses to stop fighters walking through each other
+    internal (float Left, float Right) BodySpan() => Facing > 0
+        ? (X - Constants.GroundBack, X + Constants.GroundFront)
+        : (X - Constants.GroundFront, X + Constants.GroundBack);
+
+    internal float BodyHeight => Constants.Height;
+}

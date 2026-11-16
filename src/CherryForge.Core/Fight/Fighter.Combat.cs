@@ -1,0 +1,236 @@
+using CherryForge.Core.Cns;
+
+namespace CherryForge.Core.Fight;
+
+// Hit boxes, getting hit, blocking and knockdowns.
+public sealed partial class Fighter
+{
+    // how many extra hits a falling fighter can take before attacks pass through
+    private const int MaxJuggleHits = 3;
+
+    private bool _hitDefConnected;
+    private bool _stunCrouching;
+    private bool _bounced;
+    private int _stunTime;
+    private int _slideTime;
+
+    public StateDefinition? ActiveState { get; private set; }
+    public HitDefinition? ActiveHitDef { get; private set; }
+
+    // true once the current move has hit or been blocked
+    public bool MoveContact { get; private set; }
+    public int JuggleCount { get; private set; }
+
+    public bool IsThreatening => State == FighterState.Attack && ActiveState?.IsAttack == true;
+    public bool CanHit => State == FighterState.Attack && ActiveHitDef != null && !_hitDefConnected;
+
+    public bool IsCrouching =>
+        State == FighterState.Crouch
+        || (State == FighterState.Guard && AnimNumber == 131)
+        || (State == FighterState.Attack && ActiveState?.Type == 'C')
+        || (State is FighterState.HitStun or FighterState.GuardHit && _stunCrouching);
+
+    // shake on the spot while frozen by a hit, like MUGEN does
+    public bool IsShaking => HitPause > 0 && State is FighterState.HitStun or FighterState.Fall or FighterState.GuardHit;
+
+    // the current frame's Clsn boxes in stage coordinates, mirrored when facing left
+    public IEnumerable<BoxF> AttackBoxes() => WorldBoxes(attack: true);
+    public IEnumerable<BoxF> HurtBoxes() => WorldBoxes(attack: false);
+
+    private IEnumerable<BoxF> WorldBoxes(bool attack)
+    {
+        var frame = CurrentFrame;
+        if (frame == null)
+            yield break;
+
+        foreach (var box in attack ? frame.AttackBoxes : frame.HurtBoxes)
+        {
+            yield return Facing > 0
+                ? new BoxF(X + box.Left, Y + box.Top, X + box.Right, Y + box.Bottom)
+                : new BoxF(X - box.Right, Y + box.Top, X - box.Left, Y + box.Bottom);
+        }
+    }
+
+    // called by the Match on the attacker once its HitDef has hit or been blocked
+    internal void OnHitConnected(HitDefinition hit)
+    {
+        _hitDefConnected = true;
+        MoveContact = true;
+        HitPause = hit.AttackerPause;
+    }
+
+    internal HitOutcome ReceiveHit(Fighter attacker, HitDefinition hit)
+    {
+        if (State is FighterState.GetUp or FighterState.Intro or FighterState.Win)
+            return HitOutcome.Missed;
+
+        char stance = CurrentStance();
+        if (!hit.CanHit(stance))
+            return HitOutcome.Missed;
+        if (stance == 'F' && JuggleCount >= MaxJuggleHits)
+            return HitOutcome.Missed;
+
+        int towardAttacker = attacker.X > X ? 1 : attacker.X < X ? -1 : -attacker.Facing;
+
+        if (CanGuardNow() && IsHoldingAwayFrom(towardAttacker) && hit.CanBeGuarded(stance))
+        {
+            TakeGuardedHit(attacker, hit, towardAttacker);
+            return HitOutcome.Guarded;
+        }
+
+        TakeHit(attacker, hit, towardAttacker);
+        return HitOutcome.Hit;
+    }
+
+    private char CurrentStance()
+    {
+        if (State is FighterState.Down)
+            return 'D';
+        if (State is FighterState.Fall)
+            return 'F';
+        if (IsAirborne)
+            return 'A';
+        return IsCrouching ? 'L' : 'H';
+    }
+
+    private bool CanGuardNow() =>
+        ControlEnabled && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
+            or FighterState.Guard or FighterState.GuardHit or FighterState.Land or FighterState.Air;
+
+    private bool IsHoldingAwayFrom(int towardAttacker)
+    {
+        bool left = _input.IsHeld(InputButtons.Left);
+        bool right = _input.IsHeld(InputButtons.Right);
+        return towardAttacker > 0 ? left && !right : right && !left;
+    }
+
+    private void TakeGuardedHit(Fighter attacker, HitDefinition hit, int towardAttacker)
+    {
+        Facing = towardAttacker;
+        bool crouching = IsCrouching;
+        bool airborne = IsAirborne;
+
+        // chip damage can't finish someone off
+        if (hit.GuardDamage > 0)
+            Life = Math.Max(1, Life - ScaleDamage(hit.GuardDamage, attacker));
+
+        SetState(FighterState.GuardHit, airborne ? 152 : crouching ? 151 : 150, loop: false);
+        _stunCrouching = crouching;
+        _stunTime = hit.GroundHitTime;
+        _slideTime = hit.GroundSlideTime;
+        VelX = airborne ? hit.AirVelocityX * 0.5f : hit.GroundVelocityX;
+        HitPause = hit.DefenderPause;
+        AddPower(hit.Damage / 4);
+    }
+
+    private void TakeHit(Fighter attacker, HitDefinition hit, int towardAttacker)
+    {
+        Facing = towardAttacker;
+        bool wasAirborne = IsAirborne || State == FighterState.Fall;
+        bool wasDown = State == FighterState.Down;
+        bool crouching = IsCrouching;
+
+        int damage = ScaleDamage(hit.Damage, attacker);
+        Life = Math.Max(0, Life - damage);
+        AddPower(damage);
+        attacker.AddPower(damage / 2);
+        HitPause = hit.DefenderPause;
+
+        if (Life == 0)
+            IsKnockedOut = true;
+
+        if (IsKnockedOut || hit.Fall || wasAirborne || wasDown || hit.GroundType == HitHeight.Trip)
+        {
+            KnockDown(hit, wasAirborne);
+            return;
+        }
+
+        int strength = Math.Min((int)hit.AnimType, 2);
+        int anim = (crouching ? 5020 : hit.GroundType == HitHeight.Low ? 5010 : 5000) + strength;
+
+        SetState(FighterState.HitStun, HasAnim(anim) ? anim : 5000, loop: false);
+        _stunCrouching = crouching;
+        _stunTime = hit.GroundHitTime;
+        _slideTime = hit.GroundSlideTime;
+        VelX = hit.GroundVelocityX;
+        VelY = 0;
+        JuggleCount = 0;
+    }
+
+    private void KnockDown(HitDefinition hit, bool wasAirborne)
+    {
+        float velX = wasAirborne ? hit.AirVelocityX : hit.GroundVelocityX;
+        float velY = wasAirborne ? hit.AirVelocityY : hit.GroundVelocityY;
+
+        // every knockdown leaves the ground at least a little
+        if (velY >= -1)
+            velY = -4;
+
+        // a KO sends them flying a bit more
+        if (IsKnockedOut)
+        {
+            velY = Math.Min(velY, -5.5f);
+            velX = Math.Min(velX, -2.5f);
+        }
+
+        if (State == FighterState.Fall)
+            JuggleCount++;
+
+        VelX = velX;
+        VelY = velY;
+        _bounced = false;
+        SetState(FighterState.Fall, HasAnim(5050) ? 5050 : 5000);
+    }
+
+    private void LandFromFall()
+    {
+        // first touch of the ground bounces, the second one lies them down
+        if (!_bounced && VelY > 2.5f)
+        {
+            _bounced = true;
+            VelY = -Math.Min(VelY * 0.45f, 4f);
+            VelX *= 0.6f;
+            ChangeAnim(HasAnim(5101) ? 5101 : 5050, loop: false);
+            Landed = true;
+            return;
+        }
+
+        VelX = 0;
+        VelY = 0;
+        JuggleCount = 0;
+        SetState(FighterState.Down, HasAnim(5110) ? 5110 : 5050);
+        Landed = true;
+    }
+
+    // set for one tick when a falling fighter hits the floor, so the game can shake the screen
+    public bool Landed { get; private set; }
+
+    private void UpdateStun()
+    {
+        // slide back for the slide time, then slow down
+        if (StateTime > _slideTime)
+            VelX *= 0.75f;
+
+        if (StateTime < _stunTime || IsAirborne)
+            return;
+
+        if (State == FighterState.GuardHit && ControlEnabled && HoldingBack)
+            SetState(FighterState.Guard, _stunCrouching ? 131 : 130);
+        else if (_stunCrouching)
+            SetState(FighterState.Crouch, 11);
+        else
+            SetState(FighterState.Stand, 0);
+    }
+
+    private int ScaleDamage(int damage, Fighter attacker) =>
+        (int)Math.Round(damage * (attacker.Constants.Attack / 100f) * (100f / Constants.Defence));
+
+    // win poses and time-over losses, called by the Match at the end of a round
+    internal void Celebrate() => SetState(FighterState.Win, HasAnim(181) ? 181 : HasAnim(180) ? 180 : 0, loop: false);
+
+    internal void LoseOnTime() => SetState(FighterState.Lose, HasAnim(170) ? 170 : 0, loop: false);
+
+    internal bool IsReadyForPose =>
+        !IsAirborne && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
+            or FighterState.Guard or FighterState.Land or FighterState.Run;
+}

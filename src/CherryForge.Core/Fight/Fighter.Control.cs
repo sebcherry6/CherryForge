@@ -1,0 +1,295 @@
+using CherryForge.Core.Cns;
+
+namespace CherryForge.Core.Fight;
+
+// Turning input into movement and moves.
+// Normals use MUGEN's standard state numbers (200 = standing x, 400 = crouching x, 600 = air x...),
+// specials come from the character's CMD file.
+public sealed partial class Fighter
+{
+    // MUGEN's standard numbering for normals: x = +0, y = +10, z = +20, a = +30, b = +40, c = +50
+    private static readonly (InputButtons Button, int Offset)[] NormalButtons =
+    {
+        (InputButtons.B, 40), (InputButtons.Y, 10), (InputButtons.A, 30),
+        (InputButtons.X, 0), (InputButtons.C, 50), (InputButtons.Z, 20)
+    };
+
+    private bool _airAttackUsed;
+
+    private int Direction => _input.RelativeDirection(Facing);
+    private bool HoldingForward => Direction is 3 or 6 or 9;
+    private bool HoldingBack => Direction is 1 or 4 or 7;
+    private bool HoldingDown => Direction is 1 or 2 or 3;
+    private bool HoldingUp => Direction is 7 or 8 or 9;
+
+    private void HandleGroundControl(Fighter opponent)
+    {
+        if (!ControlEnabled)
+        {
+            EnterStand();
+            return;
+        }
+
+        if (TryStartSpecial(inAir: false) || TryStartNormal(baseState: HoldingDown ? 400 : 200))
+            return;
+
+        if (HoldingBack && opponent.IsThreatening && Math.Abs(opponent.X - X) < 160)
+        {
+            EnterGuard();
+            return;
+        }
+
+        if (HoldingUp)
+            SetState(FighterState.JumpStart, 40, loop: false);
+        else if (HoldingDown)
+            EnterCrouch();
+        else if (HoldingForward)
+            EnterWalk(forward: true);
+        else if (HoldingBack)
+            EnterWalk(forward: false);
+        else
+            EnterStand();
+    }
+
+    private void HandleAirControl()
+    {
+        if (!ControlEnabled || _airAttackUsed)
+            return;
+
+        if (TryStartSpecial(inAir: true))
+            return;
+        TryStartNormal(baseState: 600);
+    }
+
+    private void UpdateRun(Fighter opponent)
+    {
+        if (!ControlEnabled || !HoldingForward)
+        {
+            EnterStand();
+            return;
+        }
+
+        if (HoldingUp)
+        {
+            SetState(FighterState.JumpStart, 40, loop: false);
+            return;
+        }
+
+        if (TryStartSpecial(inAir: false) || TryStartNormal(baseState: 200))
+            return;
+
+        VelX = Constants.RunForward;
+    }
+
+    private void UpdateAttack()
+    {
+        // a normal that connected can be cancelled into a special
+        if (MoveContact && ControlEnabled && !IsAirborne && ActiveState?.Number is >= 200 and < 500
+            && TryStartSpecial(inAir: false))
+            return;
+
+        // air attacks hold their last frame until they land
+        if (!AnimFinished || IsAirborne)
+            return;
+
+        if (ActiveState?.Type == 'C')
+            SetState(FighterState.Crouch, 11);
+        else
+            SetState(FighterState.Stand, 0);
+    }
+
+    private void EnterStand()
+    {
+        if (State == FighterState.Crouch)
+        {
+            SetState(FighterState.Stand, HasAnim(12) ? 12 : 0, loop: false);
+            return;
+        }
+
+        if (State != FighterState.Stand)
+        {
+            if (State == FighterState.Walk || State == FighterState.Run)
+                VelX = 0;
+            SetState(FighterState.Stand, 0);
+            return;
+        }
+
+        // turning / standing up / landing animations go back to the idle when they're done
+        if (AnimNumber != 0 && AnimFinished)
+            ChangeAnim(0);
+    }
+
+    private void EnterCrouch()
+    {
+        if (State != FighterState.Crouch)
+        {
+            VelX = 0;
+            SetState(FighterState.Crouch, HasAnim(10) ? 10 : 11, loop: false);
+            return;
+        }
+
+        if (AnimNumber != 11 && AnimFinished)
+            ChangeAnim(11);
+    }
+
+    private void EnterWalk(bool forward)
+    {
+        int anim = forward ? 20 : 21;
+        if (State != FighterState.Walk || AnimNumber != anim)
+            SetState(FighterState.Walk, anim);
+
+        VelX = forward ? Constants.WalkForward : Constants.WalkBack;
+    }
+
+    private void EnterGuard()
+    {
+        int anim = HoldingDown ? 131 : 130;
+        if (State != FighterState.Guard)
+        {
+            VelX = 0;
+            SetState(FighterState.Guard, anim);
+        }
+        else if (AnimNumber != anim)
+        {
+            ChangeAnim(anim);
+        }
+    }
+
+    private void TakeOff()
+    {
+        int direction = HoldingForward ? 1 : HoldingBack ? -1 : 0;
+
+        VelY = Constants.JumpY;
+        VelX = direction switch
+        {
+            > 0 => Constants.JumpForwardX,
+            < 0 => Constants.JumpBackX,
+            _ => 0
+        };
+
+        _airAttackUsed = false;
+        SetState(FighterState.Air, direction switch { > 0 => 42, < 0 => 43, _ => 41 });
+    }
+
+    private bool TryStartNormal(int baseState)
+    {
+        var pressed = Commands.Pressed;
+        if (pressed == InputButtons.None)
+            return false;
+
+        // start = taunt (state 195), only on the ground
+        if (baseState != 600 && (pressed & InputButtons.Start) != 0 && Character.States.TryGetValue(195, out var taunt))
+        {
+            StartMove(taunt);
+            return true;
+        }
+
+        foreach (var (button, offset) in NormalButtons)
+        {
+            if ((pressed & button) != 0 && Character.States.TryGetValue(baseState + offset, out var state))
+            {
+                StartMove(state);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool TryStartSpecial(bool inAir)
+    {
+        foreach (var move in Character.SpecialMoves)
+        {
+            if (move.InAir != inAir || Power < move.RequiredPower)
+                continue;
+            if (!move.Commands.Any(Commands.Matches))
+                continue;
+
+            // MUGEN's run (100) and hop back (105) live in common1.cns, so they're built in here
+            if (move.StateNumber == 100)
+            {
+                if (inAir) continue;
+                VelX = Constants.RunForward;
+                SetState(FighterState.Run, HasAnim(100) ? 100 : 20);
+                return true;
+            }
+
+            if (move.StateNumber == 105)
+            {
+                if (inAir) continue;
+                VelX = Constants.RunBackX;
+                VelY = Constants.RunBackY;
+                _airAttackUsed = true;
+                SetState(FighterState.Air, HasAnim(105) ? 105 : 43, loop: false);
+                return true;
+            }
+
+            if (!Character.States.TryGetValue(move.StateNumber, out var state))
+                continue;
+
+            // the power check in the CMD only says "you need this much" - the state usually takes it away
+            // with a PowerAdd controller we don't run yet, so take it here
+            if (move.RequiredPower > 0 && state.PowerAdd >= 0)
+                AddPower(-move.RequiredPower);
+
+            StartMove(state);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void StartMove(StateDefinition state)
+    {
+        SetState(FighterState.Attack, state.Anim ?? state.Number, loop: false);
+        ActiveState = state;
+        ActiveHitDef = null;
+        _hitDefConnected = false;
+        MoveContact = false;
+        StartedMoveThisTick = true;
+
+        if (state.VelSetX is float velX)
+            VelX = velX;
+        if (state.VelSetY is float velY)
+            VelY = velY;
+
+        AddPower(state.PowerAdd);
+        if (IsAirborne)
+            _airAttackUsed = true;
+
+        OnElementStarted(1);
+    }
+
+    // runs the HitDefs and PosAdd/VelSet steps tied to an animation element
+    private void OnElementStarted(int element)
+    {
+        if (State != FighterState.Attack || ActiveState == null)
+            return;
+
+        foreach (var hitDef in ActiveState.HitDefs)
+        {
+            if (hitDef.ActivationElement == element)
+            {
+                ActiveHitDef = hitDef;
+                _hitDefConnected = false;
+            }
+        }
+
+        foreach (var step in ActiveState.Steps)
+        {
+            if (step.Element != element)
+                continue;
+
+            if (step.Kind == AnimElemStepKind.PosAdd)
+            {
+                X += (step.X ?? 0) * Facing;
+                Y += step.Y ?? 0;
+            }
+            else
+            {
+                if (step.X is float x) VelX = x;
+                if (step.Y is float y) VelY = y;
+            }
+        }
+    }
+}

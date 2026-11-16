@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CherryForge.Desktop/CherryForge.Desktop.csproj" />
+    <Project Path="src/CherryForge.Core/CherryForge.Core.csproj" />
+    <Project Path="src/CherryForge.Viewer/CherryForge.Viewer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CherryForge.Core.Tests/CherryForge.Core.Tests.csproj" />
+  </Folder>
+</Solution>
