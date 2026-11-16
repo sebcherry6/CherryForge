@@ -1,5 +1,6 @@
 using CherryForge.Core.Characters;
 using CherryForge.Core.Cns;
+using CherryForge.Core.Numerics;
 
 namespace CherryForge.Core.Fight;
 
@@ -17,13 +18,15 @@ public sealed partial class Fighter
     public int PlayerNumber { get; }
     public int PaletteNumber { get; }
     private CharacterConstants Constants => Character.Constants;
+    private readonly FighterTuning _tuning;
 
-    public float X { get; private set; }
-    public float Y { get; private set; }
+    // all gameplay numbers are fixed-point so every machine computes exactly the same fight
+    public Fix X { get; private set; }
+    public Fix Y { get; private set; }
 
     // VelX is relative to facing (positive = forward), like MUGEN
-    public float VelX { get; private set; }
-    public float VelY { get; private set; }
+    public Fix VelX { get; private set; }
+    public Fix VelY { get; private set; }
     public int Facing { get; private set; } = 1;
 
     public int Life { get; private set; }
@@ -46,22 +49,23 @@ public sealed partial class Fighter
     public CommandRecognizer Commands { get; } = new();
     private FighterInput _input;
 
-    public bool IsAirborne => Y < 0 || VelY < 0;
+    public bool IsAirborne => Y < Fix.Zero || VelY < Fix.Zero;
 
     public Fighter(Character character, int playerNumber, int paletteNumber)
     {
         Character = character;
         PlayerNumber = playerNumber;
         PaletteNumber = paletteNumber;
+        _tuning = FighterTuning.From(character.Constants);
         Life = MaxLife;
     }
 
-    public void ResetForRound(float x, int facing, bool playIntro)
+    public void ResetForRound(Fix x, int facing, bool playIntro)
     {
         X = x;
-        Y = 0;
-        VelX = 0;
-        VelY = 0;
+        Y = Fix.Zero;
+        VelX = Fix.Zero;
+        VelY = Fix.Zero;
         Facing = facing;
         Life = MaxLife;
         IsKnockedOut = false;
@@ -102,7 +106,7 @@ public sealed partial class Fighter
     internal void TurnAround()
     {
         Facing = -Facing;
-        VelX = 0;
+        VelX = Fix.Zero;
 
         if (State == FighterState.Crouch || (State == FighterState.Guard && AnimNumber == 131))
             SetState(FighterState.Crouch, HasAnim(6) ? 6 : 11, loop: false);
@@ -174,10 +178,10 @@ public sealed partial class Fighter
 
         if (wasAirborne)
         {
-            VelY += Constants.Gravity;
-            if (Y >= 0 && VelY > 0)
+            VelY += _tuning.Gravity;
+            if (Y >= Fix.Zero && VelY > Fix.Zero)
             {
-                Y = 0;
+                Y = Fix.Zero;
                 OnLanding();
             }
             return;
@@ -188,24 +192,24 @@ public sealed partial class Fighter
 
     private void ApplyGroundFriction()
     {
-        float friction = State switch
+        Fix friction = State switch
         {
-            FighterState.Stand or FighterState.Land or FighterState.Guard => Constants.StandFriction,
-            FighterState.Crouch => Constants.CrouchFriction,
+            FighterState.Stand or FighterState.Land or FighterState.Guard => _tuning.StandFriction,
+            FighterState.Crouch => _tuning.CrouchFriction,
             FighterState.Attack => ActiveState?.Physics switch
             {
-                'S' => Constants.StandFriction,
-                'C' => Constants.CrouchFriction,
-                _ => 1f
+                'S' => _tuning.StandFriction,
+                'C' => _tuning.CrouchFriction,
+                _ => Fix.One
             },
-            FighterState.Down or FighterState.GetUp => 0.8f,
-            FighterState.Intro or FighterState.Win or FighterState.Lose => 0f,
-            _ => 1f // walking, running and hit states set their own speed
+            FighterState.Down or FighterState.GetUp => DownFriction,
+            FighterState.Intro or FighterState.Win or FighterState.Lose => Fix.Zero,
+            _ => Fix.One // walking, running and hit states set their own speed
         };
 
         VelX *= friction;
-        if (Math.Abs(VelX) < 0.05f)
-            VelX = 0;
+        if (Fix.Abs(VelX) < StopSpeed)
+            VelX = Fix.Zero;
     }
 
     private void OnLanding()
@@ -220,13 +224,13 @@ public sealed partial class Fighter
             case FighterState.Attack:
             case FighterState.GuardHit:
             case FighterState.HitStun:
-                VelX = 0;
-                VelY = 0;
+                VelX = Fix.Zero;
+                VelY = Fix.Zero;
                 SetState(FighterState.Land, HasAnim(47) ? 47 : 0, loop: false);
                 break;
 
             default:
-                VelY = 0;
+                VelY = Fix.Zero;
                 break;
         }
     }
@@ -245,18 +249,22 @@ public sealed partial class Fighter
     }
 
     // Match moves fighters apart when they overlap, and keeps them on screen
-    internal void Nudge(float dx) => X += dx;
+    internal void Nudge(Fix dx) => X += dx;
 
-    internal void ClampX(float min, float max) => X = Math.Clamp(X, min, max);
+    internal void ClampX(Fix min, Fix max) => X = Fix.Clamp(X, min, max);
 
     internal void AddPower(int amount) => Power = Math.Clamp(Power + amount, 0, MaxPower);
 
     internal void SetPower(int power) => Power = Math.Clamp(power, 0, MaxPower);
 
     // the half widths the Match uses to stop fighters walking through each other
-    internal (float Left, float Right) BodySpan() => Facing > 0
-        ? (X - Constants.GroundBack, X + Constants.GroundFront)
-        : (X - Constants.GroundFront, X + Constants.GroundBack);
+    internal (Fix Left, Fix Right) BodySpan() => Facing > 0
+        ? (X - _tuning.GroundBack, X + _tuning.GroundFront)
+        : (X - _tuning.GroundFront, X + _tuning.GroundBack);
 
-    internal float BodyHeight => Constants.Height;
+    internal Fix BodyHeight => _tuning.Height;
+
+    // tuning numbers that aren't in the character files
+    private static readonly Fix DownFriction = Fix.FromFloat(0.8f);
+    private static readonly Fix StopSpeed = Fix.FromFloat(0.05f);
 }

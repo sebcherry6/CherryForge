@@ -1,5 +1,6 @@
 using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
+using CherryForge.Core.Numerics;
 using CherryForge.Core.Stages;
 
 namespace CherryForge.Core.Tests;
@@ -92,11 +93,11 @@ public class MatchTests
         for (int i = 0; i < 80; i++)
         {
             match.Tick(new FighterInput(i < 5 ? InputButtons.Up : InputButtons.None), FighterInput.None);
-            highest = Math.Min(highest, match.P1.Y);
+            highest = Math.Min(highest, match.P1.Y.ToFloat());
         }
 
         Assert.True(highest < -60, $"only got to {highest}");
-        Assert.Equal(0, match.P1.Y);
+        Assert.Equal(Fix.Zero, match.P1.Y);
     }
 
     [Fact]

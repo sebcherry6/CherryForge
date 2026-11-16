@@ -1,4 +1,5 @@
 using CherryForge.Core.Cns;
+using CherryForge.Core.Numerics;
 using CherryForge.Core.Stages;
 
 namespace CherryForge.Core.Fight;
@@ -13,6 +14,7 @@ public sealed class Match
     private const int TicksPerSecond = 60;
 
     private readonly List<MatchEvent> _events = new();
+    private readonly StageBounds _bounds;
     private int _timerTicks;
     private bool _posesDone;
 
@@ -28,8 +30,8 @@ public sealed class Match
     public int TimeLeft { get; private set; } = RoundSeconds;
 
     // centre of the screen in stage coordinates
-    public float CameraX { get; private set; }
-    public float CameraY { get; private set; }
+    public Fix CameraX { get; private set; }
+    public Fix CameraY { get; private set; }
 
     public Fighter? RoundWinner { get; private set; }
     public bool RoundWasDraw { get; private set; }
@@ -41,6 +43,7 @@ public sealed class Match
     public Match(StageDefinition stage, Fighter p1, Fighter p2)
     {
         Stage = stage;
+        _bounds = StageBounds.From(stage);
         P1 = p1;
         P2 = p2;
         StartRound();
@@ -70,6 +73,79 @@ public sealed class Match
         UpdatePhase();
     }
 
+    // ---- rollback support -------------------------------------------------
+
+    public MatchSnapshot Save() => new()
+    {
+        Phase = Phase,
+        PhaseTime = PhaseTime,
+        RoundNumber = RoundNumber,
+        P1Wins = P1Wins,
+        P2Wins = P2Wins,
+        TimeLeft = TimeLeft,
+        TimerTicks = _timerTicks,
+        PosesDone = _posesDone,
+        CameraX = CameraX,
+        CameraY = CameraY,
+        RoundWinner = PlayerNumberOf(RoundWinner),
+        MatchWinner = PlayerNumberOf(MatchWinner),
+        RoundWasDraw = RoundWasDraw,
+        RoundEndedOnTime = RoundEndedOnTime,
+        P1 = P1.Save(),
+        P2 = P2.Save()
+    };
+
+    // puts the whole match back exactly as it was when the snapshot was taken
+    public void Restore(MatchSnapshot s)
+    {
+        Phase = s.Phase;
+        PhaseTime = s.PhaseTime;
+        RoundNumber = s.RoundNumber;
+        P1Wins = s.P1Wins;
+        P2Wins = s.P2Wins;
+        TimeLeft = s.TimeLeft;
+        _timerTicks = s.TimerTicks;
+        _posesDone = s.PosesDone;
+        CameraX = s.CameraX;
+        CameraY = s.CameraY;
+        RoundWinner = FighterFor(s.RoundWinner);
+        MatchWinner = FighterFor(s.MatchWinner);
+        RoundWasDraw = s.RoundWasDraw;
+        RoundEndedOnTime = s.RoundEndedOnTime;
+        P1.Restore(s.P1);
+        P2.Restore(s.P2);
+        _events.Clear();
+    }
+
+    // a fingerprint of the whole fight - both players compare these to catch a desync
+    public uint Checksum()
+    {
+        var hash = new StateHash();
+        hash.Add((int)Phase);
+        hash.Add(PhaseTime);
+        hash.Add(RoundNumber);
+        hash.Add(P1Wins);
+        hash.Add(P2Wins);
+        hash.Add(TimeLeft);
+        hash.Add(_timerTicks);
+        hash.Add(CameraX.Raw);
+        hash.Add(CameraY.Raw);
+        P1.AddTo(ref hash);
+        P2.AddTo(ref hash);
+        return hash.Value;
+    }
+
+    private int PlayerNumberOf(Fighter? fighter) => fighter == P1 ? 1 : fighter == P2 ? 2 : 0;
+
+    private Fighter? FighterFor(int playerNumber) => playerNumber switch
+    {
+        1 => P1,
+        2 => P2,
+        _ => null
+    };
+
+    // ---- one tick ------------------------------------------------------------
+
     private void Step(Fighter fighter, FighterInput input, Fighter opponent)
     {
         if (fighter.HitPause > 0)
@@ -82,15 +158,15 @@ public sealed class Match
         fighter.Update(input, opponent);
 
         if (fighter.StartedMoveThisTick)
-            _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X, fighter.Y));
+            _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X.ToFloat(), fighter.Y.ToFloat()));
         if (fighter.Landed)
-            _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X, fighter.Y));
+            _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X.ToFloat(), fighter.Y.ToFloat()));
     }
 
     private void ResolveHits()
     {
         // collect first, then apply - so a trade (both hitting on the same tick) works both ways
-        var contacts = new List<(Fighter Attacker, Fighter Defender, HitDefinition Hit, float X, float Y)>();
+        var contacts = new List<(Fighter Attacker, Fighter Defender, HitDefinition Hit, Fix X, Fix Y)>();
         FindContact(P1, P2, contacts);
         FindContact(P2, P1, contacts);
 
@@ -105,12 +181,12 @@ public sealed class Match
             var kind = outcome == HitOutcome.Guarded ? MatchEventKind.Guard
                 : hit.Damage >= 50 || defender.State == FighterState.Fall ? MatchEventKind.HeavyHit
                 : MatchEventKind.Hit;
-            _events.Add(new MatchEvent(kind, x, y));
+            _events.Add(new MatchEvent(kind, x.ToFloat(), y.ToFloat()));
         }
     }
 
     private static void FindContact(Fighter attacker, Fighter defender,
-        List<(Fighter, Fighter, HitDefinition, float, float)> contacts)
+        List<(Fighter, Fighter, HitDefinition, Fix, Fix)> contacts)
     {
         if (!attacker.CanHit || attacker.ActiveHitDef is not HitDefinition hit)
             return;
@@ -131,36 +207,36 @@ public sealed class Match
 
     private static void AutoTurn(Fighter fighter, Fighter opponent)
     {
-        float dx = opponent.X - fighter.X;
-        if (Math.Abs(dx) > 1 && Math.Sign(dx) != fighter.Facing && fighter.CanTurn)
+        var dx = opponent.X - fighter.X;
+        if (Fix.Abs(dx) > Fix.One && Fix.Sign(dx) != fighter.Facing && fighter.CanTurn)
             fighter.TurnAround();
     }
 
     // fighters can't stand inside each other - push them apart by half the overlap each
     private void SeparateFighters()
     {
-        float overlap = BodyOverlap();
-        if (overlap <= 0)
+        var overlap = BodyOverlap();
+        if (overlap <= Fix.Zero)
             return;
 
         var (left, right) = LeftAndRight();
-        left.Nudge(-overlap / 2);
-        right.Nudge(overlap / 2);
+        left.Nudge(-overlap * Fix.Half);
+        right.Nudge(overlap * Fix.Half);
     }
 
-    private float BodyOverlap()
+    private Fix BodyOverlap()
     {
         // lying down or flying through the air - let them pass
         if (P1.State is FighterState.Fall or FighterState.Down || P2.State is FighterState.Fall or FighterState.Down)
-            return 0;
+            return Fix.Zero;
 
         // one is jumping over the other
-        if (Math.Abs(P1.Y - P2.Y) >= Math.Min(P1.BodyHeight, P2.BodyHeight))
-            return 0;
+        if (Fix.Abs(P1.Y - P2.Y) >= Fix.Min(P1.BodyHeight, P2.BodyHeight))
+            return Fix.Zero;
 
         var a = P1.BodySpan();
         var b = P2.BodySpan();
-        return Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left);
+        return Fix.Min(a.Right, b.Right) - Fix.Max(a.Left, b.Left);
     }
 
     private (Fighter Left, Fighter Right) LeftAndRight()
@@ -172,25 +248,25 @@ public sealed class Match
 
     private void UpdateCamera()
     {
-        CameraX = Math.Clamp((P1.X + P2.X) / 2, Stage.CameraBoundLeft, Stage.CameraBoundRight);
-        CameraY = Math.Clamp(Math.Min(P1.Y, P2.Y) * Stage.VerticalFollow, Math.Min(0, Stage.CameraBoundHigh), 0);
+        CameraX = Fix.Clamp((P1.X + P2.X) * Fix.Half, _bounds.CameraLeft, _bounds.CameraRight);
+        CameraY = Fix.Clamp(Fix.Min(P1.Y, P2.Y) * _bounds.VerticalFollow, Fix.Min(Fix.Zero, _bounds.CameraHigh), Fix.Zero);
     }
 
     private void KeepOnScreen()
     {
-        float halfWidth = Stage.LocalWidth / 2f;
-        float min = Math.Max(Stage.LeftBound, CameraX - halfWidth + Stage.ScreenLeft);
-        float max = Math.Min(Stage.RightBound, CameraX + halfWidth - Stage.ScreenRight);
+        Fix halfWidth = Stage.LocalWidth / 2;
+        var min = Fix.Max(_bounds.Left, CameraX - halfWidth + _bounds.ScreenLeft);
+        var max = Fix.Min(_bounds.Right, CameraX + halfWidth - _bounds.ScreenRight);
 
         P1.ClampX(min, max);
         P2.ClampX(min, max);
 
         // if one of them is pinned against the edge, the other one takes the whole push
-        float overlap = BodyOverlap();
-        if (overlap > 0)
+        var overlap = BodyOverlap();
+        if (overlap > Fix.Zero)
         {
             var (left, right) = LeftAndRight();
-            if (left.X <= min + 0.01f)
+            if (left.X <= min)
                 right.Nudge(overlap);
             else
                 left.Nudge(-overlap);
@@ -256,8 +332,9 @@ public sealed class Match
 
         if (onTime)
         {
-            float p1Share = (float)P1.Life / P1.MaxLife;
-            float p2Share = (float)P2.Life / P2.MaxLife;
+            // compare life as a share of max life, cross-multiplied to stay in whole numbers
+            long p1Share = (long)P1.Life * P2.MaxLife;
+            long p2Share = (long)P2.Life * P1.MaxLife;
             RoundWinner = p1Share > p2Share ? P1 : p2Share > p1Share ? P2 : null;
         }
         else
@@ -268,7 +345,7 @@ public sealed class Match
             P1.HitPause += 25;
             P2.HitPause += 25;
             var loser = RoundWinner == P1 ? P2 : P1;
-            _events.Add(new MatchEvent(MatchEventKind.KnockOut, loser.X, loser.Y));
+            _events.Add(new MatchEvent(MatchEventKind.KnockOut, loser.X.ToFloat(), loser.Y.ToFloat()));
         }
 
         // a draw counts as a win for both, like MUGEN, so a match always ends
@@ -320,13 +397,13 @@ public sealed class Match
         RoundWinner = null;
         RoundWasDraw = false;
         RoundEndedOnTime = false;
-        CameraX = 0;
-        CameraY = 0;
+        CameraX = Fix.Zero;
+        CameraY = Fix.Zero;
 
         // intros only play before the first round
         bool firstRound = RoundNumber == 1;
-        P1.ResetForRound(Stage.P1StartX, 1, playIntro: firstRound);
-        P2.ResetForRound(Stage.P2StartX, -1, playIntro: firstRound);
+        P1.ResetForRound(_bounds.P1Start, 1, playIntro: firstRound);
+        P2.ResetForRound(_bounds.P2Start, -1, playIntro: firstRound);
         SetPhase(firstRound ? MatchPhase.Intro : MatchPhase.RoundCall);
     }
 

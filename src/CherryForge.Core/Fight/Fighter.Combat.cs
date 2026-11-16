@@ -1,4 +1,5 @@
 using CherryForge.Core.Cns;
+using CherryForge.Core.Numerics;
 
 namespace CherryForge.Core.Fight;
 
@@ -118,7 +119,7 @@ public sealed partial class Fighter
         _stunCrouching = crouching;
         _stunTime = hit.GroundHitTime;
         _slideTime = hit.GroundSlideTime;
-        VelX = airborne ? hit.AirVelocityX * 0.5f : hit.GroundVelocityX;
+        VelX = airborne ? Fix.FromFloat(hit.AirVelocityX) * Fix.Half : Fix.FromFloat(hit.GroundVelocityX);
         HitPause = hit.DefenderPause;
         AddPower(hit.Damage / 4);
     }
@@ -152,25 +153,25 @@ public sealed partial class Fighter
         _stunCrouching = crouching;
         _stunTime = hit.GroundHitTime;
         _slideTime = hit.GroundSlideTime;
-        VelX = hit.GroundVelocityX;
-        VelY = 0;
+        VelX = Fix.FromFloat(hit.GroundVelocityX);
+        VelY = Fix.Zero;
         JuggleCount = 0;
     }
 
     private void KnockDown(HitDefinition hit, bool wasAirborne)
     {
-        float velX = wasAirborne ? hit.AirVelocityX : hit.GroundVelocityX;
-        float velY = wasAirborne ? hit.AirVelocityY : hit.GroundVelocityY;
+        var velX = Fix.FromFloat(wasAirborne ? hit.AirVelocityX : hit.GroundVelocityX);
+        var velY = Fix.FromFloat(wasAirborne ? hit.AirVelocityY : hit.GroundVelocityY);
 
         // every knockdown leaves the ground at least a little
-        if (velY >= -1)
-            velY = -4;
+        if (velY >= -Fix.One)
+            velY = KnockdownLift;
 
         // a KO sends them flying a bit more
         if (IsKnockedOut)
         {
-            velY = Math.Min(velY, -5.5f);
-            velX = Math.Min(velX, -2.5f);
+            velY = Fix.Min(velY, KnockOutLift);
+            velX = Fix.Min(velX, KnockOutPush);
         }
 
         if (State == FighterState.Fall)
@@ -185,18 +186,18 @@ public sealed partial class Fighter
     private void LandFromFall()
     {
         // first touch of the ground bounces, the second one lies them down
-        if (!_bounced && VelY > 2.5f)
+        if (!_bounced && VelY > BounceSpeed)
         {
             _bounced = true;
-            VelY = -Math.Min(VelY * 0.45f, 4f);
-            VelX *= 0.6f;
+            VelY = -Fix.Min(VelY * BounceKeep, BounceMax);
+            VelX *= BounceSlide;
             ChangeAnim(HasAnim(5101) ? 5101 : 5050, loop: false);
             Landed = true;
             return;
         }
 
-        VelX = 0;
-        VelY = 0;
+        VelX = Fix.Zero;
+        VelY = Fix.Zero;
         JuggleCount = 0;
         SetState(FighterState.Down, HasAnim(5110) ? 5110 : 5050);
         Landed = true;
@@ -209,7 +210,7 @@ public sealed partial class Fighter
     {
         // slide back for the slide time, then slow down
         if (StateTime > _slideTime)
-            VelX *= 0.75f;
+            VelX *= SlideSlowdown;
 
         if (StateTime < _stunTime || IsAirborne)
             return;
@@ -222,8 +223,22 @@ public sealed partial class Fighter
             SetState(FighterState.Stand, 0);
     }
 
-    private int ScaleDamage(int damage, Fighter attacker) =>
-        (int)Math.Round(damage * (attacker.Constants.Attack / 100f) * (100f / Constants.Defence));
+    // damage x attack / defence, rounded, in whole numbers only
+    private int ScaleDamage(int damage, Fighter attacker)
+    {
+        long scaled = (long)damage * attacker.Constants.Attack * 2 + Constants.Defence;
+        return (int)(scaled / (2L * Constants.Defence));
+    }
+
+    // knockdown and bounce feel - not from the character files
+    private static readonly Fix KnockdownLift = -4;
+    private static readonly Fix KnockOutLift = Fix.FromFloat(-5.5f);
+    private static readonly Fix KnockOutPush = Fix.FromFloat(-2.5f);
+    private static readonly Fix BounceSpeed = Fix.FromFloat(2.5f);
+    private static readonly Fix BounceKeep = Fix.FromFloat(0.45f);
+    private static readonly Fix BounceMax = 4;
+    private static readonly Fix BounceSlide = Fix.FromFloat(0.6f);
+    private static readonly Fix SlideSlowdown = Fix.FromFloat(0.75f);
 
     // win poses and time-over losses, called by the Match at the end of a round
     internal void Celebrate() => SetState(FighterState.Win, HasAnim(181) ? 181 : HasAnim(180) ? 180 : 0, loop: false);

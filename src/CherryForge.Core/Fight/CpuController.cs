@@ -1,3 +1,5 @@
+using CherryForge.Core.Numerics;
+
 namespace CherryForge.Core.Fight;
 
 // A simple computer opponent so one person can test fights.
@@ -25,7 +27,7 @@ public sealed class CpuController
 
         var forward = opponent.X >= self.X ? InputButtons.Right : InputButtons.Left;
         var back = forward == InputButtons.Right ? InputButtons.Left : InputButtons.Right;
-        float distance = Math.Abs(opponent.X - self.X);
+        int distance = Fix.Abs(opponent.X - self.X).ToInt();
 
         if (ShouldBlock(self, opponent, distance))
         {
@@ -44,7 +46,7 @@ public sealed class CpuController
         return new FighterInput(_queue.Dequeue());
     }
 
-    private bool ShouldBlock(Fighter self, Fighter opponent, float distance)
+    private bool ShouldBlock(Fighter self, Fighter opponent, int distance)
     {
         if (!opponent.IsThreatening || distance > 130 || self.State == FighterState.Attack)
         {
@@ -60,7 +62,7 @@ public sealed class CpuController
         return _blockingThisAttack;
     }
 
-    private void Plan(float distance, InputButtons forward, InputButtons back)
+    private void Plan(int distance, InputButtons forward, InputButtons back)
     {
         double roll = _random.NextDouble();
 

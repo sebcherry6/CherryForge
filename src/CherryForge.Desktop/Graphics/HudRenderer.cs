@@ -126,14 +126,15 @@ public sealed class HudRenderer
         float filled = width * fraction;
         _primitives.Rect(batch, leftSide ? left : left + width - filled, top, filled, height, BrandColours.SecondaryAccent);
 
-        // a tick mark for every full level (1000 power each)
+        // a divider between each bar
         for (int level = 1000; level < fighter.MaxPower; level += 1000)
         {
             float x = left + width * level / fighter.MaxPower;
             _primitives.Rect(batch, x, top, 1, height, BrandColours.Background);
         }
 
-        string label = $"POWER {fighter.Power / 1000}";
+        // the Forge Meter: three bars of 1000, one per level
+        string label = $"FORGE {fighter.Power / 1000}";
         var labelPosition = new Vector2(leftSide ? left : left + width, top - 22);
         if (leftSide)
             _small.Draw(batch, label, labelPosition, BrandColours.Text * 0.8f, 0.8f);

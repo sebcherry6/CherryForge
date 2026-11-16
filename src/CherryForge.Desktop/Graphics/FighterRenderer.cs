@@ -33,8 +33,8 @@ public sealed class FighterRenderer
         if (!TryGetSprite(fighter, out var texture, out var origin, out var effects, out var offset))
             return;
 
-        float strength = stage.ShadowIntensity / 256f * Math.Clamp(1f + fighter.Y / 120f, 0.25f, 1f);
-        var floor = new Vector2(stage.LocalWidth / 2f + fighter.X - cameraX + offset.X, stage.ZOffset - cameraY);
+        float strength = stage.ShadowIntensity / 256f * Math.Clamp(1f + fighter.Y.ToFloat() / 120f, 0.25f, 1f);
+        var floor = new Vector2(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX + offset.X, stage.ZOffset - cameraY);
 
         // flipping vertically mirrors the origin too, so the feet stay on the floor line
         var flippedOrigin = new Vector2(origin.X, texture.Height - origin.Y);
@@ -61,17 +61,17 @@ public sealed class FighterRenderer
     private static void DrawBox(SpriteBatch batch, Primitives primitives, BoxF box, StageDefinition stage,
         float cameraX, float cameraY, Color colour)
     {
-        float x = stage.LocalWidth / 2f + box.Left - cameraX;
-        float y = stage.ZOffset + box.Top - cameraY;
-        float width = box.Right - box.Left;
-        float height = box.Bottom - box.Top;
+        float x = stage.LocalWidth / 2f + box.Left.ToFloat() - cameraX;
+        float y = stage.ZOffset + box.Top.ToFloat() - cameraY;
+        float width = (box.Right - box.Left).ToFloat();
+        float height = (box.Bottom - box.Top).ToFloat();
 
         primitives.Rect(batch, x, y, width, height, colour * 0.25f);
         primitives.Outline(batch, x, y, width, height, colour);
     }
 
     private static Vector2 ScreenPosition(Fighter fighter, StageDefinition stage, float cameraX, float cameraY) =>
-        new(MathF.Round(stage.LocalWidth / 2f + fighter.X - cameraX), MathF.Round(stage.ZOffset + fighter.Y - cameraY));
+        new(MathF.Round(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX), MathF.Round(stage.ZOffset + fighter.Y.ToFloat() - cameraY));
 
     private bool TryGetSprite(Fighter fighter, out Texture2D texture, out Vector2 origin, out SpriteEffects effects, out Vector2 offset)
     {

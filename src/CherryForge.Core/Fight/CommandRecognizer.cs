@@ -63,6 +63,21 @@ public sealed class CommandRecognizer
         Pressed = InputButtons.None;
     }
 
+    public CommandSnapshot Save() => new(
+        _directions.ToArray(), _presses.ToArray(), _lastDirection, _lastHeld, _tick, Pressed);
+
+    public void Restore(CommandSnapshot snapshot)
+    {
+        _directions.Clear();
+        _directions.AddRange(snapshot.Directions);
+        _presses.Clear();
+        _presses.AddRange(snapshot.Presses);
+        _lastDirection = snapshot.LastDirection;
+        _lastHeld = snapshot.LastHeld;
+        _tick = snapshot.Tick;
+        Pressed = snapshot.Pressed;
+    }
+
     public bool Matches(CommandDefinition command)
     {
         if (!command.IsSupported || command.Steps.Count == 0)

@@ -133,8 +133,9 @@ public sealed class FightScreen : IScreen
     {
         var device = _game.GraphicsDevice;
         var stage = _arena.Stage;
-        float cameraX = _match.CameraX;
-        float cameraY = _match.CameraY;
+        // the simulation is fixed-point, drawing is float
+        float cameraX = _match.CameraX.ToFloat();
+        float cameraY = _match.CameraY.ToFloat();
 
         // the fight at stage resolution
         device.SetRenderTarget(_assets.World.Target);
@@ -218,6 +219,6 @@ public sealed class FightScreen : IScreen
     private static string DebugLine(Fighter fighter)
     {
         string move = fighter.ActiveState != null ? $" state {fighter.ActiveState.Number}" : "";
-        return $"{fighter.State}{move}  anim {fighter.AnimNumber}  elem {fighter.FrameIndex + 1}  x {fighter.X:0} y {fighter.Y:0}";
+        return $"{fighter.State}{move}  anim {fighter.AnimNumber}  elem {fighter.FrameIndex + 1}  x {fighter.X.ToInt()} y {fighter.Y.ToInt()}";
     }
 }
