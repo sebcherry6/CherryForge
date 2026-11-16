@@ -19,13 +19,13 @@ public sealed partial class Fighter
 
     public AirFrame? CurrentFrame => Animation?.Frames[FrameIndex];
 
-    private bool HasAnim(int number) => Character.Animations.Find(number) != null;
+    private bool HasAnim(int number) => Character.FindAnimation(number) != null;
 
     // loop = false holds the last frame when it ends instead of starting again,
     // which is what attacks, hit reactions and transitions want
     private void ChangeAnim(int number, bool loop = true)
     {
-        Animation = Character.Animations.Find(number) ?? Character.Animations.Find(0);
+        Animation = Character.FindAnimation(number) ?? Character.FindAnimation(0);
         AnimNumber = number;
         FrameIndex = 0;
         _frameTick = 0;

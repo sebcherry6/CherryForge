@@ -41,7 +41,11 @@ public sealed class FightScreen : IScreen
         // P1 gets the first character, P2 the second if there is one - otherwise the same one in another colour
         var characters = _assets.Characters;
         var p1 = new Fighter(characters[0], playerNumber: 1, paletteNumber: 1);
-        var p2 = new Fighter(characters[Math.Min(1, characters.Count - 1)], playerNumber: 2, paletteNumber: characters.Count > 1 ? 1 : 2);
+        var p2Character = characters[Math.Min(1, characters.Count - 1)];
+
+        // same character on both sides (a mirror match) - give P2 its second colours
+        bool mirror = p2Character.DisplayName == characters[0].DisplayName;
+        var p2 = new Fighter(p2Character, playerNumber: 2, paletteNumber: mirror ? 2 : 1);
         _match = new Match(arena.Stage, p1, p2);
 
         if (mode == GameMode.Watch)

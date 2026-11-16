@@ -1,0 +1,218 @@
+# The fighter.json format
+
+Every CherryForge fighter is a folder with one `fighter.json` and its hand-drawn frames:
+
+```
+content/fighters/temper/
+  fighter.json
+  sprites/
+    stand-1.png
+    stand-2.png
+    iron-breaker-1.png
+    ...
+```
+
+Draw each frame as its own PNG (any size, full colour, transparent background) in Aseprite,
+Krita, Photoshop or anything else. `fighter.json` then says how the frames animate, where the
+hitboxes are, and what every move does. The game picks up any folder in `content/fighters`
+the next time you build.
+
+Comments (`//`) and trailing commas are allowed, so you can leave notes while you work.
+
+## Coordinates
+
+Everything is in pixels, measured from the fighter's position - the point between the feet,
+on the floor. **x goes forward** (the way the fighter faces), **y goes down**, so anything above
+the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 30 wide and 85 tall.
+
+## The whole file
+
+```jsonc
+{
+  "format": "cherryforge-fighter",
+  "version": 1,
+  "name": "Temper",
+  "displayName": "Temper",
+  "author": "WebCherry",
+  "localSize": [320, 240],
+
+  "stats": { ... },
+  "sprites": [ ... ],
+  "animations": { ... },
+  "moves": { ... },
+  "specials": [ ... ]
+}
+```
+
+## stats
+
+How the fighter moves. Speeds are pixels per tick (60 ticks a second). Anything you leave out
+uses a sensible default.
+
+```jsonc
+"stats": {
+  "life": 1000,
+  "power": 3000,          // Forge Meter size - 1000 per bar
+  "attack": 100,          // damage dealt, as a percentage
+  "defence": 100,         // damage taken is divided by this, as a percentage
+  "groundBack": 15,       // body width behind the axis, for pushing
+  "groundFront": 16,      // body width in front of the axis
+  "height": 60,           // jump higher than this to pass over the opponent
+  "walkForward": 2.4,
+  "walkBack": -2.2,
+  "runForward": 4.6,
+  "runBack": [-4.5, -3.8], // the hop back: x and y speed
+  "jumpUp": -8.4,
+  "jumpForward": 2.5,
+  "jumpBack": -2.55,
+  "gravity": 0.44,
+  "standFriction": 0.85,
+  "crouchFriction": 0.82
+}
+```
+
+## sprites
+
+Every frame image, with its axis - the pixel in the image that sits on the fighter's position
+(usually between the feet). Draw all frames with the feet in the same spot and the axis can stay the same.
+
+```jsonc
+"sprites": [
+  { "name": "stand-1", "file": "sprites/stand-1.png", "axis": [40, 120] },
+  { "name": "stand-2", "file": "sprites/stand-2.png", "axis": [40, 120] }
+]
+```
+
+## animations
+
+Each animation is a list of frames. `ticks` is how long a frame shows (60 = one second).
+A frame with `"ticks": -1` holds forever. When the last frame ends, the animation goes back
+to `loopStart` (0 = the first frame).
+
+```jsonc
+"stand": {
+  "loopStart": 0,
+  "hurt": [[-15, -85, 15, 0]],          // used by every frame that doesn't list its own
+  "frames": [
+    { "sprite": "stand-1", "ticks": 10 },
+    { "sprite": "stand-2", "ticks": 10, "offset": [0, -1] }
+  ]
+},
+"iron-breaker": {
+  "frames": [
+    { "sprite": "iron-breaker-1", "ticks": 3, "hurt": [[-15, -85, 15, 0]] },
+    { "sprite": "iron-breaker-2", "ticks": 4, "hurt": [[-15, -85, 20, 0]], "hit": [[20, -70, 75, -55]] },
+    { "sprite": "iron-breaker-3", "ticks": 8, "hurt": [[-15, -85, 15, 0]] }
+  ]
+}
+```
+
+| Frame key | What it does |
+| --- | --- |
+| `sprite` | Which image to show. Leave it out for an empty frame. |
+| `ticks` | How long the frame shows. |
+| `offset` | Nudges the image `[x, y]` pixels without moving the fighter. |
+| `flip` | `"H"`, `"V"` or `"HV"` to mirror the image. |
+| `hurt` | Boxes where the fighter can be hit, `[left, top, right, bottom]`. |
+| `hit` | Boxes that hit the opponent. They only count while a move's hit is active. |
+
+### Animation names the engine looks for
+
+The game plays these on its own - walking, jumping, getting hit and so on. A fighter should have
+all of them; anything missing falls back to `stand`.
+
+| Group | Names |
+| --- | --- |
+| Standing | `stand`, `turn`, `stand-to-crouch`, `crouch`, `crouch-to-stand`, `crouch-turn` |
+| Moving | `walk-forward`, `walk-back`, `run`, `hop-back` |
+| Jumping | `jump-start`, `jump-up`, `jump-forward`, `jump-back`, `land` |
+| Blocking | `guard-stand`, `guard-crouch`, `guard-air`, `guard-hit-stand`, `guard-hit-crouch`, `guard-hit-air` |
+| Getting hit | `hit-high-light`, `hit-high-medium`, `hit-high-hard`, `hit-low-light`, `hit-low-medium`, `hit-low-hard`, `hit-crouch-light`, `hit-crouch-medium`, `hit-crouch-hard` |
+| Knockdowns | `fall`, `bounce`, `lie-down`, `get-up` |
+| Round | `intro`, `win`, `lose-time-over`, `taunt` |
+
+Any other name (`iron-breaker`, `execution-protocol`...) is yours to use for moves.
+
+## moves
+
+A move says which animation to play, how the fighter moves during it, and what it hits.
+
+```jsonc
+"iron-breaker": {
+  "animation": "iron-breaker",
+  "stance": "stand",            // stand, crouch or air
+  "physics": "stand",           // stand/crouch = slows down on the floor, air = falls, none = keeps its speed
+  "velocity": [0, 0],           // speed when the move starts (leave out to keep the current speed)
+  "power": 50,                  // Forge Meter gained (or spent, if negative) when it starts
+  "hits": [
+    {
+      "frame": 2,               // switches on when this frame starts, stays on until it connects
+      "damage": 90,
+      "chip": 5,                // damage when blocked
+      "guard": "MA",            // H = block standing, L = block crouching, M = either, A = in the air, "" = unblockable
+      "canHit": "MAF",          // what it can hit: H/L/M as above, A = airborne, F = falling, D = lying down
+      "pause": [12, 12],        // hit freeze for the attacker and the defender, in ticks
+      "height": "high",         // high, low or trip
+      "strength": "hard",       // light, medium, hard or up - picks the hit reaction animation
+      "hitTime": 17,            // ticks the defender is stunned
+      "slideTime": 12,          // ticks the defender slides back
+      "groundVelocity": [-6, 0],// defender's push on the ground (negative x = away from the attacker)
+      "airVelocity": [-3, -4],  // defender's push if hit in the air
+      "knockdown": true
+    }
+  ],
+  "steps": [
+    { "frame": 2, "move": [20, null] },     // jump 20 pixels forward when frame 2 starts
+    { "frame": 3, "velocity": [4, null] }   // set the speed; null = leave that part alone
+  ]
+}
+```
+
+### Move names for normals
+
+Normal attacks are found by name, so naming a move like this binds it to a button:
+
+| | x | y | z | a | b | c |
+| --- | --- | --- | --- | --- | --- | --- |
+| Standing | `stand-x` | `stand-y` | `stand-z` | `stand-a` | `stand-b` | `stand-c` |
+| Crouching | `crouch-x` | `crouch-y` | `crouch-z` | `crouch-a` | `crouch-b` | `crouch-c` |
+| In the air | `air-x` | `air-y` | `air-z` | `air-a` | `air-b` | `air-c` |
+
+`taunt` plays when start is pressed. Specials, Forge Arts, Heartfires and Meltdowns use any
+other name and get their input from `specials`.
+
+## specials
+
+Which input does which move. Listed in priority order - put Heartfires and Forge Arts first,
+so a long input isn't read as a shorter special inside it.
+
+```jsonc
+"specials": [
+  { "name": "Execution Protocol", "move": "execution-protocol", "power": 3000,
+    "inputs": [ { "command": "D, DF, F, D, DF, F, x", "time": 20 } ] },
+  { "name": "Iron Breaker", "move": "iron-breaker",
+    "inputs": [ { "command": "D, DF, F, x", "time": 15 } ] },
+  { "name": "Dash", "move": "move-100", "inputs": [ { "command": "F, F", "time": 10 } ] }
+]
+```
+
+| Key | What it does |
+| --- | --- |
+| `move` | The move to start. `move-100` and `move-105` are the built-in run and hop back. |
+| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together. `time` is how many ticks the whole input can take. |
+| `power` | Forge Meter needed (1000 = one bar). |
+| `air` | `true` if it's done in the air. |
+
+## Turning a MUGEN character into a fighter
+
+The tools project converts any MUGEN 1.0 character, which is a quick way to get a working
+fighter to study or to start from:
+
+```
+dotnet run --project src/CherryForge.Tools -- import-mugen content/chars/kfm/kfm.def content/fighters/kfm
+```
+
+It exports every frame the animations use as a PNG and writes `fighter.json`. Standard
+animations and moves get the names above; anything else keeps its MUGEN number (`anim-1000`,
+`move-1000`) so it still plays exactly the same. Build the game again and the fighter
+shows up - CherryForge fighters are listed before MUGEN characters, so it becomes P1.

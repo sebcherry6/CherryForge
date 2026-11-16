@@ -1,75 +1,33 @@
 using CherryForge.Core.Air;
 using CherryForge.Core.Cmd;
 using CherryForge.Core.Cns;
-using CherryForge.Core.Sff;
-using CherryForge.Core.Text;
 
 namespace CherryForge.Core.Characters;
 
-// Everything loaded for one character: sprites, animations, constants, states and special moves.
-// Loaded once and shared - two players using the same character share one Character.
+// Everything loaded for one character: animations, constants, moves, special moves and sprites.
+// It doesn't matter which format it came from - a CherryForge fighter.json or a MUGEN .def -
+// the fight simulation sees the same thing. Loaded once and shared between both players.
 public sealed class Character
 {
-    private readonly int _sharedPaletteIndex;
+    public required string Name { get; init; }
+    public required string DisplayName { get; init; }
+    public string Author { get; init; } = "";
 
-    public CharacterDefinition Definition { get; }
-    public SffFile Sprites { get; }
-    public AirFile Animations { get; }
-    public CharacterConstants Constants { get; }
-    public IReadOnlyDictionary<int, StateDefinition> States { get; }
-    public IReadOnlyList<SpecialMove> SpecialMoves { get; }
+    // the coordinate space the character was drawn for (320x240 for classic MUGEN content)
+    public int LocalWidth { get; init; } = 320;
+    public int LocalHeight { get; init; } = 240;
 
-    public string DisplayName => Definition.DisplayName;
+    public required CharacterConstants Constants { get; init; }
+    public required IReadOnlyDictionary<int, AirAction> Animations { get; init; }
+    public required IReadOnlyDictionary<int, StateDefinition> States { get; init; }
+    public required IReadOnlyList<SpecialMove> SpecialMoves { get; init; }
+    public required ICharacterSprites Sprites { get; init; }
 
-    private Character(
-        CharacterDefinition definition,
-        SffFile sprites,
-        AirFile animations,
-        CharacterConstants constants,
-        IReadOnlyDictionary<int, StateDefinition> states,
-        IReadOnlyList<SpecialMove> specialMoves)
-    {
-        Definition = definition;
-        Sprites = sprites;
-        Animations = animations;
-        Constants = constants;
-        States = states;
-        SpecialMoves = specialMoves;
-        _sharedPaletteIndex = sprites.PaletteIndexOf(1, 1);
-    }
+    public AirAction? FindAnimation(int number) => Animations.TryGetValue(number, out var action) ? action : null;
 
-    public static Character Load(string defPath)
-    {
-        var definition = CharacterDefinition.Load(defPath);
-        var states = new Dictionary<int, StateDefinition>();
-        CharacterConstants? constants = null;
-
-        foreach (var stateFile in definition.StateFiles.Where(File.Exists))
-        {
-            var ini = IniFile.Load(stateFile);
-            constants ??= ini.Find("Data") != null ? CharacterConstants.FromCns(ini) : null;
-            StateReader.ReadInto(ini, states);
-        }
-
-        var moves = definition.CommandFile != null && File.Exists(definition.CommandFile)
-            ? MoveListReader.Read(IniFile.Load(definition.CommandFile))
-            : Array.Empty<SpecialMove>();
-
-        return new Character(
-            definition,
-            SffFile.Load(definition.SpriteFile),
-            AirFile.Load(definition.AnimationFile),
-            constants ?? new CharacterConstants(),
-            states,
-            moves);
-    }
-
-    // Character sprites are drawn with the palette the player picked (1,1 / 1,2 ...), so P2 can be
-    // a different colour. Sprites with their own palette (portraits etc) keep theirs.
-    public SffPalette GetPalette(SffSprite sprite, int paletteNumber)
-    {
-        if (sprite.PaletteIndex == _sharedPaletteIndex && Sprites.FindPalette(1, paletteNumber) is SffPalette chosen)
-            return chosen;
-        return Sprites.GetPalette(sprite);
-    }
+    // fighter.json = CherryForge's own format, anything else is treated as a MUGEN .def
+    public static Character Load(string path) =>
+        Path.GetFileName(path).Equals(NativeCharacterLoader.FileName, StringComparison.OrdinalIgnoreCase)
+            ? NativeCharacterLoader.Load(path)
+            : MugenCharacterLoader.Load(path);
 }

@@ -1,4 +1,5 @@
 using CherryForge.Branding;
+using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
 using CherryForge.Core.Stages;
 using Microsoft.Xna.Framework;
@@ -24,7 +25,7 @@ public sealed class FighterRenderer
         if (fighter.IsShaking)
             position.X += (tick & 2) == 0 ? 1 : -1;
 
-        batch.Draw(texture, position, null, Color.White, 0f, origin, 1f, effects, 0f);
+        batch.Draw(texture, position, null, TintFor(fighter), 0f, origin, 1f, effects, 0f);
     }
 
     // a squashed, upside-down dark copy of the sprite on the floor, fading as the fighter goes up
@@ -58,6 +59,13 @@ public sealed class FighterRenderer
         primitives.Rect(batch, centre.X, centre.Y - 3, 1, 7, Color.White);
     }
 
+    // PNG fighters have one set of colours, so in a mirror match P2 gets a cherry tint to tell them apart.
+    // (MUGEN characters switch palette instead.)
+    private static Color TintFor(Fighter fighter) =>
+        fighter.PaletteNumber > 1 && fighter.Character.Sprites is ImageSpriteSet ? MirrorTint : Color.White;
+
+    private static readonly Color MirrorTint = new(255, 190, 200);
+
     private static void DrawBox(SpriteBatch batch, Primitives primitives, BoxF box, StageDefinition stage,
         float cameraX, float cameraY, Color colour)
     {
@@ -81,12 +89,11 @@ public sealed class FighterRenderer
         offset = Vector2.Zero;
 
         var frame = fighter.CurrentFrame;
-        var sprites = fighter.Character.Sprites;
-        var sprite = frame == null ? null : sprites.Find(frame.Group, frame.Number);
+        var sprite = frame == null ? null : fighter.Character.Sprites.Find(frame.Group, frame.Number);
         if (frame == null || sprite == null)
             return false;
 
-        var found = _cache.Get(sprites, sprite, fighter.Character.GetPalette(sprite, fighter.PaletteNumber));
+        var found = _cache.Get(sprite, fighter.PaletteNumber);
         if (found == null)
             return false;
 
@@ -95,8 +102,8 @@ public sealed class FighterRenderer
 
         // SpriteBatch flips the image inside its own rectangle, so a mirrored sprite
         // needs its axis measured from the other side to stay on the same spot
-        origin = new Vector2(flipX ? sprite.Width - sprite.AxisX : sprite.AxisX,
-                             frame.FlipVertical ? sprite.Height - sprite.AxisY : sprite.AxisY);
+        origin = new Vector2(flipX ? found.Width - sprite.AxisX : sprite.AxisX,
+                             frame.FlipVertical ? found.Height - sprite.AxisY : sprite.AxisY);
         effects = (flipX ? SpriteEffects.FlipHorizontally : SpriteEffects.None)
                 | (frame.FlipVertical ? SpriteEffects.FlipVertically : SpriteEffects.None);
         offset = new Vector2(frame.OffsetX * fighter.Facing, frame.OffsetY);

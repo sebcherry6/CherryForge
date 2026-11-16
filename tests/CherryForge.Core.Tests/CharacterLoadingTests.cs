@@ -12,7 +12,7 @@ public class CharacterLoadingTests
     public void Reads_the_def_file()
     {
         Assert.Equal("Kung Fu Man", Kfm.DisplayName);
-        Assert.Equal(320, Kfm.Definition.LocalWidth);
+        Assert.Equal(320, Kfm.LocalWidth);
     }
 
     [Fact]

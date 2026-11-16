@@ -27,10 +27,7 @@ public sealed class BitmapFont : IDisposable
     // basePath without the extension, e.g. content/fonts/inter-bold-20
     public static BitmapFont Load(GraphicsDevice device, string basePath)
     {
-        Texture2D texture;
-        using (var stream = File.OpenRead(basePath + ".png"))
-            texture = Texture2D.FromStream(device, stream);
-        Premultiply(texture);
+        var texture = TextureLoader.LoadPng(device, basePath + ".png");
 
         var glyphs = new Dictionary<char, Glyph>();
         int lineHeight = 0;
@@ -95,16 +92,6 @@ public sealed class BitmapFont : IDisposable
 
     private bool TryGetGlyph(char c, out Glyph glyph) =>
         _glyphs.TryGetValue(c, out glyph) || _glyphs.TryGetValue('?', out glyph);
-
-    // PNGs load with straight alpha, but SpriteBatch expects premultiplied - without this text gets bright edges
-    private static void Premultiply(Texture2D texture)
-    {
-        var pixels = new Color[texture.Width * texture.Height];
-        texture.GetData(pixels);
-        for (int i = 0; i < pixels.Length; i++)
-            pixels[i] = Color.FromNonPremultiplied(pixels[i].R, pixels[i].G, pixels[i].B, pixels[i].A);
-        texture.SetData(pixels);
-    }
 
     private readonly record struct Glyph(Rectangle Source, int OffsetX, int OffsetY, int Advance);
 }

@@ -33,17 +33,26 @@ public sealed class ContentLibrary
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    // one .def per character folder - the one named after the folder, e.g. chars/kfm/kfm.def
+    // CherryForge fighters (content/fighters/<name>/fighter.json) first, then MUGEN characters
+    // (content/chars/<name>/<name>.def). P1 gets the first one in this list, P2 the second.
     public IReadOnlyList<string> CharacterPaths()
     {
-        var chars = Path.Combine(Root, "chars");
-        if (!Directory.Exists(chars))
+        var fighters = FolderFiles("fighters", folder => Path.Combine(folder, NativeFighterFile));
+        var mugen = FolderFiles("chars", folder => Path.Combine(folder, Path.GetFileName(folder) + ".def"));
+        return fighters.Concat(mugen).ToList();
+    }
+
+    private const string NativeFighterFile = "fighter.json";
+
+    private IEnumerable<string> FolderFiles(string subfolder, Func<string, string> fileIn)
+    {
+        var path = Path.Combine(Root, subfolder);
+        if (!Directory.Exists(path))
             return Array.Empty<string>();
 
-        return Directory.GetDirectories(chars)
-            .Select(folder => Path.Combine(folder, Path.GetFileName(folder) + ".def"))
-            .Where(File.Exists)
+        return Directory.GetDirectories(path)
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .Select(fileIn)
+            .Where(File.Exists);
     }
 }
