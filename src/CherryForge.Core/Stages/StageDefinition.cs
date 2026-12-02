@@ -84,8 +84,8 @@ public sealed record StageDefinition
         };
     }
 
-    // MUGEN stages write the sprite file either next to the .def ("kfm.sff")
-    // or relative to the MUGEN folder ("stages/kfm.sff"), so check both
+    // stage files give the sprite file either next to the .def ("forge-core.sff")
+    // or relative to the content folder ("stages/forge-core.sff"), so check both
     private static string FindSpriteFile(string folder, string spr)
     {
         if (spr.Length == 0)

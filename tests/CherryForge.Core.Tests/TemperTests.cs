@@ -11,7 +11,7 @@ public class TemperTests
 {
     private static readonly string TemperFile = TestContent.PathTo("fighters", "temper", "fighter.json");
     private static readonly Character Temper = Character.Load(TemperFile);
-    private static readonly Character Kfm = Character.Load(TestContent.PathTo("chars", "kfm", "kfm.def"));
+
 
     [Fact]
     public void Every_frame_he_uses_has_a_png()
@@ -53,9 +53,9 @@ public class TemperTests
     }
 
     [Fact]
-    public void He_fights_kung_fu_man_the_same_way_every_time()
+    public void He_fights_an_enforcer_the_same_way_every_time()
     {
-        Match NewMatch() => new(new StageDefinition(), new Fighter(Temper, 1, 1), new Fighter(Kfm, 2, 1));
+        Match NewMatch() => new(new StageDefinition(), new Fighter(Temper, 1, 1), new Fighter(TestContent.Enforcer.Value, 2, 1));
         var first = NewMatch();
         var second = NewMatch();
         var cpu1 = new CpuController(3) { BlockChance = 0.3f };

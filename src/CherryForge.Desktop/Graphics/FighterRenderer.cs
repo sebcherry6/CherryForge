@@ -88,7 +88,6 @@ public sealed class FighterRenderer
     }
 
     // PNG fighters have one set of colours, so in a mirror match P2 gets a cherry tint to tell them apart.
-    // (MUGEN characters switch palette instead.)
     private static Color TintFor(Fighter fighter) =>
         fighter.PaletteNumber > 1 && fighter.Character.Sprites is ImageSpriteSet ? MirrorTint : Color.White;
 

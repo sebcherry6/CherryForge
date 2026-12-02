@@ -1,7 +1,7 @@
 namespace CherryForge.Core.Sff;
 
 // The format byte from each sprite node. Only Rle8 and Lz5 are decoded so far -
-// that covers Kung Fu Man and most MUGEN 1.0 characters.
+// the original stages are all Rle8.
 public enum SffCompression : byte
 {
     Raw = 0,

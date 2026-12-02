@@ -35,9 +35,9 @@ public sealed class Character
 
     public AirAction? FindAnimation(int number) => Animations.TryGetValue(number, out var action) ? action : null;
 
-    // fighter.json = CherryForge's own format, anything else is treated as a MUGEN .def
+    // a fighter.json - CherryForge's own format, the only one there is
     public static Character Load(string path) =>
         Path.GetFileName(path).Equals(NativeCharacterLoader.FileName, StringComparison.OrdinalIgnoreCase)
             ? NativeCharacterLoader.Load(path)
-            : MugenCharacterLoader.Load(path);
+            : throw new InvalidDataException($"{path} isn't a fighter.json");
 }

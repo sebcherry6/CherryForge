@@ -41,14 +41,9 @@ public sealed class ContentLibrary
             .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    // CherryForge fighters (content/fighters/<name>/fighter.json) first, then MUGEN characters
-    // (content/chars/<name>/<name>.def). P1 gets the first one in this list, P2 the second.
-    public IReadOnlyList<string> CharacterPaths()
-    {
-        var fighters = FolderFiles("fighters", folder => Path.Combine(folder, NativeFighterFile));
-        var mugen = FolderFiles("chars", folder => Path.Combine(folder, Path.GetFileName(folder) + ".def"));
-        return fighters.Concat(mugen).ToList();
-    }
+    // every fighter: content/fighters/<name>/fighter.json, in name order
+    public IReadOnlyList<string> CharacterPaths() =>
+        FolderFiles("fighters", folder => Path.Combine(folder, NativeFighterFile)).ToList();
 
     private const string NativeFighterFile = "fighter.json";
 

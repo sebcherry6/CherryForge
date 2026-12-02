@@ -175,24 +175,6 @@ overhand that has to be blocked standing. Inputs are for facing right.
 
 </details>
 
-<details>
-<summary><b>The test character</b></summary>
-
-<br>
-
-Kung Fu Man is a sample character from Elecbyte used to test the engine. He'll be removed once
-Temper is finished.
-
-| Input (facing right) | Move |
-| --- | --- |
-| ↓ ↘ → + punch | Kung Fu Palm |
-| → ↓ ↘ + punch | Kung Fu Upper |
-| ↓ ↙ ← + punch | Kung Fu Blow |
-| ↓ ↘ → + kick | Kung Fu Zankou |
-| → → / ← ← | Run / hop back |
-
-</details>
-
 <br>
 
 <img src="docs/readme/header-build.svg" alt="Build it yourself" width="100%">
@@ -224,8 +206,8 @@ dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
 
 <img src="docs/readme/header-credits.svg" alt="Credits" width="100%">
 
-CherryForge is made by **WebCherry**. Kung Fu Man and two of the test stages are Elecbyte's sample
-content, licensed Creative Commons non-commercial, and are only here for testing.
+CherryForge is made by **WebCherry**. Every fighter, arena, painting and sound in it is original
+WebCherry work. The fonts are Inter (SIL Open Font License), the typeface of the WebCherry brand.
 
 <br>
 
