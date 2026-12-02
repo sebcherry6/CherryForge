@@ -12,6 +12,12 @@ public sealed class GameSettings
     // It only changes what gets drawn, so it's safe to differ between two players online.
     public bool Gore { get; set; } = true;
 
+    // The Protocol: how many chapters you've finished, which sets how far the menu lets you jump in
+    public int StoryChaptersDone { get; set; }
+
+    // the chapter last picked on the menu
+    public int StoryChapter { get; set; }
+
     public static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CherryForge", "settings.json");
 

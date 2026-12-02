@@ -40,6 +40,7 @@ class Body:
     visor: tuple = MOLTEN
     weapon: float = 0                    # length of something held in the front hand (a baton), 0 = nothing
     weapon_colour: tuple = (30, 30, 34, 255)
+    fists: tuple = None                  # hand wraps or gloves in their own colour, None = same as the arm
 
 # ---- poses ------------------------------------------------------------------------------
 # angles in degrees. Limbs: 0 = straight down, positive swings forward (towards the opponent).
@@ -164,6 +165,10 @@ def to_image(point):
     return ((AXIS[0] + point[0]) * SUPER, (AXIS[1] - point[1]) * SUPER)
 
 
+def shade(colour, amount):
+    return tuple(round(c * amount) for c in colour[:3]) + (colour[3],)
+
+
 def capsule(draw, a, b, width, colour):
     a, b = to_image(a), to_image(b)
     w = width * SUPER
@@ -193,7 +198,7 @@ def render(p, active, label, body):
     # back limbs first and darker, front limbs last and lighter
     capsule(draw, s["shoulder"], s["b_elbow"], w["upper"], body.back)
     capsule(draw, s["b_elbow"], s["b_fist"], w["fore"], body.back)
-    fist("b_fist", MOLTEN if active else body.back)
+    fist("b_fist", MOLTEN if active else shade(body.fists, 0.6) if body.fists else body.back)
     capsule(draw, s["hip"], s["b_knee"], w["thigh"], body.back)
     capsule(draw, s["b_knee"], s["b_foot"], w["shin"], body.back)
     dot(draw, s["b_foot"], w["foot"], HEAT if active == "b_foot" else body.back)
@@ -212,7 +217,7 @@ def render(p, active, label, body):
     capsule(draw, s["f_elbow"], s["f_fist"], w["fore"], body.front)
     if body.weapon:
         capsule(draw, s["f_fist"], s["weapon"], 9, HEAT if active == "f_fist" else body.weapon_colour)
-    fist("f_fist", MOLTEN if active else body.front)
+    fist("f_fist", MOLTEN if active else body.fists or body.front)
 
     draw.text((14 * SUPER, 12 * SUPER), label, font=FONT, fill=LABEL)
     return image.resize((SIZE, SIZE), Image.LANCZOS), s

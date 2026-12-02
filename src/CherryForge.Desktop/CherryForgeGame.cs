@@ -90,10 +90,26 @@ public sealed class CherryForgeGame : Game
     // for the story, which moves between scenes and fights itself
     public void ShowScreen(IScreen screen) => _screen = screen;
 
-    public void StartStory()
+    // chapter = where to start (0 = the prologue); you can only start from a chapter you've reached
+    public void StartStory(int chapter)
     {
-        if (Assets.Story != null)
-            new StoryRunner(this, Assets.Story).Begin();
+        if (Assets.Story == null)
+            return;
+        Settings.StoryChapter = chapter;
+        Settings.Save();
+        new StoryRunner(this, Assets.Story).Begin(Math.Min(chapter, StoryChaptersUnlocked - 1));
+    }
+
+    // the prologue, plus one more for every chapter finished
+    public int StoryChaptersUnlocked =>
+        Math.Clamp(Settings.StoryChaptersDone + 1, 1, Math.Max(1, Assets.Story?.Chapters.Count ?? 1));
+
+    public void FinishedStoryChapter(int chapter)
+    {
+        if (chapter + 1 <= Settings.StoryChaptersDone)
+            return;
+        Settings.StoryChaptersDone = chapter + 1;
+        Settings.Save();
     }
 
     public void ShowCharacterSelect(GameMode mode)

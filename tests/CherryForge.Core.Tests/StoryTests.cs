@@ -15,7 +15,7 @@ public class StoryTests
     [Fact]
     public void The_prologue_loads()
     {
-        var prologue = Assert.Single(Story.Chapters);
+        var prologue = Story.Chapters[0];
         Assert.Equal("PROLOGUE", prologue.Title);
         Assert.Equal("temper", prologue.Fighter);
 
@@ -26,6 +26,20 @@ public class StoryTests
             s => Assert.IsType<SceneStep>(s),
             s => Assert.False(Assert.IsType<FightStep>(s).IsGauntlet),
             s => Assert.IsType<SceneStep>(s));
+    }
+
+    [Fact]
+    public void Chapter_1_is_a_qualifier_then_Grind()
+    {
+        var chapter = Story.Chapters[1];
+        Assert.Equal("chapter-1", chapter.Id);
+        Assert.Equal("temper", chapter.Fighter);
+
+        var fights = chapter.Steps.OfType<FightStep>().ToList();
+        Assert.Equal(2, fights.Count);
+        Assert.True(fights[0].IsGauntlet);
+        Assert.Equal("grind", Assert.Single(fights[1].Opponents));
+        Assert.Equal(2, fights[1].Rounds);
     }
 
     [Fact]

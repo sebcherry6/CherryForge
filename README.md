@@ -26,27 +26,29 @@ The first arena is **The Forge Floor**: the tournament's main stage deep inside 
 the crimson Heart hanging in its cage over a channel of molten metal. More arenas follow.
 
 > [!NOTE]
-> CherryForge is in early development. The engine, the fight system, the menus and the story's
-> prologue work. The fighters are being drawn now - until they arrive, Temper fights as a greybox.
+> CherryForge is in early development. The engine, the fight system, the menus and the first two
+> chapters of the story work. The fighters are being drawn now - until they arrive, Temper and Grind
+> fight as greyboxes.
 
 <br>
 
 <img src="docs/readme/header-fighters.svg" alt="The fighters" width="100%">
 
-<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts), Arc (Tess Okoro, fast rushdown), Kiln (Otto Brennan, heavyweight wall), Hamon (Sayo Mibu, precision blade), Grind (Dez Malloy, brawling boxer), Solder (Ilya Fen, traps and tricks), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
+<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown), Kiln (Otto Brennan, heavyweight wall), Hamon (Sayo Mibu, precision blade), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
 
 <br>
 
 <img src="docs/readme/header-modes.svg" alt="Game modes" width="100%">
 
-<img src="docs/readme/modes.svg" alt="Game modes: Grudge Match (playable), Combat Lab (playable), The Protocol (prologue playable), Survival Circuit, Live Fire, The Ladder and Forge Trials (coming)." width="100%">
+<img src="docs/readme/modes.svg" alt="Game modes: Grudge Match (playable), Combat Lab (playable), The Protocol (prologue and chapter 1 playable), Survival Circuit, Live Fire, The Ladder and Forge Trials (coming)." width="100%">
 
 <br>
 
 <img src="docs/readme/header-playing.svg" alt="How to play" width="100%">
 
 Press **Enter** on the title, pick a mode from the main menu, choose your fighters, then the arena.
-**F11** switches to fullscreen.
+**F11** switches to fullscreen. On **The Protocol**, Left and Right pick the chapter - every chapter
+you finish opens the next one.
 
 In **Grudge Match** you pick your fighter and then your opponent. With **2 players** you both pick at
 the same time: P1 with WASD and U (J to go back), P2 with the arrows and NumPad 4 (NumPad 1 to go
@@ -127,6 +129,27 @@ and moves. His hand-drawn frames replace it one at a time. Inputs are for facing
 | ↓ ↓ + middle punch | **Overdrive** - faster and 15% more damage for 6 seconds | Free |
 | ↓ ↘ → ↓ ↘ → + punch, or Forge | **Protocol Breach** (Heartfire) | 3 bars |
 | → ↓ → + punch, in the Meltdown window | **Tempered** (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Grind's moves (greybox)</b></summary>
+
+<br>
+
+Dez Malloy fights like the pit champion he was: hooks, body shots and long combinations, with an
+overhand that has to be blocked standing. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↘ → + punch | **Body Shop** - three hooks to the ribs, walking forward | Free |
+| ↓ ↙ ← + middle punch | **Haymaker** - slow, huge, knocks down | Free |
+| ↓ ↓ + punch | **Ring Rust** - 25% more damage for 8 seconds | Free |
+| ↓ ↘ → + middle punch, or Forge | **Knuckle Furnace** - burning hook combination (Forge Art) | 1 bar |
+| ↓ ↘ → ↓ ↘ → + middle punch, or Forge | **Last Round** (Heartfire) | 3 bars |
+| → ← → + middle punch, in the Meltdown window | **Lights Out** (Meltdown) | Free |
+| ↓ + middle punch | Uppercut - knocks jumping opponents down | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>

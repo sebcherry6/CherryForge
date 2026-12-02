@@ -199,7 +199,7 @@ FIGHTERS = [
     ("ARC", "Tess Okoro", "Fast rushdown", False),
     ("KILN", "Otto Brennan", "Heavyweight wall", False),
     ("HAMON", "Sayo Mibu", "Precision blade", False),
-    ("GRIND", "Dez Malloy", "Brawling boxer", False),
+    ("GRIND", "Dez Malloy", "Brawling boxer", True),
     ("SOLDER", "Ilya Fen", "Traps and tricks", False),
     ("QUENCH", "Silvan Roth", "Counter kickboxing", False),
     ("ALLOY", "Maren Holt", "Mixed martial arts", False),
@@ -245,7 +245,7 @@ def fighters():
 MODES = [
     ("GRUDGE MATCH", "You against the CPU, or a friend on the same PC", "PLAYABLE"),
     ("COMBAT LAB", "Training: a dummy, hitboxes, frame data and combos", "PLAYABLE"),
-    ("THE PROTOCOL", "The story campaign", "PROLOGUE"),
+    ("THE PROTOCOL", "The story campaign", "CHAPTER 1"),
     ("SURVIVAL CIRCUIT", "Arcade ladder", "COMING"),
     ("LIVE FIRE", "Online rooms against other players", "COMING"),
     ("THE LADDER", "Ranked online play and leaderboards", "COMING"),
@@ -259,7 +259,7 @@ def modes():
     frame(svg)
     for i, (name, detail, status) in enumerate(MODES):
         y = 15 + i * row
-        live = status in ("PLAYABLE", "PROLOGUE")
+        live = status in ("PLAYABLE", "CHAPTER 1")
         soon = status == "NEXT UPDATE"
         if i:
             svg.add(f'<rect x="30" y="{y}" width="1220" height="1" fill="{LINE}"/>')

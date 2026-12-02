@@ -22,9 +22,9 @@ public sealed class StoryRunner
 
     private StoryChapter Chapter => _story.Chapters[_chapter];
 
-    public void Begin()
+    public void Begin(int chapter = 0)
     {
-        _chapter = 0;
+        _chapter = Math.Clamp(chapter, 0, _story.Chapters.Count - 1);
         _step = 0;
         Show(withTitleCard: true);
     }
@@ -34,12 +34,13 @@ public sealed class StoryRunner
         if (_chapter >= _story.Chapters.Count)
         {
             _game.ShowScreen(new SceneScreen(_game, Array.Empty<ScenePanel>(),
-                ("TO BE CONTINUED", "Chapter 1 is on its way"), _game.ShowMainMenu));
+                ("TO BE CONTINUED", "The next chapter is on its way"), _game.ShowMainMenu));
             return;
         }
 
         if (_step >= Chapter.Steps.Count)
         {
+            _game.FinishedStoryChapter(_chapter);
             _chapter++;
             _step = 0;
             Show(withTitleCard: true);
