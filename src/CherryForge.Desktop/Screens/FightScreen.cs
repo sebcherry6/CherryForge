@@ -1,6 +1,7 @@
 using CherryForge.Core.Fight;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
+using CherryForge.Desktop.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -16,6 +17,8 @@ public sealed class FightScreen : IScreen
     private readonly Arena _arena;
     private readonly int _arenaIndex;
     private readonly MatchSetup _setup;
+    private readonly StoryFight? _story;
+    private bool _storyFinished;
     private readonly Match _match;
     private readonly CpuController? _p1Cpu;
     private readonly CpuController? _p2Cpu;
@@ -32,8 +35,10 @@ public sealed class FightScreen : IScreen
     private bool _paused;
     private bool _showDebug;
 
-    public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex)
+    // story = null for a Grudge Match; set when the fight is part of The Protocol
+    public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex, StoryFight? story = null)
     {
+        _story = story;
         _game = game;
         _assets = game.Assets;
         _arena = arena;
@@ -43,25 +48,35 @@ public sealed class FightScreen : IScreen
 
         var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
         var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
-        _match = new Match(arena.Stage, p1, p2);
+        _match = new Match(arena.Stage, p1, p2, story?.Rules);
 
         if (setup.Mode == GameMode.Watch)
             _p1Cpu = new CpuController(seed: 11);
         if (setup.Mode != GameMode.VsHuman)
-            _p2Cpu = new CpuController(seed: 22);
+            _p2Cpu = new CpuController(seed: 22) { BlockChance = story?.BlockChance ?? 0.45f };
+
+        if (story != null)
+        {
+            _hud.Title = story.Title;
+            _hud.MatchOverHint = "Press Enter to continue";
+        }
     }
 
     public void Update(InputState input)
     {
         if (input.Pressed(Keys.Escape) || input.Pressed(0, Buttons.Back))
         {
-            _game.ShowCharacterSelect(_setup.Mode);
+            // leaving a story fight leaves the story
+            if (_story != null)
+                _game.ShowMainMenu();
+            else
+                _game.ShowCharacterSelect(_setup.Mode);
             return;
         }
 
         if (input.Pressed(Keys.F5))
         {
-            _game.StartFight(_setup, _arenaIndex);
+            _game.ShowScreen(new FightScreen(_game, _setup, _arena, _arenaIndex, _story));
             return;
         }
 
@@ -93,7 +108,15 @@ public sealed class FightScreen : IScreen
             _calloutTime--;
 
         if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 600))
-            _game.ShowCharacterSelect(_setup.Mode);
+        {
+            if (_story == null)
+                _game.ShowCharacterSelect(_setup.Mode);
+            else if (!_storyFinished)
+            {
+                _storyFinished = true;
+                _story.Finished(_match);
+            }
+        }
     }
 
     private void HandleEvent(MatchEvent e)

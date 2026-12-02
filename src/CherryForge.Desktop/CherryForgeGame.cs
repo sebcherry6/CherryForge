@@ -1,6 +1,7 @@
 using CherryForge.Desktop.Input;
 using CherryForge.Desktop.Settings;
 using CherryForge.Desktop.Screens;
+using CherryForge.Desktop.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -85,6 +86,15 @@ public sealed class CherryForgeGame : Game
     // title -> main menu -> character select -> arena select -> fight -> back to character select
 
     public void ShowMainMenu() => _screen = new MainMenuScreen(this, _lastMode);
+
+    // for the story, which moves between scenes and fights itself
+    public void ShowScreen(IScreen screen) => _screen = screen;
+
+    public void StartStory()
+    {
+        if (Assets.Story != null)
+            new StoryRunner(this, Assets.Story).Begin();
+    }
 
     public void ShowCharacterSelect(GameMode mode)
     {

@@ -33,6 +33,7 @@ public sealed class Match
     private int _finishTime;
 
     public StageDefinition Stage { get; }
+    public MatchRules Rules { get; }
     public Fighter P1 { get; }
     public Fighter P2 { get; }
 
@@ -65,9 +66,10 @@ public sealed class Match
     public string? FinishEffect => _finishEffect;
     public int TicksSinceFinish => _finishEffect == null ? 0 : PhaseTime - _finishTime;
 
-    public Match(StageDefinition stage, Fighter p1, Fighter p2)
+    public Match(StageDefinition stage, Fighter p1, Fighter p2, MatchRules? rules = null)
     {
         Stage = stage;
+        Rules = rules ?? MatchRules.Versus;
         _bounds = StageBounds.From(stage);
         P1 = p1;
         P2 = p2;
@@ -468,7 +470,8 @@ public sealed class Match
 
         // the winning KO of the match, by a fighter who has a Meltdown: the loser gets back up for it
         _meltdownPending = !onTime && RoundWinner != null
-            && (RoundWinner == P1 ? P1Wins : P2Wins) >= RoundsToWin
+            && Rules.AllowMeltdown
+            && (RoundWinner == P1 ? P1Wins : P2Wins) >= Rules.RoundsToWin
             && RoundWinner.Character.SpecialMoves.Any(m => m.IsMeltdown);
 
         _posesDone = false;
@@ -511,7 +514,7 @@ public sealed class Match
         if (PhaseTime < 240)
             return;
 
-        if (P1Wins >= RoundsToWin || P2Wins >= RoundsToWin)
+        if (P1Wins >= Rules.RoundsToWin || P2Wins >= Rules.RoundsToWin)
         {
             MatchWinner = P1Wins > P2Wins ? P1 : P2Wins > P1Wins ? P2 : null;
             SetPhase(MatchPhase.MatchOver);
@@ -584,9 +587,12 @@ public sealed class Match
 
         // intros only play before the first round
         bool firstRound = RoundNumber == 1;
-        P1.ResetForRound(_bounds.P1Start, 1, playIntro: firstRound);
-        P2.ResetForRound(_bounds.P2Start, -1, playIntro: firstRound);
-        SetPhase(firstRound ? MatchPhase.Intro : MatchPhase.RoundCall);
+        bool intros = firstRound && Rules.PlayIntros;
+        P1.ResetForRound(_bounds.P1Start, 1, playIntro: intros);
+        P2.ResetForRound(_bounds.P2Start, -1, playIntro: intros);
+        if (firstRound && Rules.P1StartLife is int life)
+            P1.SetLife(life);
+        SetPhase(intros ? MatchPhase.Intro : MatchPhase.RoundCall);
     }
 
     private void SetPhase(MatchPhase phase)

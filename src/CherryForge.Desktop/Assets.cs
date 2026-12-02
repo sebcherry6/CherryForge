@@ -1,6 +1,7 @@
 using CherryForge.Core.Characters;
 using CherryForge.Core.Sff;
 using CherryForge.Core.Stages;
+using CherryForge.Core.Story;
 using CherryForge.Desktop.Audio;
 using CherryForge.Desktop.Graphics;
 using Microsoft.Xna.Framework;
@@ -9,7 +10,8 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop;
 
 // An arena is either one of ours (arena.json and hand-drawn layers) or a classic MUGEN stage (test content).
-public sealed record Arena(StageDefinition Stage, SffFile? Sprites = null, ArenaDefinition? Native = null);
+// Id is its folder (or .def) name, which is how the story refers to it.
+public sealed record Arena(string Id, StageDefinition Stage, SffFile? Sprites = null, ArenaDefinition? Native = null);
 
 // Everything loaded once at start-up and shared between screens.
 public sealed class Assets : IDisposable
@@ -29,6 +31,16 @@ public sealed class Assets : IDisposable
     // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
     public required IReadOnlyList<RosterEntry> Roster { get; init; }
     public required FighterPortrait Portraits { get; init; }
+
+    // The Protocol, if content/story/story.json is there
+    public StoryDefinition? Story { get; init; }
+
+    public Character? FindCharacter(string id) =>
+        Characters.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+
+    // the arena with this id, or the first one if it's missing
+    public int FindArena(string id) =>
+        Math.Max(0, Arenas.ToList().FindIndex(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
     public required IReadOnlyList<Arena> Arenas { get; init; }
 
     public static Assets Load(GraphicsDevice device)
@@ -44,11 +56,12 @@ public sealed class Assets : IDisposable
         // told the screen is 426 wide - their backgrounds centre on it, and the fighters can use all of it
         var arenas = content.ArenaPaths()
             .Select(ArenaDefinition.Load)
-            .Select(native => new Arena(native.Stage, Native: native))
+            .Select(native => new Arena(Path.GetFileName(Path.GetDirectoryName(native.Stage.DefPath)!), native.Stage, Native: native))
             .Concat(content.StagePaths()
                 .Select(StageDefinition.Load)
                 .Where(stage => File.Exists(stage.SpriteFile))
-                .Select(stage => new Arena(stage with { LocalWidth = WorldView.Width }, SffFile.Load(stage.SpriteFile))))
+                .Select(stage => new Arena(Path.GetFileNameWithoutExtension(stage.DefPath), stage with { LocalWidth = WorldView.Width },
+                    SffFile.Load(stage.SpriteFile))))
             .ToList();
         if (arenas.Count == 0)
             throw new InvalidDataException($"No arenas found in {content.Root}/arenas or {content.Root}/stages.");
@@ -71,6 +84,7 @@ public sealed class Assets : IDisposable
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
             Portraits = new FighterPortrait(cache),
+            Story = File.Exists(content.StoryFile) ? StoryDefinition.Load(content.StoryFile) : null,
             Arenas = arenas
         };
     }

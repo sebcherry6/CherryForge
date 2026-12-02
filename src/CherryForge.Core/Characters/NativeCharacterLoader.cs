@@ -56,7 +56,8 @@ public static class NativeCharacterLoader
             Json.Text(profile, "realName", ""),
             Json.Text(profile, "style", ""),
             Json.Text(profile, "bio", ""),
-            portrait.Length > 0 ? Path.GetFullPath(Path.Combine(folder, portrait)) : "");
+            portrait.Length > 0 ? Path.GetFullPath(Path.Combine(folder, portrait)) : "",
+            Json.Bool(profile, "npc", false));
     }
 
     // ---- sprites -----------------------------------------------------------------

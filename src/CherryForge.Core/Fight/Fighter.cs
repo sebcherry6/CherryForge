@@ -268,6 +268,8 @@ public sealed partial class Fighter
 
     internal void SetPower(int power) => Power = Math.Clamp(power, 0, MaxPower);
 
+    internal void SetLife(int life) => Life = Math.Clamp(life, 1, MaxLife);
+
     // the half widths the Match uses to stop fighters walking through each other
     internal (Fix Left, Fix Right) BodySpan() => Facing > 0
         ? (X - _tuning.GroundBack, X + _tuning.GroundFront)

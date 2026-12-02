@@ -36,7 +36,7 @@ And waiting at the end of the story: **CRUCIBLE**.
 | --- | --- | --- |
 | Grudge Match | You against the CPU, or against a friend on the same PC | Playable |
 | Combat Lab | Training: practise combos with hitboxes and frame data shown | Coming |
-| The Protocol | The story campaign | Coming |
+| The Protocol | The story campaign | Prologue playable |
 | Survival Circuit | Arcade ladder | Coming |
 | Live Fire | Online rooms against other players | Coming |
 | The Ladder | Ranked online play and leaderboards | Coming |

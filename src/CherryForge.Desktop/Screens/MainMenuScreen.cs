@@ -10,7 +10,7 @@ namespace CherryForge.Desktop.Screens;
 // Modes that aren't built yet are listed (so you can see what's coming) but greyed out.
 public sealed class MainMenuScreen : IScreen
 {
-    private enum ItemKind { Mode, ComingSoon, Gore, Quit }
+    private enum ItemKind { Mode, Story, ComingSoon, Gore, Quit }
 
     private sealed record Item(string Label, string Detail, ItemKind Kind, GameMode Mode = GameMode.VsCpu);
 
@@ -19,7 +19,7 @@ public sealed class MainMenuScreen : IScreen
         new("GRUDGE MATCH", "You against the CPU", ItemKind.Mode, GameMode.VsCpu),
         new("GRUDGE MATCH  2 PLAYERS", "Two players on one PC", ItemKind.Mode, GameMode.VsHuman),
         new("WATCH", "CPU against CPU", ItemKind.Mode, GameMode.Watch),
-        new("THE PROTOCOL", "Story mode - coming soon", ItemKind.ComingSoon),
+        new("THE PROTOCOL", "Story mode - the prologue", ItemKind.Story),
         new("SURVIVAL CIRCUIT", "Arcade ladder - coming soon", ItemKind.ComingSoon),
         new("COMBAT LAB", "Training - coming soon", ItemKind.ComingSoon),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
@@ -62,6 +62,10 @@ public sealed class MainMenuScreen : IScreen
                 case ItemKind.Mode:
                     _assets.Sounds.Play("hit_heavy", 0.6f);
                     _game.ShowCharacterSelect(item.Mode);
+                    return;
+                case ItemKind.Story when _assets.Story != null:
+                    _assets.Sounds.Play("hit_heavy", 0.6f);
+                    _game.StartStory();
                     return;
                 case ItemKind.Gore:
                     _game.ToggleGore();
@@ -127,7 +131,7 @@ public sealed class MainMenuScreen : IScreen
             var item = Items[i];
             float y = 190 + i * 52;
             bool selected = i == _selected;
-            bool greyed = item.Kind == ItemKind.ComingSoon;
+            bool greyed = item.Kind == ItemKind.ComingSoon || (item.Kind == ItemKind.Story && _assets.Story == null);
             float dx = selected ? 14 + shake : 0;
 
             if (selected)

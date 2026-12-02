@@ -16,7 +16,8 @@ public static class Roster
 {
     public static IReadOnlyList<RosterEntry> Arrange(string? rosterFile, IEnumerable<Character> characters)
     {
-        var available = characters.ToList();
+        // story-only fighters never appear on the grid
+        var available = characters.Where(c => !c.Profile.Npc).ToList();
         var entries = new List<RosterEntry>();
 
         if (rosterFile != null && File.Exists(rosterFile))

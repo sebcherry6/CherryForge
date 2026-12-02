@@ -1,0 +1,2 @@
+Cindrex Enforcer greybox - placeholder frames made by tools/make_enforcer_greybox.py.
+Original WebCherry content.

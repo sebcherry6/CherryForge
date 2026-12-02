@@ -1,0 +1,40 @@
+{
+  // The Protocol - CherryForge's story mode. Chapters run in order; each is scenes and fights.
+  // Images are relative to this folder. A fight with several opponents is a gauntlet.
+  "title": "THE PROTOCOL",
+  "tagline": "Everything burns. Legends don't.",
+  "chapters": [
+    {
+      "id": "prologue",
+      "title": "PROLOGUE",
+      "subtitle": "Sub-level nine",
+      "fighter": "temper",
+      "steps": [
+        { "scene": [
+          { "image": "scenes/caldera.png", "text": "Caldera, 2096. A city built in the crater where they dug up the Heart. It never gets dark here. It never gets cold." },
+          { "image": "scenes/caldera.png", "text": "Cindrex owns all of it. The city, the army, the Heart. And every year, the Forge." },
+          { "image": "scenes/lab.png", "text": "Cindrex Tower, sub-level nine. Kade Vorhal has worked security here for six years. He has never been allowed below sub-level eight." },
+          { "image": "scenes/lab.png", "speaker": "DR. ILSE MOREAU", "text": "You shouldn't be down here, officer." },
+          { "image": "scenes/lab.png", "speaker": "KADE", "text": "There's a man in that tank, doctor. He's on fire." },
+          { "image": "scenes/lab.png", "speaker": "DR. ILSE MOREAU", "text": "He isn't on fire. He's being tempered. Most of them don't take it." },
+          { "image": "scenes/lab.png", "text": "The thing in the tank presses its hand to the glass. The glass cracks. Then the screaming stops." },
+          { "image": "scenes/alarm.png", "speaker": "COMMANDER BRASK", "text": "Sub-level nine is sealed. Officer Vorhal, stand down and wait to be collected." },
+          { "image": "scenes/alarm.png", "speaker": "KADE", "text": "Not a chance." }
+        ] },
+        { "fight": { "title": "BREAK OUT", "arena": "forge-floor", "opponents": ["cindrex-enforcer", "cindrex-enforcer", "cindrex-enforcer"], "topUp": 150, "cpu": 0.25 } },
+        { "scene": [
+          { "image": "scenes/alarm.png", "text": "Three down. The lift doors open on the Forge Floor, and the whole tower is watching." },
+          { "image": "scenes/alarm.png", "speaker": "COMMANDER BRASK", "text": "Captain. Bring him to me. Alive, if it's convenient." }
+        ] },
+        { "fight": { "title": "ENFORCER CAPTAIN", "arena": "forge-floor", "opponent": "cindrex-enforcer", "palette": 2, "cpu": 0.55 } },
+        { "scene": [
+          { "image": "scenes/broadcast.png", "speaker": "SERA VANE", "text": "Caldera! You saw it live. One security officer, bare hands, straight through a squad of Enforcers." },
+          { "image": "scenes/broadcast.png", "speaker": "SERA VANE", "text": "Cindrex doesn't waste talent like that. Kade Vorhal, you've just been invited to the Forge." },
+          { "image": "scenes/broadcast.png", "speaker": "SERA VANE", "text": "Every fighter gets a forge name. Yours is TEMPER. Try not to break before the final." },
+          { "image": "scenes/rooftop.png", "text": "He could run. But he knows what's on sub-level nine now, and the only way to the Heart is through the Forge." },
+          { "image": "scenes/rooftop.png", "speaker": "TEMPER", "text": "Fine. I'll fight. And when I get to the Heart, I'm putting it out." }
+        ] }
+      ]
+    }
+  ]
+}
