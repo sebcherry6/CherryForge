@@ -1,4 +1,3 @@
-using CherryForge.Branding;
 using CherryForge.Core.Fight;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
@@ -204,20 +203,20 @@ public sealed class FightScreen : IScreen
 
         if (_paused)
         {
-            _assets.Primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, BrandColours.Background * 0.6f);
-            _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(CherryForgeGame.CanvasWidth / 2f, 330), BrandColours.Text, 0.9f);
-            small.DrawCentred(batch, "P to carry on   F5 restart   Esc arena select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), BrandColours.Text * 0.7f);
+            _assets.Primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian * 0.6f);
+            _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(CherryForgeGame.CanvasWidth / 2f, 330), ForgeColours.Steel, 0.9f);
+            small.DrawCentred(batch, "P to carry on   F5 restart   Esc arena select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), ForgeColours.Steel * 0.7f);
             return;
         }
 
         if (_showDebug)
         {
-            small.Draw(batch, DebugLine(_match.P1), new Vector2(40, 620), BrandColours.Text * 0.85f, 0.75f);
-            small.DrawRightAligned(batch, DebugLine(_match.P2), new Vector2(CherryForgeGame.CanvasWidth - 40, 620), BrandColours.Text * 0.85f, 0.75f);
+            small.Draw(batch, DebugLine(_match.P1), new Vector2(40, 620), ForgeColours.Steel * 0.85f, 0.75f);
+            small.DrawRightAligned(batch, DebugLine(_match.P2), new Vector2(CherryForgeGame.CanvasWidth - 40, 620), ForgeColours.Steel * 0.85f, 0.75f);
         }
 
         small.DrawCentred(batch, "F1 hitboxes   P pause   F5 restart   Esc menu", new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
-            BrandColours.Text * 0.35f, 0.7f);
+            ForgeColours.Steel * 0.35f, 0.7f);
     }
 
     private static string DebugLine(Fighter fighter)

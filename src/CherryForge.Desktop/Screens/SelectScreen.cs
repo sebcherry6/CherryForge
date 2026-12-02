@@ -1,4 +1,3 @@
-using CherryForge.Branding;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
 using Microsoft.Xna.Framework;
@@ -11,8 +10,8 @@ public sealed class SelectScreen : IScreen
 {
     private static readonly (GameMode Mode, string Label, string Detail)[] Modes =
     {
-        (GameMode.VsCpu, "1P VS CPU", "You against the computer"),
-        (GameMode.VsHuman, "1P VS 2P", "Two players, one keyboard or two pads"),
+        (GameMode.VsCpu, "GRUDGE MATCH  -  VS CPU", "You against the computer"),
+        (GameMode.VsHuman, "GRUDGE MATCH  -  VS 2P", "Two players, one keyboard or two pads"),
         (GameMode.Watch, "CPU VS CPU", "Sit back and watch")
     };
 
@@ -79,13 +78,13 @@ public sealed class SelectScreen : IScreen
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
 
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, BrandColours.Background);
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, 4, BrandColours.PrimaryAccent);
+        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian);
+        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, 4, ForgeColours.Molten);
 
         // header
         BrandLogo.Draw(batch, primitives, new Vector2(86, 74), 46);
-        big.Draw(batch, "CHERRYFORGE", new Vector2(146, 40), BrandColours.Text, 0.72f);
-        small.Draw(batch, "2D fighting engine by WebCherry  -  MUGEN content compatible", new Vector2(150, 96), BrandColours.Text * 0.55f);
+        big.Draw(batch, "CHERRYFORGE", new Vector2(146, 40), ForgeColours.Steel, 0.72f);
+        small.Draw(batch, "WebCherry presents  -  Forged in fire. Proven in combat.", new Vector2(150, 96), ForgeColours.Steel * 0.55f);
 
         // preview, drawn with sharp pixels
         var preview = new Rectangle(48, 150, 560, 420);
@@ -94,36 +93,36 @@ public sealed class SelectScreen : IScreen
         batch.Draw(_assets.World.Target, preview, Color.White);
         batch.End();
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
-        primitives.Outline(batch, preview.X - 2, preview.Y - 2, preview.Width + 4, preview.Height + 4, BrandColours.PrimaryAccent, 2);
+        primitives.Outline(batch, preview.X - 2, preview.Y - 2, preview.Width + 4, preview.Height + 4, ForgeColours.Molten, 2);
 
         // arena details
         float x = 640;
-        small.Draw(batch, "ARENA", new Vector2(x, 150), BrandColours.Text * 0.45f, 0.8f);
-        small.Draw(batch, stage.DisplayName, new Vector2(x, 172), BrandColours.Text, 1.15f);
-        small.Draw(batch, $"by {(stage.Author.Length > 0 ? stage.Author : "unknown")}", new Vector2(x, 202), BrandColours.Text * 0.55f, 0.85f);
-        small.Draw(batch, $"<  {_arena + 1} / {_assets.Arenas.Count}  >", new Vector2(x, 232), BrandColours.SecondaryAccent, 0.9f);
+        small.Draw(batch, "ARENA", new Vector2(x, 150), ForgeColours.Steel * 0.45f, 0.8f);
+        small.Draw(batch, stage.DisplayName, new Vector2(x, 172), ForgeColours.Steel, 1.15f);
+        small.Draw(batch, $"by {(stage.Author.Length > 0 ? stage.Author : "unknown")}", new Vector2(x, 202), ForgeColours.Steel * 0.55f, 0.85f);
+        small.Draw(batch, $"<  {_arena + 1} / {_assets.Arenas.Count}  >", new Vector2(x, 232), ForgeColours.Ember, 0.9f);
 
         // modes
-        small.Draw(batch, "MODE", new Vector2(x, 290), BrandColours.Text * 0.45f, 0.8f);
+        small.Draw(batch, "MODE", new Vector2(x, 290), ForgeColours.Steel * 0.45f, 0.8f);
         for (int i = 0; i < Modes.Length; i++)
         {
             float y = 314 + i * 58;
             bool selected = i == _mode;
             if (selected)
             {
-                primitives.Rect(batch, x - 12, y - 6, 290, 50, BrandColours.PrimaryAccent * 0.18f);
-                primitives.Rect(batch, x - 12, y - 6, 3, 50, BrandColours.PrimaryAccent);
+                primitives.Rect(batch, x - 12, y - 6, 290, 50, ForgeColours.Molten * 0.18f);
+                primitives.Rect(batch, x - 12, y - 6, 3, 50, ForgeColours.Molten);
             }
-            small.Draw(batch, Modes[i].Label, new Vector2(x, y), selected ? BrandColours.Text : BrandColours.Text * 0.5f);
-            small.Draw(batch, Modes[i].Detail, new Vector2(x, y + 22), BrandColours.Text * (selected ? 0.6f : 0.3f), 0.75f);
+            small.Draw(batch, Modes[i].Label, new Vector2(x, y), selected ? ForgeColours.Steel : ForgeColours.Steel * 0.5f);
+            small.Draw(batch, Modes[i].Detail, new Vector2(x, y + 22), ForgeColours.Steel * (selected ? 0.6f : 0.3f), 0.75f);
         }
 
         // controls
         for (int i = 0; i < ControlLines.Length; i++)
-            small.Draw(batch, ControlLines[i], new Vector2(48, 596 + i * 22), BrandColours.Text * 0.6f, 0.75f);
+            small.Draw(batch, ControlLines[i], new Vector2(48, 596 + i * 22), ForgeColours.Steel * 0.6f, 0.75f);
 
         small.DrawRightAligned(batch, "Left/Right arena   Up/Down mode   Enter fight   Esc quit   F11 fullscreen",
-            new Vector2(CherryForgeGame.CanvasWidth - 24, CherryForgeGame.CanvasHeight - 30), BrandColours.SecondaryAccent, 0.75f);
+            new Vector2(CherryForgeGame.CanvasWidth - 24, CherryForgeGame.CanvasHeight - 30), ForgeColours.Ember, 0.75f);
 
         batch.End();
     }
