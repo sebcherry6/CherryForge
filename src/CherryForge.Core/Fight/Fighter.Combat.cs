@@ -12,6 +12,7 @@ public sealed partial class Fighter
     private bool _hitDefConnected;
     private bool _stunCrouching;
     private bool _bounced;
+    private bool _wallBounce;   // set by a wall-bounce hit, used up when they reach the edge
     private int _stunTime;
     private int _slideTime;
 
@@ -119,6 +120,7 @@ public sealed partial class Fighter
         // chip damage can't finish someone off
         if (hit.GuardDamage > 0)
             Life = Math.Max(1, Life - ScaleDamage(hit.GuardDamage, attacker));
+        CheckOverheat();
 
         SetState(FighterState.GuardHit, airborne ? 152 : crouching ? 151 : 150, loop: false);
         _stunCrouching = crouching;
@@ -127,7 +129,7 @@ public sealed partial class Fighter
         // push-back is in the attacker's pixels
         VelX = (airborne ? Fix.FromFloat(hit.AirVelocityX) * Fix.Half : Fix.FromFloat(hit.GroundVelocityX)) * attacker.Scale;
         HitPause = hit.DefenderPause;
-        AddPower(hit.Damage / 4);
+        GainPower(hit.Damage / 4);
     }
 
     private void TakeHit(Fighter attacker, HitDefinition hit, int towardAttacker)
@@ -139,12 +141,13 @@ public sealed partial class Fighter
 
         int damage = ScaleDamage(hit.Damage, attacker);
         Life = Math.Max(0, Life - damage);
-        AddPower(damage);
-        attacker.AddPower(damage / 2);
+        GainPower(damage);
+        attacker.GainPower(damage / 2);
         HitPause = hit.DefenderPause;
 
         if (Life == 0)
             IsKnockedOut = true;
+        CheckOverheat();
 
         if (IsKnockedOut || hit.Fall || wasAirborne || wasDown || hit.GroundType == HitHeight.Trip)
         {
@@ -187,6 +190,7 @@ public sealed partial class Fighter
         VelX = velX;
         VelY = velY;
         _bounced = false;
+        _wallBounce = hit.WallBounce;
         SetState(FighterState.Fall, HasAnim(5050) ? 5050 : 5000);
     }
 
@@ -213,6 +217,25 @@ public sealed partial class Fighter
     // set for one tick when a falling fighter hits the floor, so the game can shake the screen
     public bool Landed { get; private set; }
 
+    // The Match calls this after clamping everyone to the screen. A fighter knocked flying by a
+    // wall-bounce hit who's reached the edge comes back off it, up and towards the middle.
+    internal bool TryWallBounce(Fix min, Fix max)
+    {
+        if (!_wallBounce || State != FighterState.Fall)
+            return false;
+
+        var travelling = VelX * Facing; // which way they're actually moving across the screen
+        bool atEdge = (travelling < Fix.Zero && X <= min) || (travelling > Fix.Zero && X >= max);
+        if (!atEdge)
+            return false;
+
+        _wallBounce = false;
+        VelX = -VelX * WallBounceKeep;
+        VelY = Fix.Min(VelY, WallBounceLift);
+        ChangeAnim(HasAnim(5050) ? 5050 : 5000, loop: false);
+        return true;
+    }
+
     private void UpdateStun()
     {
         // slide back for the slide time, then slow down
@@ -235,8 +258,8 @@ public sealed partial class Fighter
     // At 100% the extra factors cancel exactly, so unbuffed damage is the same as it always was.
     private int ScaleDamage(int damage, Fighter attacker)
     {
-        long attack = (long)attacker.Constants.Attack * attacker.DamagePercent;
-        long defence = (long)Constants.Defence * DefencePercent;
+        long attack = (long)attacker.Constants.Attack * attacker.DamagePercent * attacker.OverheatPercent;
+        long defence = (long)Constants.Defence * DefencePercent * 100;
         return (int)((damage * attack * 2 + defence) / (2 * defence));
     }
 
@@ -249,6 +272,8 @@ public sealed partial class Fighter
     private static readonly Fix BounceMax = 4;
     private static readonly Fix BounceSlide = Fix.FromFloat(0.6f);
     private static readonly Fix SlideSlowdown = Fix.FromFloat(0.75f);
+    private static readonly Fix WallBounceKeep = Fix.FromFloat(0.4f);
+    private static readonly Fix WallBounceLift = Fix.FromFloat(-4.5f);
 
     // win poses and time-over losses, called by the Match at the end of a round
     internal void Celebrate() => SetState(FighterState.Win, HasAnim(181) ? 181 : HasAnim(180) ? 180 : 0, loop: false);

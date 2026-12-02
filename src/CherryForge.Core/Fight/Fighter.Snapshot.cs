@@ -36,6 +36,8 @@ public sealed partial class Fighter
         JuggleCount = JuggleCount,
         StunCrouching = _stunCrouching,
         Bounced = _bounced,
+        WallBounce = _wallBounce,
+        Overheated = Overheated,
         StunTime = _stunTime,
         SlideTime = _slideTime,
         Buff = _buff,
@@ -74,6 +76,8 @@ public sealed partial class Fighter
         JuggleCount = s.JuggleCount;
         _stunCrouching = s.StunCrouching;
         _bounced = s.Bounced;
+        _wallBounce = s.WallBounce;
+        Overheated = s.Overheated;
         _stunTime = s.StunTime;
         _slideTime = s.SlideTime;
         _buff = s.Buff;
@@ -107,5 +111,7 @@ public sealed partial class Fighter
         hash.Add(_buff?.SpeedPercent ?? 0);
         hash.Add(_buff?.DamagePercent ?? 0);
         hash.Add(_buff?.DefencePercent ?? 0);
+        hash.Add(_wallBounce);
+        hash.Add(Overheated);
     }
 }

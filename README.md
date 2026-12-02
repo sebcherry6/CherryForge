@@ -80,6 +80,17 @@ When the meter can pay for one, it burns orange and says what's ready. Press **F
 your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
 land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
 
+### 🌡️ Overheat
+
+Drop below 30% health and you **overheat** until the end of the round: your hits do 15% more damage
+and your Forge Meter fills half as fast again. Your health bar runs white-hot so your opponent knows
+it. It happens once a round, so don't waste it.
+
+### 🧱 Wall bounces
+
+Some big hits, like Grind's **Haymaker**, send the opponent flying. If they reach the edge of the
+screen they bounce off it and come back towards you - straight into your next attack.
+
 ### 💀 Meltdowns
 
 Win the match with a KO and your opponent gets back up, dazed. **STRIKE WHILE IT'S HOT** appears and

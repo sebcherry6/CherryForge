@@ -60,8 +60,10 @@ public sealed class HudRenderer
 
         DrawFill(batch, left, trail, leftSide, ForgeColours.Steel * 0.85f);
 
-        // low life pulses between the two accent colours
-        var fill = life < 0.25f && (tick / 8) % 2 == 0 ? ForgeColours.Ember : ForgeColours.Molten;
+        // overheated: the bar runs white-hot and flickers
+        var fill = fighter.Overheated
+            ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, 0.5f + 0.5f * MathF.Sin(tick * 0.35f))
+            : ForgeColours.Molten;
         DrawFill(batch, left, life, leftSide, fill);
 
         // thin highlight along the top of the bar
@@ -73,6 +75,16 @@ public sealed class HudRenderer
             _small.Draw(batch, label, labelPosition, ForgeColours.Steel);
         else
             _small.DrawRightAligned(batch, label, labelPosition, ForgeColours.Steel);
+
+        if (fighter.Overheated)
+        {
+            var hot = new Vector2(leftSide ? left + BarWidth : left, BarTop + BarHeight + 8);
+            var colour = ForgeColours.Ember * (0.75f + 0.25f * MathF.Sin(tick * 0.35f));
+            if (leftSide)
+                _small.DrawRightAligned(batch, "OVERHEAT", hot, colour);
+            else
+                _small.Draw(batch, "OVERHEAT", hot, colour);
+        }
     }
 
     private void DrawFill(SpriteBatch batch, float left, float fraction, bool fromRight, Color colour, float heightFraction = 1f)

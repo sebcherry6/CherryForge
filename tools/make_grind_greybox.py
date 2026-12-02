@@ -127,10 +127,11 @@ MOVES = {
                   "hits": [hit(2, 28, "medium", -6, pause=(8, 8), hit_time=18, chip=3),
                            hit(4, 28, "medium", -6, pause=(8, 8), hit_time=18, chip=3),
                            hit(6, 46, "hard", -26, pause=(12, 12), hit_time=18, chip=5)]},
-    # Haymaker: slow, obvious and enormous
+    # Haymaker: slow, obvious and enormous - and off the wall if they're near one
     "haymaker": {"animation": "haymaker", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": 80,
                  "steps": [{"frame": 2, "velocity": [20, None]}, {"frame": 4, "velocity": [2, None]}],
-                 "hits": [hit(3, 110, "hard", -40, pause=(16, 18), hit_time=24, knockdown=True, lift=-18, air=(-32, -20), chip=10)]},
+                 "hits": [hit(3, 110, "hard", -40, pause=(16, 18), hit_time=24, knockdown=True, lift=-18, air=(-32, -20), chip=10,
+                             wall_bounce=True)]},
     # Ring Rust: the old champion gets angry - 25% more damage for eight seconds
     "ring-rust": {"animation": "ring-rust", "stance": "stand", "physics": "stand", "velocity": [0, 0],
                   "buff": {"ticks": 480, "speed": 100, "damage": 125}},
@@ -140,7 +141,8 @@ MOVES = {
                         "hits": [hit(2, 34, "medium", -6, pause=(8, 10), hit_time=22, chip=4),
                                  hit(4, 34, "medium", -6, pause=(8, 10), hit_time=22, chip=4),
                                  hit(6, 34, "medium", -6, pause=(8, 10), hit_time=22, chip=4),
-                                 hit(8, 90, "hard", -34, pause=(14, 16), hit_time=26, knockdown=True, lift=-20, air=(-26, -22), chip=8)]},
+                                 hit(8, 90, "hard", -34, pause=(14, 16), hit_time=26, knockdown=True, lift=-20, air=(-26, -22), chip=8,
+                                     wall_bounce=True)]},
     "last-round": {"animation": "last-round", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": -3000,
                    "superPause": 45,
                    "steps": [{"frame": 2, "velocity": [34, None]}, {"frame": 3, "velocity": [5, None]}, {"frame": 9, "velocity": [0, None]}],

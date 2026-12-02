@@ -80,6 +80,8 @@ public sealed partial class Fighter
         IsKnockedOut = false;
         HitPause = 0;
         JuggleCount = 0;
+        Overheated = false;
+        _wallBounce = false;
         Commands.Clear();
         ClearAbilities();
 
@@ -268,7 +270,12 @@ public sealed partial class Fighter
 
     internal void SetPower(int power) => Power = Math.Clamp(power, 0, MaxPower);
 
-    internal void SetLife(int life) => Life = Math.Clamp(life, 1, MaxLife);
+    // starting a gauntlet fight already low counts, so they start it overheated
+    internal void SetLife(int life)
+    {
+        Life = Math.Clamp(life, 1, MaxLife);
+        CheckOverheat();
+    }
 
     // the half widths the Match uses to stop fighters walking through each other
     internal (Fix Left, Fix Right) BodySpan() => Facing > 0

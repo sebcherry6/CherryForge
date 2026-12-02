@@ -84,6 +84,7 @@ public static class FighterJson
     public const string GroundVelocity = "groundVelocity";
     public const string AirVelocity = "airVelocity";
     public const string Knockdown = "knockdown";
+    public const string WallBounce = "wallBounce";
 
     // specials
     public const string Inputs = "inputs";

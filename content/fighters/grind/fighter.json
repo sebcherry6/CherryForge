@@ -1152,7 +1152,8 @@
           "groundVelocity": [-40, -18],
           "airVelocity": [-32, -20],
           "chip": 10,
-          "knockdown": true
+          "knockdown": true,
+          "wallBounce": true
         }
       ]
     },
@@ -1227,7 +1228,8 @@
           "groundVelocity": [-34, -20],
           "airVelocity": [-26, -22],
           "chip": 8,
-          "knockdown": true
+          "knockdown": true,
+          "wallBounce": true
         }
       ]
     },
