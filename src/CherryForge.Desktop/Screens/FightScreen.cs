@@ -9,7 +9,8 @@ using Microsoft.Xna.Framework.Input;
 namespace CherryForge.Desktop.Screens;
 
 // The fight itself: reads input, ticks the Match, plays sounds and sparks, draws everything.
-//   F1 = collision boxes and state info, P = pause, F5 = restart, Esc = back to arena select
+//   F1 = collision boxes and state info, P = pause, F5 = restart, Esc = back to fighter select
+// In the Combat Lab (GameMode.Training) P2 is a dummy: F2 changes what it does, F3 keeps both meters full.
 public sealed class FightScreen : IScreen
 {
     private readonly CherryForgeGame _game;
@@ -22,6 +23,11 @@ public sealed class FightScreen : IScreen
     private readonly Match _match;
     private readonly CpuController? _p1Cpu;
     private readonly CpuController? _p2Cpu;
+
+    // Combat Lab only
+    private readonly DummyController? _dummy;
+    private readonly FrameDataTracker? _frames;
+    private readonly CombatLabPanel? _labPanel;
     private readonly HitSparks _sparks = new();
     private readonly HudRenderer _hud;
     private readonly Random _shakeRandom = new(3);
@@ -48,12 +54,22 @@ public sealed class FightScreen : IScreen
 
         var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
         var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
-        _match = new Match(arena.Stage, p1, p2, story?.Rules);
+        bool training = setup.Mode == GameMode.Training;
+        _match = new Match(arena.Stage, p1, p2, training ? MatchRules.CombatLab : story?.Rules);
 
         if (setup.Mode == GameMode.Watch)
             _p1Cpu = new CpuController(seed: 11);
-        if (setup.Mode != GameMode.VsHuman)
+        if (training)
+        {
+            _dummy = new DummyController();
+            _frames = new FrameDataTracker();
+            _labPanel = new CombatLabPanel(_assets.Primitives, _assets.SmallFont);
+            _showDebug = true;
+        }
+        else if (setup.Mode != GameMode.VsHuman)
+        {
             _p2Cpu = new CpuController(seed: 22) { BlockChance = story?.BlockChance ?? 0.45f };
+        }
 
         if (story != null)
         {
@@ -76,12 +92,18 @@ public sealed class FightScreen : IScreen
 
         if (input.Pressed(Keys.F5))
         {
-            _game.ShowScreen(new FightScreen(_game, _setup, _arena, _arenaIndex, _story));
+            var again = new FightScreen(_game, _setup, _arena, _arenaIndex, _story);
+            again.KeepLabSettings(this);
+            _game.ShowScreen(again);
             return;
         }
 
         if (input.Pressed(Keys.F1))
             _showDebug = !_showDebug;
+        if (_dummy != null && input.Pressed(Keys.F2))
+            _dummy.Mode = (DummyMode)(((int)_dummy.Mode + 1) % Enum.GetValues<DummyMode>().Length);
+        if (_dummy != null && input.Pressed(Keys.F3))
+            _match.FullMeters = !_match.FullMeters;
         if (input.Pressed(Keys.P))
             _paused = !_paused;
 
@@ -92,10 +114,12 @@ public sealed class FightScreen : IScreen
         var keys = input.Keyboard;
         var p1Input = _p1Cpu?.NextInput(_match.P1, _match.P2)
             ?? PlayerControls.Read(keys, input.Pad(0), KeyboardLayout.PlayerOne);
-        var p2Input = _p2Cpu?.NextInput(_match.P2, _match.P1)
+        var p2Input = _dummy?.NextInput(_match.P2, _match.P1)
+            ?? _p2Cpu?.NextInput(_match.P2, _match.P1)
             ?? PlayerControls.Read(keys, input.Pad(1), KeyboardLayout.PlayerTwo);
 
         _match.Tick(p1Input, p2Input);
+        _frames?.Observe(_match);
 
         foreach (var matchEvent in _match.Events)
             HandleEvent(matchEvent);
@@ -117,6 +141,16 @@ public sealed class FightScreen : IScreen
                 _story.Finished(_match);
             }
         }
+    }
+
+    // F5 in the Combat Lab resets the positions but keeps the dummy and meter settings
+    private void KeepLabSettings(FightScreen from)
+    {
+        if (_dummy == null || from._dummy == null)
+            return;
+        _dummy.Mode = from._dummy.Mode;
+        _match.FullMeters = from._match.FullMeters;
+        _showDebug = from._showDebug;
     }
 
     private void HandleEvent(MatchEvent e)
@@ -350,6 +384,8 @@ public sealed class FightScreen : IScreen
             _assets.BigFont.DrawCentred(batch, _callout, centre + new Vector2(3, 3), ForgeColours.Molten * fade, 0.7f);
             _assets.BigFont.DrawCentred(batch, _callout, centre, ForgeColours.Steel * fade, 0.7f);
         }
+        if (_labPanel != null && _dummy != null && _frames != null && !_paused)
+            _labPanel.Draw(batch, _match, _dummy.Mode, _showDebug, _frames);
         DrawFooter(batch);
         batch.End();
     }
@@ -379,7 +415,10 @@ public sealed class FightScreen : IScreen
             small.DrawRightAligned(batch, DebugLine(_match.P2), new Vector2(CherryForgeGame.CanvasWidth - 40, 620), ForgeColours.Steel * 0.85f, 0.75f);
         }
 
-        small.DrawCentred(batch, "F1 hitboxes   P pause   F5 restart   Esc menu", new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
+        string keys = _dummy != null
+            ? "F1 hitboxes   F2 dummy   F3 full meter   P pause   F5 reset   Esc menu"
+            : "F1 hitboxes   P pause   F5 restart   Esc menu";
+        small.DrawCentred(batch, keys, new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
             ForgeColours.Steel * 0.35f, 0.7f);
     }
 

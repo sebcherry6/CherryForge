@@ -237,6 +237,7 @@ public static class NativeCharacterLoader
             states[number] = new StateDefinition
             {
                 Number = number,
+                Name = item.Name,
                 Type = FighterJson.StanceLetter(Json.Text(move, FighterJson.Stance, "stand")),
                 Physics = FighterJson.StanceLetter(Json.Text(move, FighterJson.Physics, "none")),
                 Anim = animation.Length == 0 ? null : NumberFor(animation, animationNumbers, StandardNames.Animations, "anim"),

@@ -7,6 +7,9 @@ public sealed record StateDefinition
 {
     public int Number { get; init; }
 
+    // the move's name in fighter.json ("breaker", "stand-x"); empty for MUGEN states
+    public string Name { get; init; } = "";
+
     // S = standing, C = crouching, A = in the air
     public char Type { get; init; } = 'S';
 

@@ -90,6 +90,13 @@ public sealed class HudRenderer
         _primitives.Rect(batch, left, BarTop - 14, size, 62, ForgeColours.Obsidian * 0.95f);
         _primitives.Outline(batch, left, BarTop - 14, size, 62, ForgeColours.Molten, 2);
 
+        // no clock in the Combat Lab
+        if (match.Rules.Training)
+        {
+            _big.DrawCentred(batch, "--", new Vector2(CentreX, BarTop + 17), ForgeColours.Steel * 0.6f, 0.62f);
+            return;
+        }
+
         bool hurry = match.TimeLeft <= 10 && match.Phase == MatchPhase.Fighting && (tick / 15) % 2 == 0;
         _big.DrawCentred(batch, match.TimeLeft.ToString("00"), new Vector2(CentreX, BarTop + 17),
             hurry ? ForgeColours.Ember : ForgeColours.Steel, 0.62f);

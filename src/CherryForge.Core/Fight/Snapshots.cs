@@ -79,6 +79,7 @@ public sealed record MatchSnapshot
     public required bool RoundWasDraw { get; init; }
     public required bool RoundEndedOnTime { get; init; }
     public required bool MeltdownPending { get; init; }
+    public required int CalmTicks { get; init; }
     public required bool MeltdownStarted { get; init; }
     public required string? FinishEffect { get; init; }
     public required int FinishTime { get; init; }

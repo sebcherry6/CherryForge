@@ -14,5 +14,6 @@ public enum GameMode
 {
     VsCpu,
     VsHuman,
-    Watch
+    Watch,
+    Training   // the Combat Lab: you against a dummy
 }

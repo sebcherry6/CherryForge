@@ -27,6 +27,12 @@ public sealed class Match
 
     // Meltdowns: pending = the winning KO happened and we're waiting for the loser to get up dazed;
     // started = the winner entered it; the finish effect and when it landed come from the move itself
+    // Combat Lab: how long both fighters have been neutral, to refill health after a combo
+    private int _calmTicks;
+
+    // Combat Lab: keep both meters full (changed from the training menu)
+    public bool FullMeters { get; set; }
+
     private bool _meltdownPending;
     private bool _meltdownStarted;
     private string? _finishEffect;
@@ -112,6 +118,9 @@ public sealed class Match
         if (Phase is MatchPhase.FightCall or MatchPhase.Fighting)
             ResolveHits();
 
+        if (Rules.Training)
+            UpdateTraining();
+
         AutoTurn(P1, P2);
         AutoTurn(P2, P1);
         SeparateFighters();
@@ -140,6 +149,7 @@ public sealed class Match
         RoundWasDraw = RoundWasDraw,
         RoundEndedOnTime = RoundEndedOnTime,
         MeltdownPending = _meltdownPending,
+        CalmTicks = _calmTicks,
         MeltdownStarted = _meltdownStarted,
         FinishEffect = _finishEffect,
         FinishTime = _finishTime,
@@ -167,6 +177,7 @@ public sealed class Match
         RoundWasDraw = s.RoundWasDraw;
         RoundEndedOnTime = s.RoundEndedOnTime;
         _meltdownPending = s.MeltdownPending;
+        _calmTicks = s.CalmTicks;
         _meltdownStarted = s.MeltdownStarted;
         _finishEffect = s.FinishEffect;
         _finishTime = s.FinishTime;
@@ -193,6 +204,7 @@ public sealed class Match
         hash.Add(_superPause);
         hash.Add(_superPauseOwner);
         hash.Add(_meltdownPending);
+        hash.Add(_calmTicks);
         hash.Add(_meltdownStarted);
         hash.Add(_finishTime);
         // string.GetHashCode changes every run, so hash the letters themselves
@@ -422,8 +434,31 @@ public sealed class Match
         }
     }
 
+    private void UpdateTraining()
+    {
+        foreach (var fighter in new[] { P1, P2 })
+        {
+            if (fighter.IsKnockedOut)
+                fighter.Revive();
+            if (FullMeters)
+                fighter.SetPower(fighter.MaxPower);
+        }
+
+        // once both have been free for a moment, top their health back up
+        _calmTicks = P1.IsNeutral && P2.IsNeutral ? _calmTicks + 1 : 0;
+        if (_calmTicks == 45)
+        {
+            P1.SetLife(P1.MaxLife);
+            P2.SetLife(P2.MaxLife);
+        }
+    }
+
     private void UpdateFighting()
     {
+        // no clock and no losing in the Combat Lab
+        if (Rules.Training)
+            return;
+
         if (P1.IsKnockedOut || P2.IsKnockedOut)
         {
             EndRound(onTime: false);
