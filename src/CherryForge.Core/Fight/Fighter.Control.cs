@@ -253,9 +253,9 @@ public sealed partial class Fighter
         StartedMoveThisTick = true;
 
         if (state.VelSetX is float velX)
-            VelX = Fix.FromFloat(velX);
+            VelX = Fix.FromFloat(velX) * Scale;
         if (state.VelSetY is float velY)
-            VelY = Fix.FromFloat(velY);
+            VelY = Fix.FromFloat(velY) * Scale;
 
         AddPower(state.PowerAdd);
         if (IsAirborne)
@@ -286,13 +286,13 @@ public sealed partial class Fighter
 
             if (step.Kind == AnimElemStepKind.PosAdd)
             {
-                X += Fix.FromFloat(step.X ?? 0) * Facing;
-                Y += Fix.FromFloat(step.Y ?? 0);
+                X += Fix.FromFloat(step.X ?? 0) * Scale * Facing;
+                Y += Fix.FromFloat(step.Y ?? 0) * Scale;
             }
             else
             {
-                if (step.X is float x) VelX = Fix.FromFloat(x);
-                if (step.Y is float y) VelY = Fix.FromFloat(y);
+                if (step.X is float x) VelX = Fix.FromFloat(x) * Scale;
+                if (step.Y is float y) VelY = Fix.FromFloat(y) * Scale;
             }
         }
     }

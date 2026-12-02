@@ -25,6 +25,22 @@ Everything is in pixels, measured from the fighter's position - the point betwee
 on the floor. **x goes forward** (the way the fighter faces), **y goes down**, so anything above
 the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 30 wide and 85 tall.
 
+## Drawing size
+
+`localSize` is the screen size the fighter was drawn for. Everything in the file - stats, sprite
+axes, boxes, offsets, hit pushes and steps - is in that size's pixels, and the game scales it to fit.
+
+- **Hand-drawn fighters: `[1280, 960]`.** A fighter that stands about 340 pixels tall at this size
+  is the same height on screen as a classic MUGEN character, and its frames reach the screen at full
+  detail. Use this for every CherryForge fighter so they all match.
+- **Classic MUGEN-size fighters: `[320, 240]`** (what the importer writes for converted characters).
+
+The fight works the same at any size: a fighter made at 1280x960 with every number four times
+bigger fights exactly like the same fighter at 320x240.
+
+The examples below use classic 320x240 numbers because they're shorter to read. At 1280x960,
+multiply every distance, speed and box by 4 (a walk speed of 2.4 becomes 9.6).
+
 ## The whole file
 
 ```jsonc
@@ -34,7 +50,7 @@ the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 3
   "name": "Temper",
   "displayName": "Temper",
   "author": "WebCherry",
-  "localSize": [320, 240],
+  "localSize": [1280, 960],
 
   "stats": { ... },
   "sprites": [ ... ],

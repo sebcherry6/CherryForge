@@ -140,39 +140,52 @@ public sealed class FightScreen : IScreen
         float cameraX = _match.CameraX.ToFloat();
         float cameraY = _match.CameraY.ToFloat();
 
-        // the fight at stage resolution
-        device.SetRenderTarget(_assets.World.Target);
+        // the fight, drawn in stage units into a target sized for the window
+        var area = _game.CanvasArea();
+        var world = _assets.World;
+        world.Fit(area);
+        var transform = world.Transform;
+        var fighters = _assets.FighterRenderer;
+
+        device.SetRenderTarget(world.Target);
         device.Clear(Color.Black);
 
-        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 0, cameraX, cameraY, _tick);
+        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 0, cameraX, cameraY, _tick, transform);
 
-        batch.Begin(samplerState: SamplerState.PointClamp);
+        // each fighter gets its own batch: pixel-art ones want sharp pixels, hand-drawn ones smooth
         var (back, front) = DrawOrder();
-        _assets.FighterRenderer.DrawShadow(batch, back, stage, cameraX, cameraY);
-        _assets.FighterRenderer.DrawShadow(batch, front, stage, cameraX, cameraY);
-        _assets.FighterRenderer.Draw(batch, back, stage, cameraX, cameraY, _tick);
-        _assets.FighterRenderer.Draw(batch, front, stage, cameraX, cameraY, _tick);
-        batch.End();
+        foreach (var fighter in new[] { back, front })
+        {
+            batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
+            fighters.DrawShadow(batch, fighter, stage, cameraX, cameraY);
+            batch.End();
+        }
+        foreach (var fighter in new[] { back, front })
+        {
+            batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
+            fighters.Draw(batch, fighter, stage, cameraX, cameraY, _tick);
+            batch.End();
+        }
 
-        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 1, cameraX, cameraY, _tick);
+        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 1, cameraX, cameraY, _tick, transform);
 
-        batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp);
+        batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         _sparks.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
         batch.End();
 
         if (_showDebug)
         {
-            batch.Begin(samplerState: SamplerState.PointClamp);
-            _assets.FighterRenderer.DrawBoxes(batch, _assets.Primitives, _match.P1, stage, cameraX, cameraY);
-            _assets.FighterRenderer.DrawBoxes(batch, _assets.Primitives, _match.P2, stage, cameraX, cameraY);
+            batch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: transform);
+            fighters.DrawBoxes(batch, _assets.Primitives, _match.P1, stage, cameraX, cameraY);
+            fighters.DrawBoxes(batch, _assets.Primitives, _match.P2, stage, cameraX, cameraY);
             batch.End();
         }
 
         device.SetRenderTarget(null);
         device.Clear(Color.Black);
 
-        // scale the fight up to the window, shaking it on big hits
-        var area = _game.CanvasArea();
+        // fit the fight to the window, shaking it on big hits
+        var blitSampler = world.SamplerFor(area);
         if (_shake > 0)
         {
             float pixel = area.Width / (float)WorldView.Width;
@@ -180,8 +193,8 @@ public sealed class FightScreen : IScreen
                         (int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2));
         }
 
-        batch.Begin(samplerState: SamplerState.PointClamp);
-        batch.Draw(_assets.World.Target, area, Color.White);
+        batch.Begin(samplerState: blitSampler);
+        batch.Draw(world.Target, area, Color.White);
         batch.End();
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());

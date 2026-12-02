@@ -46,6 +46,12 @@ public sealed partial class Fighter
     public bool IsKnockedOut { get; private set; }
     public bool StartedMoveThisTick { get; private set; }
 
+    // The fight runs in classic 320-wide stage units. A fighter drawn at a bigger size (an HD fighter
+    // with "localSize": [1280, 960]) has every distance, speed and box scaled down to fit:
+    // Scale = 320 / its width, so 0.25 for 1280. Classic 320 fighters get exactly 1.
+    public const int WorldWidth = 320;
+    public Fix Scale { get; }
+
     public CommandRecognizer Commands { get; } = new();
     private FighterInput _input;
 
@@ -56,7 +62,10 @@ public sealed partial class Fighter
         Character = character;
         PlayerNumber = playerNumber;
         PaletteNumber = paletteNumber;
-        _tuning = FighterTuning.From(character.Constants);
+        Scale = character.LocalWidth > 0 && character.LocalWidth != WorldWidth
+            ? (Fix)WorldWidth / character.LocalWidth
+            : Fix.One;
+        _tuning = FighterTuning.From(character.Constants, Scale);
         Life = MaxLife;
     }
 

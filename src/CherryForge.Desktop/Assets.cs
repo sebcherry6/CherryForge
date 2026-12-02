@@ -41,6 +41,8 @@ public sealed class Assets : IDisposable
         if (arenas.Count == 0)
             throw new InvalidDataException($"No stages found in {content.Root}/stages.");
 
+        var world = new WorldView(device);
+
         return new Assets
         {
             Content = content,
@@ -49,9 +51,9 @@ public sealed class Assets : IDisposable
             SmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
             BigFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
             Sounds = SoundBank.Load(content.SoundFolder),
-            World = new WorldView(device),
+            World = world,
             StageRenderer = new StageRenderer(cache),
-            FighterRenderer = new FighterRenderer(cache),
+            FighterRenderer = new FighterRenderer(cache, world),
             Characters = characters,
             Arenas = arenas
         };

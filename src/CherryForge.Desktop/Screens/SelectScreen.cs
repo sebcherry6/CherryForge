@@ -65,10 +65,11 @@ public sealed class SelectScreen : IScreen
 
         // render the preview first, panning across the stage
         float cameraX = MathF.Sin(_tick / 200f) * stage.CameraBoundRight;
-        device.SetRenderTarget(_assets.World.Target);
+        var world = _assets.World;
+        device.SetRenderTarget(world.Target);
         device.Clear(Color.Black);
-        _assets.StageRenderer.DrawLayer(batch, stage, arena.Sprites, 0, cameraX, 0, _tick);
-        _assets.StageRenderer.DrawLayer(batch, stage, arena.Sprites, 1, cameraX, 0, _tick);
+        _assets.StageRenderer.DrawLayer(batch, stage, arena.Sprites, 0, cameraX, 0, _tick, world.Transform);
+        _assets.StageRenderer.DrawLayer(batch, stage, arena.Sprites, 1, cameraX, 0, _tick, world.Transform);
         device.SetRenderTarget(null);
 
         device.Clear(Color.Black);
@@ -86,11 +87,11 @@ public sealed class SelectScreen : IScreen
         big.Draw(batch, "CHERRYFORGE", new Vector2(146, 40), ForgeColours.Steel, 0.72f);
         small.Draw(batch, "WebCherry presents  -  Forged in fire. Proven in combat.", new Vector2(150, 96), ForgeColours.Steel * 0.55f);
 
-        // preview, drawn with sharp pixels
+        // preview, shrunk smoothly from the full-size world target
         var preview = new Rectangle(48, 150, 560, 420);
         batch.End();
-        batch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _game.CanvasTransform());
-        batch.Draw(_assets.World.Target, preview, Color.White);
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
+        batch.Draw(world.Target, preview, Color.White);
         batch.End();
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
         primitives.Outline(batch, preview.X - 2, preview.Y - 2, preview.Width + 4, preview.Height + 4, ForgeColours.Molten, 2);

@@ -24,9 +24,9 @@ public sealed class StageRenderer
     public StageRenderer(SpriteTextureCache cache) => _cache = cache;
 
     // layer 0 is behind the fighters, layer 1 in front. Begins and ends its own batches
-    // because some elements need a different blend mode.
+    // because some elements need a different blend mode. transform = WorldView.Transform.
     public void DrawLayer(SpriteBatch batch, StageDefinition stage, SffFile sprites, int layer,
-        float cameraX, float cameraY, long tick)
+        float cameraX, float cameraY, long tick, Matrix transform)
     {
         bool batchOpen = false;
         var currentBlend = BackgroundBlend.None;
@@ -48,7 +48,7 @@ public sealed class StageRenderer
             {
                 if (batchOpen)
                     batch.End();
-                batch.Begin(blendState: BlendFor(element.Blend), samplerState: SamplerState.PointClamp);
+                batch.Begin(blendState: BlendFor(element.Blend), samplerState: SamplerState.PointClamp, transformMatrix: transform);
                 batchOpen = true;
                 currentBlend = element.Blend;
             }

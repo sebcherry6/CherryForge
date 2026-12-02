@@ -22,20 +22,22 @@ internal sealed record FighterTuning
     public required Fix StandFriction { get; init; }
     public required Fix CrouchFriction { get; init; }
 
-    public static FighterTuning From(CharacterConstants c) => new()
+    // scale turns the fighter's own pixels into stage units (see Fighter.Scale).
+    // Frictions are fractions, not distances, so they stay as they are.
+    public static FighterTuning From(CharacterConstants c, Fix scale) => new()
     {
-        GroundBack = Fix.FromFloat(c.GroundBack),
-        GroundFront = Fix.FromFloat(c.GroundFront),
-        Height = Fix.FromFloat(c.Height),
-        WalkForward = Fix.FromFloat(c.WalkForward),
-        WalkBack = Fix.FromFloat(c.WalkBack),
-        RunForward = Fix.FromFloat(c.RunForward),
-        RunBackX = Fix.FromFloat(c.RunBackX),
-        RunBackY = Fix.FromFloat(c.RunBackY),
-        JumpY = Fix.FromFloat(c.JumpY),
-        JumpForwardX = Fix.FromFloat(c.JumpForwardX),
-        JumpBackX = Fix.FromFloat(c.JumpBackX),
-        Gravity = Fix.FromFloat(c.Gravity),
+        GroundBack = Fix.FromFloat(c.GroundBack) * scale,
+        GroundFront = Fix.FromFloat(c.GroundFront) * scale,
+        Height = Fix.FromFloat(c.Height) * scale,
+        WalkForward = Fix.FromFloat(c.WalkForward) * scale,
+        WalkBack = Fix.FromFloat(c.WalkBack) * scale,
+        RunForward = Fix.FromFloat(c.RunForward) * scale,
+        RunBackX = Fix.FromFloat(c.RunBackX) * scale,
+        RunBackY = Fix.FromFloat(c.RunBackY) * scale,
+        JumpY = Fix.FromFloat(c.JumpY) * scale,
+        JumpForwardX = Fix.FromFloat(c.JumpForwardX) * scale,
+        JumpBackX = Fix.FromFloat(c.JumpBackX) * scale,
+        Gravity = Fix.FromFloat(c.Gravity) * scale,
         StandFriction = Fix.FromFloat(c.StandFriction),
         CrouchFriction = Fix.FromFloat(c.CrouchFriction)
     };
