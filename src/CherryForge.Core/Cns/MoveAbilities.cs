@@ -20,4 +20,10 @@ public sealed record FinishDefinition(int Frame, string Effect, int Range);
 // centre to centre) is caught. They get a moment to escape; if they don't, they take Damage and are
 // thrown with Velocity (their point of view, like a hit: negative x = away). Behind = thrown over the
 // thrower's shoulder to land on the other side.
+// Something the move fires. It appears when the move reaches Frame, at Offset from the fighter
+// (their own pixels, x forward), flies at Velocity per tick (forward is +x) for up to Life ticks, and
+// plays Animation (its boxes do the hitting). Hit is one hit, like an entry in "hits".
+public sealed record ProjectileDefinition(int Frame, int Animation, float OffsetX, float OffsetY,
+    float VelocityX, float VelocityY, int Life, HitDefinition Hit);
+
 public sealed record GrabDefinition(int Frame, int Range, int Damage, float VelocityX, float VelocityY, bool Behind);

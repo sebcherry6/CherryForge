@@ -30,10 +30,10 @@ the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 3
 `localSize` is the screen size the fighter was drawn for. Everything in the file - stats, sprite
 axes, boxes, offsets, hit pushes and steps - is in that size's pixels, and the game scales it to fit.
 
-- **Hand-drawn fighters: `[1280, 960]`.** A fighter that stands about 340 pixels tall at this size
-  is the same height on screen as a classic MUGEN character, and its frames reach the screen at full
-  detail. Use this for every CherryForge fighter so they all match.
-- **Classic MUGEN-size fighters: `[320, 240]`** (what the importer writes for converted characters).
+- **Hand-drawn fighters: `[1280, 960]`.** A fighter about 340 pixels tall at this size fills the
+  screen the way the others do, and its frames reach the screen at full detail. Use this for every
+  CherryForge fighter so they all match.
+- **Low-resolution fighters: `[320, 240]`**, for quick sketches and tests.
 
 The fight works the same at any size: a fighter made at 1280x960 with every number four times
 bigger fights exactly like the same fighter at 320x240.
@@ -246,6 +246,29 @@ Normal attacks are found by name, so naming a move like this binds it to a butto
 `taunt` plays when start is pressed. Specials, Forge Arts, Heartfires and Meltdowns use any
 other name and get their input from `specials`.
 
+### Projectiles
+
+A move can fire a projectile on one of its frames. The projectile has its own animation (in the
+same file - its frames' `hit` boxes are what hit) and one hit, written like an entry in `hits`:
+
+```jsonc
+"stun-round": {
+  "animation": "stun-shot", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+  "projectile": {
+    "frame": 3,                     // fires when this frame of the move starts
+    "animation": "stun-round-bolt", // what it looks like in flight (loops)
+    "offset": [230, -296],          // where it appears, from the fighter's axis (x forward)
+    "velocity": [22, 0],            // pixels per tick, forward is +x
+    "life": 110,                    // ticks before it fizzles out
+    "hit": { "damage": 45, "guard": "MA", "pause": [8, 10], "strength": "medium", "chip": 5 }
+  }
+}
+```
+
+Each fighter can have one on screen at a time - while it's out, the special that fires it just
+doesn't come out. It disappears when it hits, is blocked, meets the other fighter's projectile, flies
+off the screen or runs out of `life`. Holding back blocks it like any attack.
+
 ### Throws
 
 `throw` is light punch + light kick together (x + a), and `throw-back` the same while holding back.
@@ -287,21 +310,7 @@ so a long input isn't read as a shorter special inside it.
 | Key | What it does |
 | --- | --- |
 | `move` | The move to start. `move-100` and `move-105` are the built-in run and hop back. |
-| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
+| `inputs` | One or more ways to do it. `command` uses the classic fighting-game notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
 | `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
-
-## Turning a MUGEN character into a fighter
-
-The tools project converts any MUGEN 1.0 character, which is a quick way to get a working
-fighter to study or to start from:
-
-```
-dotnet run --project src/CherryForge.Tools -- import-mugen content/chars/kfm/kfm.def content/fighters/kfm
-```
-
-It exports every frame the animations use as a PNG and writes `fighter.json`. Standard
-animations and moves get the names above; anything else keeps its MUGEN number (`anim-1000`,
-`move-1000`) so it still plays exactly the same. Build the game again and the fighter
-shows up - CherryForge fighters are listed before MUGEN characters, so it becomes P1.

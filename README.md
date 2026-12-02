@@ -90,6 +90,12 @@ When the meter can pay for one, it burns orange and says what's ready. Press **F
 your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
 land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
 
+### ⚡ Projectiles
+
+Some moves fire something across the screen - the Cindrex Enforcers' **Stun Round** is the first.
+Block it by holding back, jump it, or duck under it if it's flying high. Each fighter can only have
+one on screen at a time, and two that meet in the middle cancel each other out.
+
 ### 🌡️ Overheat
 
 Drop below 30% health and you **overheat** until the end of the round: your hits do 15% more damage
@@ -175,24 +181,6 @@ overhand that has to be blocked standing. Inputs are for facing right.
 
 </details>
 
-<details>
-<summary><b>The test character</b></summary>
-
-<br>
-
-Kung Fu Man is a sample character from Elecbyte used to test the engine. He'll be removed once
-Temper is finished.
-
-| Input (facing right) | Move |
-| --- | --- |
-| ↓ ↘ → + punch | Kung Fu Palm |
-| → ↓ ↘ + punch | Kung Fu Upper |
-| ↓ ↙ ← + punch | Kung Fu Blow |
-| ↓ ↘ → + kick | Kung Fu Zankou |
-| → → / ← ← | Run / hop back |
-
-</details>
-
 <br>
 
 <img src="docs/readme/header-build.svg" alt="Build it yourself" width="100%">
@@ -224,8 +212,8 @@ dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
 
 <img src="docs/readme/header-credits.svg" alt="Credits" width="100%">
 
-CherryForge is made by **WebCherry**. Kung Fu Man and two of the test stages are Elecbyte's sample
-content, licensed Creative Commons non-commercial, and are only here for testing.
+CherryForge is made by **WebCherry**. Every fighter, arena, painting and sound in it is original
+WebCherry work. The fonts are Inter (SIL Open Font License), the typeface of the WebCherry brand.
 
 <br>
 

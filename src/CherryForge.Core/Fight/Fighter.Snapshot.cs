@@ -85,6 +85,7 @@ public sealed partial class Fighter
         PendingSuperPause = 0;
         PendingFinish = null;
         PendingGrab = null;
+        PendingProjectile = null;
         Commands.Restore(s.Commands);
     }
 

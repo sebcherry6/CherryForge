@@ -10,6 +10,8 @@ public sealed class CpuController
     private readonly Random _random;
     private readonly Queue<InputButtons> _queue = new();
     private bool _blockingThisAttack;
+    private bool _projectileSeen;
+    private bool _blockingProjectile;
     private int _lastOpponentStateTime = int.MaxValue;
 
     // when caught in a throw: the tick it'll try to escape on (0 = it's not going to)
@@ -105,6 +107,18 @@ public sealed class CpuController
 
     private bool ShouldBlock(Fighter self, Fighter opponent, int distance)
     {
+        // a projectile on its way: decide once per projectile
+        if (self.ProjectileIncoming && self.State != FighterState.Attack)
+        {
+            if (!_projectileSeen)
+            {
+                _projectileSeen = true;
+                _blockingProjectile = _random.NextDouble() < BlockChance;
+            }
+            return _blockingProjectile;
+        }
+        _projectileSeen = false;
+
         if (!opponent.IsThreatening || distance > 130 || self.State == FighterState.Attack)
         {
             _lastOpponentStateTime = int.MaxValue;

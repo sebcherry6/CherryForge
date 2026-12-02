@@ -113,6 +113,7 @@ public sealed partial class Match
         }
 
         bool p1WasHot = P1.Overheated, p2WasHot = P2.Overheated;
+        UpdateProjectileFlags();
 
         Step(P1, p1Input, P2);
         Step(P2, p2Input, P1);
@@ -120,6 +121,7 @@ public sealed partial class Match
         if (Phase is MatchPhase.FightCall or MatchPhase.Fighting)
             ResolveHits();
         UpdateThrow();
+        UpdateProjectiles();
 
         if (!p1WasHot && P1.Overheated)
             _events.Add(new MatchEvent(MatchEventKind.Overheat, P1.X.ToFloat(), P1.Y.ToFloat()));
@@ -166,6 +168,7 @@ public sealed partial class Match
         ThrowOwner = _throwOwner,
         ThrowTicks = _throwTicks,
         Grab = _grab,
+        Projectiles = _projectiles.Select(p => p.Save()).ToList(),
         P1 = P1.Save(),
         P2 = P2.Save()
     };
@@ -199,6 +202,8 @@ public sealed partial class Match
         _grab = s.Grab;
         P1.Restore(s.P1);
         P2.Restore(s.P2);
+        _projectiles.Clear();
+        _projectiles.AddRange(s.Projectiles.Select(p => Projectile.Restore(p, FighterFor(p.Owner)!)));
         _events.Clear();
     }
 
@@ -221,6 +226,9 @@ public sealed partial class Match
         hash.Add(_calmTicks);
         hash.Add(_throwOwner);
         hash.Add(_throwTicks);
+        hash.Add(_projectiles.Count);
+        foreach (var projectile in _projectiles)
+            projectile.AddTo(ref hash);
         hash.Add(_meltdownStarted);
         hash.Add(_finishTime);
         // string.GetHashCode changes every run, so hash the letters themselves
@@ -258,6 +266,7 @@ public sealed partial class Match
         StartSuperPause(fighter);
         CheckMeltdown(fighter);
         CheckGrab(fighter);
+        FireProjectile(fighter);
         if (fighter.Landed)
             _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X.ToFloat(), fighter.Y.ToFloat()));
     }
@@ -641,6 +650,7 @@ public sealed partial class Match
         CameraY = Fix.Zero;
         _superPause = 0;
         EndThrow();
+        _projectiles.Clear();
         _meltdownPending = false;
         _meltdownStarted = false;
         _finishEffect = null;
