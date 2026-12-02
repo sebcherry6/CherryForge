@@ -39,7 +39,9 @@ public sealed class FightScreen : IScreen
     // big words that flash up for a moment ("COUNTER")
     private string _callout = "";
     private int _calloutTime;
-    private bool _paused;
+    // the pause menu, while it's open
+    private PauseMenu? _pause;
+    private bool _paused => _pause != null;
     private bool _showDebug;
 
     // story = null for a Grudge Match; set when the fight is part of The Protocol
@@ -81,21 +83,34 @@ public sealed class FightScreen : IScreen
 
     public void Update(InputState input)
     {
-        if (input.Pressed(Keys.Escape) || input.Pressed(0, Buttons.Back))
+        if (_pause != null)
         {
-            // leaving a story fight leaves the story
-            if (_story != null)
-                _game.ShowMainMenu();
-            else
-                _game.ShowCharacterSelect(_setup.Mode);
+            switch (_pause.Update(input))
+            {
+                case PauseChoice.Resume:
+                    _pause = null;
+                    break;
+                case PauseChoice.Restart:
+                    Restart();
+                    break;
+                case PauseChoice.Quit:
+                    Leave();
+                    break;
+            }
+            return;
+        }
+
+        // Esc, P or the pad's Back button pause (the menu has quit, restart and the move list)
+        if (input.Pressed(Keys.Escape) || input.Pressed(Keys.P) || input.Pressed(0, Buttons.Back) || input.Pressed(1, Buttons.Back))
+        {
+            _pause = new PauseMenu(_assets, _match.P1.Character, _match.P2.Character,
+                _story != null ? "QUIT THE STORY" : "QUIT TO FIGHTER SELECT");
             return;
         }
 
         if (input.Pressed(Keys.F5))
         {
-            var again = new FightScreen(_game, _setup, _arena, _arenaIndex, _story);
-            again.KeepLabSettings(this);
-            _game.ShowScreen(again);
+            Restart();
             return;
         }
 
@@ -105,11 +120,6 @@ public sealed class FightScreen : IScreen
             _dummy.Mode = (DummyMode)(((int)_dummy.Mode + 1) % Enum.GetValues<DummyMode>().Length);
         if (_dummy != null && input.Pressed(Keys.F3))
             _match.FullMeters = !_match.FullMeters;
-        if (input.Pressed(Keys.P))
-            _paused = !_paused;
-
-        if (_paused)
-            return;
 
         _tick++;
         var keys = input.Keyboard;
@@ -142,6 +152,22 @@ public sealed class FightScreen : IScreen
                 _story.Finished(_match);
             }
         }
+    }
+
+    private void Restart()
+    {
+        var again = new FightScreen(_game, _setup, _arena, _arenaIndex, _story);
+        again.KeepLabSettings(this);
+        _game.ShowScreen(again);
+    }
+
+    // leaving a story fight leaves the story
+    private void Leave()
+    {
+        if (_story != null)
+            _game.ShowMainMenu();
+        else
+            _game.ShowCharacterSelect(_setup.Mode);
     }
 
     // F5 in the Combat Lab resets the positions but keeps the dummy and meter settings
@@ -448,11 +474,9 @@ public sealed class FightScreen : IScreen
         var small = _assets.SmallFont;
         float bottom = CherryForgeGame.CanvasHeight - 26;
 
-        if (_paused)
+        if (_pause != null)
         {
-            _assets.Primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian * 0.6f);
-            _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(CherryForgeGame.CanvasWidth / 2f, 330), ForgeColours.Steel, 0.9f);
-            small.DrawCentred(batch, "P to carry on   F5 restart   Esc fighter select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), ForgeColours.Steel * 0.7f);
+            _pause.Draw(batch);
             return;
         }
 
@@ -463,8 +487,8 @@ public sealed class FightScreen : IScreen
         }
 
         string keys = _dummy != null
-            ? "F1 hitboxes   F2 dummy   F3 full meter   P pause   F5 reset   Esc menu"
-            : "F1 hitboxes   P pause   F5 restart   Esc menu";
+            ? "F1 hitboxes   F2 dummy   F3 full meter   F5 reset   Esc pause and move list"
+            : "F1 hitboxes   F5 restart   Esc pause and move list";
         small.DrawCentred(batch, keys, new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
             ForgeColours.Steel * 0.35f, 0.7f);
     }

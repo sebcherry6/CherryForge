@@ -819,5 +819,8 @@
     { "name": "Stun Round", "move": "stun-round", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
+  ],
+  "combos": [
+    { "name": "Jab, shoot", "steps": ["stand-x", "Stun Round"], "note": "The round fires point-blank" }
   ]
 }

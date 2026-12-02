@@ -40,6 +40,7 @@ public static class NativeCharacterLoader
             Animations = ReadAnimations(root, animationNumbers, spriteNumbers),
             States = ReadMoves(root, moveNumbers, animationNumbers),
             SpecialMoves = ReadSpecials(root, moveNumbers),
+            Combos = ReadCombos(root),
             Sprites = new ImageSpriteSet(sprites)
         };
     }
@@ -384,6 +385,16 @@ public static class NativeCharacterLoader
     }
 
     // ---- specials ----------------------------------------------------------------
+
+    // "combos": [ { "name": "Bread and butter", "steps": ["crouch-a", "Breaker"], "note": "..." } ]
+    private static List<ComboDefinition> ReadCombos(JsonElement root) =>
+        Json.Array(root, FighterJson.Combos)
+            .Select(combo => new ComboDefinition(
+                Json.Text(combo, FighterJson.Name, ""),
+                Json.Array(combo, FighterJson.Steps).Select(step => step.GetString() ?? "").Where(s => s.Length > 0).ToList(),
+                Json.Text(combo, FighterJson.Note, "")))
+            .Where(combo => combo.Steps.Count > 0)
+            .ToList();
 
     private static List<SpecialMove> ReadSpecials(JsonElement root, Dictionary<string, int> moveNumbers)
     {

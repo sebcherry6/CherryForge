@@ -65,6 +65,14 @@ back). The whole launch roster is on the grid - fighters that aren't finished ye
 
 Hold **back** (away from your opponent) to block, and **down-back** to block low.
 
+### 📜 The move list
+
+Pause (**Esc**, **P** or the pad's Back button) and choose **MOVE LIST** to see everything your
+fighter can do: specials, Forge Arts and Heartfire with what they cost, their Meltdown, throws,
+blocking, and a few combos to try. Left and Right switch to your opponent's list. Button names are
+LP / MP / HP for light, medium and heavy punch and LK / MK / HK for kicks; the keys for them are
+at the bottom of the list.
+
 ### ✊ Throws
 
 Blocking doesn't stop a throw. Get up close and press **light punch + light kick** together to grab
@@ -76,10 +84,9 @@ a fifth of a second. Too slow and you're on the floor.
 
 | During a fight | |
 | --- | --- |
-| **P** | Pause |
+| **Esc** or **P** | Pause: resume, **move list**, restart or quit |
 | **F5** | Restart the match |
 | **F1** | Show hitboxes |
-| **Esc** | Back to the menu |
 
 ### 🔥 The Forge Meter
 
@@ -114,7 +121,8 @@ you have three seconds to enter your fighter's Meltdown. Miss it and they just d
 
 ### 🧪 Combat Lab
 
-Training mode. Pick your fighter, then the one to use as the dummy. There's no clock, nobody can
+Training mode. Pick your fighter, then the one to use as the dummy. The story-only fighters are
+on the grid here too, so you can try the Cindrex Enforcer's Stun Round yourself. There's no clock, nobody can
 lose, and health refills a moment after each combo. Hitboxes are on from the start.
 
 | Key | What it does |

@@ -37,7 +37,7 @@ public sealed class CharacterSelectScreen : IScreen
         _game = game;
         _assets = game.Assets;
         _mode = mode;
-        _roster = _assets.Roster;
+        _roster = mode == GameMode.Training ? _assets.LabRoster : _assets.Roster;
 
         // start on last time's fighters, or the first two you can actually pick
         int first = IndexOf(last?.P1) ?? FirstAvailable(0);

@@ -358,7 +358,7 @@ def hit(frame, damage, strength, push, guard="MA", height="high", pause=(8, 8), 
 
 # ---- writing it out -----------------------------------------------------------------------
 
-def write_fighter(folder, info, body, animations, stats, moves, specials, note):
+def write_fighter(folder, info, body, animations, stats, moves, specials, note, combos=None):
     """Draws every frame and writes content/fighters/<folder>. info = name, displayName, profile."""
     out = os.path.join(ROOT, "content", "fighters", folder)
     if os.path.isdir(out):
@@ -372,6 +372,8 @@ def write_fighter(folder, info, body, animations, stats, moves, specials, note):
     fighter.update({"author": "WebCherry", "localSize": [1280, 960],
                     "stats": stats, "sprites": sprites, "animations": written,
                     "moves": moves, "specials": specials})
+    if combos:
+        fighter["combos"] = combos
     # keep the profile near the top where it's easy to find
     if "profile" in info:
         fighter = {k: fighter[k] for k in ["format", "version", "name", "displayName", "author", "localSize", "profile"]

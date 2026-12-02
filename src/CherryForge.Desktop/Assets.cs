@@ -30,6 +30,9 @@ public sealed class Assets : IDisposable
 
     // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
     public required IReadOnlyList<RosterEntry> Roster { get; init; }
+
+    // the Combat Lab's grid: the same, plus the story-only fighters on the end
+    public required IReadOnlyList<RosterEntry> LabRoster { get; init; }
     public required FighterPortrait Portraits { get; init; }
 
     // The Protocol, if content/story/story.json is there
@@ -83,6 +86,7 @@ public sealed class Assets : IDisposable
             ArenaRenderer = new ArenaRenderer(cache, primitives),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
+            LabRoster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters, includeNpcs: true),
             Portraits = new FighterPortrait(cache),
             Story = File.Exists(content.StoryFile) ? StoryDefinition.Load(content.StoryFile) : null,
             Arenas = arenas

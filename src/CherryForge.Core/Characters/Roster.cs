@@ -14,10 +14,11 @@ public sealed record RosterEntry(string Id, string Name, string Style, Character
 // Ids match fighter folder names, so content/fighters/temper fills the "temper" slot.
 public static class Roster
 {
-    public static IReadOnlyList<RosterEntry> Arrange(string? rosterFile, IEnumerable<Character> characters)
+    // includeNpcs: the Combat Lab lets you practise as (and against) the story-only fighters too
+    public static IReadOnlyList<RosterEntry> Arrange(string? rosterFile, IEnumerable<Character> characters, bool includeNpcs = false)
     {
-        // story-only fighters never appear on the grid
-        var available = characters.Where(c => !c.Profile.Npc).ToList();
+        // story-only fighters stay off the grid everywhere else
+        var available = characters.Where(c => includeNpcs || !c.Profile.Npc).ToList();
         var entries = new List<RosterEntry>();
 
         if (rosterFile != null && File.Exists(rosterFile))
@@ -39,7 +40,7 @@ public static class Roster
             }
         }
 
-        // anything else in content (test characters) goes on the end
+        // anything else (fighters not on the launch roster, story-only fighters in the Combat Lab) goes on the end
         entries.AddRange(available.Select(c => new RosterEntry(c.Id, c.Profile.ForgeName, c.Profile.Style, c)));
         return entries;
     }

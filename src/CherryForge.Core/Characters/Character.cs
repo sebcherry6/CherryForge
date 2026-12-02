@@ -4,9 +4,8 @@ using CherryForge.Core.Cns;
 
 namespace CherryForge.Core.Characters;
 
-// Everything loaded for one character: animations, constants, moves, special moves and sprites.
-// It doesn't matter which format it came from - a CherryForge fighter.json or a MUGEN .def -
-// the fight simulation sees the same thing. Loaded once and shared between both players.
+// Everything loaded for one fighter from its fighter.json: animations, stats, moves, special moves,
+// sprites and the combos its move list suggests. Loaded once and shared between both players.
 public sealed class Character
 {
     public required string Name { get; init; }
@@ -32,6 +31,9 @@ public sealed class Character
     public required IReadOnlyDictionary<int, StateDefinition> States { get; init; }
     public required IReadOnlyList<SpecialMove> SpecialMoves { get; init; }
     public required ICharacterSprites Sprites { get; init; }
+
+    // combos to try, shown in the move list (fighter.json "combos")
+    public IReadOnlyList<ComboDefinition> Combos { get; init; } = Array.Empty<ComboDefinition>();
 
     public AirAction? FindAnimation(int number) => Animations.TryGetValue(number, out var action) ? action : null;
 

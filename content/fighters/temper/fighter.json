@@ -734,12 +734,8 @@
         {
           "sprite": "breaker-3",
           "ticks": 6,
-          "hurt": [
-            [ -24, -321, 102, -123 ],
-            [ -124, -161, 122, 0 ],
-            [ 111, -252, 195, -230 ]
-          ],
-          "hit": [ [ 90, -259, 203, -222 ] ]
+          "hurt": [[-24, -321, 102, -123], [-124, -161, 122, 0], [111, -252, 195, -230]],
+          "hit": [[90, -259, 203, -222]]
         },
         { "sprite": "breaker-4", "ticks": 10, "hurt": [[-24, -326, 93, -123], [-124, -161, 122, 0]] },
         { "sprite": "breaker-5", "ticks": 6, "hurt": [[-24, -358, 73, -147], [-100, -185, 82, 0]] },
@@ -1302,5 +1298,18 @@
     },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
+  ],
+  "combos": [
+    {
+      "name": "Low into palm",
+      "steps": ["crouch-a", "Breaker"],
+      "note": "Cancel the low kick into Breaker as it hits"
+    },
+    { "name": "Jab, palm", "steps": ["stand-x", "Breaker"], "note": "Quick and safe up close" },
+    {
+      "name": "White heat",
+      "steps": ["stand-y", "forge"],
+      "note": "Needs 1 bar - press Forge as the punch lands"
+    }
   ]
 }

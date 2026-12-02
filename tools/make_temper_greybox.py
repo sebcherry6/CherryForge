@@ -122,6 +122,14 @@ STATS = {
 }
 
 
+# shown in the pause menu's move list
+COMBOS = [
+    {"name": "Low into palm", "steps": ["crouch-a", "Breaker"], "note": "Cancel the low kick into Breaker as it hits"},
+    {"name": "Jab, palm", "steps": ["stand-x", "Breaker"], "note": "Quick and safe up close"},
+    {"name": "White heat", "steps": ["stand-y", "forge"], "note": "Needs 1 bar - press Forge as the punch lands"},
+]
+
+
 def main():
     return write_fighter(
         "temper",
@@ -132,7 +140,8 @@ def main():
                     "walked out, and came back as a fighter. He's in the Forge to reach the Heart and destroy it."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
         "Temper greybox - placeholder frames made by tools/make_temper_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n")
+        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        combos=COMBOS)
 
 
 if __name__ == "__main__":
