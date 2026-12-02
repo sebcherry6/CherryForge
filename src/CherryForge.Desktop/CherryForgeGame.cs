@@ -20,9 +20,10 @@ public sealed class CherryForgeGame : Game
     private SpriteBatch _batch = null!;
     private IScreen _screen = null!;
 
-    // remembered so the select screen opens where you left it
+    // remembered so the menus open where you left them
     private int _lastArena;
     private GameMode _lastMode = GameMode.VsCpu;
+    private MatchSetup? _lastSetup;
 
     public Assets Assets { get; private set; } = null!;
     public GameSettings Settings { get; } = GameSettings.Load();
@@ -81,16 +82,30 @@ public sealed class CherryForgeGame : Game
         Assets.FighterRenderer.Gore = Settings.Gore;
     }
 
-    public void ShowSelect() => _screen = new SelectScreen(this, _lastArena, _lastMode);
+    // title -> main menu -> character select -> arena select -> fight -> back to character select
 
-    public void StartFight(int arenaIndex, GameMode mode)
+    public void ShowMainMenu() => _screen = new MainMenuScreen(this, _lastMode);
+
+    public void ShowCharacterSelect(GameMode mode)
     {
-        _lastArena = arenaIndex;
         _lastMode = mode;
-        _screen = new FightScreen(this, Assets.Arenas[arenaIndex], arenaIndex, mode);
+        _screen = new CharacterSelectScreen(this, mode, _lastSetup?.Mode == mode ? _lastSetup : null);
     }
 
-    // where the 960x720 canvas sits in the window, keeping its shape (black bars if needed)
+    public void ShowArenaSelect(MatchSetup setup)
+    {
+        _lastSetup = setup;
+        _screen = new ArenaSelectScreen(this, setup, _lastArena);
+    }
+
+    public void StartFight(MatchSetup setup, int arenaIndex)
+    {
+        _lastSetup = setup;
+        _lastArena = arenaIndex;
+        _screen = new FightScreen(this, setup, Assets.Arenas[arenaIndex], arenaIndex);
+    }
+
+    // where the 1280x720 canvas sits in the window, keeping its shape (black bars if needed)
     public Rectangle CanvasArea()
     {
         var viewport = GraphicsDevice.Viewport;

@@ -195,7 +195,7 @@ public sealed class HudRenderer
         }
 
         if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
-            _small.DrawCentred(batch, "Press Enter to choose another arena", centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);
+            _small.DrawCentred(batch, "Press Enter to choose your fighters again", centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);
     }
 
     private static bool IsFinalRound(Match match) =>

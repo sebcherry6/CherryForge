@@ -25,6 +25,10 @@ public sealed class Assets : IDisposable
     public required FighterRenderer FighterRenderer { get; init; }
     public required ArenaRenderer ArenaRenderer { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
+
+    // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
+    public required IReadOnlyList<RosterEntry> Roster { get; init; }
+    public required FighterPortrait Portraits { get; init; }
     public required IReadOnlyList<Arena> Arenas { get; init; }
 
     public static Assets Load(GraphicsDevice device)
@@ -65,6 +69,8 @@ public sealed class Assets : IDisposable
             FighterRenderer = new FighterRenderer(cache, world),
             ArenaRenderer = new ArenaRenderer(cache, primitives),
             Characters = characters,
+            Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
+            Portraits = new FighterPortrait(cache),
             Arenas = arenas
         };
     }

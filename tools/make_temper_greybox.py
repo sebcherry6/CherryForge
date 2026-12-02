@@ -410,6 +410,11 @@ def main():
         "format": "cherryforge-fighter", "version": 1,
         "name": "Temper", "displayName": "Temper", "author": "WebCherry",
         "localSize": [1280, 960],
+        "profile": {
+            "forgeName": "TEMPER", "realName": "Kade Vorhal", "style": "Balanced martial arts",
+            "bio": "Former Cindrex security officer. He saw what the Forge Protocol does to the people it tests, "
+                   "walked out, and came back as a fighter. He's in the Forge to reach the Heart and destroy it."
+        },
         "stats": STATS, "sprites": sprites, "animations": animations,
         "moves": MOVES, "specials": SPECIALS,
     }

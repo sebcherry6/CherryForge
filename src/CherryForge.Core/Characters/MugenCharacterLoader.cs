@@ -31,6 +31,7 @@ public static class MugenCharacterLoader
             Name = definition.Name,
             DisplayName = definition.DisplayName,
             Author = definition.Author,
+            Id = Path.GetFileNameWithoutExtension(defPath),
             LocalWidth = definition.LocalWidth,
             LocalHeight = definition.LocalHeight,
             Constants = constants ?? new CharacterConstants(),

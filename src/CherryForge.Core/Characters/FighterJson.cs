@@ -18,6 +18,7 @@ public static class FighterJson
     public const string Animations = "animations";
     public const string Moves = "moves";
     public const string Specials = "specials";
+    public const string Profile = "profile";
 
     // stats
     public const string Life = "life";

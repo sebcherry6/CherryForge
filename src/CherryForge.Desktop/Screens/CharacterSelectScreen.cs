@@ -1,0 +1,343 @@
+using CherryForge.Core.Characters;
+using CherryForge.Desktop.Graphics;
+using CherryForge.Desktop.Input;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace CherryForge.Desktop.Screens;
+
+// Choose your fighter. The grid is the launch roster in order - fighters that aren't made yet are
+// there but locked - with P1's pick on the left and P2's on the right.
+//   2 players: each moves their own cursor and picks at the same time
+//   vs CPU / watch: P1 picks their fighter, then the opponent
+// Once both are picked it moves on to the arena select.
+public sealed class CharacterSelectScreen : IScreen
+{
+    private const int Columns = 5;
+    private const int CardWidth = 100;
+    private const int CardHeight = 130;
+    private const int Gap = 10;
+    private const int GridTop = 150;
+    private static readonly int GridLeft = (CherryForgeGame.CanvasWidth - (Columns * CardWidth + (Columns - 1) * Gap)) / 2;
+
+    private static readonly Color P2Colour = new(110, 165, 255);
+
+    private readonly CherryForgeGame _game;
+    private readonly Assets _assets;
+    private readonly GameMode _mode;
+    private readonly IReadOnlyList<RosterEntry> _roster;
+    private readonly int[] _cursor = new int[2];
+    private readonly RosterEntry?[] _chosen = new RosterEntry?[2];
+    private readonly int[] _locked = new int[2]; // "COMING SOON" flash per side
+    private long _tick;
+    private int _readyTime;
+
+    public CharacterSelectScreen(CherryForgeGame game, GameMode mode, MatchSetup? last)
+    {
+        _game = game;
+        _assets = game.Assets;
+        _mode = mode;
+        _roster = _assets.Roster;
+
+        // start on last time's fighters, or the first two you can actually pick
+        int first = IndexOf(last?.P1) ?? FirstAvailable(0);
+        _cursor[0] = first;
+        _cursor[1] = IndexOf(last?.P2) ?? FirstAvailable(first + 1, fallback: first);
+    }
+
+    private int? IndexOf(Character? character)
+    {
+        if (character == null)
+            return null;
+        for (int i = 0; i < _roster.Count; i++)
+        {
+            if (_roster[i].Character == character)
+                return i;
+        }
+        return null;
+    }
+
+    private int FirstAvailable(int from, int fallback = 0)
+    {
+        for (int i = 0; i < _roster.Count; i++)
+        {
+            int index = (from + i) % _roster.Count;
+            if (!_roster[index].IsLocked)
+                return index;
+        }
+        return fallback;
+    }
+
+    private bool TwoPlayers => _mode == GameMode.VsHuman;
+
+    // ---- update ------------------------------------------------------------------------------
+
+    public void Update(InputState input)
+    {
+        _tick++;
+        for (int i = 0; i < 2; i++)
+        {
+            if (_locked[i] > 0)
+                _locked[i]--;
+        }
+
+        if (_chosen[0] != null && _chosen[1] != null)
+        {
+            // a short pause to see both picks, then on to the arena
+            // changed your mind: P1 undoes their own pick in 2 player mode, otherwise the opponent's
+            bool p1Back = MenuInput.ForPlayer(input, 1).Back;
+            bool p2Back = TwoPlayers && MenuInput.ForPlayer(input, 2).Back;
+            if (p1Back || p2Back)
+            {
+                _chosen[TwoPlayers && p1Back ? 0 : 1] = null;
+                _readyTime = 0;
+                return;
+            }
+            if (++_readyTime > 40)
+                _game.ShowArenaSelect(new MatchSetup(_mode, _chosen[0]!.Character!, _chosen[1]!.Character!));
+            return;
+        }
+
+        if (TwoPlayers)
+        {
+            Handle(0, MenuInput.ForPlayer(input, 1));
+            Handle(1, MenuInput.ForPlayer(input, 2));
+            return;
+        }
+
+        // one person picks both sides, with any of the usual menu keys
+        var p1 = MenuInput.ForPlayer(input, 1);
+        var menu = new MenuInput(
+            p1.Left || input.MenuLeft, p1.Right || input.MenuRight, p1.Up || input.MenuUp, p1.Down || input.MenuDown,
+            p1.Confirm || input.Confirm, p1.Back || input.Back);
+        Handle(_chosen[0] == null ? 0 : 1, menu);
+    }
+
+    private void Handle(int side, MenuInput menu)
+    {
+        if (_chosen[side] != null)
+        {
+            if (menu.Back)
+            {
+                _chosen[side] = null;
+                _assets.Sounds.Play("block", 0.4f);
+            }
+            return;
+        }
+
+        if (menu.Back)
+        {
+            // back out: to your own pick in 1 player modes, otherwise to the main menu
+            if (!TwoPlayers && side == 1)
+                _chosen[0] = null;
+            else if (_chosen[0] == null && _chosen[1] == null)
+                _game.ShowMainMenu();
+            return;
+        }
+
+        int count = _roster.Count;
+        int cursor = _cursor[side];
+        if (menu.Left) cursor = (cursor - 1 + count) % count;
+        if (menu.Right) cursor = (cursor + 1) % count;
+        if (menu.Up && cursor - Columns >= 0) cursor -= Columns;
+        if (menu.Down && cursor + Columns < count) cursor += Columns;
+        if (cursor != _cursor[side])
+        {
+            _cursor[side] = cursor;
+            _assets.Sounds.Play("swing", 0.2f);
+        }
+
+        if (menu.Confirm)
+        {
+            var entry = _roster[_cursor[side]];
+            if (entry.IsLocked)
+            {
+                _locked[side] = 50;
+                _assets.Sounds.Play("block", 0.5f);
+            }
+            else
+            {
+                _chosen[side] = entry;
+                _assets.Sounds.Play("hit_heavy", 0.7f);
+            }
+        }
+    }
+
+    // ---- draw --------------------------------------------------------------------------------
+
+    public void Draw(SpriteBatch batch)
+    {
+        var device = _game.GraphicsDevice;
+        device.SetRenderTarget(null);
+        device.Clear(Color.Black);
+
+        var primitives = _assets.Primitives;
+        var small = _assets.SmallFont;
+        var big = _assets.BigFont;
+
+        Begin(batch, SamplerState.LinearClamp);
+        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian);
+        // furnace light coming up from below
+        for (int i = 0; i < 12; i++)
+            primitives.Rect(batch, 0, CherryForgeGame.CanvasHeight - (i + 1) * 20, CherryForgeGame.CanvasWidth, 20,
+                ForgeColours.Molten * (0.11f - i * 0.009f));
+        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, 4, ForgeColours.Molten);
+
+        big.DrawCentred(batch, "CHOOSE YOUR FIGHTER", new Vector2(CherryForgeGame.CanvasWidth / 2f, 62), ForgeColours.Steel, 0.55f);
+        small.DrawCentred(batch, ModeName(), new Vector2(CherryForgeGame.CanvasWidth / 2f, 104), ForgeColours.Ember * 0.85f, 0.75f);
+
+        DrawGrid(batch);
+        DrawSide(batch, 0);
+        DrawSide(batch, 1);
+
+        small.DrawCentred(batch, Hint(), new Vector2(CherryForgeGame.CanvasWidth / 2f, CherryForgeGame.CanvasHeight - 30),
+            ForgeColours.Steel * 0.45f, 0.72f);
+        batch.End();
+    }
+
+    private void Begin(SpriteBatch batch, SamplerState sampler) =>
+        batch.Begin(samplerState: sampler, transformMatrix: _game.CanvasTransform());
+
+    private string ModeName() => _mode switch
+    {
+        GameMode.VsHuman => "GRUDGE MATCH  -  2 PLAYERS",
+        GameMode.Watch => "WATCH  -  CPU AGAINST CPU",
+        _ => "GRUDGE MATCH  -  VS CPU"
+    };
+
+    private string Hint() => TwoPlayers
+        ? "P1: WASD + U pick, J back        P2: arrows + NumPad 4 pick, NumPad 1 back"
+        : _chosen[0] == null ? "Choose your fighter   Enter pick   Esc back" : "Now choose the opponent   Enter pick   Esc back";
+
+    private Rectangle CardRect(int index) => new(
+        GridLeft + index % Columns * (CardWidth + Gap),
+        GridTop + index / Columns * (CardHeight + Gap),
+        CardWidth, CardHeight);
+
+    private void DrawGrid(SpriteBatch batch)
+    {
+        var primitives = _assets.Primitives;
+        var small = _assets.SmallFont;
+
+        for (int i = 0; i < _roster.Count; i++)
+        {
+            var entry = _roster[i];
+            var card = CardRect(i);
+            primitives.Rect(batch, card.X, card.Y, card.Width, card.Height, entry.IsLocked ? new Color(20, 20, 22) : new Color(34, 31, 32));
+
+            if (entry.Character is { } character)
+            {
+                // the fighter standing in the card, feet near the bottom
+                batch.End();
+                Begin(batch, FighterPortrait.SamplerFor(character));
+                _assets.Portraits.Draw(batch, character, 1, new Vector2(card.Center.X, card.Bottom - 24), 1.2f, _tick, false, Color.White);
+                batch.End();
+                Begin(batch, SamplerState.LinearClamp);
+            }
+            else
+            {
+                _assets.BigFont.DrawCentred(batch, "?", new Vector2(card.Center.X, card.Center.Y - 10), ForgeColours.Steel * 0.12f, 0.8f);
+            }
+
+            // name band along the bottom
+            primitives.Rect(batch, card.X, card.Bottom - 22, card.Width, 22, ForgeColours.Obsidian * 0.85f);
+            small.DrawCentred(batch, Shorten(entry.Name, 11), new Vector2(card.Center.X, card.Bottom - 12),
+                entry.IsLocked ? ForgeColours.Steel * 0.3f : ForgeColours.Steel, 0.62f);
+        }
+
+        // cursors on top: P1 molten, P2 blue, P2 inset if they're on the same card
+        for (int side = 1; side >= 0; side--)
+        {
+            if (!SideShown(side))
+                continue;
+            var card = CardRect(_cursor[side]);
+            int inset = side == 1 && _cursor[0] == _cursor[1] ? 5 : 0;
+            var colour = side == 0 ? ForgeColours.Molten : P2Colour;
+            bool chosen = _chosen[side] != null;
+            float pulse = chosen ? 1f : 0.65f + 0.35f * MathF.Sin(_tick * 0.15f);
+            primitives.Outline(batch, card.X - 3 + inset, card.Y - 3 + inset, card.Width + 6 - inset * 2, card.Height + 6 - inset * 2,
+                colour * pulse, chosen ? 4 : 3);
+            small.Draw(batch, SideTag(side), new Vector2(card.X + inset + 2, card.Y + inset + 1), colour, 0.6f);
+        }
+    }
+
+    // in 1 player modes the opponent's cursor only appears once you've picked
+    private bool SideShown(int side) => side == 0 || TwoPlayers || _chosen[0] != null;
+
+    private string SideTag(int side) => side == 0 ? (_mode == GameMode.Watch ? "CPU 1" : "P1")
+        : TwoPlayers ? "P2" : _mode == GameMode.Watch ? "CPU 2" : "CPU";
+
+    private void DrawSide(SpriteBatch batch, int side)
+    {
+        if (!SideShown(side))
+            return;
+
+        var small = _assets.SmallFont;
+        var big = _assets.BigFont;
+        var entry = _chosen[side] ?? _roster[_cursor[side]];
+        bool left = side == 0;
+        float edge = left ? 40 : CherryForgeGame.CanvasWidth - 40;
+        float centreX = left ? 190 : CherryForgeGame.CanvasWidth - 190;
+        var colour = left ? ForgeColours.Molten : P2Colour;
+
+        void Text(BitmapFont font, string text, float y, Color c, float scale)
+        {
+            if (left)
+                font.Draw(batch, text, new Vector2(edge, y), c, scale);
+            else
+                font.DrawRightAligned(batch, text, new Vector2(edge, y), c, scale);
+        }
+
+        Text(small, SideTag(side), 138, colour, 0.8f);
+        Text(big, entry.Name, 156, ForgeColours.Steel, 0.6f);
+
+        var character = entry.Character;
+        var profile = character?.Profile;
+        var subtitle = profile is { RealName.Length: > 0 } ? $"{profile.RealName}  -  {entry.Style}" : entry.Style;
+        Text(small, subtitle, 204, ForgeColours.Steel * 0.6f, 0.7f);
+
+        if (profile is { Bio.Length: > 0 })
+        {
+            float y = 232;
+            foreach (var line in TextWrap.Lines(small, profile.Bio, 300, 0.62f).Take(4))
+            {
+                Text(small, line, y, ForgeColours.Steel * 0.5f, 0.62f);
+                y += 18;
+            }
+        }
+
+        if (character == null)
+        {
+            big.DrawCentred(batch, "?", new Vector2(centreX, 520), ForgeColours.Steel * 0.1f, 2.4f);
+        }
+        else
+        {
+            // the fighter, big, standing at the bottom of the screen and facing the middle
+            batch.End();
+            var portrait = _assets.Portraits.PortraitImage(character);
+            Begin(batch, portrait != null ? SamplerState.LinearClamp : FighterPortrait.SamplerFor(character));
+            var feet = new Vector2(centreX, CherryForgeGame.CanvasHeight - 58);
+            if (portrait != null)
+            {
+                float scale = 400f / portrait.Height;
+                batch.Draw(portrait, feet, null, Color.White, 0f, new Vector2(portrait.Width / 2f, portrait.Height), scale,
+                    left ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
+            }
+            else
+            {
+                int palette = side == 1 && _chosen[0]?.Character == character ? 2 : 1;
+                _assets.Portraits.Draw(batch, character, palette, feet, 4.2f, _tick, faceLeft: !left, Color.White);
+            }
+            batch.End();
+            Begin(batch, SamplerState.LinearClamp);
+        }
+
+        if (_chosen[side] != null)
+            Text(big, "READY", CherryForgeGame.CanvasHeight - 120, colour, 0.5f);
+        else if (_locked[side] > 0)
+            Text(small, "COMING SOON", CherryForgeGame.CanvasHeight - 110, ForgeColours.Ember, 0.9f);
+    }
+
+    private static string Shorten(string text, int length) =>
+        text.Length <= length ? text : text[..(length - 2)] + "..";
+}
