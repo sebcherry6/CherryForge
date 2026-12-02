@@ -17,7 +17,7 @@ public sealed class CommandRecognizer
     private static readonly InputButtons[] AllButtons =
     {
         InputButtons.A, InputButtons.B, InputButtons.C,
-        InputButtons.X, InputButtons.Y, InputButtons.Z, InputButtons.Start
+        InputButtons.X, InputButtons.Y, InputButtons.Z, InputButtons.Start, InputButtons.Forge
     };
 
     private readonly List<(int Direction, long Tick)> _directions = new();

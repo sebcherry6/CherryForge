@@ -34,8 +34,8 @@ public sealed class HudRenderer
         DrawLifeBar(batch, match.P2, ref _p2Trail, leftSide: false, tick);
         DrawTimer(batch, match, tick);
         DrawRoundWins(batch, match);
-        DrawPowerBar(batch, match.P1, leftSide: true);
-        DrawPowerBar(batch, match.P2, leftSide: false);
+        DrawPowerBar(batch, match.P1, leftSide: true, tick);
+        DrawPowerBar(batch, match.P2, leftSide: false, tick);
         DrawBanner(batch, match);
     }
 
@@ -113,7 +113,7 @@ public sealed class HudRenderer
         }
     }
 
-    private void DrawPowerBar(SpriteBatch batch, Fighter fighter, bool leftSide)
+    private void DrawPowerBar(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)
     {
         const float width = 260;
         const float height = 10;
@@ -132,13 +132,25 @@ public sealed class HudRenderer
             _primitives.Rect(batch, x, top, 1, height, ForgeColours.Obsidian);
         }
 
-        // the Forge Meter: three bars of 1000, one per level
-        string label = $"FORGE {fighter.Power / 1000}";
+        // When the Forge button has something to fire, the meter burns and says what it is -
+        // like an X-ray bar lighting up. Otherwise it just shows how many bars are full.
+        var ready = fighter.ControlEnabled ? fighter.ReadyForgeMove : null;
+        float pulse = 0.5f + 0.5f * MathF.Sin(tick * 0.2f);
+        if (ready != null)
+        {
+            _primitives.Outline(batch, left - 4, top - 4, width + 8, height + 8, ForgeColours.Molten * (0.5f + 0.5f * pulse), 2);
+            _primitives.Dot(batch, new Vector2(left + width / 2, top + height / 2), width * 0.55f, ForgeColours.Molten * (0.12f * pulse), soft: true);
+        }
+
+        string label = ready != null
+            ? $"FORGE {fighter.Power / 1000}   {ready.CommandName.ToUpperInvariant()} READY"
+            : $"FORGE {fighter.Power / 1000}";
+        var colour = ready != null ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, pulse) : ForgeColours.Steel * 0.8f;
         var labelPosition = new Vector2(leftSide ? left : left + width, top - 22);
         if (leftSide)
-            _small.Draw(batch, label, labelPosition, ForgeColours.Steel * 0.8f, 0.8f);
+            _small.Draw(batch, label, labelPosition, colour, 0.8f);
         else
-            _small.DrawRightAligned(batch, label, labelPosition, ForgeColours.Steel * 0.8f, 0.8f);
+            _small.DrawRightAligned(batch, label, labelPosition, colour, 0.8f);
     }
 
     private void DrawBanner(SpriteBatch batch, Match match)
@@ -150,6 +162,8 @@ public sealed class HudRenderer
             MatchPhase.RoundOver when match.PhaseTime < 90 => match.RoundEndedOnTime ? "TIME OVER" : "K.O.",
             MatchPhase.RoundOver => match.RoundWasDraw ? "DRAW" : $"P{match.RoundWinner?.PlayerNumber} WINS",
             MatchPhase.MatchOver => match.MatchWinner == null ? "DRAW GAME" : $"P{match.MatchWinner.PlayerNumber} WINS THE MATCH",
+            MatchPhase.Meltdown when match.StrikeWhileHot => "STRIKE WHILE IT'S HOT",
+            MatchPhase.Meltdown when match.FinishEffect is { Length: > 0 } && match.TicksSinceFinish > 50 => "MELTDOWN",
             _ => null
         };
 
@@ -160,6 +174,10 @@ public sealed class HudRenderer
         float scale = 1f + Math.Max(0, 8 - match.PhaseTime) * 0.05f;
         if (match.Phase == MatchPhase.MatchOver)
             scale *= 0.85f;
+        if (text.Length > 14)
+            scale *= 0.7f;
+        if (match.Phase == MatchPhase.Meltdown && match.FinishEffect != null)
+            scale = 1f + Math.Max(0, 58 - match.TicksSinceFinish) * 0.05f;
 
         var centre = new Vector2(CentreX, 300);
         var size = _big.Measure(text, scale);
@@ -167,6 +185,14 @@ public sealed class HudRenderer
         _primitives.Rect(batch, 0, centre.Y - size.Y / 2 - 12, CherryForgeGame.CanvasWidth, size.Y + 24, ForgeColours.Obsidian * 0.55f);
         _big.DrawCentred(batch, text, centre + new Vector2(4, 4), ForgeColours.Molten, scale);
         _big.DrawCentred(batch, text, centre, ForgeColours.Steel, scale);
+
+        // the Meltdown window counts down under the words, burning away from both ends
+        if (match.StrikeWhileHot)
+        {
+            float left = match.MeltdownTimeLeft / (float)Match.MeltdownWindow;
+            float barWidth = 420 * left;
+            _primitives.Rect(batch, CentreX - barWidth / 2, centre.Y + size.Y / 2 + 18, barWidth, 6, ForgeColours.Molten);
+        }
 
         if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
             _small.DrawCentred(batch, "Press Enter to choose another arena", centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);

@@ -149,6 +149,7 @@ all of them; anything missing falls back to `stand`.
 | Blocking | `guard-stand`, `guard-crouch`, `guard-air`, `guard-hit-stand`, `guard-hit-crouch`, `guard-hit-air` |
 | Getting hit | `hit-high-light`, `hit-high-medium`, `hit-high-hard`, `hit-low-light`, `hit-low-medium`, `hit-low-hard`, `hit-crouch-light`, `hit-crouch-medium`, `hit-crouch-hard` |
 | Knockdowns | `fall`, `bounce`, `lie-down`, `get-up` |
+| Meltdowns | `dazed` (swaying on their feet, waiting to be finished off) |
 | Round | `intro`, `win`, `lose-time-over`, `taunt` |
 
 Any other name (`iron-breaker`, `execution-protocol`...) is yours to use for moves.
@@ -211,6 +212,7 @@ Three more keys a move can have, for the things that make a fighter more than th
 | --- | --- |
 | `superPause` | Freezes both fighters and the clock, darkens the arena and lights up the fighter using it. Players can still enter inputs during it. |
 | `buff` | A boost for `ticks` ticks: `speed` (walking, running, jumping across), `damage` dealt, `defence` (damage taken is divided by it). The fighter glows while it runs. Using the move again restarts it. |
+| `finish` | Makes the move a Meltdown's killing blow: `{ "frame": 3, "effect": "shatter", "range": 190 }`. When the move reaches `frame` the loser is destroyed with `effect` - `shatter` (cools and breaks apart), `melt` (sinks into a molten puddle) or `burn` (chars and crumbles into embers). `range` is how far in front of them the fighter is placed when the Meltdown starts. With gore off, the effect becomes a white flash and a fade. |
 | `counter` | A counter stance. If an attack lands while the move is on those frames, the fighter takes no damage and goes straight into the counter move. |
 
 ### Move names for normals
@@ -244,9 +246,10 @@ so a long input isn't read as a shorter special inside it.
 | Key | What it does |
 | --- | --- |
 | `move` | The move to start. `move-100` and `move-105` are the built-in run and hop back. |
-| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together. `time` is how many ticks the whole input can take. |
+| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
+| `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
 
 ## Turning a MUGEN character into a fighter
 

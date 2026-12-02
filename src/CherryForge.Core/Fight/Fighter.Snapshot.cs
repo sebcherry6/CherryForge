@@ -79,6 +79,7 @@ public sealed partial class Fighter
         _buff = s.Buff;
         _buffTime = s.BuffTime;
         PendingSuperPause = 0;
+        PendingFinish = null;
         Commands.Restore(s.Commands);
     }
 

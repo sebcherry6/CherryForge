@@ -91,6 +91,7 @@ public sealed class FightScreen : IScreen
         foreach (var matchEvent in _match.Events)
             HandleEvent(matchEvent);
 
+        BurnVictim();
         _sparks.Update();
         if (_shake > 0)
             _shake--;
@@ -142,10 +143,83 @@ public sealed class FightScreen : IScreen
                 _shake = Math.Max(_shake, 8);
                 Callout("COUNTER");
                 break;
+            case MatchEventKind.StrikeWhileHot:
+                sounds.Play("fight", 0.9f, -0.4f);
+                break;
+            case MatchEventKind.MeltdownFinish:
+                sounds.Play("ko", 1f, -0.2f);
+                sounds.Play("hit_heavy", 1f, -0.5f);
+                _shake = Math.Max(_shake, 18);
+                if (_match.FinishEffect == "shatter" && _assets.FighterRenderer.Gore && _match.MeltdownVictim is { } victim)
+                {
+                    var (l, t, r, b) = BodyArea(victim);
+                    _sparks.Shatter(l, t, r, b);
+                }
+                break;
             case MatchEventKind.SuperPause:
                 sounds.Play("hit_heavy", 1f, -0.6f);
                 _shake = Math.Max(_shake, 6);
                 break;
+        }
+    }
+
+    // while a "burn" or "melt" Meltdown plays out, embers keep rising off the victim
+    private void BurnVictim()
+    {
+        if (_match.MeltdownVictim is not { } victim || _match.FinishEffect is not ("burn" or "melt"))
+            return;
+        if (!_assets.FighterRenderer.Gore || _match.TicksSinceFinish > 100)
+            return;
+
+        var (l, t, r, b) = BodyArea(victim);
+        _sparks.RiseFrom(l, t, r, b, _match.FinishEffect == "burn" ? 3 : 1);
+    }
+
+    // where the fighter's body is, in stage units, from their hurt boxes
+    private static (float Left, float Top, float Right, float Bottom) BodyArea(Fighter fighter)
+    {
+        var boxes = fighter.HurtBoxes().ToList();
+        if (boxes.Count == 0)
+        {
+            float x = fighter.X.ToFloat(), y = fighter.Y.ToFloat();
+            return (x - 15, y - 80, x + 15, y);
+        }
+        return (boxes.Min(b => b.Left.ToFloat()), boxes.Min(b => b.Top.ToFloat()),
+                boxes.Max(b => b.Right.ToFloat()), boxes.Max(b => b.Bottom.ToFloat()));
+    }
+
+    // How a Meltdown victim is drawn once the killing blow lands - null = don't draw them at all.
+    //   shatter - flash-cooled to grey, then gone (the shards are particles)
+    //   melt    - glows molten and sinks into the floor
+    //   burn    - heats to orange, chars black, fades into the embers
+    // With gore off every one of them becomes a quick fade behind a white flash.
+    private (Color Tint, float Squash)? VictimLook(Fighter fighter)
+    {
+        if (fighter != _match.MeltdownVictim || _match.FinishEffect is not { } effect)
+            return (Color.White, 1f);
+
+        int t = _match.TicksSinceFinish;
+        if (!_assets.FighterRenderer.Gore || effect.Length == 0)
+            return effect.Length == 0 ? (Color.White, 1f) : t < 30 ? (Color.White * (1f - t / 30f), 1f) : null;
+
+        switch (effect)
+        {
+            case "shatter":
+                return t < 3 ? (Color.Lerp(Color.White, new Color(160, 175, 195), t / 3f), 1f) : null;
+
+            case "melt":
+                if (t > 110)
+                    return null;
+                float sink = Math.Min(1f, t / 90f);
+                var hot = Color.Lerp(Color.White, ForgeColours.Molten, Math.Min(1f, t / 20f));
+                return (hot * (t < 90 ? 1f : 1f - (t - 90) / 20f), 1f - 0.9f * sink);
+
+            default: // burn
+                if (t > 100)
+                    return null;
+                var colour = t < 25 ? Color.Lerp(Color.White, ForgeColours.Molten, t / 25f)
+                    : Color.Lerp(ForgeColours.Molten, new Color(20, 14, 12), Math.Min(1f, (t - 25) / 35f));
+                return (colour * (t < 60 ? 1f : 1f - (t - 60) / 40f), 1f);
         }
     }
 
@@ -188,14 +262,20 @@ public sealed class FightScreen : IScreen
         var (back, front) = DrawOrder();
         foreach (var fighter in new[] { back, front })
         {
+            if (VictimLook(fighter) == null)
+                continue;
             batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
             fighters.DrawShadow(batch, fighter, stage, cameraX, cameraY);
             batch.End();
         }
         foreach (var fighter in new[] { back, front })
         {
+            if (VictimLook(fighter) is not { } look)
+                continue; // burned, melted or shattered away
+
             batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
-            fighters.Draw(batch, fighter, stage, cameraX, cameraY, _tick);
+            fighters.Draw(batch, fighter, stage, cameraX, cameraY, _tick,
+                look.Tint == Color.White ? null : look.Tint, look.Squash);
             batch.End();
         }
 
@@ -238,6 +318,10 @@ public sealed class FightScreen : IScreen
 
         batch.Begin(samplerState: blitSampler);
         batch.Draw(world.Target, area, Color.White);
+
+        // gore off: the killing blow is hidden behind a white flash
+        if (_match.FinishEffect is { Length: > 0 } && !_assets.FighterRenderer.Gore && _match.TicksSinceFinish < 12)
+            batch.Draw(_assets.Primitives.Pixel, area, Color.White * (1f - _match.TicksSinceFinish / 12f));
         batch.End();
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());

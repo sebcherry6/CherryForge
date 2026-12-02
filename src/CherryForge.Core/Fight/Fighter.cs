@@ -214,7 +214,7 @@ public sealed partial class Fighter
                 _ => Fix.One
             },
             FighterState.Down or FighterState.GetUp => DownFriction,
-            FighterState.Intro or FighterState.Win or FighterState.Lose => Fix.Zero,
+            FighterState.Intro or FighterState.Win or FighterState.Lose or FighterState.Dazed => Fix.Zero,
             _ => Fix.One // walking, running and hit states set their own speed
         };
 

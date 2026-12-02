@@ -11,6 +11,9 @@ public sealed class Match
 {
     public const int RoundsToWin = 2;
     public const int RoundSeconds = 99;
+
+    // how long the winner has to enter their Meltdown: 3 seconds
+    public const int MeltdownWindow = 180;
     private const int TicksPerSecond = 60;
 
     private readonly List<MatchEvent> _events = new();
@@ -21,6 +24,13 @@ public sealed class Match
     // a super pause freezes everything - fighters, timer, round phases - for a moment
     private int _superPause;
     private int _superPauseOwner;
+
+    // Meltdowns: pending = the winning KO happened and we're waiting for the loser to get up dazed;
+    // started = the winner entered it; the finish effect and when it landed come from the move itself
+    private bool _meltdownPending;
+    private bool _meltdownStarted;
+    private string? _finishEffect;
+    private int _finishTime;
 
     public StageDefinition Stage { get; }
     public Fighter P1 { get; }
@@ -47,6 +57,13 @@ public sealed class Match
     // while above 0 the fight is frozen by a super pause, started by SuperPauseOwner
     public int SuperPauseTime => _superPause;
     public Fighter? SuperPauseOwner => _superPause > 0 ? FighterFor(_superPauseOwner) : null;
+
+    // the loser during a Meltdown, and what's happening to them
+    public Fighter? MeltdownVictim => Phase == MatchPhase.Meltdown && RoundWinner != null ? Other(RoundWinner) : null;
+    public bool StrikeWhileHot => Phase == MatchPhase.Meltdown && !_meltdownStarted && _finishEffect == null && PhaseTime < MeltdownWindow;
+    public int MeltdownTimeLeft => StrikeWhileHot ? MeltdownWindow - PhaseTime : 0;
+    public string? FinishEffect => _finishEffect;
+    public int TicksSinceFinish => _finishEffect == null ? 0 : PhaseTime - _finishTime;
 
     public Match(StageDefinition stage, Fighter p1, Fighter p2)
     {
@@ -76,6 +93,16 @@ public sealed class Match
         bool control = Phase is MatchPhase.FightCall or MatchPhase.Fighting;
         P1.ControlEnabled = control && !P1.IsKnockedOut;
         P2.ControlEnabled = control && !P2.IsKnockedOut;
+        P1.MeltdownAllowed = false;
+        P2.MeltdownAllowed = false;
+
+        // the Meltdown window: only the winner moves, and only their Meltdown can start
+        if (Phase == MatchPhase.Meltdown && RoundWinner != null)
+        {
+            RoundWinner.ControlEnabled = StrikeWhileHot || RoundWinner.State == FighterState.Attack;
+            RoundWinner.MeltdownAllowed = StrikeWhileHot;
+            Other(RoundWinner).ControlEnabled = false;
+        }
 
         Step(P1, p1Input, P2);
         Step(P2, p2Input, P1);
@@ -110,6 +137,10 @@ public sealed class Match
         MatchWinner = PlayerNumberOf(MatchWinner),
         RoundWasDraw = RoundWasDraw,
         RoundEndedOnTime = RoundEndedOnTime,
+        MeltdownPending = _meltdownPending,
+        MeltdownStarted = _meltdownStarted,
+        FinishEffect = _finishEffect,
+        FinishTime = _finishTime,
         SuperPause = _superPause,
         SuperPauseOwner = _superPauseOwner,
         P1 = P1.Save(),
@@ -133,6 +164,10 @@ public sealed class Match
         MatchWinner = FighterFor(s.MatchWinner);
         RoundWasDraw = s.RoundWasDraw;
         RoundEndedOnTime = s.RoundEndedOnTime;
+        _meltdownPending = s.MeltdownPending;
+        _meltdownStarted = s.MeltdownStarted;
+        _finishEffect = s.FinishEffect;
+        _finishTime = s.FinishTime;
         _superPause = s.SuperPause;
         _superPauseOwner = s.SuperPauseOwner;
         P1.Restore(s.P1);
@@ -155,6 +190,12 @@ public sealed class Match
         hash.Add(CameraY.Raw);
         hash.Add(_superPause);
         hash.Add(_superPauseOwner);
+        hash.Add(_meltdownPending);
+        hash.Add(_meltdownStarted);
+        hash.Add(_finishTime);
+        // string.GetHashCode changes every run, so hash the letters themselves
+        foreach (char c in _finishEffect ?? "")
+            hash.Add(c);
         P1.AddTo(ref hash);
         P2.AddTo(ref hash);
         return hash.Value;
@@ -185,8 +226,32 @@ public sealed class Match
         if (fighter.StartedMoveThisTick)
             _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X.ToFloat(), fighter.Y.ToFloat()));
         StartSuperPause(fighter);
+        CheckMeltdown(fighter);
         if (fighter.Landed)
             _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X.ToFloat(), fighter.Y.ToFloat()));
+    }
+
+    // the winner started their Meltdown: put them the right distance in front of the loser.
+    // Then watch for the killing blow.
+    private void CheckMeltdown(Fighter fighter)
+    {
+        if (Phase != MatchPhase.Meltdown || fighter != RoundWinner)
+            return;
+
+        if (fighter.StartedMoveThisTick && fighter.ActiveState?.Finish is { } finish && !_meltdownStarted)
+        {
+            _meltdownStarted = true;
+            var victim = Other(fighter);
+            fighter.PlaceAt(victim.X - (Fix)(finish.Range * fighter.Facing) * fighter.Scale);
+        }
+
+        if (fighter.PendingFinish is { } effect)
+        {
+            fighter.PendingFinish = null;
+            _finishEffect = effect;
+            _finishTime = PhaseTime;
+            _events.Add(new MatchEvent(MatchEventKind.MeltdownFinish, Other(fighter).X.ToFloat(), Other(fighter).Y.ToFloat()));
+        }
     }
 
     private void ResolveHits()
@@ -348,6 +413,10 @@ public sealed class Match
             case MatchPhase.RoundOver:
                 UpdateRoundOver();
                 break;
+
+            case MatchPhase.Meltdown:
+                UpdateMeltdown();
+                break;
         }
     }
 
@@ -397,12 +466,32 @@ public sealed class Match
         if (RoundWinner != P2) P1Wins++;
         if (RoundWinner != P1) P2Wins++;
 
+        // the winning KO of the match, by a fighter who has a Meltdown: the loser gets back up for it
+        _meltdownPending = !onTime && RoundWinner != null
+            && (RoundWinner == P1 ? P1Wins : P2Wins) >= RoundsToWin
+            && RoundWinner.Character.SpecialMoves.Any(m => m.IsMeltdown);
+
         _posesDone = false;
         SetPhase(MatchPhase.RoundOver);
     }
 
     private void UpdateRoundOver()
     {
+        // wait for the KO to play out (loser on the floor, winner back on their feet), then stand the loser up
+        if (_meltdownPending)
+        {
+            var winner = RoundWinner!;
+            var loser = Other(winner);
+            bool settled = loser.State == FighterState.Down && winner.IsReadyForPose;
+            if (PhaseTime > 60 && (settled || PhaseTime > 200))
+            {
+                _meltdownPending = false;
+                loser.Daze(winner.X > loser.X ? 1 : -1);
+                SetPhase(MatchPhase.Meltdown);
+            }
+            return;
+        }
+
         if (!_posesDone && PhaseTime > 80)
         {
             var winner = RoundWinner;
@@ -433,6 +522,50 @@ public sealed class Match
         }
     }
 
+    // after the window: the Meltdown lands and plays out, or time runs out and the loser drops
+    private void UpdateMeltdown()
+    {
+        var winner = RoundWinner!;
+        var loser = Other(winner);
+
+        if (_finishEffect != null)
+        {
+            int since = PhaseTime - _finishTime;
+            if (since == 150)
+                winner.Celebrate();
+            if (since >= 270)
+                FinishMatch(winner);
+            return;
+        }
+
+        if (_meltdownStarted)
+        {
+            // a Meltdown move without a finish frame - treat the end of the move as the finish
+            if (winner.State != FighterState.Attack)
+            {
+                _finishEffect = "";
+                _finishTime = PhaseTime;
+                loser.Collapse();
+            }
+            return;
+        }
+
+        if (PhaseTime == MeltdownWindow)
+            loser.Collapse();
+        if (PhaseTime == MeltdownWindow + 60)
+            winner.Celebrate();
+        if (PhaseTime >= MeltdownWindow + 180)
+            FinishMatch(winner);
+    }
+
+    private void FinishMatch(Fighter winner)
+    {
+        MatchWinner = winner;
+        SetPhase(MatchPhase.MatchOver);
+    }
+
+    private Fighter Other(Fighter fighter) => fighter == P1 ? P2 : P1;
+
     private void StartRound()
     {
         RoundNumber++;
@@ -444,6 +577,10 @@ public sealed class Match
         CameraX = Fix.Zero;
         CameraY = Fix.Zero;
         _superPause = 0;
+        _meltdownPending = false;
+        _meltdownStarted = false;
+        _finishEffect = null;
+        _finishTime = 0;
 
         // intros only play before the first round
         bool firstRound = RoundNumber == 1;
@@ -461,5 +598,7 @@ public sealed class Match
             _events.Add(new MatchEvent(MatchEventKind.RoundCall, 0, 0));
         else if (phase == MatchPhase.FightCall)
             _events.Add(new MatchEvent(MatchEventKind.Fight, 0, 0));
+        else if (phase == MatchPhase.Meltdown)
+            _events.Add(new MatchEvent(MatchEventKind.StrikeWhileHot, 0, 0));
     }
 }

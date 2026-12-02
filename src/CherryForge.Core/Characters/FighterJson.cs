@@ -63,6 +63,10 @@ public static class FighterJson
     public const string Buff = "buff";
     public const string Speed = "speed";
     public const string Counter = "counter";
+    public const string Finish = "finish";
+    public const string Effect = "effect";
+    public const string Range = "range";
+    public const string Meltdown = "meltdown";
     public const string Steps = "steps";
     public const string Frame = "frame";
     public const string Move = "move";

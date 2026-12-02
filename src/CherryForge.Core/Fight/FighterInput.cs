@@ -1,6 +1,7 @@
 namespace CherryForge.Core.Fight;
 
 // MUGEN's buttons: four directions, x/y/z (punches) on the top row, a/b/c (kicks) on the bottom, and start.
+// Plus CherryForge's own Forge button, which fires the best meter move the fighter can afford.
 [Flags]
 public enum InputButtons
 {
@@ -16,9 +17,10 @@ public enum InputButtons
     Y = 1 << 8,
     Z = 1 << 9,
     Start = 1 << 10,
+    Forge = 1 << 11,
 
     Directions = Up | Down | Left | Right,
-    Attacks = A | B | C | X | Y | Z | Start
+    Attacks = A | B | C | X | Y | Z | Start | Forge
 }
 
 // What one player is holding this tick. Left/Right are screen directions -

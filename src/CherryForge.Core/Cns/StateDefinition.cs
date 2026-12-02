@@ -26,6 +26,7 @@ public sealed record StateDefinition
     public int SuperPause { get; init; }
     public BuffDefinition? Buff { get; init; }
     public CounterDefinition? Counter { get; init; }
+    public FinishDefinition? Finish { get; init; }
 
     public bool IsAttack => HitDefs.Count > 0;
 }

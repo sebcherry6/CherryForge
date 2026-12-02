@@ -134,6 +134,16 @@
     { "name": "win-4", "file": "sprites/win-4.png", "axis": [300, 560] },
     { "name": "lose-time-over-1", "file": "sprites/lose-time-over-1.png", "axis": [300, 560] },
     { "name": "lose-time-over-2", "file": "sprites/lose-time-over-2.png", "axis": [300, 560] },
+    { "name": "dazed-1", "file": "sprites/dazed-1.png", "axis": [300, 560] },
+    { "name": "dazed-2", "file": "sprites/dazed-2.png", "axis": [300, 560] },
+    { "name": "dazed-3", "file": "sprites/dazed-3.png", "axis": [300, 560] },
+    { "name": "dazed-4", "file": "sprites/dazed-4.png", "axis": [300, 560] },
+    { "name": "tempered-1", "file": "sprites/tempered-1.png", "axis": [300, 560] },
+    { "name": "tempered-2", "file": "sprites/tempered-2.png", "axis": [300, 560] },
+    { "name": "tempered-3", "file": "sprites/tempered-3.png", "axis": [300, 560] },
+    { "name": "tempered-4", "file": "sprites/tempered-4.png", "axis": [300, 560] },
+    { "name": "tempered-5", "file": "sprites/tempered-5.png", "axis": [300, 560] },
+    { "name": "tempered-6", "file": "sprites/tempered-6.png", "axis": [300, 560] },
     { "name": "taunt-1", "file": "sprites/taunt-1.png", "axis": [300, 560] },
     { "name": "taunt-2", "file": "sprites/taunt-2.png", "axis": [300, 560] },
     { "name": "taunt-3", "file": "sprites/taunt-3.png", "axis": [300, 560] },
@@ -517,6 +527,41 @@
       "frames": [
         { "sprite": "lose-time-over-1", "ticks": 10, "hurt": [[-24, -369, 75, -159], [-78, -197, 32, 0]] },
         { "sprite": "lose-time-over-2", "ticks": -1, "hurt": [[-24, -349, 104, -157], [-83, -195, 29, 0]] }
+      ]
+    },
+    "dazed": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "dazed-1", "ticks": 14, "hurt": [[-24, -367, 73, -158], [-80, -196, 38, 0]] },
+        { "sprite": "dazed-2", "ticks": 10, "hurt": [[-26, -377, 49, -159], [-87, -197, 31, 0]] },
+        { "sprite": "dazed-3", "ticks": 14, "hurt": [[-28, -380, 28, -160], [-93, -198, 25, 0]] },
+        { "sprite": "dazed-4", "ticks": 10, "hurt": [[-26, -377, 49, -159], [-87, -197, 31, 0]] }
+      ]
+    },
+    "tempered": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "tempered-1", "ticks": 10, "hurt": [[-24, -370, 34, -150], [-112, -188, 57, 0]] },
+        {
+          "sprite": "tempered-2",
+          "ticks": 16,
+          "hurt": [[-24, -370, 34, -150], [-112, -188, 57, 0], [9, -285, 61, -209]],
+          "hit": [[22, -293, 69, -238]]
+        },
+        {
+          "sprite": "tempered-3",
+          "ticks": 6,
+          "hurt": [[-24, -309, 111, -118], [-129, -156, 133, 0], [117, -252, 201, -230]],
+          "hit": [[152, -260, 209, -223]]
+        },
+        {
+          "sprite": "tempered-4",
+          "ticks": 50,
+          "hurt": [[-24, -308, 112, -118], [-129, -156, 133, 0], [120, -250, 204, -228]],
+          "hit": [[155, -258, 212, -221]]
+        },
+        { "sprite": "tempered-5", "ticks": 10, "hurt": [[-24, -345, 85, -139], [-108, -177, 98, 0]] },
+        { "sprite": "tempered-6", "ticks": 20, "hurt": [[-24, -378, 42, -159], [-73, -197, 38, 0]] }
       ]
     },
     "taunt": {
@@ -1013,6 +1058,13 @@
         }
       ]
     },
+    "tempered": {
+      "animation": "tempered",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "finish": { "frame": 3, "effect": "shatter", "range": 190 }
+    },
     "white-heat": {
       "animation": "white-heat",
       "stance": "stand",
@@ -1160,17 +1212,23 @@
       "name": "Protocol Breach",
       "move": "protocol-breach",
       "power": 3000,
-      "inputs": [{ "command": "D, DF, F, D, DF, F, x", "time": 30 }]
+      "inputs": [{ "command": "D, DF, F, D, DF, F, x", "time": 30 }, { "command": "forge", "time": 1 }]
     },
     {
       "name": "White Heat",
       "move": "white-heat",
       "power": 1000,
-      "inputs": [{ "command": "D, DB, B, x", "time": 15 }]
+      "inputs": [{ "command": "D, DB, B, x", "time": 15 }, { "command": "forge", "time": 1 }]
     },
     { "name": "Breaker", "move": "breaker", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
     { "name": "Redline", "move": "redline", "inputs": [{ "command": "D, DB, B, y", "time": 15 }] },
     { "name": "Overdrive", "move": "overdrive", "inputs": [{ "command": "D, D, y", "time": 15 }] },
+    {
+      "name": "Tempered",
+      "move": "tempered",
+      "meltdown": true,
+      "inputs": [{ "command": "F, D, F, x", "time": 20 }]
+    },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
   ]

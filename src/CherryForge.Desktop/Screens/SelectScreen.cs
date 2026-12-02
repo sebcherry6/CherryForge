@@ -17,10 +17,10 @@ public sealed class SelectScreen : IScreen
 
     private static readonly string[] ControlLines =
     {
-        "P1   W A S D move   U I O punch (x y z)   J K L kick (a b c)   Space start",
-        "P2   Arrows move   NumPad 4 5 6 punch   NumPad 1 2 3 kick   NumPad 0 start",
-        "Gamepads   X Y punch   A B kick   Bumpers z c   Start",
-        "Specials   down, down-forward, forward + punch (Kung Fu Palm) and more from the CMD file"
+        "P1   W A S D move   U I O punch   J K L kick   H forge   Space start",
+        "P2   Arrows move   NumPad 4 5 6 punch   NumPad 1 2 3 kick   NumPad 8 forge   NumPad 0 start",
+        "Gamepads   X Y punch   A B kick   Bumpers z c   Triggers forge   Start",
+        "Forge   when your meter lights up, the forge button fires your Forge Art or Heartfire"
     };
 
     private readonly CherryForgeGame _game;

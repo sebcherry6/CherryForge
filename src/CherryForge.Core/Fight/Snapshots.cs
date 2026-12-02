@@ -78,6 +78,10 @@ public sealed record MatchSnapshot
     public required int MatchWinner { get; init; }
     public required bool RoundWasDraw { get; init; }
     public required bool RoundEndedOnTime { get; init; }
+    public required bool MeltdownPending { get; init; }
+    public required bool MeltdownStarted { get; init; }
+    public required string? FinishEffect { get; init; }
+    public required int FinishTime { get; init; }
     public required int SuperPause { get; init; }
     public required int SuperPauseOwner { get; init; }
 

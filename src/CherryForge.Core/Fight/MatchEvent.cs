@@ -7,7 +7,8 @@ public enum MatchPhase
     FightCall,  // "FIGHT!" - fighters can already move
     Fighting,
     RoundOver,  // KO or time over, win poses
-    MatchOver
+    MatchOver,
+    Meltdown    // after the winning KO: the winner has a few seconds to enter their Meltdown
 }
 
 public enum MatchEventKind
@@ -21,7 +22,9 @@ public enum MatchEventKind
     RoundCall,
     Fight,
     Counter,      // a counter stance caught a hit
-    SuperPause    // a Forge Art or Heartfire froze the fight
+    SuperPause,       // a Forge Art or Heartfire froze the fight
+    StrikeWhileHot,   // the Meltdown window opens
+    MeltdownFinish    // the Meltdown's killing blow lands
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

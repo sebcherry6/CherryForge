@@ -52,6 +52,7 @@ Start the game, press **Enter** on the title, pick an arena with **Left/Right** 
 | Move | W A S D | Arrow keys | D-pad or left stick |
 | Punches | U I O | NumPad 4 5 6 | X, Y, right bumper |
 | Kicks | J K L | NumPad 1 2 3 | A, B, left bumper |
+| Forge | H | NumPad 8 | Either trigger |
 | Taunt | Space | NumPad 0 | Start |
 
 Hold **back** (away from your opponent) to block, and **down-back** to block low.
@@ -68,8 +69,16 @@ During a fight:
 ### The Forge Meter
 
 The three bars under your health are the Forge Meter. They fill as you attack, land hits and take
-damage. Specials are free, Forge Arts cost one bar, Heartfires cost all three, and a Meltdown ends
-the fight once you've won.
+damage. Specials are free, Forge Arts cost one bar and Heartfires cost all three.
+
+When the meter can pay for one, it burns orange and says what's ready. Press **Forge** to fire it:
+your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
+land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
+
+### Meltdowns
+
+Win the match with a KO and your opponent gets back up, dazed. **STRIKE WHILE IT'S HOT** appears and
+you have three seconds to enter your fighter's Meltdown. Miss it and they just drop.
 
 ### Settings
 
@@ -85,10 +94,11 @@ and moves. His hand-drawn frames replace it one at a time. Inputs are for facing
 | Input | Move | Forge Meter |
 | --- | --- | --- |
 | ↓ ↘ → + punch | Breaker (rushing palm, knocks down) | Free |
-| ↓ ↙ ← + punch | White Heat (three strikes, Forge Art) | 1 bar |
+| ↓ ↙ ← + punch, or Forge | White Heat (three strikes, Forge Art) | 1 bar |
 | ↓ ↙ ← + middle punch | Redline (counter stance: get hit during it and he strikes back) | Free |
 | ↓ ↓ + middle punch | Overdrive (faster and 15% more damage for 6 seconds) | Free |
-| ↓ ↘ → ↓ ↘ → + punch | Protocol Breach (Heartfire) | 3 bars |
+| ↓ ↘ → ↓ ↘ → + punch, or Forge | Protocol Breach (Heartfire) | 3 bars |
+| → ↓ → + punch, in the Meltdown window | Tempered (Meltdown) | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 ### The test character

@@ -1,3 +1,4 @@
+using CherryForge.Core.Cmd;
 using CherryForge.Core.Cns;
 using CherryForge.Core.Numerics;
 
@@ -13,6 +14,12 @@ public sealed partial class Fighter
     public bool IsBuffed => _buffTime > 0;
     public int BuffTimeLeft => _buffTime;
 
+    // The meter move the Forge button would fire right now: the first Forge special in priority order
+    // (Heartfire before Forge Art) that the meter can pay for. The HUD lights up when there is one.
+    public SpecialMove? ReadyForgeMove =>
+        Character.SpecialMoves.FirstOrDefault(m => !m.InAir && m.RequiredPower > 0 && Power >= m.RequiredPower
+                                                   && m.Commands.Any(c => c.UsesForge));
+
     // set when a move with a super pause starts; the Match picks it up straight away and freezes the fight
     internal int PendingSuperPause { get; set; }
 
@@ -22,6 +29,32 @@ public sealed partial class Fighter
     // movement across the screen, sped up while a speed buff is running
     private Fix Speed(Fix velocity) =>
         IsBuffed && _buff!.SpeedPercent != 100 ? velocity * _buff.SpeedPercent / 100 : velocity;
+
+    // the Match switches this on for the winner while the Meltdown window is open
+    internal bool MeltdownAllowed { get; set; }
+
+    // set on the frame a Meltdown's killing blow lands (the effect's name); the Match picks it up
+    internal string? PendingFinish { get; set; }
+
+    // the loser gets back up, swaying, facing the winner
+    internal void Daze(int facing)
+    {
+        Y = Fix.Zero;
+        VelX = Fix.Zero;
+        VelY = Fix.Zero;
+        Facing = facing;
+        SetState(FighterState.Dazed, HasAnim(5300) ? 5300 : 0);
+    }
+
+    // nobody finished them off - they just drop
+    internal void Collapse()
+    {
+        VelX = Fix.Zero;
+        VelY = -2;
+        SetState(FighterState.Fall, HasAnim(5050) ? 5050 : 5000);
+    }
+
+    internal void PlaceAt(Fix x) => X = x;
 
     private void StartAbilities(StateDefinition state)
     {
@@ -46,6 +79,8 @@ public sealed partial class Fighter
         _buff = null;
         _buffTime = 0;
         PendingSuperPause = 0;
+        PendingFinish = null;
+        MeltdownAllowed = false;
     }
 
     // Hit during the counter window of a counter stance: skip the hit and go straight into the

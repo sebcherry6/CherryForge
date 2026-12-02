@@ -229,7 +229,8 @@ public static class NativeCharacterLoader
                 Steps = Json.Array(move, FighterJson.Steps).SelectMany(ReadSteps).ToList(),
                 SuperPause = (int)Json.Float(move, FighterJson.SuperPause, 0),
                 Buff = ReadBuff(move),
-                Counter = ReadCounter(move, item.Name, moveNumbers)
+                Counter = ReadCounter(move, item.Name, moveNumbers),
+                Finish = ReadFinish(move)
             };
         }
 
@@ -262,6 +263,18 @@ public static class NativeCharacterLoader
 
         return new CounterDefinition((int)frames[0], (int)frames[1],
             NumberFor(strike, moveNumbers, StandardNames.Moves, "move"));
+    }
+
+    // "finish": { "frame": 2, "effect": "shatter", "range": 200 }
+    private static FinishDefinition? ReadFinish(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Finish, out var finish) || finish.ValueKind != JsonValueKind.Object)
+            return null;
+
+        return new FinishDefinition(
+            (int)Json.Float(finish, FighterJson.Frame, 1),
+            Json.Text(finish, FighterJson.Effect, "burn"),
+            (int)Json.Float(finish, FighterJson.Range, 60));
     }
 
     private static HitDefinition ReadHit(JsonElement hit)
@@ -329,7 +342,7 @@ public static class NativeCharacterLoader
                     name,
                     Json.Text(input, FighterJson.Command, ""),
                     (int)Json.Float(input, FighterJson.Time, 15)))
-                .Where(c => c.HasMotion)
+                .Where(c => c.HasMotion || c.UsesForge)
                 .ToList();
 
             if (commands.Count == 0)
@@ -340,7 +353,10 @@ public static class NativeCharacterLoader
                 name,
                 commands,
                 (int)Json.Float(special, FighterJson.Power, 0),
-                Json.Bool(special, FighterJson.Air, false)));
+                Json.Bool(special, FighterJson.Air, false))
+            {
+                IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false)
+            });
         }
 
         return specials;

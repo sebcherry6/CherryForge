@@ -104,6 +104,9 @@ PALM_WIND = pose(t=4, h=0, fs=20, fe=120, bs=10, be=120, fh=30, fk=-30, bh=-30, 
 PALM_OUT = pose(t=30, h=8, fs=90, fe=-2, bs=84, be=6, fh=44, fk=-10, bh=-38, bk=-4)
 UPPER_WIND = dict(CROUCH, fs=10, fe=130, t=20)
 POWER_UP = pose(t=-6, h=-14, fs=20, fe=140, bs=14, be=146, fh=30, fk=-26, bh=-30, bk=-20)
+DAZED_A = pose(t=14, h=24, fs=10, fe=20, bs=2, be=14, fh=16, fk=-22, bh=-14, bk=-18)
+DAZED_B = pose(t=4, h=-10, fs=18, fe=30, bs=-6, be=20, fh=10, fk=-16, bh=-20, bk=-12, dx=-4)
+THRUST = pose(t=34, h=10, fs=96, fe=-4, bs=20, be=110, fh=50, fk=-12, bh=-40, bk=-4)
 REDLINE = pose(t=10, h=0, fs=74, fe=64, bs=40, be=120, fh=34, fk=-30, bh=-34, bk=-14)
 UPPER_OUT = pose(t=-8, h=14, fs=162, fe=26, bs=30, be=110, fh=16, fk=-6, bh=-24, bk=-4)
 
@@ -265,6 +268,10 @@ ANIMATIONS = {
     "intro": ([(GUARD, 20, None), (mix(GUARD, TAUNT, 0.5), 5, None), (dict(TAUNT, fs=100, fe=90), 10, "f_fist"), (dict(TAUNT, fs=110, fe=80), 20, "f_fist"), (mix(TAUNT, STAND_A, 0.5), 6, None), (STAND_A, 20, None)], 0),
     "win": ([(STAND_A, 8, None), (mix(STAND_A, WIN, 0.5), 6, None), (WIN, 30, "f_fist"), (dict(WIN, h=14), -1, "f_fist")], 0),
     "lose-time-over": ([(mix(STAND_A, LOSE, 0.5), 10, None), (LOSE, -1, None)], 0),
+    "dazed": ([(DAZED_A, 14, None), (mix(DAZED_A, DAZED_B, 0.5), 10, None), (DAZED_B, 14, None), (mix(DAZED_A, DAZED_B, 0.5), 10, None)], 0),
+    # the Meltdown: fist heats up, drives through, holds while the opponent cools and cracks, then pulls out
+    "tempered": ([(PALM_WIND, 10, None), (dict(PALM_WIND, fs=10, fe=140), 16, "f_fist"), (THRUST, 6, "f_fist"),
+                  (dict(THRUST, t=36, h=4), 50, "f_fist"), (mix(THRUST, STAND_A, 0.4), 10, None), (STAND_A, 20, None)], 0),
     "taunt": ([(mix(STAND_A, TAUNT, 0.5), 5, None), (TAUNT, 8, "f_fist"), (dict(TAUNT, fe=40), 8, "f_fist"), (TAUNT, 8, "f_fist"), (dict(TAUNT, fe=40), 8, "f_fist"), (mix(STAND_A, TAUNT, 0.5), 6, None)], 0),
     # normals
     "jab": ([(mix(STAND_A, JAB_OUT, 0.4), 2, None), (JAB_OUT, 4, "f_fist"), (mix(STAND_A, JAB_OUT, 0.5), 4, None), (STAND_A, 3, None)], 0),
@@ -333,6 +340,8 @@ MOVES = {
     "redline-strike": {"animation": "redline-strike", "stance": "stand", "physics": "stand", "velocity": [0, 0],
                        "steps": [{"frame": 1, "velocity": [20, None]}],
                        "hits": [hit(2, 80, "hard", -26, pause=(14, 16), hit_time=22, knockdown=True, lift=-24, air=(-16, -24))]},
+    "tempered": {"animation": "tempered", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+                 "finish": {"frame": 3, "effect": "shatter", "range": 190}},
     "white-heat": {"animation": "white-heat", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": -1000,
                    "superPause": 20,
                    "steps": [{"frame": 4, "move": [24, None]}, {"frame": 6, "move": [16, None]}],
@@ -351,13 +360,16 @@ MOVES = {
 }
 
 SPECIALS = [
+    # the Forge button fires whichever of these the meter can pay for, Heartfire first
     {"name": "Protocol Breach", "move": "protocol-breach", "power": 3000,
-     "inputs": [{"command": "D, DF, F, D, DF, F, x", "time": 30}]},
+     "inputs": [{"command": "D, DF, F, D, DF, F, x", "time": 30}, {"command": "forge", "time": 1}]},
     {"name": "White Heat", "move": "white-heat", "power": 1000,
-     "inputs": [{"command": "D, DB, B, x", "time": 15}]},
+     "inputs": [{"command": "D, DB, B, x", "time": 15}, {"command": "forge", "time": 1}]},
     {"name": "Breaker", "move": "breaker", "inputs": [{"command": "D, DF, F, x", "time": 15}]},
     {"name": "Redline", "move": "redline", "inputs": [{"command": "D, DB, B, y", "time": 15}]},
     {"name": "Overdrive", "move": "overdrive", "inputs": [{"command": "D, D, y", "time": 15}]},
+    # only works in the "STRIKE WHILE IT'S HOT" window after winning the match
+    {"name": "Tempered", "move": "tempered", "meltdown": True, "inputs": [{"command": "F, D, F, x", "time": 20}]},
     {"name": "Dash", "move": "move-100", "inputs": [{"command": "F, F", "time": 10}]},
     {"name": "Hop back", "move": "move-105", "inputs": [{"command": "B, B", "time": 10}]},
 ]

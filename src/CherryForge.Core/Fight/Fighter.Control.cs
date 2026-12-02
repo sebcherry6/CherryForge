@@ -206,6 +206,8 @@ public sealed partial class Fighter
         {
             if (move.InAir != inAir || Power < move.RequiredPower)
                 continue;
+            if (move.IsMeltdown != MeltdownAllowed)
+                continue; // Meltdowns only in the window, and nothing else while it's open
             if (!move.Commands.Any(Commands.Matches))
                 continue;
 
@@ -270,6 +272,9 @@ public sealed partial class Fighter
     {
         if (State != FighterState.Attack || ActiveState == null)
             return;
+
+        if (ActiveState.Finish is { } finish && finish.Frame == element)
+            PendingFinish = finish.Effect;
 
         foreach (var hitDef in ActiveState.HitDefs)
         {

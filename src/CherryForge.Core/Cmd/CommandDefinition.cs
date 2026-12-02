@@ -14,6 +14,9 @@ public sealed record CommandDefinition(string Name, IReadOnlyList<CommandStep> S
     // true for motion inputs like QCF or double taps - plain button commands are handled as normals
     public bool HasMotion => IsSupported && Steps.Any(s => s.Direction != 0);
 
+    // uses the Forge button - always a special, even without a motion
+    public bool UsesForge => IsSupported && Steps.Any(s => (s.Buttons & InputButtons.Forge) != 0);
+
     public static CommandDefinition Parse(string name, string command, int timeLimit)
     {
         var steps = new List<CommandStep>();
@@ -80,6 +83,7 @@ public sealed record CommandDefinition(string Name, IReadOnlyList<CommandStep> S
                 "y" => InputButtons.Y,
                 "z" => InputButtons.Z,
                 "s" => InputButtons.Start,
+                "forge" => InputButtons.Forge,
                 _ => InputButtons.None
             };
             if (button == InputButtons.None)

@@ -27,7 +27,9 @@ public sealed class FighterRenderer
     public static SamplerState SamplerFor(Fighter fighter) =>
         fighter.Character.Sprites is ImageSpriteSet ? SamplerState.LinearClamp : SamplerState.PointClamp;
 
-    public void Draw(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, long tick)
+    // tint and squash are for Meltdown effects: squash < 1 flattens the fighter down onto their feet
+    public void Draw(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, long tick,
+        Color? tint = null, float squash = 1f)
     {
         if (!TryGetSprite(fighter, out var texture, out var origin, out var effects, out var offset))
             return;
@@ -38,7 +40,8 @@ public sealed class FighterRenderer
         if (fighter.IsShaking)
             position.X += (tick & 2) == 0 ? 1 : -1;
 
-        batch.Draw(texture, position, null, TintFor(fighter), 0f, origin, fighter.Scale.ToFloat(), effects, 0f);
+        float size = fighter.Scale.ToFloat();
+        batch.Draw(texture, position, null, tint ?? TintFor(fighter), 0f, origin, new Vector2(size, size * squash), effects, 0f);
     }
 
     // the fighter's shape again in one colour - drawn with additive blending it makes a glow
