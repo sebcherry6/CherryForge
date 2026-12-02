@@ -15,4 +15,9 @@ public sealed record MatchRules
 
     // whether the winner gets their Meltdown window
     public bool AllowMeltdown { get; init; } = true;
+
+    // the Combat Lab: no clock, nobody can lose, and health refills once things calm down
+    public bool Training { get; init; }
+
+    public static readonly MatchRules CombatLab = new() { Training = true, PlayIntros = false, AllowMeltdown = false, RoundsToWin = 1 };
 }

@@ -202,12 +202,15 @@ public sealed class CharacterSelectScreen : IScreen
     {
         GameMode.VsHuman => "GRUDGE MATCH  -  2 PLAYERS",
         GameMode.Watch => "WATCH  -  CPU AGAINST CPU",
+        GameMode.Training => "COMBAT LAB  -  TRAINING",
         _ => "GRUDGE MATCH  -  VS CPU"
     };
 
     private string Hint() => TwoPlayers
         ? "P1: WASD + U pick, J back        P2: arrows + NumPad 4 pick, NumPad 1 back"
-        : _chosen[0] == null ? "Choose your fighter   Enter pick   Esc back" : "Now choose the opponent   Enter pick   Esc back";
+        : _chosen[0] == null ? "Choose your fighter   Enter pick   Esc back"
+        : _mode == GameMode.Training ? "Now choose the training dummy   Enter pick   Esc back"
+        : "Now choose the opponent   Enter pick   Esc back";
 
     private Rectangle CardRect(int index) => new(
         GridLeft + index % Columns * (CardWidth + Gap),
@@ -265,7 +268,7 @@ public sealed class CharacterSelectScreen : IScreen
     private bool SideShown(int side) => side == 0 || TwoPlayers || _chosen[0] != null;
 
     private string SideTag(int side) => side == 0 ? (_mode == GameMode.Watch ? "CPU 1" : "P1")
-        : TwoPlayers ? "P2" : _mode == GameMode.Watch ? "CPU 2" : "CPU";
+        : TwoPlayers ? "P2" : _mode == GameMode.Watch ? "CPU 2" : _mode == GameMode.Training ? "DUMMY" : "CPU";
 
     private void DrawSide(SpriteBatch batch, int side)
     {

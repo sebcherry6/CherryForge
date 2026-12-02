@@ -21,7 +21,7 @@ public sealed class MainMenuScreen : IScreen
         new("WATCH", "CPU against CPU", ItemKind.Mode, GameMode.Watch),
         new("THE PROTOCOL", "Story mode - the prologue", ItemKind.Story),
         new("SURVIVAL CIRCUIT", "Arcade ladder - coming soon", ItemKind.ComingSoon),
-        new("COMBAT LAB", "Training - coming soon", ItemKind.ComingSoon),
+        new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
         new("GORE", "Meltdowns in full, or a flash and a fade", ItemKind.Gore),
         new("QUIT", "", ItemKind.Quit)

@@ -255,6 +255,18 @@ public sealed partial class Fighter
 
     internal void LoseOnTime() => SetState(FighterState.Lose, HasAnim(170) ? 170 : 0, loop: false);
 
+    // free to act: standing, walking, crouching, blocking or jumping - not hit, attacking or on the floor
+    public bool IsNeutral =>
+        !IsKnockedOut && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
+            or FighterState.Guard or FighterState.Land or FighterState.Run or FighterState.JumpStart or FighterState.Air;
+
+    // the Combat Lab never lets anyone lose: a KO'd fighter gets back up with full health
+    internal void Revive()
+    {
+        IsKnockedOut = false;
+        Life = MaxLife;
+    }
+
     internal bool IsReadyForPose =>
         !IsAirborne && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
             or FighterState.Guard or FighterState.Land or FighterState.Run;
