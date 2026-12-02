@@ -67,6 +67,7 @@ public static class FighterJson
     public const string Finish = "finish";
     public const string Effect = "effect";
     public const string Grab = "grab";
+    public const string Projectile = "projectile";
     public const string Behind = "behind";
     public const string Range = "range";
     public const string Meltdown = "meltdown";

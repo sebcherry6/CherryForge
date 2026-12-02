@@ -250,7 +250,8 @@ public static class NativeCharacterLoader
                 Buff = ReadBuff(move),
                 Counter = ReadCounter(move, item.Name, moveNumbers),
                 Finish = ReadFinish(move),
-                Grab = ReadGrab(move)
+                Grab = ReadGrab(move),
+                Projectile = ReadProjectile(move, animationNumbers)
             };
         }
 
@@ -311,6 +312,25 @@ public static class NativeCharacterLoader
             velocity is { Length: > 0 } ? velocity[0] ?? -16 : -16,
             velocity is { Length: > 1 } ? velocity[1] ?? -24 : -24,
             Json.Bool(grab, FighterJson.Behind, false));
+    }
+
+    // "projectile": { "frame": 3, "animation": "stun-round", "offset": [150, -250], "velocity": [18, 0],
+    //                 "life": 90, "hit": { "damage": 40, ... } }
+    private static ProjectileDefinition? ReadProjectile(JsonElement move, Dictionary<string, int> animationNumbers)
+    {
+        if (!move.TryGetProperty(FighterJson.Projectile, out var shot) || shot.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var offset = Json.Floats(shot, FighterJson.Offset, 2, 0);
+        var velocity = Json.Floats(shot, FighterJson.Velocity, 2, 0);
+        var hit = shot.TryGetProperty(FighterJson.Hit, out var h) ? ReadHit(h) : new HitDefinition();
+
+        return new ProjectileDefinition(
+            (int)Json.Float(shot, FighterJson.Frame, 1),
+            NumberFor(Json.Text(shot, FighterJson.Animation, ""), animationNumbers, StandardNames.Animations, "anim"),
+            offset[0], offset[1], velocity[0], velocity[1],
+            (int)Json.Float(shot, FighterJson.Life, 120),
+            hit);
     }
 
     private static HitDefinition ReadHit(JsonElement hit)

@@ -90,6 +90,12 @@ When the meter can pay for one, it burns orange and says what's ready. Press **F
 your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
 land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
 
+### ⚡ Projectiles
+
+Some moves fire something across the screen - the Cindrex Enforcers' **Stun Round** is the first.
+Block it by holding back, jump it, or duck under it if it's flying high. Each fighter can only have
+one on screen at a time, and two that meet in the middle cancel each other out.
+
 ### 🌡️ Overheat
 
 Drop below 30% health and you **overheat** until the end of the round: your hits do 15% more damage

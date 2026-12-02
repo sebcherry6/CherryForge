@@ -1,3 +1,4 @@
+using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
@@ -153,6 +154,9 @@ public sealed class FightScreen : IScreen
         _showDebug = from._showDebug;
     }
 
+    private Character OwnerOf(Projectile projectile) =>
+        (projectile.Owner == 1 ? _match.P1 : _match.P2).Character;
+
     private void HandleEvent(MatchEvent e)
     {
         var sounds = _assets.Sounds;
@@ -160,6 +164,14 @@ public sealed class FightScreen : IScreen
         {
             case MatchEventKind.Swing:
                 sounds.Play("swing", 0.3f);
+                break;
+            case MatchEventKind.ProjectileFired:
+                sounds.Play("swing", 0.6f, 0.5f);
+                break;
+            case MatchEventKind.ProjectileClash:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                sounds.Play("block", 1f, -0.2f);
+                _shake = Math.Max(_shake, 4);
                 break;
             case MatchEventKind.Hit:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Light);
@@ -348,6 +360,19 @@ public sealed class FightScreen : IScreen
             batch.End();
         }
 
+        // projectiles in front of the fighters, then once more additively so they glow
+        if (_match.Projectiles.Count > 0)
+        {
+            batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+            foreach (var projectile in _match.Projectiles)
+                fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY);
+            batch.End();
+            batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+            foreach (var projectile in _match.Projectiles)
+                fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY, glow: true);
+            batch.End();
+        }
+
         // glows on top of the fighters: a pulsing burn while buffed, a bright flash for a super pause
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         foreach (var fighter in new[] { back, front })
@@ -372,6 +397,8 @@ public sealed class FightScreen : IScreen
             batch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: transform);
             fighters.DrawBoxes(batch, _assets.Primitives, _match.P1, stage, cameraX, cameraY);
             fighters.DrawBoxes(batch, _assets.Primitives, _match.P2, stage, cameraX, cameraY);
+            foreach (var projectile in _match.Projectiles)
+                fighters.DrawProjectileBoxes(batch, _assets.Primitives, projectile, stage, cameraX, cameraY);
             batch.End();
         }
 

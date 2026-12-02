@@ -37,7 +37,7 @@ public sealed partial class Fighter
         if (TryStartThrow() || TryStartSpecial(inAir: false) || TryStartNormal(baseState: HoldingDown ? 400 : 200))
             return;
 
-        if (HoldingBack && opponent.IsThreatening && Fix.Abs(opponent.X - X) < GuardRange)
+        if (HoldingBack && ((opponent.IsThreatening && Fix.Abs(opponent.X - X) < GuardRange) || ProjectileIncoming))
         {
             EnterGuard();
             return;
@@ -254,6 +254,10 @@ public sealed partial class Fighter
             if (!Character.States.TryGetValue(move.StateNumber, out var state))
                 continue;
 
+            // one projectile on screen at a time - the input just doesn't come out until it's gone
+            if (state.Projectile != null && ProjectileOut)
+                continue;
+
             // the power check in the CMD only says "you need this much" - the state usually takes it away
             // with a PowerAdd controller we don't run yet, so take it here
             if (move.RequiredPower > 0 && state.PowerAdd >= 0)
@@ -299,6 +303,9 @@ public sealed partial class Fighter
 
         if (ActiveState.Grab is { } grab && grab.Frame == element)
             PendingGrab = grab;
+
+        if (ActiveState.Projectile is { } shot && shot.Frame == element)
+            PendingProjectile = shot;
 
         foreach (var hitDef in ActiveState.HitDefs)
         {

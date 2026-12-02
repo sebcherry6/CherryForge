@@ -85,6 +85,7 @@ public sealed record MatchSnapshot
     public required int ThrowOwner { get; init; }
     public required int ThrowTicks { get; init; }
     public required GrabDefinition? Grab { get; init; }
+    public required IReadOnlyList<ProjectileSnapshot> Projectiles { get; init; }
     public required bool MeltdownStarted { get; init; }
     public required string? FinishEffect { get; init; }
     public required int FinishTime { get; init; }

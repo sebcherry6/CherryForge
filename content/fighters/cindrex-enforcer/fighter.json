@@ -186,7 +186,16 @@
     { "name": "throw-back-6", "file": "sprites/throw-back-6.png", "axis": [300, 560] },
     { "name": "throw-back-7", "file": "sprites/throw-back-7.png", "axis": [300, 560] },
     { "name": "thrown-1", "file": "sprites/thrown-1.png", "axis": [300, 560] },
-    { "name": "thrown-2", "file": "sprites/thrown-2.png", "axis": [300, 560] }
+    { "name": "thrown-2", "file": "sprites/thrown-2.png", "axis": [300, 560] },
+    { "name": "stun-shot-1", "file": "sprites/stun-shot-1.png", "axis": [300, 560] },
+    { "name": "stun-shot-2", "file": "sprites/stun-shot-2.png", "axis": [300, 560] },
+    { "name": "stun-shot-3", "file": "sprites/stun-shot-3.png", "axis": [300, 560] },
+    { "name": "stun-shot-4", "file": "sprites/stun-shot-4.png", "axis": [300, 560] },
+    { "name": "stun-shot-5", "file": "sprites/stun-shot-5.png", "axis": [300, 560] },
+    { "name": "stun-shot-6", "file": "sprites/stun-shot-6.png", "axis": [300, 560] },
+    { "name": "stun-round-bolt-1", "file": "sprites/stun-round-bolt-1.png", "axis": [100, 50] },
+    { "name": "stun-round-bolt-2", "file": "sprites/stun-round-bolt-2.png", "axis": [100, 50] },
+    { "name": "stun-round-bolt-3", "file": "sprites/stun-round-bolt-3.png", "axis": [100, 50] }
   ],
   "animations": {
     "stand": {
@@ -641,6 +650,25 @@
         { "sprite": "thrown-1", "ticks": 6, "hurt": [[-24, -364, 71, -157], [-103, -195, 26, -2]] },
         { "sprite": "thrown-2", "ticks": 6, "hurt": [[-24, -357, 76, -153], [-103, -191, 26, -2]] }
       ]
+    },
+    "stun-shot": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "stun-shot-1", "ticks": 5, "hurt": [[-24, -374, 43, -159], [-80, -197, 48, -2]] },
+        { "sprite": "stun-shot-2", "ticks": 6, "hurt": [[-24, -372, 44, -157], [-87, -195, 58, -2]] },
+        { "sprite": "stun-shot-3", "ticks": 4, "hurt": [[-33, -375, 24, -159], [-95, -197, 50, -2]] },
+        { "sprite": "stun-shot-4", "ticks": 10, "hurt": [[-24, -374, 30, -158], [-91, -196, 54, -2]] },
+        { "sprite": "stun-shot-5", "ticks": 8, "hurt": [[-24, -374, 43, -159], [-80, -197, 48, -2]] },
+        { "sprite": "stun-shot-6", "ticks": 5, "hurt": [[-24, -376, 42, -161], [-73, -199, 38, -2]] }
+      ]
+    },
+    "stun-round-bolt": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "stun-round-bolt-1", "ticks": 3, "hurt": [], "hit": [[-50, -22, 50, 22]] },
+        { "sprite": "stun-round-bolt-2", "ticks": 3, "hurt": [], "hit": [[-50, -22, 50, 22]] },
+        { "sprite": "stun-round-bolt-3", "ticks": 3, "hurt": [], "hit": [[-50, -22, 50, 22]] }
+      ]
     }
   },
   "moves": {
@@ -759,9 +787,36 @@
       "physics": "stand",
       "velocity": [0, 0],
       "grab": { "frame": 2, "range": 260, "damage": 80, "velocity": [-18, -30], "behind": true }
+    },
+    "stun-round": {
+      "animation": "stun-shot",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "projectile": {
+        "frame": 3,
+        "animation": "stun-round-bolt",
+        "offset": [230, -296],
+        "velocity": [22, 0],
+        "life": 110,
+        "hit": {
+          "frame": 1,
+          "damage": 45,
+          "guard": "MA",
+          "pause": [8, 10],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 16,
+          "slideTime": 8,
+          "groundVelocity": [-14, 0],
+          "airVelocity": [-12, -16],
+          "chip": 5
+        }
+      }
     }
   },
   "specials": [
+    { "name": "Stun Round", "move": "stun-round", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
   ]

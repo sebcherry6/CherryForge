@@ -87,6 +87,34 @@ public sealed class FighterRenderer
         primitives.Rect(batch, centre.X, centre.Y - 3, 1, 7, Color.White);
     }
 
+    // a projectile, from its owner's sprites. Drawn normally, then again with additive blending
+    // (glow = true) so energy shots light up whatever's behind them.
+    public void DrawProjectile(SpriteBatch batch, Projectile projectile, Character owner, StageDefinition stage,
+        float cameraX, float cameraY, bool glow = false)
+    {
+        var frame = projectile.CurrentFrame;
+        if (frame == null || owner.Sprites.Find(frame.Group, frame.Number) is not { } sprite
+            || _cache.Get(sprite, 1) is not { } texture)
+            return;
+
+        bool flipX = (projectile.Facing < 0) ^ frame.FlipHorizontal;
+        var origin = new Vector2(flipX ? texture.Width - sprite.AxisX : sprite.AxisX, sprite.AxisY);
+        float size = projectile.Scale.ToFloat();
+        var position = new Vector2(stage.LocalWidth / 2f + projectile.X.ToFloat() - cameraX,
+                                   stage.ZOffset + projectile.Y.ToFloat() - cameraY)
+                     + new Vector2(frame.OffsetX * projectile.Facing, frame.OffsetY) * size;
+
+        batch.Draw(texture, position, null, glow ? Color.White * 0.5f : Color.White, 0f, origin, size,
+            flipX ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+    }
+
+    public void DrawProjectileBoxes(SpriteBatch batch, Primitives primitives, Projectile projectile, StageDefinition stage,
+        float cameraX, float cameraY)
+    {
+        foreach (var box in projectile.AttackBoxes())
+            DrawBox(batch, primitives, box, stage, cameraX, cameraY, ForgeColours.Molten);
+    }
+
     // PNG fighters have one set of colours, so in a mirror match P2 gets a cherry tint to tell them apart.
     private static Color TintFor(Fighter fighter) =>
         fighter.PaletteNumber > 1 && fighter.Character.Sprites is ImageSpriteSet ? MirrorTint : Color.White;

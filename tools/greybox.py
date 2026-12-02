@@ -408,7 +408,7 @@ def draw_animations(out, body, animations):
     return sprites, written, sheet
 
 
-def add_to_fighter(folder, body, animations, moves):
+def add_to_fighter(folder, body, animations, moves, specials=()):
     """Adds animations and moves to a fighter that's already there, leaving everything else in its
     fighter.json alone - so hitboxes tuned in the editor survive. Anything with the same name is replaced."""
     out = os.path.join(ROOT, "content", "fighters", folder)
@@ -421,10 +421,39 @@ def add_to_fighter(folder, body, animations, moves):
     fighter["sprites"] = [s for s in fighter["sprites"] if s["name"] not in new_names] + sprites
     fighter["animations"].update(written)
     fighter["moves"].update(moves)
+    # new specials go first (so they're checked before shorter inputs), replacing any with the same name
+    names = {s["name"] for s in specials}
+    fighter["specials"] = list(specials) + [s for s in fighter.get("specials", []) if s["name"] not in names]
 
     with open(path, "w", encoding="utf-8") as f:
         f.write(compact(fighter) + "\n")
     print(f"{folder}: +{len(sprites)} frames, +{len(written)} animations, +{len(moves)} moves")
+
+
+def add_effect_animation(folder, name, frames, axis):
+    """Adds an animation made of ready-drawn images (a projectile, an effect) rather than mannequin
+    poses. frames = [(image, ticks, hit boxes)], boxes in the image's own pixels around the axis."""
+    out = os.path.join(ROOT, "content", "fighters", folder)
+    path = os.path.join(out, "fighter.json")
+    with open(path, encoding="utf-8") as f:
+        fighter = json.load(f)
+
+    sprites, written = [], []
+    for i, (image, ticks, hits) in enumerate(frames):
+        sprite = f"{name}-{i + 1}"
+        image.save(os.path.join(out, "sprites", sprite + ".png"))
+        sprites.append({"name": sprite, "file": f"sprites/{sprite}.png", "axis": list(axis)})
+        frame = {"sprite": sprite, "ticks": ticks, "hurt": []}
+        if hits:
+            frame["hit"] = hits
+        written.append(frame)
+
+    names = {s["name"] for s in sprites}
+    fighter["sprites"] = [s for s in fighter["sprites"] if s["name"] not in names] + sprites
+    fighter["animations"][name] = {"loopStart": 0, "frames": written}
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(compact(fighter) + "\n")
+    print(f"{folder}: +{len(sprites)} frames for {name}")
 
 
 # same layout as the game's own writer: short things on one line, long things broken up

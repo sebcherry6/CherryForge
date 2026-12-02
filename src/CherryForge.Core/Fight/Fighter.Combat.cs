@@ -63,7 +63,8 @@ public sealed partial class Fighter
         HitPause = hit.AttackerPause;
     }
 
-    internal HitOutcome ReceiveHit(Fighter attacker, HitDefinition hit)
+    // hitFrom = where the hit came from, when it isn't the attacker themselves (a projectile)
+    internal HitOutcome ReceiveHit(Fighter attacker, HitDefinition hit, Fix? hitFrom = null)
     {
         if (State is FighterState.GetUp or FighterState.Intro or FighterState.Win)
             return HitOutcome.Missed;
@@ -74,7 +75,8 @@ public sealed partial class Fighter
         if (stance == 'F' && JuggleCount >= MaxJuggleHits)
             return HitOutcome.Missed;
 
-        int towardAttacker = attacker.X > X ? 1 : attacker.X < X ? -1 : -attacker.Facing;
+        var source = hitFrom ?? attacker.X;
+        int towardAttacker = source > X ? 1 : source < X ? -1 : -attacker.Facing;
 
         if (TryCounter(hit, towardAttacker))
             return HitOutcome.Countered;

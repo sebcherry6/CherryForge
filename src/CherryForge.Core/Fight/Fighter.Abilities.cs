@@ -83,6 +83,18 @@ public sealed partial class Fighter
     // set for one tick when a throw move reaches its grab frame - the Match checks who's in reach
     internal GrabDefinition? PendingGrab { get; set; }
 
+    // ---- projectiles ------------------------------------------------------------------------
+    // The Match fires and flies them (Match.Projectiles.cs). It keeps these two up to date every tick.
+
+    // set for one tick when a move reaches its firing frame
+    internal ProjectileDefinition? PendingProjectile { get; set; }
+
+    // this fighter has one on screen already (only one at a time)
+    public bool ProjectileOut { get; internal set; }
+
+    // the opponent's projectile is close and coming this way - holding back blocks it
+    public bool ProjectileIncoming { get; internal set; }
+
     // on the ground and not busy being hit, blocking a hit, knocked down or already thrown
     public bool CanBeThrown =>
         !IsKnockedOut && !IsAirborne && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
@@ -163,6 +175,7 @@ public sealed partial class Fighter
         PendingSuperPause = 0;
         PendingFinish = null;
         PendingGrab = null;
+        PendingProjectile = null;
         MeltdownAllowed = false;
     }
 

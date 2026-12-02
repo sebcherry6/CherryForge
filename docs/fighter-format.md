@@ -246,6 +246,29 @@ Normal attacks are found by name, so naming a move like this binds it to a butto
 `taunt` plays when start is pressed. Specials, Forge Arts, Heartfires and Meltdowns use any
 other name and get their input from `specials`.
 
+### Projectiles
+
+A move can fire a projectile on one of its frames. The projectile has its own animation (in the
+same file - its frames' `hit` boxes are what hit) and one hit, written like an entry in `hits`:
+
+```jsonc
+"stun-round": {
+  "animation": "stun-shot", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+  "projectile": {
+    "frame": 3,                     // fires when this frame of the move starts
+    "animation": "stun-round-bolt", // what it looks like in flight (loops)
+    "offset": [230, -296],          // where it appears, from the fighter's axis (x forward)
+    "velocity": [22, 0],            // pixels per tick, forward is +x
+    "life": 110,                    // ticks before it fizzles out
+    "hit": { "damage": 45, "guard": "MA", "pause": [8, 10], "strength": "medium", "chip": 5 }
+  }
+}
+```
+
+Each fighter can have one on screen at a time - while it's out, the special that fires it just
+doesn't come out. It disappears when it hits, is blocked, meets the other fighter's projectile, flies
+off the screen or runs out of `life`. Holding back blocks it like any attack.
+
 ### Throws
 
 `throw` is light punch + light kick together (x + a), and `throw-back` the same while holding back.

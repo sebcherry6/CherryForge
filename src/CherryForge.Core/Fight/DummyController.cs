@@ -30,7 +30,7 @@ public sealed class DummyController
         {
             DummyMode.Crouch => new FighterInput(InputButtons.Down),
             DummyMode.Jump => new FighterInput(InputButtons.Up),
-            DummyMode.Block => opponent.IsThreatening
+            DummyMode.Block => opponent.IsThreatening || self.ProjectileIncoming
                 ? new FighterInput(back | (MustBlockLow(opponent) ? InputButtons.Down : InputButtons.None))
                 : FighterInput.None,
             DummyMode.Fight => _cpu.NextInput(self, opponent),

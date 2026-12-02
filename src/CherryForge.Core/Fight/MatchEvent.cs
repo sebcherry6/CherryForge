@@ -28,7 +28,9 @@ public enum MatchEventKind
     WallBounce,       // someone got bounced off the edge of the screen
     Overheat,         // someone dropped low enough to overheat
     Grab,             // a throw caught someone
-    ThrowEscape       // ...and they broke out of it
+    ThrowEscape,      // ...and they broke out of it
+    ProjectileFired,  // a projectile just left someone's hands
+    ProjectileClash   // two projectiles met and cancelled out
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.
