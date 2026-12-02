@@ -1,4 +1,3 @@
-using CherryForge.Branding;
 using CherryForge.Core.Stages;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -6,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop.Graphics;
 
 // CherryForge's own hit effects (MUGEN's fightfx sprites belong to the MUGEN install).
-// A quick flash plus a burst of rays - cherry red for hits, white for blocks.
+// A quick flash plus a burst of rays - molten orange for hits, white-blue for blocks.
 public sealed class HitSparks
 {
     private readonly List<Spark> _sparks = new();
@@ -38,9 +37,9 @@ public sealed class HitSparks
 
             var (core, rays, size) = spark.Kind switch
             {
-                SparkKind.Heavy => (BrandColours.SecondaryAccent, BrandColours.PrimaryAccent, 1.5f),
-                SparkKind.Guard => (BrandColours.Text, new Color(120, 170, 255), 0.8f),
-                _ => (BrandColours.SecondaryAccent, BrandColours.PrimaryAccent, 1f)
+                SparkKind.Heavy => (ForgeColours.Heat, ForgeColours.Molten, 1.5f),
+                SparkKind.Guard => (ForgeColours.Steel, new Color(120, 170, 255), 0.8f),
+                _ => (ForgeColours.Ember, ForgeColours.Molten, 1f)
             };
 
             primitives.Dot(batch, centre, (10f + t * 14f) * size, core * fade, soft: true);

@@ -37,14 +37,14 @@ public sealed class CherryForgeGame : Game
         IsMouseVisible = true;
         IsFixedTimeStep = true;
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60.0);
-        Window.Title = "CherryForge ‹●›";
+        Window.Title = "CherryForge";
     }
 
     protected override void LoadContent()
     {
         _batch = new SpriteBatch(GraphicsDevice);
         Assets = Assets.Load(GraphicsDevice);
-        ShowSelect();
+        _screen = new IntroScreen(this);
     }
 
     protected override void Update(GameTime gameTime)

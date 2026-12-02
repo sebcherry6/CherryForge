@@ -2,3 +2,6 @@ bin/
 obj/
 .vs/
 *.user
+
+# my own developer notes, never pushed
+instructions.md

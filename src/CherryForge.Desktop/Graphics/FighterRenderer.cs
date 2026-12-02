@@ -1,4 +1,3 @@
-using CherryForge.Branding;
 using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
 using CherryForge.Core.Stages;
@@ -52,7 +51,7 @@ public sealed class FighterRenderer
             DrawBox(batch, primitives, box, stage, cameraX, cameraY, new Color(80, 150, 255));
 
         foreach (var box in fighter.AttackBoxes())
-            DrawBox(batch, primitives, box, stage, cameraX, cameraY, fighter.CanHit ? BrandColours.PrimaryAccent : Color.Gray);
+            DrawBox(batch, primitives, box, stage, cameraX, cameraY, fighter.CanHit ? ForgeColours.Molten : Color.Gray);
 
         var centre = ScreenPosition(fighter, stage, cameraX, cameraY);
         primitives.Rect(batch, centre.X - 3, centre.Y, 7, 1, Color.White);
