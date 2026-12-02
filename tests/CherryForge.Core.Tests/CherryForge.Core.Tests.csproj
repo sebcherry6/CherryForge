@@ -22,7 +22,7 @@
     <ProjectReference Include="..\..\src\CherryForge.Core\CherryForge.Core.csproj" />
   </ItemGroup>
 
-  <!-- the tests read the real KFM and stage files from the repo's content folder -->
+  <!-- the tests read the real fighters, arenas and stages from the repo's content folder -->
   <ItemGroup>
     <None Include="..\..\content\**\*" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

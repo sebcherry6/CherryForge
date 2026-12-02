@@ -50,7 +50,7 @@ public sealed class Assets : IDisposable
 
         var characters = content.CharacterPaths().Select(Character.Load).ToList();
         if (characters.Count == 0)
-            throw new InvalidDataException($"No characters found in {content.Root}/chars.");
+            throw new InvalidDataException($"No fighters found in {content.Root}/fighters.");
 
         // our arenas first, then the MUGEN stages. Those were made for a 320-wide screen, so they're
         // told the screen is 426 wide - their backgrounds centre on it, and the fighters can use all of it

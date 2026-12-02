@@ -31,7 +31,6 @@ public sealed class SpriteTextureCache : IDisposable
     // a character's sprite, whichever format it came from
     public Texture2D? Get(CharacterSprite sprite, int paletteNumber) => sprite switch
     {
-        SffCharacterSprite sff => Get(sff.Owner.File, sff.Sprite, sff.PaletteFor(paletteNumber)),
         ImageSprite image => GetImage(image.FilePath),
         _ => null
     };

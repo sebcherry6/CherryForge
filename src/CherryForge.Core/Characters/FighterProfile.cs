@@ -5,6 +5,6 @@ namespace CherryForge.Core.Characters;
 // Npc = only fights in the story (Cindrex Enforcers), never on the character select screen.
 public sealed record FighterProfile(string ForgeName, string RealName, string Style, string Bio, string Portrait = "", bool Npc = false)
 {
-    // a fighter with no profile (MUGEN characters) just shows its name
+    // a fighter.json with no profile block just shows its name
     public static FighterProfile From(string displayName) => new(displayName.ToUpperInvariant(), "", "", "");
 }

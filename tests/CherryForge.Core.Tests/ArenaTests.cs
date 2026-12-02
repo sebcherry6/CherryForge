@@ -41,9 +41,8 @@ public class ArenaTests
     public void A_fight_on_it_stays_inside_the_arena_and_the_screen()
     {
         var temper = Character.Load(TestContent.PathTo("fighters", "temper", "fighter.json"));
-        var kfm = Character.Load(TestContent.PathTo("chars", "kfm", "kfm.def"));
         var stage = ForgeFloor.Stage;
-        var match = new Match(stage, new Fighter(temper, 1, 1), new Fighter(kfm, 2, 1));
+        var match = new Match(stage, new Fighter(temper, 1, 1), new Fighter(TestContent.Grind.Value, 2, 1));
         var cpu1 = new CpuController(21);
         var cpu2 = new CpuController(22);
 

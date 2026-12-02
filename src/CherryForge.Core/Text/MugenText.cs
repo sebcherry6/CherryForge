@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace CherryForge.Core.Text;
 
-// Small helpers shared by every MUGEN text format (DEF, AIR, CNS, CMD).
+// Small helpers for the older .def text format the original stages are written in.
 public static class MugenText
 {
-    // ; starts a comment, unless it's inside quotes (names like "Kung Fu Man" can't contain one anyway,
+    // ; starts a comment, unless it's inside quotes (names can't contain one anyway,
     // but quotes are respected so a value is never cut in half)
     public static string StripComment(string line)
     {

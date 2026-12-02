@@ -1,7 +1,7 @@
 using CherryForge.Viewer;
 
-// Pass the path to an .sff file. With no path it opens Kung Fu Man from the content folder.
-string path = args.Length > 0 ? args[0] : Path.Combine("content", "chars", "kfm", "kfm.sff");
+// Pass the path to an .sff file. With no path it opens the Forge Core stage from the content folder.
+string path = args.Length > 0 ? args[0] : Path.Combine("content", "stages", "forge-core.sff");
 
 if (!File.Exists(path))
 {

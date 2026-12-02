@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 using CherryForge.Core.Air;
 using CherryForge.Core.Characters;
 using CherryForge.Core.Editing;
-using CherryForge.Core.Import;
 
 namespace CherryForge.Core.Tests;
 
@@ -47,8 +46,10 @@ public class FighterDocumentTests
     [Fact]
     public void Saving_without_changes_gives_the_same_fighter()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "cherryforge-doc-kfm-" + Guid.NewGuid().ToString("N"));
-        MugenImporter.Import(TestContent.PathTo("chars", "kfm", "kfm.def"), folder);
+        // a copy of Temper's fighter.json - every kind of animation, box and move there is
+        var folder = Path.Combine(Path.GetTempPath(), "cherryforge-doc-temper-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        File.Copy(TestContent.PathTo("fighters", "temper", "fighter.json"), Path.Combine(folder, "fighter.json"));
         var before = Character.Load(Path.Combine(folder, "fighter.json"));
 
         FighterDocument.Load(folder).Save();

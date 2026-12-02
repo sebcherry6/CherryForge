@@ -1,7 +1,7 @@
 namespace CherryForge.Core.Cns;
 
-// A PosAdd or VelSet controller that fires when a given animation element starts,
-// e.g. KFM's palm strike steps forward 20 pixels on element 2.
+// A step in a move: when a given animation frame starts, nudge the fighter (PosAdd) or set their
+// speed (VelSet) - e.g. Breaker lunges forward on its second frame. fighter.json "steps".
 // X is relative to the way the character is facing.
 public sealed record AnimElemStep(int Element, AnimElemStepKind Kind, float? X, float? Y);
 

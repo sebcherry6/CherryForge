@@ -30,10 +30,10 @@ the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 3
 `localSize` is the screen size the fighter was drawn for. Everything in the file - stats, sprite
 axes, boxes, offsets, hit pushes and steps - is in that size's pixels, and the game scales it to fit.
 
-- **Hand-drawn fighters: `[1280, 960]`.** A fighter that stands about 340 pixels tall at this size
-  is the same height on screen as a classic MUGEN character, and its frames reach the screen at full
-  detail. Use this for every CherryForge fighter so they all match.
-- **Classic MUGEN-size fighters: `[320, 240]`** (what the importer writes for converted characters).
+- **Hand-drawn fighters: `[1280, 960]`.** A fighter about 340 pixels tall at this size fills the
+  screen the way the others do, and its frames reach the screen at full detail. Use this for every
+  CherryForge fighter so they all match.
+- **Low-resolution fighters: `[320, 240]`**, for quick sketches and tests.
 
 The fight works the same at any size: a fighter made at 1280x960 with every number four times
 bigger fights exactly like the same fighter at 320x240.
@@ -287,21 +287,7 @@ so a long input isn't read as a shorter special inside it.
 | Key | What it does |
 | --- | --- |
 | `move` | The move to start. `move-100` and `move-105` are the built-in run and hop back. |
-| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
+| `inputs` | One or more ways to do it. `command` uses the classic fighting-game notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
 | `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
-
-## Turning a MUGEN character into a fighter
-
-The tools project converts any MUGEN 1.0 character, which is a quick way to get a working
-fighter to study or to start from:
-
-```
-dotnet run --project src/CherryForge.Tools -- import-mugen content/chars/kfm/kfm.def content/fighters/kfm
-```
-
-It exports every frame the animations use as a PNG and writes `fighter.json`. Standard
-animations and moves get the names above; anything else keeps its MUGEN number (`anim-1000`,
-`move-1000`) so it still plays exactly the same. Build the game again and the fighter
-shows up - CherryForge fighters are listed before MUGEN characters, so it becomes P1.

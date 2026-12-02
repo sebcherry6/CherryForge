@@ -1,4 +1,0 @@
-Kung Fu Man is Elecbyte's sample character from the M.U.G.E.N 1.0 download.
-It's licensed under Creative Commons Attribution-NonCommercial (see readme.txt).
-
-It's here as test content only. Don't include it in anything that's sold.
