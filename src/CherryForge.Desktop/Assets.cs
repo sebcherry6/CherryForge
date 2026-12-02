@@ -3,11 +3,13 @@ using CherryForge.Core.Sff;
 using CherryForge.Core.Stages;
 using CherryForge.Desktop.Audio;
 using CherryForge.Desktop.Graphics;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace CherryForge.Desktop;
 
-public sealed record Arena(StageDefinition Stage, SffFile Sprites);
+// An arena is either one of ours (arena.json and hand-drawn layers) or a classic MUGEN stage (test content).
+public sealed record Arena(StageDefinition Stage, SffFile? Sprites = null, ArenaDefinition? Native = null);
 
 // Everything loaded once at start-up and shared between screens.
 public sealed class Assets : IDisposable
@@ -21,6 +23,7 @@ public sealed class Assets : IDisposable
     public required WorldView World { get; init; }
     public required StageRenderer StageRenderer { get; init; }
     public required FighterRenderer FighterRenderer { get; init; }
+    public required ArenaRenderer ArenaRenderer { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
     public required IReadOnlyList<Arena> Arenas { get; init; }
 
@@ -33,28 +36,46 @@ public sealed class Assets : IDisposable
         if (characters.Count == 0)
             throw new InvalidDataException($"No characters found in {content.Root}/chars.");
 
-        var arenas = content.StagePaths()
-            .Select(StageDefinition.Load)
-            .Where(stage => File.Exists(stage.SpriteFile))
-            .Select(stage => new Arena(stage, SffFile.Load(stage.SpriteFile)))
+        // our arenas first, then the MUGEN stages. Those were made for a 320-wide screen, so they're
+        // told the screen is 426 wide - their backgrounds centre on it, and the fighters can use all of it
+        var arenas = content.ArenaPaths()
+            .Select(ArenaDefinition.Load)
+            .Select(native => new Arena(native.Stage, Native: native))
+            .Concat(content.StagePaths()
+                .Select(StageDefinition.Load)
+                .Where(stage => File.Exists(stage.SpriteFile))
+                .Select(stage => new Arena(stage with { LocalWidth = WorldView.Width }, SffFile.Load(stage.SpriteFile))))
             .ToList();
         if (arenas.Count == 0)
-            throw new InvalidDataException($"No stages found in {content.Root}/stages.");
+            throw new InvalidDataException($"No arenas found in {content.Root}/arenas or {content.Root}/stages.");
+
+        var world = new WorldView(device);
+        var primitives = new Primitives(device);
 
         return new Assets
         {
             Content = content,
-            Primitives = new Primitives(device),
+            Primitives = primitives,
             Sprites = cache,
             SmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
             BigFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
             Sounds = SoundBank.Load(content.SoundFolder),
-            World = new WorldView(device),
+            World = world,
             StageRenderer = new StageRenderer(cache),
-            FighterRenderer = new FighterRenderer(cache),
+            FighterRenderer = new FighterRenderer(cache, world),
+            ArenaRenderer = new ArenaRenderer(cache, primitives),
             Characters = characters,
             Arenas = arenas
         };
+    }
+
+    // layer 0 = behind the fighters, 1 = in front, whichever kind of arena it is
+    public void DrawArena(SpriteBatch batch, Arena arena, int layer, float cameraX, float cameraY, long tick, Matrix transform)
+    {
+        if (arena.Native != null)
+            ArenaRenderer.Draw(batch, arena.Native, front: layer == 1, cameraX, cameraY, tick, transform);
+        else if (arena.Sprites != null)
+            StageRenderer.DrawLayer(batch, arena.Stage, arena.Sprites, layer, cameraX, cameraY, tick, transform);
     }
 
     public void Dispose()

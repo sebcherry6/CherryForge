@@ -1,4 +1,5 @@
 using CherryForge.Desktop.Input;
+using CherryForge.Desktop.Settings;
 using CherryForge.Desktop.Screens;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -10,8 +11,8 @@ namespace CherryForge.Desktop;
 // and hands everything else to the current screen.
 public sealed class CherryForgeGame : Game
 {
-    // the HUD and menus are laid out on a 960x720 canvas, scaled to fit the window
-    public const int CanvasWidth = 960;
+    // the HUD and menus are laid out on a 1280x720 canvas (16:9), scaled to fit the window
+    public const int CanvasWidth = 1280;
     public const int CanvasHeight = 720;
 
     private readonly GraphicsDeviceManager _graphics;
@@ -24,6 +25,7 @@ public sealed class CherryForgeGame : Game
     private GameMode _lastMode = GameMode.VsCpu;
 
     public Assets Assets { get; private set; } = null!;
+    public GameSettings Settings { get; } = GameSettings.Load();
 
     public CherryForgeGame()
     {
@@ -44,6 +46,7 @@ public sealed class CherryForgeGame : Game
     {
         _batch = new SpriteBatch(GraphicsDevice);
         Assets = Assets.Load(GraphicsDevice);
+        Assets.FighterRenderer.Gore = Settings.Gore;
         _screen = new IntroScreen(this);
     }
 
@@ -69,6 +72,13 @@ public sealed class CherryForgeGame : Game
         Assets?.Dispose();
         _batch?.Dispose();
         base.UnloadContent();
+    }
+
+    public void ToggleGore()
+    {
+        Settings.Gore = !Settings.Gore;
+        Settings.Save();
+        Assets.FighterRenderer.Gore = Settings.Gore;
     }
 
     public void ShowSelect() => _screen = new SelectScreen(this, _lastArena, _lastMode);

@@ -7,4 +7,8 @@ public sealed record SpecialMove(
     string CommandName,
     IReadOnlyList<CommandDefinition> Commands,
     int RequiredPower,
-    bool InAir);
+    bool InAir)
+{
+    // a Meltdown: only works in the few seconds after the winning KO ("STRIKE WHILE IT'S HOT")
+    public bool IsMeltdown { get; init; }
+}

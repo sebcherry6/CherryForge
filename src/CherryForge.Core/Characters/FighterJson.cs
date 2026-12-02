@@ -46,6 +46,7 @@ public static class FighterJson
     public const string LoopStart = "loopStart";
     public const string Frames = "frames";
     public const string Sprite = "sprite";
+    public const string Clean = "clean";
     public const string Ticks = "ticks";
     public const string Offset = "offset";
     public const string Flip = "flip";
@@ -58,6 +59,14 @@ public static class FighterJson
     public const string Physics = "physics";
     public const string Velocity = "velocity";
     public const string Hits = "hits";
+    public const string SuperPause = "superPause";
+    public const string Buff = "buff";
+    public const string Speed = "speed";
+    public const string Counter = "counter";
+    public const string Finish = "finish";
+    public const string Effect = "effect";
+    public const string Range = "range";
+    public const string Meltdown = "meltdown";
     public const string Steps = "steps";
     public const string Frame = "frame";
     public const string Move = "move";

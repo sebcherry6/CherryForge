@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>cherryforge-editor</AssemblyName>
+    <RootNamespace>CherryForge.Editor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CherryForge.Core\CherryForge.Core.csproj" />
+  </ItemGroup>
+
+  <!-- the editor draws with the same fonts, shapes and colours as the game -->
+  <ItemGroup>
+    <Compile Include="..\Shared\BrandColours.cs" Link="Shared\BrandColours.cs" />
+    <Compile Include="..\CherryForge.Desktop\Graphics\ForgeColours.cs" Link="Shared\ForgeColours.cs" />
+    <Compile Include="..\CherryForge.Desktop\Graphics\BitmapFont.cs" Link="Shared\BitmapFont.cs" />
+    <Compile Include="..\CherryForge.Desktop\Graphics\Primitives.cs" Link="Shared\Primitives.cs" />
+    <Compile Include="..\CherryForge.Desktop\Graphics\TextureLoader.cs" Link="Shared\TextureLoader.cs" />
+  </ItemGroup>
+
+  <!-- only the fonts get copied: fighters are edited where they live in the repo, never a copy in bin -->
+  <ItemGroup>
+    <None Include="..\..\content\fonts\**\*" LinkBase="content\fonts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

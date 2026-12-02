@@ -156,6 +156,12 @@ public static class NativeCharacterLoader
                     : spriteNumbers.TryGetValue(spriteName, out int found) ? found
                     : throw new InvalidDataException($"Animation \"{item.Name}\" uses sprite \"{spriteName}\", which isn't in the sprites list.");
 
+                // the gore-off version of this frame, if it has one
+                var cleanName = Json.Text(frame, FighterJson.Clean, "");
+                int clean = cleanName.Length == 0 ? -1
+                    : spriteNumbers.TryGetValue(cleanName, out int cleanFound) ? cleanFound
+                    : throw new InvalidDataException($"Animation \"{item.Name}\" uses clean sprite \"{cleanName}\", which isn't in the sprites list.");
+
                 var offset = Json.Floats(frame, FighterJson.Offset, 2, 0);
                 var flip = Json.Text(frame, FighterJson.Flip, "").ToUpperInvariant();
 
@@ -166,7 +172,10 @@ public static class NativeCharacterLoader
                     (int)Json.Float(frame, FighterJson.Ticks, 1),
                     flip.Contains('H'), flip.Contains('V'),
                     frame.TryGetProperty(FighterJson.Hit, out _) ? Boxes(frame, FighterJson.Hit) : defaultHit,
-                    frame.TryGetProperty(FighterJson.Hurt, out _) ? Boxes(frame, FighterJson.Hurt) : defaultHurt));
+                    frame.TryGetProperty(FighterJson.Hurt, out _) ? Boxes(frame, FighterJson.Hurt) : defaultHurt)
+                {
+                    CleanSprite = clean
+                });
             }
 
             if (frames.Count == 0)
@@ -217,11 +226,55 @@ public static class NativeCharacterLoader
                 VelSetY = velocity?[1],
                 PowerAdd = (int)Json.Float(move, FighterJson.Power, 0),
                 HitDefs = Json.Array(move, FighterJson.Hits).Select(ReadHit).OrderBy(h => h.ActivationElement).ToList(),
-                Steps = Json.Array(move, FighterJson.Steps).SelectMany(ReadSteps).ToList()
+                Steps = Json.Array(move, FighterJson.Steps).SelectMany(ReadSteps).ToList(),
+                SuperPause = (int)Json.Float(move, FighterJson.SuperPause, 0),
+                Buff = ReadBuff(move),
+                Counter = ReadCounter(move, item.Name, moveNumbers),
+                Finish = ReadFinish(move)
             };
         }
 
         return states;
+    }
+
+    // "buff": { "ticks": 360, "speed": 120, "damage": 115, "defence": 100 }
+    private static BuffDefinition? ReadBuff(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Buff, out var buff) || buff.ValueKind != JsonValueKind.Object)
+            return null;
+
+        return new BuffDefinition(
+            (int)Json.Float(buff, FighterJson.Ticks, 300),
+            (int)Json.Float(buff, FighterJson.Speed, 100),
+            (int)Json.Float(buff, FighterJson.Damage, 100),
+            (int)Json.Float(buff, FighterJson.Defence, 100));
+    }
+
+    // "counter": { "frames": [2, 3], "move": "redline-strike" }
+    private static CounterDefinition? ReadCounter(JsonElement move, string moveName, Dictionary<string, int> moveNumbers)
+    {
+        if (!move.TryGetProperty(FighterJson.Counter, out var counter) || counter.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var frames = Json.Floats(counter, FighterJson.Frames, 2, 1);
+        var strike = Json.Text(counter, FighterJson.Move, "");
+        if (strike.Length == 0)
+            throw new InvalidDataException($"The counter on \"{moveName}\" needs a \"move\" to counter with.");
+
+        return new CounterDefinition((int)frames[0], (int)frames[1],
+            NumberFor(strike, moveNumbers, StandardNames.Moves, "move"));
+    }
+
+    // "finish": { "frame": 2, "effect": "shatter", "range": 200 }
+    private static FinishDefinition? ReadFinish(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Finish, out var finish) || finish.ValueKind != JsonValueKind.Object)
+            return null;
+
+        return new FinishDefinition(
+            (int)Json.Float(finish, FighterJson.Frame, 1),
+            Json.Text(finish, FighterJson.Effect, "burn"),
+            (int)Json.Float(finish, FighterJson.Range, 60));
     }
 
     private static HitDefinition ReadHit(JsonElement hit)
@@ -289,7 +342,7 @@ public static class NativeCharacterLoader
                     name,
                     Json.Text(input, FighterJson.Command, ""),
                     (int)Json.Float(input, FighterJson.Time, 15)))
-                .Where(c => c.HasMotion)
+                .Where(c => c.HasMotion || c.UsesForge)
                 .ToList();
 
             if (commands.Count == 0)
@@ -300,7 +353,10 @@ public static class NativeCharacterLoader
                 name,
                 commands,
                 (int)Json.Float(special, FighterJson.Power, 0),
-                Json.Bool(special, FighterJson.Air, false)));
+                Json.Bool(special, FighterJson.Air, false))
+            {
+                IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false)
+            });
         }
 
         return specials;

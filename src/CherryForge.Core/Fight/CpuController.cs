@@ -29,6 +29,14 @@ public sealed class CpuController
         var back = forward == InputButtons.Right ? InputButtons.Left : InputButtons.Right;
         int distance = Fix.Abs(opponent.X - self.X).ToInt();
 
+        // the Meltdown window: usually go for it, after a short "deciding" pause
+        if (self.MeltdownAllowed)
+        {
+            if (_queue.Count == 0 && _random.NextDouble() < 0.04)
+                QueueMeltdown(self, forward, back);
+            return _queue.Count > 0 ? new FighterInput(_queue.Dequeue()) : FighterInput.None;
+        }
+
         if (ShouldBlock(self, opponent, distance))
         {
             _queue.Clear();
@@ -40,10 +48,50 @@ public sealed class CpuController
             or FighterState.Fall or FighterState.Down or FighterState.GetUp)
             return FighterInput.None;
 
+        // when the meter lights up, now and then cash it in from close range
+        if (self.ReadyForgeMove != null && distance < 120 && _random.NextDouble() < 0.03)
+        {
+            _queue.Clear();
+            return new FighterInput(InputButtons.Forge);
+        }
+
         if (_queue.Count == 0)
             Plan(distance, forward, back);
 
         return new FighterInput(_queue.Dequeue());
+    }
+
+    // types the fighter's Meltdown command in, one step per tick, like a player would
+    private void QueueMeltdown(Fighter self, InputButtons forward, InputButtons back)
+    {
+        var command = self.Character.SpecialMoves.FirstOrDefault(m => m.IsMeltdown)?.Commands.FirstOrDefault(c => c.IsSupported);
+        if (command == null)
+            return;
+
+        var held = InputButtons.None;
+        foreach (var step in command.Steps)
+        {
+            if (step.Direction != 0)
+            {
+                held = DirectionButtons(step.Direction, forward, back);
+                _queue.Enqueue(held);
+            }
+            else
+            {
+                _queue.Enqueue(held | step.Buttons);
+            }
+        }
+    }
+
+    // numpad direction relative to facing (6 = forward) -> the buttons to hold
+    private static InputButtons DirectionButtons(int direction, InputButtons forward, InputButtons back)
+    {
+        var buttons = InputButtons.None;
+        if (direction is 1 or 2 or 3) buttons |= InputButtons.Down;
+        if (direction is 7 or 8 or 9) buttons |= InputButtons.Up;
+        if (direction is 3 or 6 or 9) buttons |= forward;
+        if (direction is 1 or 4 or 7) buttons |= back;
+        return buttons;
     }
 
     private bool ShouldBlock(Fighter self, Fighter opponent, int distance)

@@ -46,9 +46,11 @@ public sealed partial class Fighter
 
         foreach (var box in attack ? frame.AttackBoxes : frame.HurtBoxes)
         {
+            // boxes are in the fighter's own pixels
+            Fix left = box.Left * Scale, top = box.Top * Scale, right = box.Right * Scale, bottom = box.Bottom * Scale;
             yield return Facing > 0
-                ? new BoxF(X + box.Left, Y + box.Top, X + box.Right, Y + box.Bottom)
-                : new BoxF(X - box.Right, Y + box.Top, X - box.Left, Y + box.Bottom);
+                ? new BoxF(X + left, Y + top, X + right, Y + bottom)
+                : new BoxF(X - right, Y + top, X - left, Y + bottom);
         }
     }
 
@@ -72,6 +74,9 @@ public sealed partial class Fighter
             return HitOutcome.Missed;
 
         int towardAttacker = attacker.X > X ? 1 : attacker.X < X ? -1 : -attacker.Facing;
+
+        if (TryCounter(hit, towardAttacker))
+            return HitOutcome.Countered;
 
         if (CanGuardNow() && IsHoldingAwayFrom(towardAttacker) && hit.CanBeGuarded(stance))
         {
@@ -119,7 +124,8 @@ public sealed partial class Fighter
         _stunCrouching = crouching;
         _stunTime = hit.GroundHitTime;
         _slideTime = hit.GroundSlideTime;
-        VelX = airborne ? Fix.FromFloat(hit.AirVelocityX) * Fix.Half : Fix.FromFloat(hit.GroundVelocityX);
+        // push-back is in the attacker's pixels
+        VelX = (airborne ? Fix.FromFloat(hit.AirVelocityX) * Fix.Half : Fix.FromFloat(hit.GroundVelocityX)) * attacker.Scale;
         HitPause = hit.DefenderPause;
         AddPower(hit.Damage / 4);
     }
@@ -142,7 +148,7 @@ public sealed partial class Fighter
 
         if (IsKnockedOut || hit.Fall || wasAirborne || wasDown || hit.GroundType == HitHeight.Trip)
         {
-            KnockDown(hit, wasAirborne);
+            KnockDown(hit, wasAirborne, attacker.Scale);
             return;
         }
 
@@ -153,15 +159,16 @@ public sealed partial class Fighter
         _stunCrouching = crouching;
         _stunTime = hit.GroundHitTime;
         _slideTime = hit.GroundSlideTime;
-        VelX = Fix.FromFloat(hit.GroundVelocityX);
+        VelX = Fix.FromFloat(hit.GroundVelocityX) * attacker.Scale;
         VelY = Fix.Zero;
         JuggleCount = 0;
     }
 
-    private void KnockDown(HitDefinition hit, bool wasAirborne)
+    // scale = the attacker's, because the hit's velocities are written in its pixels
+    private void KnockDown(HitDefinition hit, bool wasAirborne, Fix scale)
     {
-        var velX = Fix.FromFloat(wasAirborne ? hit.AirVelocityX : hit.GroundVelocityX);
-        var velY = Fix.FromFloat(wasAirborne ? hit.AirVelocityY : hit.GroundVelocityY);
+        var velX = Fix.FromFloat(wasAirborne ? hit.AirVelocityX : hit.GroundVelocityX) * scale;
+        var velY = Fix.FromFloat(wasAirborne ? hit.AirVelocityY : hit.GroundVelocityY) * scale;
 
         // every knockdown leaves the ground at least a little
         if (velY >= -Fix.One)
@@ -224,10 +231,13 @@ public sealed partial class Fighter
     }
 
     // damage x attack / defence, rounded, in whole numbers only
+    // damage * attack / defence, rounded, with any buffs on either side folded in.
+    // At 100% the extra factors cancel exactly, so unbuffed damage is the same as it always was.
     private int ScaleDamage(int damage, Fighter attacker)
     {
-        long scaled = (long)damage * attacker.Constants.Attack * 2 + Constants.Defence;
-        return (int)(scaled / (2L * Constants.Defence));
+        long attack = (long)attacker.Constants.Attack * attacker.DamagePercent;
+        long defence = (long)Constants.Defence * DefencePercent;
+        return (int)((damage * attack * 2 + defence) / (2 * defence));
     }
 
     // knockdown and bounce feel - not from the character files

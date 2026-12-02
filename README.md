@@ -42,6 +42,11 @@ And waiting at the end of the story: **CRUCIBLE**.
 | The Ladder | Ranked online play and leaderboards | Coming |
 | Forge Trials | Tournaments you create and run yourself | Coming |
 
+## Arenas
+
+**The Forge Floor** is the first arena: the tournament's main stage deep inside the Cindrex tower,
+with the crimson Heart hanging in its cage over a channel of molten metal. More arenas follow.
+
 ## Playing
 
 Start the game, press **Enter** on the title, pick an arena with **Left/Right** and a mode with
@@ -52,6 +57,7 @@ Start the game, press **Enter** on the title, pick an arena with **Left/Right** 
 | Move | W A S D | Arrow keys | D-pad or left stick |
 | Punches | U I O | NumPad 4 5 6 | X, Y, right bumper |
 | Kicks | J K L | NumPad 1 2 3 | A, B, left bumper |
+| Forge | H | NumPad 8 | Either trigger |
 | Taunt | Space | NumPad 0 | Start |
 
 Hold **back** (away from your opponent) to block, and **down-back** to block low.
@@ -68,13 +74,42 @@ During a fight:
 ### The Forge Meter
 
 The three bars under your health are the Forge Meter. They fill as you attack, land hits and take
-damage. Specials are free, Forge Arts cost one bar, Heartfires cost all three, and a Meltdown ends
-the fight once you've won.
+damage. Specials are free, Forge Arts cost one bar and Heartfires cost all three.
+
+When the meter can pay for one, it burns orange and says what's ready. Press **Forge** to fire it:
+your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
+land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
+
+### Meltdowns
+
+Win the match with a KO and your opponent gets back up, dazed. **STRIKE WHILE IT'S HOT** appears and
+you have three seconds to enter your fighter's Meltdown. Miss it and they just drop.
+
+### Settings
+
+On the menu, **G** switches gore on or off. With gore off, the most graphic Meltdown frames are
+replaced with clean versions. It only changes what you see, so it's safe to play online against
+someone with a different setting.
+
+### Temper (greybox)
+
+Temper is playable as a greybox: a stand-in made of simple shapes, with his real timing, hitboxes
+and moves. His hand-drawn frames replace it one at a time. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↘ → + punch | Breaker (rushing palm, knocks down) | Free |
+| ↓ ↙ ← + punch, or Forge | White Heat (three strikes, Forge Art) | 1 bar |
+| ↓ ↙ ← + middle punch | Redline (counter stance: get hit during it and he strikes back) | Free |
+| ↓ ↓ + middle punch | Overdrive (faster and 15% more damage for 6 seconds) | Free |
+| ↓ ↘ → ↓ ↘ → + punch, or Forge | Protocol Breach (Heartfire) | 3 bars |
+| → ↓ → + punch, in the Meltdown window | Tempered (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
 
 ### The test character
 
-For now both players fight as Kung Fu Man, a sample character from Elecbyte used to test the engine.
-He'll be removed once Temper is finished.
+Kung Fu Man is a sample character from Elecbyte used to test the engine. He'll be removed once
+Temper is finished.
 
 | Input (facing right) | Move |
 | --- | --- |
@@ -96,7 +131,15 @@ dotnet run --project src/CherryForge.Desktop
 ## Mods
 
 Fighters are a folder of hand-drawn PNG frames plus a `fighter.json`.
-[docs/fighter-format.md](docs/fighter-format.md) explains the format.
+[docs/fighter-format.md](docs/fighter-format.md) explains the format, and the hitbox editor lets you
+draw each frame's hurt and hit boxes with the mouse instead of typing numbers:
+
+```
+dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
+```
+
+Arenas are a folder of hand-drawn PNG layers plus an `arena.json` - see
+[docs/arena-format.md](docs/arena-format.md).
 
 ## Credits
 

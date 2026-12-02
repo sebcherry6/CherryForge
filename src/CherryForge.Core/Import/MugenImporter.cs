@@ -268,7 +268,7 @@ public static class MugenImporter
 
     // ---- formatting ----------------------------------------------------------------
 
-    private static string Quote(string text) => JsonSerializer.Serialize(text);
+    private static string Quote(string text) => JsonText.Quote(text);
 
     private static string Pair(string key, int value) => $"\"{key}\": {value}";
 

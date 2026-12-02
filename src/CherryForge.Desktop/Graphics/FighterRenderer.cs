@@ -6,14 +6,30 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace CherryForge.Desktop.Graphics;
 
-// Draws fighters, their shadows and (for debugging) their collision boxes, in stage pixels.
+// Draws fighters, their shadows and (for debugging) their collision boxes, in stage units.
+// HD fighters are drawn shrunk by their Scale, which the world target's own scale-up undoes,
+// so a 1280-wide fighter's frames reach the screen at full detail.
 public sealed class FighterRenderer
 {
     private readonly SpriteTextureCache _cache;
+    private readonly WorldView _world;
 
-    public FighterRenderer(SpriteTextureCache cache) => _cache = cache;
+    public FighterRenderer(SpriteTextureCache cache, WorldView world)
+    {
+        _cache = cache;
+        _world = world;
+    }
 
-    public void Draw(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, long tick)
+    // false = draw each frame's clean version instead, where it has one (GameSettings.Gore)
+    public bool Gore { get; set; } = true;
+
+    // classic pixel art keeps its sharp pixels, hand-drawn PNG frames get smooth filtering
+    public static SamplerState SamplerFor(Fighter fighter) =>
+        fighter.Character.Sprites is ImageSpriteSet ? SamplerState.LinearClamp : SamplerState.PointClamp;
+
+    // tint and squash are for Meltdown effects: squash < 1 flattens the fighter down onto their feet
+    public void Draw(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, long tick,
+        Color? tint = null, float squash = 1f)
     {
         if (!TryGetSprite(fighter, out var texture, out var origin, out var effects, out var offset))
             return;
@@ -24,7 +40,19 @@ public sealed class FighterRenderer
         if (fighter.IsShaking)
             position.X += (tick & 2) == 0 ? 1 : -1;
 
-        batch.Draw(texture, position, null, TintFor(fighter), 0f, origin, 1f, effects, 0f);
+        float size = fighter.Scale.ToFloat();
+        batch.Draw(texture, position, null, tint ?? TintFor(fighter), 0f, origin, new Vector2(size, size * squash), effects, 0f);
+    }
+
+    // the fighter's shape again in one colour - drawn with additive blending it makes a glow
+    // (a buffed fighter burning orange, the one who started a super pause lit up)
+    public void DrawGlow(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, Color colour)
+    {
+        if (!TryGetSprite(fighter, out var texture, out var origin, out var effects, out var offset))
+            return;
+
+        var position = ScreenPosition(fighter, stage, cameraX, cameraY) + offset;
+        batch.Draw(texture, position, null, colour, 0f, origin, fighter.Scale.ToFloat(), effects, 0f);
     }
 
     // a squashed, upside-down dark copy of the sprite on the floor, fading as the fighter goes up
@@ -38,7 +66,8 @@ public sealed class FighterRenderer
 
         // flipping vertically mirrors the origin too, so the feet stay on the floor line
         var flippedOrigin = new Vector2(origin.X, texture.Height - origin.Y);
-        var scale = new Vector2(1f, Math.Max(0.05f, Math.Abs(stage.ShadowScaleY)));
+        float size = fighter.Scale.ToFloat();
+        var scale = new Vector2(size, size * Math.Max(0.05f, Math.Abs(stage.ShadowScaleY)));
 
         batch.Draw(texture, floor, null, Color.Black * strength, 0f, flippedOrigin, scale,
             effects ^ SpriteEffects.FlipVertically, 0f);
@@ -77,8 +106,8 @@ public sealed class FighterRenderer
         primitives.Outline(batch, x, y, width, height, colour);
     }
 
-    private static Vector2 ScreenPosition(Fighter fighter, StageDefinition stage, float cameraX, float cameraY) =>
-        new(MathF.Round(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX), MathF.Round(stage.ZOffset + fighter.Y.ToFloat() - cameraY));
+    private Vector2 ScreenPosition(Fighter fighter, StageDefinition stage, float cameraX, float cameraY) =>
+        new(_world.Snap(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX), _world.Snap(stage.ZOffset + fighter.Y.ToFloat() - cameraY));
 
     private bool TryGetSprite(Fighter fighter, out Texture2D texture, out Vector2 origin, out SpriteEffects effects, out Vector2 offset)
     {
@@ -88,7 +117,9 @@ public sealed class FighterRenderer
         offset = Vector2.Zero;
 
         var frame = fighter.CurrentFrame;
-        var sprite = frame == null ? null : fighter.Character.Sprites.Find(frame.Group, frame.Number);
+        var sprite = frame == null ? null
+            : !Gore && frame.CleanSprite >= 0 ? fighter.Character.Sprites.Find(0, frame.CleanSprite)
+            : fighter.Character.Sprites.Find(frame.Group, frame.Number);
         if (frame == null || sprite == null)
             return false;
 
@@ -105,7 +136,8 @@ public sealed class FighterRenderer
                              frame.FlipVertical ? found.Height - sprite.AxisY : sprite.AxisY);
         effects = (flipX ? SpriteEffects.FlipHorizontally : SpriteEffects.None)
                 | (frame.FlipVertical ? SpriteEffects.FlipVertically : SpriteEffects.None);
-        offset = new Vector2(frame.OffsetX * fighter.Facing, frame.OffsetY);
+        // offsets are in the fighter's own pixels too
+        offset = new Vector2(frame.OffsetX * fighter.Facing, frame.OffsetY) * fighter.Scale.ToFloat();
         return true;
     }
 }

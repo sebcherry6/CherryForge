@@ -1,17 +1,54 @@
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace CherryForge.Desktop.Graphics;
 
-// The fight is drawn at the stage's own resolution (320x240 for classic MUGEN content)
-// into this target, then scaled up to the window with sharp pixels.
+// The fight is drawn into this target, then scaled to the window.
+//
+// The fight itself works in 426x240 stage units (16:9 at the classic MUGEN height), but the target is
+// that times Scale - a whole number picked so the target is at least as tall as the window area.
+// Classic pixel-art stages and characters are blown up with sharp pixels, while hand-drawn HD fighters
+// get drawn at (close to) their real size, so their detail actually reaches the screen.
 public sealed class WorldView : IDisposable
 {
-    public const int Width = 320;
+    public const int Width = 426;
     public const int Height = 240;
+    private const int MaxScale = 6;
 
-    public RenderTarget2D Target { get; }
+    private readonly GraphicsDevice _device;
 
-    public WorldView(GraphicsDevice device) => Target = new RenderTarget2D(device, Width, Height);
+    public int Scale { get; private set; }
+    public RenderTarget2D Target { get; private set; }
+
+    // every batch drawing into the target uses this, so all the drawing code stays in stage units
+    public Matrix Transform => Matrix.CreateScale(Scale);
+
+    public WorldView(GraphicsDevice device)
+    {
+        _device = device;
+        Scale = 3;
+        Target = new RenderTarget2D(device, Width * Scale, Height * Scale);
+    }
+
+    // call before drawing each frame - remakes the target if the window changed size
+    public void Fit(Rectangle area)
+    {
+        int scale = Math.Clamp((int)MathF.Ceiling(area.Height / (float)Height), 1, MaxScale);
+        if (scale == Scale)
+            return;
+
+        Target.Dispose();
+        Scale = scale;
+        Target = new RenderTarget2D(_device, Width * Scale, Height * Scale);
+    }
+
+    // rounds a stage position to the nearest pixel of the target, so sprites sit on whole pixels
+    // without being stuck to the much coarser 320x240 grid
+    public float Snap(float value) => MathF.Round(value * Scale) / Scale;
+
+    // sharp pixels when the target is blown up to the window, smooth when it's shrunk down
+    public SamplerState SamplerFor(Rectangle area) =>
+        area.Height >= Target.Height ? SamplerState.PointClamp : SamplerState.LinearClamp;
 
     public void Dispose() => Target.Dispose();
 }

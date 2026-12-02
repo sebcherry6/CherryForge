@@ -47,7 +47,8 @@ public static class StandardNames
         ["fall"] = 5050,
         ["bounce"] = 5101,
         ["lie-down"] = 5110,
-        ["get-up"] = 5120
+        ["get-up"] = 5120,
+        ["dazed"] = 5300
     };
 
     // normals use MUGEN's numbering: x = +0, y = +10, z = +20, a = +30, b = +40, c = +50

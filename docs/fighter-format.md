@@ -25,6 +25,22 @@ Everything is in pixels, measured from the fighter's position - the point betwee
 on the floor. **x goes forward** (the way the fighter faces), **y goes down**, so anything above
 the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 30 wide and 85 tall.
 
+## Drawing size
+
+`localSize` is the screen size the fighter was drawn for. Everything in the file - stats, sprite
+axes, boxes, offsets, hit pushes and steps - is in that size's pixels, and the game scales it to fit.
+
+- **Hand-drawn fighters: `[1280, 960]`.** A fighter that stands about 340 pixels tall at this size
+  is the same height on screen as a classic MUGEN character, and its frames reach the screen at full
+  detail. Use this for every CherryForge fighter so they all match.
+- **Classic MUGEN-size fighters: `[320, 240]`** (what the importer writes for converted characters).
+
+The fight works the same at any size: a fighter made at 1280x960 with every number four times
+bigger fights exactly like the same fighter at 320x240.
+
+The examples below use classic 320x240 numbers because they're shorter to read. At 1280x960,
+multiply every distance, speed and box by 4 (a walk speed of 2.4 becomes 9.6).
+
 ## The whole file
 
 ```jsonc
@@ -34,7 +50,7 @@ the floor has a negative y. A box from `[-15, -85]` to `[15, 0]` covers a body 3
   "name": "Temper",
   "displayName": "Temper",
   "author": "WebCherry",
-  "localSize": [320, 240],
+  "localSize": [1280, 960],
 
   "stats": { ... },
   "sprites": [ ... ],
@@ -110,11 +126,15 @@ to `loopStart` (0 = the first frame).
 | Frame key | What it does |
 | --- | --- |
 | `sprite` | Which image to show. Leave it out for an empty frame. |
+| `clean` | A toned-down image shown instead when the player turns gore off. Same size and axis as `sprite`, so the frame's timing and boxes don't change. |
 | `ticks` | How long the frame shows. |
 | `offset` | Nudges the image `[x, y]` pixels without moving the fighter. |
 | `flip` | `"H"`, `"V"` or `"HV"` to mirror the image. |
 | `hurt` | Boxes where the fighter can be hit, `[left, top, right, bottom]`. |
 | `hit` | Boxes that hit the opponent. They only count while a move's hit is active. |
+
+You don't have to type the boxes. The hitbox editor shows each frame and lets you draw them with
+the mouse: `dotnet run --project src/CherryForge.Editor -- content/fighters/<name>`.
 
 ### Animation names the engine looks for
 
@@ -129,6 +149,7 @@ all of them; anything missing falls back to `stand`.
 | Blocking | `guard-stand`, `guard-crouch`, `guard-air`, `guard-hit-stand`, `guard-hit-crouch`, `guard-hit-air` |
 | Getting hit | `hit-high-light`, `hit-high-medium`, `hit-high-hard`, `hit-low-light`, `hit-low-medium`, `hit-low-hard`, `hit-crouch-light`, `hit-crouch-medium`, `hit-crouch-hard` |
 | Knockdowns | `fall`, `bounce`, `lie-down`, `get-up` |
+| Meltdowns | `dazed` (swaying on their feet, waiting to be finished off) |
 | Round | `intro`, `win`, `lose-time-over`, `taunt` |
 
 Any other name (`iron-breaker`, `execution-protocol`...) is yours to use for moves.
@@ -168,6 +189,32 @@ A move says which animation to play, how the fighter moves during it, and what i
 }
 ```
 
+### Special abilities
+
+Three more keys a move can have, for the things that make a fighter more than their attacks:
+
+```jsonc
+"white-heat": {
+  ...
+  "superPause": 20            // the whole fight freezes this many ticks as the move starts (Forge Arts, Heartfires)
+},
+"overdrive": {
+  ...
+  "buff": { "ticks": 360, "speed": 120, "damage": 115, "defence": 100 }   // percentages, 100 = normal
+},
+"redline": {
+  ...
+  "counter": { "frames": [2, 2], "move": "redline-strike" }   // hit during these frames = do this move instead
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `superPause` | Freezes both fighters and the clock, darkens the arena and lights up the fighter using it. Players can still enter inputs during it. |
+| `buff` | A boost for `ticks` ticks: `speed` (walking, running, jumping across), `damage` dealt, `defence` (damage taken is divided by it). The fighter glows while it runs. Using the move again restarts it. |
+| `finish` | Makes the move a Meltdown's killing blow: `{ "frame": 3, "effect": "shatter", "range": 190 }`. When the move reaches `frame` the loser is destroyed with `effect` - `shatter` (cools and breaks apart), `melt` (sinks into a molten puddle) or `burn` (chars and crumbles into embers). `range` is how far in front of them the fighter is placed when the Meltdown starts. With gore off, the effect becomes a white flash and a fade. |
+| `counter` | A counter stance. If an attack lands while the move is on those frames, the fighter takes no damage and goes straight into the counter move. |
+
 ### Move names for normals
 
 Normal attacks are found by name, so naming a move like this binds it to a button:
@@ -199,9 +246,10 @@ so a long input isn't read as a shorter special inside it.
 | Key | What it does |
 | --- | --- |
 | `move` | The move to start. `move-100` and `move-105` are the built-in run and hop back. |
-| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together. `time` is how many ticks the whole input can take. |
+| `inputs` | One or more ways to do it. `command` uses MUGEN's notation: `D`, `DF`, `F`, `DB`, `B`, `U`, `UF`, `UB` for directions (relative to facing), `a b c x y z s` for buttons, `x+y` for buttons together, and `forge` for the Forge button (put `{ "command": "forge", "time": 1 }` on your Forge Art and Heartfire - the button fires whichever the meter can pay for, so list the Heartfire first). `time` is how many ticks the whole input can take. |
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
+| `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
 
 ## Turning a MUGEN character into a fighter
 

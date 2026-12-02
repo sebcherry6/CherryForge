@@ -46,6 +46,12 @@ public sealed partial class Fighter
     public bool IsKnockedOut { get; private set; }
     public bool StartedMoveThisTick { get; private set; }
 
+    // The fight runs in classic 320-wide stage units. A fighter drawn at a bigger size (an HD fighter
+    // with "localSize": [1280, 960]) has every distance, speed and box scaled down to fit:
+    // Scale = 320 / its width, so 0.25 for 1280. Classic 320 fighters get exactly 1.
+    public const int WorldWidth = 320;
+    public Fix Scale { get; }
+
     public CommandRecognizer Commands { get; } = new();
     private FighterInput _input;
 
@@ -56,7 +62,10 @@ public sealed partial class Fighter
         Character = character;
         PlayerNumber = playerNumber;
         PaletteNumber = paletteNumber;
-        _tuning = FighterTuning.From(character.Constants);
+        Scale = character.LocalWidth > 0 && character.LocalWidth != WorldWidth
+            ? (Fix)WorldWidth / character.LocalWidth
+            : Fix.One;
+        _tuning = FighterTuning.From(character.Constants, Scale);
         Life = MaxLife;
     }
 
@@ -72,6 +81,7 @@ public sealed partial class Fighter
         HitPause = 0;
         JuggleCount = 0;
         Commands.Clear();
+        ClearAbilities();
 
         if (playIntro && HasAnim(190))
             SetState(FighterState.Intro, 190, loop: false);
@@ -84,6 +94,7 @@ public sealed partial class Fighter
     {
         StartedMoveThisTick = false;
         Landed = false;
+        TickBuff();
         _input = ControlEnabled ? input : FighterInput.None;
         Commands.Record(_input, Facing);
 
@@ -203,7 +214,7 @@ public sealed partial class Fighter
                 _ => Fix.One
             },
             FighterState.Down or FighterState.GetUp => DownFriction,
-            FighterState.Intro or FighterState.Win or FighterState.Lose => Fix.Zero,
+            FighterState.Intro or FighterState.Win or FighterState.Lose or FighterState.Dazed => Fix.Zero,
             _ => Fix.One // walking, running and hit states set their own speed
         };
 

@@ -12,4 +12,10 @@ public sealed record AirFrame(
     bool FlipHorizontal,
     bool FlipVertical,
     IReadOnlyList<ClsnBox> AttackBoxes,
-    IReadOnlyList<ClsnBox> HurtBoxes);
+    IReadOnlyList<ClsnBox> HurtBoxes)
+{
+    // a toned-down sprite (group 0, this number) shown instead when gore is switched off, -1 = none.
+    // It only changes what's drawn: the frame's timing and boxes stay the same, so two players with
+    // different gore settings still play exactly the same fight online.
+    public int CleanSprite { get; init; } = -1;
+}

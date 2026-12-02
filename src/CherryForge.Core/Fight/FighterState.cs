@@ -20,7 +20,8 @@ public enum FighterState
     Down,
     GetUp,
     Win,
-    Lose
+    Lose,
+    Dazed   // beaten, swaying on their feet, waiting for the Meltdown
 }
 
-public enum HitOutcome { Missed, Hit, Guarded }
+public enum HitOutcome { Missed, Hit, Guarded, Countered }
