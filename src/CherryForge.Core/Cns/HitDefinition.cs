@@ -35,6 +35,9 @@ public sealed record HitDefinition
     // knocks the opponent down instead of a normal stagger
     public bool Fall { get; init; }
 
+    // a knockdown that bounces them off the edge of the screen and back towards the attacker (once)
+    public bool WallBounce { get; init; }
+
     public static HitDefinition FromSection(IniSection section, int activationElement)
     {
         var damage = section.GetFloats("damage", 2, 0);

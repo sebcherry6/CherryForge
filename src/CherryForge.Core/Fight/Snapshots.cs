@@ -52,6 +52,8 @@ public sealed record FighterSnapshot
     public required int JuggleCount { get; init; }
     public required bool StunCrouching { get; init; }
     public required bool Bounced { get; init; }
+    public required bool WallBounce { get; init; }
+    public required bool Overheated { get; init; }
     public required int StunTime { get; init; }
     public required int SlideTime { get; init; }
     public required BuffDefinition? Buff { get; init; }

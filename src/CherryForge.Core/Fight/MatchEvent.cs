@@ -24,7 +24,9 @@ public enum MatchEventKind
     Counter,      // a counter stance caught a hit
     SuperPause,       // a Forge Art or Heartfire froze the fight
     StrikeWhileHot,   // the Meltdown window opens
-    MeltdownFinish    // the Meltdown's killing blow lands
+    MeltdownFinish,   // the Meltdown's killing blow lands
+    WallBounce,       // someone got bounced off the edge of the screen
+    Overheat          // someone dropped low enough to overheat
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

@@ -24,6 +24,27 @@ public sealed partial class Fighter
     internal int PendingSuperPause { get; set; }
 
     private int DamagePercent => IsBuffed ? _buff!.DamagePercent : 100;
+
+    // ---- Overheat --------------------------------------------------------------------------
+    // The comeback rule: drop below 30% health and you overheat until the round ends -
+    // 15% more damage and half as much again meter from everything. It only happens once a round.
+
+    public const int OverheatBelowPercent = 30;
+    public bool Overheated { get; private set; }
+
+    private int OverheatPercent => Overheated ? 115 : 100;
+
+    private void CheckOverheat()
+    {
+        if (!Overheated && !IsKnockedOut && Life > 0 && Life * 100 < MaxLife * OverheatBelowPercent)
+            Overheated = true;
+    }
+
+    // the Combat Lab cools you down when it refills your health
+    internal void ClearOverheat() => Overheated = false;
+
+    // meter earned from fighting (not spent): more of it while overheated
+    internal void GainPower(int amount) => AddPower(Overheated && amount > 0 ? amount * 3 / 2 : amount);
     private int DefencePercent => IsBuffed ? _buff!.DefencePercent : 100;
 
     // movement across the screen, sped up while a speed buff is running

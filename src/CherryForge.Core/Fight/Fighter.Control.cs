@@ -259,7 +259,7 @@ public sealed partial class Fighter
         if (state.VelSetY is float velY)
             VelY = Fix.FromFloat(velY) * Scale;
 
-        AddPower(state.PowerAdd);
+        GainPower(state.PowerAdd);
         StartAbilities(state);
         if (IsAirborne)
             _airAttackUsed = true;

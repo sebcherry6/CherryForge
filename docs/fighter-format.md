@@ -196,7 +196,8 @@ A move says which animation to play, how the fighter moves during it, and what i
       "slideTime": 12,          // ticks the defender slides back
       "groundVelocity": [-6, 0],// defender's push on the ground (negative x = away from the attacker)
       "airVelocity": [-3, -4],  // defender's push if hit in the air
-      "knockdown": true
+      "knockdown": true,
+      "wallBounce": true        // a knockdown that bounces off the edge of the screen, once, back towards you
     }
   ],
   "steps": [

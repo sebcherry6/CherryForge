@@ -6,3 +6,15 @@ obj/
 # my own developer notes, never pushed
 instructions.md
 *.bak
+
+# IDEs
+.idea/
+.vscode/
+*.DotSettings.user
+
+# the Python art tools
+__pycache__/
+*.pyc
+
+# test results
+TestResults/

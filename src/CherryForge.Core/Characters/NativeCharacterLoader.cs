@@ -330,7 +330,8 @@ public static class NativeCharacterLoader
             GroundVelocityY = ground[1],
             AirVelocityX = air[0],
             AirVelocityY = air[1],
-            Fall = Json.Bool(hit, FighterJson.Knockdown, false)
+            Fall = Json.Bool(hit, FighterJson.Knockdown, false),
+            WallBounce = Json.Bool(hit, FighterJson.WallBounce, false)
         };
     }
 

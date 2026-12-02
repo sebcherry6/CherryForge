@@ -207,6 +207,15 @@ public sealed class FightScreen : IScreen
                     _sparks.Shatter(l, t, r, b);
                 }
                 break;
+            case MatchEventKind.WallBounce:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                sounds.Play("hit_heavy", 1f, -0.3f);
+                _shake = Math.Max(_shake, 10);
+                break;
+            case MatchEventKind.Overheat:
+                sounds.Play("fight", 0.7f, -0.5f);
+                Callout("OVERHEAT");
+                break;
             case MatchEventKind.SuperPause:
                 sounds.Play("hit_heavy", 1f, -0.6f);
                 _shake = Math.Max(_shake, 6);
@@ -338,6 +347,8 @@ public sealed class FightScreen : IScreen
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
             else if (fighter.IsBuffed)
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
+            else if (fighter.Overheated)
+                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Ember * (0.1f + 0.06f * MathF.Sin(_tick * 0.35f)));
         }
         batch.End();
 

@@ -307,7 +307,7 @@ def standard_animations():
 # ---- moves --------------------------------------------------------------------------------
 
 def hit(frame, damage, strength, push, guard="MA", height="high", pause=(8, 8), hit_time=12, slide=8,
-        knockdown=False, air=(-12, -16), lift=0, chip=0):
+        knockdown=False, air=(-12, -16), lift=0, chip=0, wall_bounce=False):
     h = {"frame": frame, "damage": damage, "guard": guard, "pause": list(pause), "height": height,
          "strength": strength, "hitTime": hit_time, "slideTime": slide,
          "groundVelocity": [push, lift], "airVelocity": list(air)}
@@ -315,6 +315,8 @@ def hit(frame, damage, strength, push, guard="MA", height="high", pause=(8, 8), 
         h["chip"] = chip
     if knockdown:
         h["knockdown"] = True
+    if wall_bounce:
+        h["wallBounce"] = True
     return h
 
 

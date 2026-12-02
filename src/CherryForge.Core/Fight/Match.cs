@@ -112,11 +112,18 @@ public sealed class Match
             Other(RoundWinner).ControlEnabled = false;
         }
 
+        bool p1WasHot = P1.Overheated, p2WasHot = P2.Overheated;
+
         Step(P1, p1Input, P2);
         Step(P2, p2Input, P1);
 
         if (Phase is MatchPhase.FightCall or MatchPhase.Fighting)
             ResolveHits();
+
+        if (!p1WasHot && P1.Overheated)
+            _events.Add(new MatchEvent(MatchEventKind.Overheat, P1.X.ToFloat(), P1.Y.ToFloat()));
+        if (!p2WasHot && P2.Overheated)
+            _events.Add(new MatchEvent(MatchEventKind.Overheat, P2.X.ToFloat(), P2.Y.ToFloat()));
 
         if (Rules.Training)
             UpdateTraining();
@@ -384,6 +391,12 @@ public sealed class Match
         P1.ClampX(min, max);
         P2.ClampX(min, max);
 
+        foreach (var fighter in new[] { P1, P2 })
+        {
+            if (fighter.TryWallBounce(min, max))
+                _events.Add(new MatchEvent(MatchEventKind.WallBounce, fighter.X.ToFloat(), (fighter.Y - 40).ToFloat()));
+        }
+
         // if one of them is pinned against the edge, the other one takes the whole push
         var overlap = BodyOverlap();
         if (overlap > Fix.Zero)
@@ -450,6 +463,8 @@ public sealed class Match
         {
             P1.SetLife(P1.MaxLife);
             P2.SetLife(P2.MaxLife);
+            P1.ClearOverheat();
+            P2.ClearOverheat();
         }
     }
 
