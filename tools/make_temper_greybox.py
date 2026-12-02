@@ -17,6 +17,7 @@ BODY = Body()
 
 # Temper's own animations on top of the standard set every fighter has
 ANIMATIONS = standard_animations()
+ANIMATIONS.update(throw_animations())
 ANIMATIONS.update({
     # the Meltdown: fist heats up, drives through, holds while the opponent cools and cracks, then pulls out
     "tempered": ([(PALM_WIND, 10, None), (dict(PALM_WIND, fs=10, fe=140), 16, "f_fist"), (THRUST, 6, "f_fist"),
@@ -95,6 +96,7 @@ MOVES = {
                                  hit(8, 60, "up", -6, pause=(10, 10), hit_time=30, chip=6),
                                  hit(10, 120, "hard", -34, pause=(20, 24), hit_time=30, knockdown=True, lift=-28, air=(-28, -26), chip=12)]},
 }
+MOVES.update(throw_moves(damage=110))
 
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first

@@ -207,6 +207,15 @@ public sealed class FightScreen : IScreen
                     _sparks.Shatter(l, t, r, b);
                 }
                 break;
+            case MatchEventKind.Grab:
+                sounds.Play("block", 0.9f, -0.5f);
+                _shake = Math.Max(_shake, 3);
+                break;
+            case MatchEventKind.ThrowEscape:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
+                sounds.Play("block", 1f, 0.3f);
+                Callout("ESCAPE");
+                break;
             case MatchEventKind.WallBounce:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
                 sounds.Play("hit_heavy", 1f, -0.3f);

@@ -57,6 +57,7 @@ POUND = pose(t=10, h=10, fs=70, fe=100, bs=64, be=106, fh=18, fk=-14, bh=-20, bk
 # ---- animations ---------------------------------------------------------------------------
 
 ANIMATIONS = standard_animations()
+ANIMATIONS.update(throw_animations())
 ANIMATIONS.update({
     # his own guard replaces the standard stance and walk
     "stand": ([(BOX_A, 8, None), (mix(BOX_A, BOX_B, 0.5), 6, None), (BOX_B, 8, None), (mix(BOX_A, BOX_B, 0.5), 6, None)], 0),
@@ -157,6 +158,7 @@ MOVES = {
                    "steps": [{"frame": 2, "velocity": [18, None]}, {"frame": 4, "velocity": [0, None]}],
                    "finish": {"frame": 3, "effect": "burn", "range": 200}},
 }
+MOVES.update(throw_moves(damage=120))
 
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first

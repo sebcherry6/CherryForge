@@ -83,7 +83,8 @@ def locker_room():
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("forge-gate", forge_gate), ("grind", grind_spotlight), ("locker-room", locker_room)):
-        fn().save(os.path.join(OUT, name + ".png"), optimize=True)
+        # JPEG: these are paintings full of grain, which PNG stores very badly
+        fn().save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0, optimize=True)
         print("painted", name)
 
 

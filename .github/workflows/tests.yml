@@ -12,6 +12,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true   # the tests load the real fighter frames
 
       - uses: actions/setup-dotnet@v4
         with:

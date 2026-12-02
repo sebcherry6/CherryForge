@@ -22,6 +22,7 @@ BUTT_WIND = pose(t=-4, h=0, fs=40, fe=130, bs=10, be=130, fh=14, fk=-14, bh=-20,
 BUTT_UP = pose(t=-12, h=10, fs=150, fe=30, bs=40, be=100, fh=10, fk=-4, bh=-26, bk=-4)
 
 ANIMATIONS = standard_animations()
+ANIMATIONS.update(throw_animations())
 ANIMATIONS.update({
     "baton-jab": ([(mix(STAND_A, BATON_JAB, 0.4), 3, None), (BATON_JAB, 4, "f_fist"), (mix(STAND_A, BATON_JAB, 0.5), 5, None), (STAND_A, 4, None)], 0),
     "baton-swing": ([(mix(STAND_A, BATON_UP, 0.5), 4, None), (BATON_UP, 5, None), (BATON_DOWN, 5, "f_fist"),
@@ -44,6 +45,7 @@ MOVES = {
                  "hits": [hit(2, 25, "light", -14, guard="L", height="low")]},
     "taunt": {"animation": "taunt", "stance": "stand", "physics": "stand", "velocity": [0, 0]},
 }
+MOVES.update(throw_moves(damage=80))
 
 SPECIALS = [
     {"name": "Dash", "move": "move-100", "inputs": [{"command": "F, F", "time": 10}]},

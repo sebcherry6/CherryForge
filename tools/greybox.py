@@ -114,6 +114,15 @@ THRUST = pose(t=34, h=10, fs=96, fe=-4, bs=20, be=110, fh=50, fk=-12, bh=-40, bk
 REDLINE = pose(t=10, h=0, fs=74, fe=64, bs=40, be=120, fh=34, fk=-30, bh=-34, bk=-14)
 UPPER_OUT = pose(t=-8, h=14, fs=162, fe=26, bs=30, be=110, fh=16, fk=-6, bh=-24, bk=-4)
 
+# throws: reach out with both hands, pull them in, then heave forward or over the shoulder
+THROW_REACH = pose(t=22, h=2, fs=86, fe=8, bs=78, be=14, fh=26, fk=-16, bh=-28, bk=-6)
+THROW_HOLD = pose(t=8, h=-4, fs=66, fe=70, bs=60, be=76, fh=18, fk=-14, bh=-22, bk=-10)
+THROW_HEAVE = pose(t=34, h=8, fs=112, fe=8, bs=104, be=12, fh=40, fk=-12, bh=-40, bk=-4)
+THROW_LIFT = pose(t=-18, h=-10, fs=150, fe=30, bs=140, be=34, fh=10, fk=-12, bh=-20, bk=-14)
+THROW_OVER = pose(t=-36, h=-16, fs=196, fe=10, bs=188, be=14, fh=-6, fk=-8, bh=-30, bk=-16)
+THROWN_A = pose(t=24, h=-18, fs=10, fe=50, bs=-4, be=40, fh=8, fk=-30, bh=-20, bk=-24)
+THROWN_B = dict(THROWN_A, t=28, h=-24, fk=-36)
+
 def mix(a, b, t):
     return {k: a[k] + (b[k] - a[k]) * t for k in BASE}
 
@@ -300,7 +309,34 @@ def standard_animations():
     "win": ([(STAND_A, 8, None), (mix(STAND_A, WIN, 0.5), 6, None), (WIN, 30, "f_fist"), (dict(WIN, h=14), -1, "f_fist")], 0),
     "lose-time-over": ([(mix(STAND_A, LOSE, 0.5), 10, None), (LOSE, -1, None)], 0),
     "dazed": ([(DAZED_A, 14, None), (mix(DAZED_A, DAZED_B, 0.5), 10, None), (DAZED_B, 14, None), (mix(DAZED_A, DAZED_B, 0.5), 10, None)], 0),
+    "thrown": ([(THROWN_A, 6, None), (THROWN_B, 6, None)], 0),
     "taunt": ([(mix(STAND_A, TAUNT, 0.5), 5, None), (TAUNT, 8, "f_fist"), (dict(TAUNT, fe=40), 8, "f_fist"), (TAUNT, 8, "f_fist"), (dict(TAUNT, fe=40), 8, "f_fist"), (mix(STAND_A, TAUNT, 0.5), 6, None)], 0),
+    }
+
+
+# ---- throws -------------------------------------------------------------------------------
+# Every fighter gets the same two throws: light punch + light kick close up, and the same with back
+# held to throw them the other way. The grab happens on frame 2; they're held while they get a chance
+# to escape, then thrown.
+
+def throw_animations():
+    return {
+        "throw": ([(mix(STAND_A, THROW_REACH, 0.5), 2, None), (THROW_REACH, 3, None), (THROW_HOLD, 12, None),
+                   (mix(THROW_HOLD, THROW_HEAVE, 0.5), 3, None), (THROW_HEAVE, 10, None),
+                   (mix(THROW_HEAVE, STAND_A, 0.5), 8, None), (STAND_A, 6, None)], 0),
+        "throw-back": ([(mix(STAND_A, THROW_REACH, 0.5), 2, None), (THROW_REACH, 3, None), (THROW_HOLD, 10, None),
+                        (THROW_LIFT, 4, None), (THROW_OVER, 10, None),
+                        (mix(THROW_OVER, STAND_A, 0.5), 8, None), (STAND_A, 6, None)], 0),
+    }
+
+
+def throw_moves(damage=110):
+    def grab(behind):
+        return {"frame": 2, "range": 260, "damage": damage,
+                "velocity": [-18, -30] if behind else [-22, -26], "behind": behind}
+    return {
+        "throw": {"animation": "throw", "stance": "stand", "physics": "stand", "velocity": [0, 0], "grab": grab(False)},
+        "throw-back": {"animation": "throw-back", "stance": "stand", "physics": "stand", "velocity": [0, 0], "grab": grab(True)},
     }
 
 
@@ -329,22 +365,7 @@ def write_fighter(folder, info, body, animations, stats, moves, specials, note):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "sprites"))
 
-    sprites, written, sheet = [], {}, []
-    for name, (frames, loop_start) in animations.items():
-        out_frames = []
-        for i, (p, ticks, active) in enumerate(frames):
-            sprite = f"{name}-{i + 1}"
-            image, s = render(p, active, f"{name}  {i + 1}/{len(frames)}", body)
-            image.save(os.path.join(out, "sprites", sprite + ".png"))
-            sheet.append(image)
-            sprites.append({"name": sprite, "file": f"sprites/{sprite}.png", "axis": list(AXIS)})
-
-            hurt, hits = boxes_for(s, active, body)
-            frame = {"sprite": sprite, "ticks": ticks, "hurt": hurt}
-            if hits:
-                frame["hit"] = hits
-            out_frames.append(frame)
-        written[name] = {"loopStart": loop_start, "frames": out_frames}
+    sprites, written, sheet = draw_animations(out, body, animations)
 
     fighter = {"format": "cherryforge-fighter", "version": 1}
     fighter.update(info)
@@ -363,6 +384,47 @@ def write_fighter(folder, info, body, animations, stats, moves, specials, note):
 
     print(f"{len(sprites)} frames, {len(written)} animations, {len(moves)} moves -> {out}")
     return sheet
+
+
+def draw_animations(out, body, animations):
+    """Draws the frames of these animations into out/sprites. Returns the sprite list, the animations
+    as fighter.json wants them, and the images (for contact sheets)."""
+    sprites, written, sheet = [], {}, []
+    for name, (frames, loop_start) in animations.items():
+        out_frames = []
+        for i, (p, ticks, active) in enumerate(frames):
+            sprite = f"{name}-{i + 1}"
+            image, s = render(p, active, f"{name}  {i + 1}/{len(frames)}", body)
+            image.save(os.path.join(out, "sprites", sprite + ".png"))
+            sheet.append(image)
+            sprites.append({"name": sprite, "file": f"sprites/{sprite}.png", "axis": list(AXIS)})
+
+            hurt, hits = boxes_for(s, active, body)
+            frame = {"sprite": sprite, "ticks": ticks, "hurt": hurt}
+            if hits:
+                frame["hit"] = hits
+            out_frames.append(frame)
+        written[name] = {"loopStart": loop_start, "frames": out_frames}
+    return sprites, written, sheet
+
+
+def add_to_fighter(folder, body, animations, moves):
+    """Adds animations and moves to a fighter that's already there, leaving everything else in its
+    fighter.json alone - so hitboxes tuned in the editor survive. Anything with the same name is replaced."""
+    out = os.path.join(ROOT, "content", "fighters", folder)
+    path = os.path.join(out, "fighter.json")
+    with open(path, encoding="utf-8") as f:
+        fighter = json.load(f)
+
+    sprites, written, _ = draw_animations(out, body, animations)
+    new_names = {s["name"] for s in sprites}
+    fighter["sprites"] = [s for s in fighter["sprites"] if s["name"] not in new_names] + sprites
+    fighter["animations"].update(written)
+    fighter["moves"].update(moves)
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(compact(fighter) + "\n")
+    print(f"{folder}: +{len(sprites)} frames, +{len(written)} animations, +{len(moves)} moves")
 
 
 # same layout as the game's own writer: short things on one line, long things broken up
