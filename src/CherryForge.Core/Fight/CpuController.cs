@@ -12,6 +12,11 @@ public sealed class CpuController
     private bool _blockingThisAttack;
     private int _lastOpponentStateTime = int.MaxValue;
 
+    // when caught in a throw: the tick it'll try to escape on (0 = it's not going to)
+    private bool _caught;
+    private int _caughtTicks;
+    private int _escapeOnTick;
+
     // 0 = never blocks, 1 = blocks everything it can
     public float BlockChance { get; set; } = 0.45f;
 
@@ -19,6 +24,10 @@ public sealed class CpuController
 
     public FighterInput NextInput(Fighter self, Fighter opponent)
     {
+        if (self.State == FighterState.Thrown)
+            return TryEscape();
+        _caught = false;
+
         if (!self.ControlEnabled)
         {
             _queue.Clear();
@@ -56,7 +65,7 @@ public sealed class CpuController
         }
 
         if (_queue.Count == 0)
-            Plan(distance, forward, back);
+            Plan(distance, forward, back, CanThrow(self));
 
         return new FighterInput(_queue.Dequeue());
     }
@@ -110,7 +119,25 @@ public sealed class CpuController
         return _blockingThisAttack;
     }
 
-    private void Plan(int distance, InputButtons forward, InputButtons back)
+    // decides once per throw whether to break out (as often as it blocks), then reacts a few ticks in
+    private FighterInput TryEscape()
+    {
+        if (!_caught)
+        {
+            _caught = true;
+            _caughtTicks = 0;
+            _escapeOnTick = _random.NextDouble() < BlockChance ? _random.Next(2, Match.EscapeWindow - 1) : 0;
+            _queue.Clear();
+        }
+
+        _caughtTicks++;
+        return _caughtTicks == _escapeOnTick ? new FighterInput(InputButtons.X | InputButtons.A) : FighterInput.None;
+    }
+
+    private static bool CanThrow(Fighter self) =>
+        self.Character.States.TryGetValue(800, out var state) && state.Grab != null;
+
+    private void Plan(int distance, InputButtons forward, InputButtons back, bool canThrow)
     {
         double roll = _random.NextDouble();
 
@@ -127,6 +154,10 @@ public sealed class CpuController
             else if (roll < 0.7) Wait(_random.Next(10, 25));
             else if (roll < 0.82) Hold(back, _random.Next(8, 18));
             else JumpIn(forward, InputButtons.Y);
+        }
+        else if (canThrow && distance < 45 && roll < 0.18)
+        {
+            Throw();
         }
         else
         {
@@ -150,6 +181,13 @@ public sealed class CpuController
         _queue.Enqueue(pick & InputButtons.Down);
         _queue.Enqueue(pick);
         Wait(_random.Next(14, 28));
+    }
+
+    private void Throw()
+    {
+        _queue.Enqueue(InputButtons.None);
+        _queue.Enqueue(InputButtons.X | InputButtons.A);
+        Wait(_random.Next(20, 30));
     }
 
     private void QuarterCircle(InputButtons forward, InputButtons button)

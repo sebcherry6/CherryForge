@@ -15,3 +15,9 @@ public sealed record CounterDefinition(int FirstFrame, int LastFrame, int Move);
 // ("shatter", "melt" or "burn" - how they're destroyed, drawn by the game). Range is how far in front
 // of the loser the winner is placed when the Meltdown starts, in the fighter's own pixels.
 public sealed record FinishDefinition(int Frame, string Effect, int Range);
+
+// A throw. When the move reaches Frame, anyone grabbable within Range (fighter's own pixels, measured
+// centre to centre) is caught. They get a moment to escape; if they don't, they take Damage and are
+// thrown with Velocity (their point of view, like a hit: negative x = away). Behind = thrown over the
+// thrower's shoulder to land on the other side.
+public sealed record GrabDefinition(int Frame, int Range, int Damage, float VelocityX, float VelocityY, bool Behind);

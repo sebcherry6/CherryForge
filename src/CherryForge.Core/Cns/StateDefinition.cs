@@ -30,6 +30,7 @@ public sealed record StateDefinition
     public BuffDefinition? Buff { get; init; }
     public CounterDefinition? Counter { get; init; }
     public FinishDefinition? Finish { get; init; }
+    public GrabDefinition? Grab { get; init; }
 
     public bool IsAttack => HitDefs.Count > 0;
 }

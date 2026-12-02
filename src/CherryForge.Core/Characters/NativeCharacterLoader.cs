@@ -249,7 +249,8 @@ public static class NativeCharacterLoader
                 SuperPause = (int)Json.Float(move, FighterJson.SuperPause, 0),
                 Buff = ReadBuff(move),
                 Counter = ReadCounter(move, item.Name, moveNumbers),
-                Finish = ReadFinish(move)
+                Finish = ReadFinish(move),
+                Grab = ReadGrab(move)
             };
         }
 
@@ -294,6 +295,22 @@ public static class NativeCharacterLoader
             (int)Json.Float(finish, FighterJson.Frame, 1),
             Json.Text(finish, FighterJson.Effect, "burn"),
             (int)Json.Float(finish, FighterJson.Range, 60));
+    }
+
+    // "grab": { "frame": 2, "range": 260, "damage": 110, "velocity": [-24, -30], "behind": false }
+    private static GrabDefinition? ReadGrab(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Grab, out var grab) || grab.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var velocity = Json.OptionalFloats(grab, FighterJson.Velocity);
+        return new GrabDefinition(
+            (int)Json.Float(grab, FighterJson.Frame, 1),
+            (int)Json.Float(grab, FighterJson.Range, 240),
+            (int)Json.Float(grab, FighterJson.Damage, 100),
+            velocity is { Length: > 0 } ? velocity[0] ?? -16 : -16,
+            velocity is { Length: > 1 } ? velocity[1] ?? -24 : -24,
+            Json.Bool(grab, FighterJson.Behind, false));
     }
 
     private static HitDefinition ReadHit(JsonElement hit)

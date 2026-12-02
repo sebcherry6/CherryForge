@@ -77,6 +77,67 @@ public sealed partial class Fighter
 
     internal void PlaceAt(Fix x) => X = x;
 
+    // ---- throws -----------------------------------------------------------------------------
+    // The Match does the catching and the timing (Match.Throws.cs); these are the fighter's side.
+
+    // set for one tick when a throw move reaches its grab frame - the Match checks who's in reach
+    internal GrabDefinition? PendingGrab { get; set; }
+
+    // on the ground and not busy being hit, blocking a hit, knocked down or already thrown
+    public bool CanBeThrown =>
+        !IsKnockedOut && !IsAirborne && State is FighterState.Stand or FighterState.Walk or FighterState.Crouch
+            or FighterState.Guard or FighterState.Land or FighterState.Run or FighterState.Attack or FighterState.JumpStart;
+
+    internal Fix BodyFront => _tuning.GroundFront;
+    internal Fix BodyBack => _tuning.GroundBack;
+
+    internal void Grabbed(int facing)
+    {
+        Facing = facing;
+        Y = Fix.Zero;
+        VelX = Fix.Zero;
+        VelY = Fix.Zero;
+        HitPause = 0;
+        SetState(FighterState.Thrown, HasAnim(5320) ? 5320 : HasAnim(5001) ? 5001 : 5000);
+    }
+
+    // escaped (or the thrower got escaped from): both stumble apart
+    internal void Stagger()
+    {
+        SetState(FighterState.GuardHit, HasAnim(150) ? 150 : 0, loop: false);
+        _stunCrouching = false;
+        _stunTime = 16;
+        _slideTime = 8;
+        VelX = -ThrowEscapePush;
+        VelY = Fix.Zero;
+    }
+
+    // the throw lands: damage, then up and away like a knockdown
+    internal void TakeThrow(Fighter thrower, GrabDefinition grab)
+    {
+        Facing = thrower.X >= X ? 1 : -1;
+        int damage = ScaleDamage(grab.Damage, thrower);
+        Life = Math.Max(0, Life - damage);
+        GainPower(damage);
+        thrower.GainPower(damage / 2);
+        if (Life == 0)
+            IsKnockedOut = true;
+        CheckOverheat();
+
+        VelX = Fix.FromFloat(grab.VelocityX) * thrower.Scale;
+        VelY = Fix.FromFloat(grab.VelocityY) * thrower.Scale;
+        if (IsKnockedOut)
+            VelY = Fix.Min(VelY, KnockOutLift);
+
+        // no juggling someone straight out of a throw
+        JuggleCount = MaxJuggleHits;
+        _bounced = false;
+        _wallBounce = false;
+        SetState(FighterState.Fall, HasAnim(5050) ? 5050 : 5000);
+    }
+
+    private static readonly Fix ThrowEscapePush = 4;
+
     private void StartAbilities(StateDefinition state)
     {
         if (state.Buff is { } buff)
@@ -101,6 +162,7 @@ public sealed partial class Fighter
         _buffTime = 0;
         PendingSuperPause = 0;
         PendingFinish = null;
+        PendingGrab = null;
         MeltdownAllowed = false;
     }
 

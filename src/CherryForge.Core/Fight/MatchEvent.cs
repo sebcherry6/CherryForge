@@ -26,7 +26,9 @@ public enum MatchEventKind
     StrikeWhileHot,   // the Meltdown window opens
     MeltdownFinish,   // the Meltdown's killing blow lands
     WallBounce,       // someone got bounced off the edge of the screen
-    Overheat          // someone dropped low enough to overheat
+    Overheat,         // someone dropped low enough to overheat
+    Grab,             // a throw caught someone
+    ThrowEscape       // ...and they broke out of it
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

@@ -55,6 +55,17 @@ public sealed class CommandRecognizer
         _presses.RemoveAll(p => p.Tick < _tick - HistoryTicks);
     }
 
+    // Two buttons pressed together - one of them this tick, the other within the last few ticks.
+    // Throws and throw escapes use light punch + light kick, and nobody hits both on exactly the same tick.
+    public bool PressedTogether(InputButtons first, InputButtons second, int within = 3)
+    {
+        if ((Pressed & (first | second)) == 0)
+            return false;
+
+        bool Recent(InputButtons button) => _presses.Any(p => p.Button == button && p.Tick >= _tick - within);
+        return Recent(first) && Recent(second);
+    }
+
     // forget everything, e.g. at the start of a round
     public void Clear()
     {

@@ -21,7 +21,8 @@ public enum FighterState
     GetUp,
     Win,
     Lose,
-    Dazed   // beaten, swaying on their feet, waiting for the Meltdown
+    Dazed,  // beaten, swaying on their feet, waiting for the Meltdown
+    Thrown  // caught in a throw, held until they escape or get thrown
 }
 
 public enum HitOutcome { Missed, Hit, Guarded, Countered }

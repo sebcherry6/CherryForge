@@ -48,13 +48,17 @@ public static class StandardNames
         ["bounce"] = 5101,
         ["lie-down"] = 5110,
         ["get-up"] = 5120,
-        ["dazed"] = 5300
+        ["dazed"] = 5300,
+        ["thrown"] = 5320   // held by someone throwing them, waiting to be thrown
     };
 
     // normals use MUGEN's numbering: x = +0, y = +10, z = +20, a = +30, b = +40, c = +50
     public static readonly IReadOnlyDictionary<string, int> Moves = new Dictionary<string, int>
     {
         ["taunt"] = 195,
+        // light punch + light kick together, close up. Holding back picks the back throw.
+        ["throw"] = 800,
+        ["throw-back"] = 810,
         ["stand-x"] = 200,
         ["stand-y"] = 210,
         ["stand-z"] = 220,

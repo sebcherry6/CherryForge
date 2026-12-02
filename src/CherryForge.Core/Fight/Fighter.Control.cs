@@ -34,7 +34,7 @@ public sealed partial class Fighter
             return;
         }
 
-        if (TryStartSpecial(inAir: false) || TryStartNormal(baseState: HoldingDown ? 400 : 200))
+        if (TryStartThrow() || TryStartSpecial(inAir: false) || TryStartNormal(baseState: HoldingDown ? 400 : 200))
             return;
 
         if (HoldingBack && opponent.IsThreatening && Fix.Abs(opponent.X - X) < GuardRange)
@@ -79,7 +79,7 @@ public sealed partial class Fighter
             return;
         }
 
-        if (TryStartSpecial(inAir: false) || TryStartNormal(baseState: 200))
+        if (TryStartThrow() || TryStartSpecial(inAir: false) || TryStartNormal(baseState: 200))
             return;
 
         VelX = Speed(_tuning.RunForward);
@@ -87,6 +87,10 @@ public sealed partial class Fighter
 
     private void UpdateAttack()
     {
+        // pressing light punch a tick before light kick starts a jab - let the throw take over
+        if (ControlEnabled && StateTime <= 2 && ActiveState?.Number is 200 or 230 or 400 or 430 && TryStartThrow())
+            return;
+
         // a normal that connected can be cancelled into a special
         if (MoveContact && ControlEnabled && !IsAirborne && ActiveState?.Number is >= 200 and < 500
             && TryStartSpecial(inAir: false))
@@ -174,6 +178,23 @@ public sealed partial class Fighter
         _airAttackUsed = false;
         SetState(FighterState.Air, direction switch { > 0 => 42, < 0 => 43, _ => 41 });
     }
+
+    // light punch + light kick together. Only fighters with a grab on their throw move can throw.
+    private bool TryStartThrow()
+    {
+        if (!Commands.PressedTogether(InputButtons.X, InputButtons.A))
+            return false;
+
+        int number = HoldingBack && HasThrow(810) ? 810 : 800;
+        if (!HasThrow(number))
+            return false;
+
+        VelX = Fix.Zero;
+        StartMove(Character.States[number]);
+        return true;
+    }
+
+    private bool HasThrow(int number) => Character.States.TryGetValue(number, out var state) && state.Grab != null;
 
     private bool TryStartNormal(int baseState)
     {
@@ -275,6 +296,9 @@ public sealed partial class Fighter
 
         if (ActiveState.Finish is { } finish && finish.Frame == element)
             PendingFinish = finish.Effect;
+
+        if (ActiveState.Grab is { } grab && grab.Frame == element)
+            PendingGrab = grab;
 
         foreach (var hitDef in ActiveState.HitDefs)
         {
