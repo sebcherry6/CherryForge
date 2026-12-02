@@ -19,7 +19,7 @@ public sealed class MainMenuScreen : IScreen
         new("GRUDGE MATCH", "You against the CPU", ItemKind.Mode, GameMode.VsCpu),
         new("GRUDGE MATCH  2 PLAYERS", "Two players on one PC", ItemKind.Mode, GameMode.VsHuman),
         new("WATCH", "CPU against CPU", ItemKind.Mode, GameMode.Watch),
-        new("THE PROTOCOL", "Story mode - the prologue", ItemKind.Story),
+        new("THE PROTOCOL", "Story mode", ItemKind.Story),
         new("SURVIVAL CIRCUIT", "Arcade ladder - coming soon", ItemKind.ComingSoon),
         new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
@@ -32,12 +32,14 @@ public sealed class MainMenuScreen : IScreen
     private int _selected;
     private long _tick;
     private int _nope; // a little shake when a greyed-out mode is picked
+    private int _chapter;
 
     public MainMenuScreen(CherryForgeGame game, GameMode lastMode)
     {
         _game = game;
         _assets = game.Assets;
         _selected = Math.Max(0, Array.FindIndex(Items, i => i.Kind == ItemKind.Mode && i.Mode == lastMode));
+        _chapter = Math.Clamp(game.Settings.StoryChapter, 0, game.StoryChaptersUnlocked - 1);
     }
 
     public void Update(InputState input)
@@ -55,6 +57,14 @@ public sealed class MainMenuScreen : IScreen
         if (item.Kind == ItemKind.Gore && (input.MenuLeft || input.MenuRight))
             _game.ToggleGore();
 
+        // Left/Right on The Protocol picks the chapter, out of the ones you've reached
+        if (item.Kind == ItemKind.Story && (input.MenuLeft || input.MenuRight))
+        {
+            int unlocked = _game.StoryChaptersUnlocked;
+            _chapter = (_chapter + (input.MenuRight ? 1 : -1) + unlocked) % unlocked;
+            _assets.Sounds.Play("swing", 0.25f);
+        }
+
         if (input.Confirm)
         {
             switch (item.Kind)
@@ -65,7 +75,7 @@ public sealed class MainMenuScreen : IScreen
                     return;
                 case ItemKind.Story when _assets.Story != null:
                     _assets.Sounds.Play("hit_heavy", 0.6f);
-                    _game.StartStory();
+                    _game.StartStory(_chapter);
                     return;
                 case ItemKind.Gore:
                     _game.ToggleGore();
@@ -140,14 +150,19 @@ public sealed class MainMenuScreen : IScreen
                 primitives.Rect(batch, x - 20, y - 8, 4, 46, ForgeColours.Molten);
             }
 
-            var label = item.Kind == ItemKind.Gore ? $"GORE   {(_game.Settings.Gore ? "ON" : "OFF")}" : item.Label;
+            var label = item.Kind switch
+            {
+                ItemKind.Gore => $"GORE   {(_game.Settings.Gore ? "ON" : "OFF")}",
+                ItemKind.Story when _assets.Story != null => $"THE PROTOCOL   <  {_assets.Story.Chapters[_chapter].Title}  >",
+                _ => item.Label
+            };
             var colour = greyed ? ForgeColours.Steel * 0.3f : selected ? ForgeColours.Steel : ForgeColours.Steel * 0.7f;
             small.Draw(batch, label, new Vector2(x + dx, y), colour, 1.05f);
             if (selected && item.Detail.Length > 0)
                 small.Draw(batch, item.Detail, new Vector2(x + dx, y + 24), ForgeColours.Ember * 0.85f, 0.7f);
         }
 
-        small.Draw(batch, "Up/Down choose   Enter select   Left/Right on Gore to switch   Esc quit   F11 fullscreen",
+        small.Draw(batch, "Up/Down choose   Enter select   Left/Right to change chapter or gore   Esc quit   F11 fullscreen",
             new Vector2(40, CherryForgeGame.CanvasHeight - 34), ForgeColours.Steel * 0.45f, 0.72f);
 
         batch.End();

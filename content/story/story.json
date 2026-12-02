@@ -35,6 +35,36 @@
           { "image": "scenes/rooftop.png", "speaker": "TEMPER", "text": "Fine. I'll fight. And when I get to the Heart, I'm putting it out." }
         ] }
       ]
+    },
+    {
+      "id": "chapter-1",
+      "title": "CHAPTER 1",
+      "subtitle": "Fresh meat",
+      "fighter": "temper",
+      "steps": [
+        { "scene": [
+          { "image": "scenes/forge-gate.png", "text": "Three days later. The Forge Floor. Forty thousand people have paid to watch somebody die tonight." },
+          { "image": "scenes/forge-gate.png", "text": "Above them, in its cage, the Heart. Close enough to feel the heat. Close enough to want it." },
+          { "image": "scenes/forge-gate.png", "speaker": "SERA VANE", "text": "Caldera! You know his face. The officer who walked out of sub-level nine. Let's see if he can walk out of here." },
+          { "image": "scenes/forge-gate.png", "speaker": "SERA VANE", "text": "New blood earns its place the old way. Two Enforcers, no rules, no time-outs. TEMPER, show them what you've got." }
+        ] },
+        { "fight": { "title": "QUALIFIER", "arena": "forge-floor", "opponents": ["cindrex-enforcer", "cindrex-enforcer"], "topUp": 200, "cpu": 0.35 } },
+        { "scene": [
+          { "image": "scenes/grind.png", "text": "The second Enforcer hits the floor and the crowd is already on its feet. Not for Temper." },
+          { "image": "scenes/grind.png", "speaker": "SERA VANE", "text": "Nine years undefeated in the pits. Then one fight against a Cindrex test subject took his title, his money and his name." },
+          { "image": "scenes/grind.png", "speaker": "SERA VANE", "text": "Caldera, he's back from the dead. Dez Malloy. GRIND!" },
+          { "image": "scenes/grind.png", "speaker": "GRIND", "text": "Nothing personal, officer. I need that wish more than you do." },
+          { "image": "scenes/grind.png", "speaker": "TEMPER", "text": "Nobody gets the wish. Ask what's on sub-level nine." },
+          { "image": "scenes/grind.png", "speaker": "GRIND", "text": "I'll ask. After I've put you down." }
+        ] },
+        { "fight": { "title": "GRIND", "arena": "forge-floor", "opponent": "grind", "rounds": 2, "cpu": 0.5 } },
+        { "scene": [
+          { "image": "scenes/locker-room.png", "text": "Later. The locker rooms under the Forge Floor smell of smoke and antiseptic." },
+          { "image": "scenes/locker-room.png", "speaker": "GRIND", "text": "Nine years, nobody put me on the floor. Then one of Cindrex's freaks, and now you." },
+          { "image": "scenes/locker-room.png", "speaker": "TEMPER", "text": "That freak was a man in a tank on sub-level nine. That's where the Forge's losers go." },
+          { "image": "scenes/locker-room.png", "speaker": "GRIND", "text": "...Then you'd better not lose, officer. Because I want a front row seat when you put that thing out." }
+        ] }
+      ]
     }
   ]
 }
