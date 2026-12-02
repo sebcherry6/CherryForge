@@ -1,0 +1,123 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "The Forge Floor",
+  "author": "WebCherry",
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -280,
+    280
+  ],
+  "bounds": [
+    -1560,
+    1560
+  ],
+  "camera": [
+    -800,
+    800
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "layers/far-wall.png",
+      "x": -1048.0,
+      "y": 0,
+      "parallax": 0.12
+    },
+    {
+      "image": "layers/heart-glow.png",
+      "x": -550.0,
+      "y": -40,
+      "parallax": 0.18,
+      "blend": "add",
+      "pulse": [
+        0.55,
+        1.0,
+        0.45
+      ]
+    },
+    {
+      "image": "layers/heart.png",
+      "x": -350.0,
+      "y": -40,
+      "parallax": 0.18
+    },
+    {
+      "image": "layers/machines.png",
+      "x": -1312.0,
+      "y": 0,
+      "parallax": 0.45
+    },
+    {
+      "image": "layers/furnace-glow.png",
+      "x": -1312.0,
+      "y": 0,
+      "parallax": 0.45,
+      "blend": "add",
+      "pulse": [
+        0.6,
+        1.0,
+        0.8
+      ]
+    },
+    {
+      "image": "layers/molten-flow.png",
+      "x": 0,
+      "y": 730,
+      "parallax": 0.8,
+      "tile": true,
+      "scrollX": 0.9,
+      "pulse": [
+        0.85,
+        1.0,
+        0.3
+      ]
+    },
+    {
+      "image": "layers/floor.png",
+      "x": -1752.0,
+      "y": 0,
+      "parallax": 1.0
+    },
+    {
+      "image": "layers/foreground.png",
+      "x": 0,
+      "y": 0,
+      "parallax": 1.35,
+      "tile": true,
+      "front": true
+    },
+    {
+      "image": "layers/vignette.png",
+      "x": -852.0,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -1700,
+        740,
+        1700,
+        800
+      ],
+      "rate": 26
+    },
+    {
+      "area": [
+        -1700,
+        900,
+        1700,
+        960
+      ],
+      "rate": 5,
+      "front": true
+    }
+  ]
+}

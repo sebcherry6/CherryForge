@@ -42,6 +42,11 @@ And waiting at the end of the story: **CRUCIBLE**.
 | The Ladder | Ranked online play and leaderboards | Coming |
 | Forge Trials | Tournaments you create and run yourself | Coming |
 
+## Arenas
+
+**The Forge Floor** is the first arena: the tournament's main stage deep inside the Cindrex tower,
+with the crimson Heart hanging in its cage over a channel of molten metal. More arenas follow.
+
 ## Playing
 
 Start the game, press **Enter** on the title, pick an arena with **Left/Right** and a mode with
@@ -132,6 +137,9 @@ draw each frame's hurt and hit boxes with the mouse instead of typing numbers:
 ```
 dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
 ```
+
+Arenas are a folder of hand-drawn PNG layers plus an `arena.json` - see
+[docs/arena-format.md](docs/arena-format.md).
 
 ## Credits
 

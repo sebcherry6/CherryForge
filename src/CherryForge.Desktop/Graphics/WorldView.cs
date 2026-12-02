@@ -5,13 +5,13 @@ namespace CherryForge.Desktop.Graphics;
 
 // The fight is drawn into this target, then scaled to the window.
 //
-// The fight itself works in 320x240 stage units (the classic MUGEN screen), but the target is that
-// times Scale - a whole number picked so the target is at least as tall as the window area.
+// The fight itself works in 426x240 stage units (16:9 at the classic MUGEN height), but the target is
+// that times Scale - a whole number picked so the target is at least as tall as the window area.
 // Classic pixel-art stages and characters are blown up with sharp pixels, while hand-drawn HD fighters
 // get drawn at (close to) their real size, so their detail actually reaches the screen.
 public sealed class WorldView : IDisposable
 {
-    public const int Width = 320;
+    public const int Width = 426;
     public const int Height = 240;
     private const int MaxScale = 6;
 

@@ -11,8 +11,8 @@ namespace CherryForge.Desktop;
 // and hands everything else to the current screen.
 public sealed class CherryForgeGame : Game
 {
-    // the HUD and menus are laid out on a 960x720 canvas, scaled to fit the window
-    public const int CanvasWidth = 960;
+    // the HUD and menus are laid out on a 1280x720 canvas (16:9), scaled to fit the window
+    public const int CanvasWidth = 1280;
     public const int CanvasHeight = 720;
 
     private readonly GraphicsDeviceManager _graphics;

@@ -5,10 +5,10 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop.Graphics;
 
 // Lifebars, timer, round wins, power bars and the big ROUND / FIGHT / K.O. banners,
-// drawn on the 960x720 canvas in WebCherry colours.
+// drawn on the 1280x720 canvas in the forge colours.
 public sealed class HudRenderer
 {
-    private const float BarWidth = 380;
+    private const float BarWidth = 480;
     private const float BarHeight = 22;
     private const float BarTop = 34;
     private const float CentreX = CherryForgeGame.CanvasWidth / 2f;

@@ -27,6 +27,10 @@ public sealed class ContentLibrary
 
     public string SoundFolder => Path.Combine(Root, "sounds");
 
+    // CherryForge arenas: content/arenas/<name>/arena.json, in name order
+    public IReadOnlyList<string> ArenaPaths() =>
+        FolderFiles("arenas", folder => Path.Combine(folder, "arena.json")).ToList();
+
     // every .def in content/stages, in name order
     public IReadOnlyList<string> StagePaths() =>
         Directory.GetFiles(Path.Combine(Root, "stages"), "*.def")

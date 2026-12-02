@@ -247,7 +247,7 @@ public sealed class FightScreen : IScreen
         device.SetRenderTarget(world.Target);
         device.Clear(Color.Black);
 
-        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 0, cameraX, cameraY, _tick, transform);
+        _assets.DrawArena(batch, _arena, 0, cameraX, cameraY, _tick, transform);
 
         // a super pause darkens the arena so the fighter who started it stands out
         var superPauseOwner = _match.SuperPauseOwner;
@@ -290,7 +290,7 @@ public sealed class FightScreen : IScreen
         }
         batch.End();
 
-        _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 1, cameraX, cameraY, _tick, transform);
+        _assets.DrawArena(batch, _arena, 1, cameraX, cameraY, _tick, transform);
 
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         _sparks.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
