@@ -104,6 +104,12 @@ def stun_round_frames():
     return frames, axis
 
 
+# shown in the pause menu's move list
+COMBOS = [
+    {"name": "Jab, shoot", "steps": ["stand-x", "Stun Round"], "note": "The round fires point-blank"},
+]
+
+
 def main():
     write_fighter(
         "cindrex-enforcer",
@@ -114,7 +120,8 @@ def main():
                     "anyone Cindrex wants kept quiet."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
         "Cindrex Enforcer greybox - placeholder frames made by tools/make_enforcer_greybox.py.\n"
-        "Original WebCherry content.\n")
+        "Original WebCherry content.\n",
+        combos=COMBOS)
     frames, axis = stun_round_frames()
     add_effect_animation("cindrex-enforcer", "stun-round-bolt", frames, axis)
 

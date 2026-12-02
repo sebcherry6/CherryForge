@@ -185,6 +185,14 @@ STATS = {
 }
 
 
+# shown in the pause menu's move list
+COMBOS = [
+    {"name": "Body work", "steps": ["crouch-x", "Body Shop"], "note": "Low jab, then walk them down"},
+    {"name": "Lead hook, haymaker", "steps": ["stand-a", "Haymaker"], "note": "Near the edge it bounces them back to you"},
+    {"name": "Furnace", "steps": ["stand-y", "forge"], "note": "Needs 1 bar - press Forge as the cross lands"},
+]
+
+
 def main():
     return write_fighter(
         "grind",
@@ -196,7 +204,8 @@ def main():
                     "fighter alive."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
         "Grind greybox - placeholder frames made by tools/make_grind_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n")
+        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        combos=COMBOS)
 
 
 if __name__ == "__main__":

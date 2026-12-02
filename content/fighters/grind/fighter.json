@@ -1434,5 +1434,18 @@
     },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
+  ],
+  "combos": [
+    { "name": "Body work", "steps": ["crouch-x", "Body Shop"], "note": "Low jab, then walk them down" },
+    {
+      "name": "Lead hook, haymaker",
+      "steps": ["stand-a", "Haymaker"],
+      "note": "Near the edge it bounces them back to you"
+    },
+    {
+      "name": "Furnace",
+      "steps": ["stand-y", "forge"],
+      "note": "Needs 1 bar - press Forge as the cross lands"
+    }
   ]
 }
