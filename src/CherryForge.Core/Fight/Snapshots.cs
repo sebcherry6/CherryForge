@@ -54,6 +54,8 @@ public sealed record FighterSnapshot
     public required bool Bounced { get; init; }
     public required int StunTime { get; init; }
     public required int SlideTime { get; init; }
+    public required BuffDefinition? Buff { get; init; }
+    public required int BuffTime { get; init; }
 
     public required CommandSnapshot Commands { get; init; }
 }
@@ -76,6 +78,8 @@ public sealed record MatchSnapshot
     public required int MatchWinner { get; init; }
     public required bool RoundWasDraw { get; init; }
     public required bool RoundEndedOnTime { get; init; }
+    public required int SuperPause { get; init; }
+    public required int SuperPauseOwner { get; init; }
 
     public required FighterSnapshot P1 { get; init; }
     public required FighterSnapshot P2 { get; init; }

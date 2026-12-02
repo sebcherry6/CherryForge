@@ -82,7 +82,7 @@ public sealed partial class Fighter
         if (TryStartSpecial(inAir: false) || TryStartNormal(baseState: 200))
             return;
 
-        VelX = _tuning.RunForward;
+        VelX = Speed(_tuning.RunForward);
     }
 
     private void UpdateAttack()
@@ -142,7 +142,7 @@ public sealed partial class Fighter
         if (State != FighterState.Walk || AnimNumber != anim)
             SetState(FighterState.Walk, anim);
 
-        VelX = forward ? _tuning.WalkForward : _tuning.WalkBack;
+        VelX = Speed(forward ? _tuning.WalkForward : _tuning.WalkBack);
     }
 
     private void EnterGuard()
@@ -166,8 +166,8 @@ public sealed partial class Fighter
         VelY = _tuning.JumpY;
         VelX = direction switch
         {
-            > 0 => _tuning.JumpForwardX,
-            < 0 => _tuning.JumpBackX,
+            > 0 => Speed(_tuning.JumpForwardX),
+            < 0 => Speed(_tuning.JumpBackX),
             _ => Fix.Zero
         };
 
@@ -213,7 +213,7 @@ public sealed partial class Fighter
             if (move.StateNumber == 100)
             {
                 if (inAir) continue;
-                VelX = _tuning.RunForward;
+                VelX = Speed(_tuning.RunForward);
                 SetState(FighterState.Run, HasAnim(100) ? 100 : 20);
                 return true;
             }
@@ -221,7 +221,7 @@ public sealed partial class Fighter
             if (move.StateNumber == 105)
             {
                 if (inAir) continue;
-                VelX = _tuning.RunBackX;
+                VelX = Speed(_tuning.RunBackX);
                 VelY = _tuning.RunBackY;
                 _airAttackUsed = true;
                 SetState(FighterState.Air, HasAnim(105) ? 105 : 43, loop: false);
@@ -258,6 +258,7 @@ public sealed partial class Fighter
             VelY = Fix.FromFloat(velY) * Scale;
 
         AddPower(state.PowerAdd);
+        StartAbilities(state);
         if (IsAirborne)
             _airAttackUsed = true;
 

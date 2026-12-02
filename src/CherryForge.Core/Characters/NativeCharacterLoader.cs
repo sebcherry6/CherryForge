@@ -226,11 +226,42 @@ public static class NativeCharacterLoader
                 VelSetY = velocity?[1],
                 PowerAdd = (int)Json.Float(move, FighterJson.Power, 0),
                 HitDefs = Json.Array(move, FighterJson.Hits).Select(ReadHit).OrderBy(h => h.ActivationElement).ToList(),
-                Steps = Json.Array(move, FighterJson.Steps).SelectMany(ReadSteps).ToList()
+                Steps = Json.Array(move, FighterJson.Steps).SelectMany(ReadSteps).ToList(),
+                SuperPause = (int)Json.Float(move, FighterJson.SuperPause, 0),
+                Buff = ReadBuff(move),
+                Counter = ReadCounter(move, item.Name, moveNumbers)
             };
         }
 
         return states;
+    }
+
+    // "buff": { "ticks": 360, "speed": 120, "damage": 115, "defence": 100 }
+    private static BuffDefinition? ReadBuff(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Buff, out var buff) || buff.ValueKind != JsonValueKind.Object)
+            return null;
+
+        return new BuffDefinition(
+            (int)Json.Float(buff, FighterJson.Ticks, 300),
+            (int)Json.Float(buff, FighterJson.Speed, 100),
+            (int)Json.Float(buff, FighterJson.Damage, 100),
+            (int)Json.Float(buff, FighterJson.Defence, 100));
+    }
+
+    // "counter": { "frames": [2, 3], "move": "redline-strike" }
+    private static CounterDefinition? ReadCounter(JsonElement move, string moveName, Dictionary<string, int> moveNumbers)
+    {
+        if (!move.TryGetProperty(FighterJson.Counter, out var counter) || counter.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var frames = Json.Floats(counter, FighterJson.Frames, 2, 1);
+        var strike = Json.Text(counter, FighterJson.Move, "");
+        if (strike.Length == 0)
+            throw new InvalidDataException($"The counter on \"{moveName}\" needs a \"move\" to counter with.");
+
+        return new CounterDefinition((int)frames[0], (int)frames[1],
+            NumberFor(strike, moveNumbers, StandardNames.Moves, "move"));
     }
 
     private static HitDefinition ReadHit(JsonElement hit)

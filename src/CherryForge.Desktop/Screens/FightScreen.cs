@@ -25,6 +25,10 @@ public sealed class FightScreen : IScreen
 
     private long _tick;
     private int _shake;
+
+    // big words that flash up for a moment ("COUNTER")
+    private string _callout = "";
+    private int _calloutTime;
     private bool _paused;
     private bool _showDebug;
 
@@ -90,6 +94,8 @@ public sealed class FightScreen : IScreen
         _sparks.Update();
         if (_shake > 0)
             _shake--;
+        if (_calloutTime > 0)
+            _calloutTime--;
 
         if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 600))
             _game.ShowSelect();
@@ -130,7 +136,23 @@ public sealed class FightScreen : IScreen
             case MatchEventKind.RoundCall:
                 _sparks.Clear();
                 break;
+            case MatchEventKind.Counter:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                sounds.Play("hit_heavy", 1f, 0.3f);
+                _shake = Math.Max(_shake, 8);
+                Callout("COUNTER");
+                break;
+            case MatchEventKind.SuperPause:
+                sounds.Play("hit_heavy", 1f, -0.6f);
+                _shake = Math.Max(_shake, 6);
+                break;
         }
+    }
+
+    private void Callout(string text)
+    {
+        _callout = text;
+        _calloutTime = 50;
     }
 
     public void Draw(SpriteBatch batch)
@@ -153,6 +175,15 @@ public sealed class FightScreen : IScreen
 
         _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 0, cameraX, cameraY, _tick, transform);
 
+        // a super pause darkens the arena so the fighter who started it stands out
+        var superPauseOwner = _match.SuperPauseOwner;
+        if (superPauseOwner != null)
+        {
+            batch.Begin(transformMatrix: transform);
+            _assets.Primitives.Rect(batch, 0, 0, WorldView.Width, WorldView.Height, Color.Black * 0.65f);
+            batch.End();
+        }
+
         // each fighter gets its own batch: pixel-art ones want sharp pixels, hand-drawn ones smooth
         var (back, front) = DrawOrder();
         foreach (var fighter in new[] { back, front })
@@ -167,6 +198,17 @@ public sealed class FightScreen : IScreen
             fighters.Draw(batch, fighter, stage, cameraX, cameraY, _tick);
             batch.End();
         }
+
+        // glows on top of the fighters: a pulsing burn while buffed, a bright flash for a super pause
+        batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        foreach (var fighter in new[] { back, front })
+        {
+            if (fighter == superPauseOwner)
+                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
+            else if (fighter.IsBuffed)
+                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
+        }
+        batch.End();
 
         _assets.StageRenderer.DrawLayer(batch, stage, _arena.Sprites, 1, cameraX, cameraY, _tick, transform);
 
@@ -200,6 +242,13 @@ public sealed class FightScreen : IScreen
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
         _hud.Draw(batch, _match, _tick);
+        if (_calloutTime > 0)
+        {
+            float fade = Math.Min(1f, _calloutTime / 12f);
+            var centre = new Vector2(CherryForgeGame.CanvasWidth / 2f, 190);
+            _assets.BigFont.DrawCentred(batch, _callout, centre + new Vector2(3, 3), ForgeColours.Molten * fade, 0.7f);
+            _assets.BigFont.DrawCentred(batch, _callout, centre, ForgeColours.Steel * fade, 0.7f);
+        }
         DrawFooter(batch);
         batch.End();
     }

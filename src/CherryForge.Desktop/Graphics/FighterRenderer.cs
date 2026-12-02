@@ -41,6 +41,17 @@ public sealed class FighterRenderer
         batch.Draw(texture, position, null, TintFor(fighter), 0f, origin, fighter.Scale.ToFloat(), effects, 0f);
     }
 
+    // the fighter's shape again in one colour - drawn with additive blending it makes a glow
+    // (a buffed fighter burning orange, the one who started a super pause lit up)
+    public void DrawGlow(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY, Color colour)
+    {
+        if (!TryGetSprite(fighter, out var texture, out var origin, out var effects, out var offset))
+            return;
+
+        var position = ScreenPosition(fighter, stage, cameraX, cameraY) + offset;
+        batch.Draw(texture, position, null, colour, 0f, origin, fighter.Scale.ToFloat(), effects, 0f);
+    }
+
     // a squashed, upside-down dark copy of the sprite on the floor, fading as the fighter goes up
     public void DrawShadow(SpriteBatch batch, Fighter fighter, StageDefinition stage, float cameraX, float cameraY)
     {

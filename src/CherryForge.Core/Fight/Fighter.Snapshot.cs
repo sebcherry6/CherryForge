@@ -38,6 +38,8 @@ public sealed partial class Fighter
         Bounced = _bounced,
         StunTime = _stunTime,
         SlideTime = _slideTime,
+        Buff = _buff,
+        BuffTime = _buffTime,
         Commands = Commands.Save()
     };
 
@@ -74,6 +76,9 @@ public sealed partial class Fighter
         _bounced = s.Bounced;
         _stunTime = s.StunTime;
         _slideTime = s.SlideTime;
+        _buff = s.Buff;
+        _buffTime = s.BuffTime;
+        PendingSuperPause = 0;
         Commands.Restore(s.Commands);
     }
 
@@ -97,5 +102,9 @@ public sealed partial class Fighter
         hash.Add(ActiveState?.Number ?? -1);
         hash.Add(_hitDefConnected);
         hash.Add(IsKnockedOut);
+        hash.Add(_buffTime);
+        hash.Add(_buff?.SpeedPercent ?? 0);
+        hash.Add(_buff?.DamagePercent ?? 0);
+        hash.Add(_buff?.DefencePercent ?? 0);
     }
 }

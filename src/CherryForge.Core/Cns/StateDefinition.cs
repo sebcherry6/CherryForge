@@ -21,5 +21,11 @@ public sealed record StateDefinition
     public IReadOnlyList<HitDefinition> HitDefs { get; init; } = Array.Empty<HitDefinition>();
     public IReadOnlyList<AnimElemStep> Steps { get; init; } = Array.Empty<AnimElemStep>();
 
+    // CherryForge's own move abilities (MUGEN does these with controllers we don't run)
+    // ticks the whole fight freezes when the move starts - the dramatic pause before a Heartfire
+    public int SuperPause { get; init; }
+    public BuffDefinition? Buff { get; init; }
+    public CounterDefinition? Counter { get; init; }
+
     public bool IsAttack => HitDefs.Count > 0;
 }

@@ -19,7 +19,9 @@ public enum MatchEventKind
     KnockOut,
     FloorImpact,
     RoundCall,
-    Fight
+    Fight,
+    Counter,      // a counter stance caught a hit
+    SuperPause    // a Forge Art or Heartfire froze the fight
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

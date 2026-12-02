@@ -75,6 +75,9 @@ public sealed partial class Fighter
 
         int towardAttacker = attacker.X > X ? 1 : attacker.X < X ? -1 : -attacker.Facing;
 
+        if (TryCounter(hit, towardAttacker))
+            return HitOutcome.Countered;
+
         if (CanGuardNow() && IsHoldingAwayFrom(towardAttacker) && hit.CanBeGuarded(stance))
         {
             TakeGuardedHit(attacker, hit, towardAttacker);
@@ -228,10 +231,13 @@ public sealed partial class Fighter
     }
 
     // damage x attack / defence, rounded, in whole numbers only
+    // damage * attack / defence, rounded, with any buffs on either side folded in.
+    // At 100% the extra factors cancel exactly, so unbuffed damage is the same as it always was.
     private int ScaleDamage(int damage, Fighter attacker)
     {
-        long scaled = (long)damage * attacker.Constants.Attack * 2 + Constants.Defence;
-        return (int)(scaled / (2L * Constants.Defence));
+        long attack = (long)attacker.Constants.Attack * attacker.DamagePercent;
+        long defence = (long)Constants.Defence * DefencePercent;
+        return (int)((damage * attack * 2 + defence) / (2 * defence));
     }
 
     // knockdown and bounce feel - not from the character files

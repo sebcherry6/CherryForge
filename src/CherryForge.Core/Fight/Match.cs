@@ -18,6 +18,10 @@ public sealed class Match
     private int _timerTicks;
     private bool _posesDone;
 
+    // a super pause freezes everything - fighters, timer, round phases - for a moment
+    private int _superPause;
+    private int _superPauseOwner;
+
     public StageDefinition Stage { get; }
     public Fighter P1 { get; }
     public Fighter P2 { get; }
@@ -40,6 +44,10 @@ public sealed class Match
 
     public IReadOnlyList<MatchEvent> Events => _events;
 
+    // while above 0 the fight is frozen by a super pause, started by SuperPauseOwner
+    public int SuperPauseTime => _superPause;
+    public Fighter? SuperPauseOwner => _superPause > 0 ? FighterFor(_superPauseOwner) : null;
+
     public Match(StageDefinition stage, Fighter p1, Fighter p2)
     {
         Stage = stage;
@@ -52,6 +60,17 @@ public sealed class Match
     public void Tick(FighterInput p1Input, FighterInput p2Input)
     {
         _events.Clear();
+
+        // frozen: nothing moves and the clock stops, but inputs still go into the command buffers
+        // so the defender can have a reversal ready the moment it ends
+        if (_superPause > 0)
+        {
+            _superPause--;
+            P1.BufferInput(p1Input);
+            P2.BufferInput(p2Input);
+            return;
+        }
+
         PhaseTime++;
 
         bool control = Phase is MatchPhase.FightCall or MatchPhase.Fighting;
@@ -91,6 +110,8 @@ public sealed class Match
         MatchWinner = PlayerNumberOf(MatchWinner),
         RoundWasDraw = RoundWasDraw,
         RoundEndedOnTime = RoundEndedOnTime,
+        SuperPause = _superPause,
+        SuperPauseOwner = _superPauseOwner,
         P1 = P1.Save(),
         P2 = P2.Save()
     };
@@ -112,6 +133,8 @@ public sealed class Match
         MatchWinner = FighterFor(s.MatchWinner);
         RoundWasDraw = s.RoundWasDraw;
         RoundEndedOnTime = s.RoundEndedOnTime;
+        _superPause = s.SuperPause;
+        _superPauseOwner = s.SuperPauseOwner;
         P1.Restore(s.P1);
         P2.Restore(s.P2);
         _events.Clear();
@@ -130,6 +153,8 @@ public sealed class Match
         hash.Add(_timerTicks);
         hash.Add(CameraX.Raw);
         hash.Add(CameraY.Raw);
+        hash.Add(_superPause);
+        hash.Add(_superPauseOwner);
         P1.AddTo(ref hash);
         P2.AddTo(ref hash);
         return hash.Value;
@@ -159,6 +184,7 @@ public sealed class Match
 
         if (fighter.StartedMoveThisTick)
             _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X.ToFloat(), fighter.Y.ToFloat()));
+        StartSuperPause(fighter);
         if (fighter.Landed)
             _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X.ToFloat(), fighter.Y.ToFloat()));
     }
@@ -178,11 +204,29 @@ public sealed class Match
 
             attacker.OnHitConnected(hit);
 
+            if (outcome == HitOutcome.Countered)
+            {
+                _events.Add(new MatchEvent(MatchEventKind.Counter, x.ToFloat(), y.ToFloat()));
+                StartSuperPause(defender); // in case the counter strike has one
+                continue;
+            }
+
             var kind = outcome == HitOutcome.Guarded ? MatchEventKind.Guard
                 : hit.Damage >= 50 || defender.State == FighterState.Fall ? MatchEventKind.HeavyHit
                 : MatchEventKind.Hit;
             _events.Add(new MatchEvent(kind, x.ToFloat(), y.ToFloat()));
         }
+    }
+
+    private void StartSuperPause(Fighter fighter)
+    {
+        if (fighter.PendingSuperPause <= 0)
+            return;
+
+        _superPause = fighter.PendingSuperPause;
+        _superPauseOwner = fighter == P1 ? 1 : 2;
+        fighter.PendingSuperPause = 0;
+        _events.Add(new MatchEvent(MatchEventKind.SuperPause, fighter.X.ToFloat(), fighter.Y.ToFloat()));
     }
 
     private static void FindContact(Fighter attacker, Fighter defender,
@@ -399,6 +443,7 @@ public sealed class Match
         RoundEndedOnTime = false;
         CameraX = Fix.Zero;
         CameraY = Fix.Zero;
+        _superPause = 0;
 
         // intros only play before the first round
         bool firstRound = RoundNumber == 1;

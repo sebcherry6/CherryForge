@@ -23,4 +23,4 @@ public enum FighterState
     Lose
 }
 
-public enum HitOutcome { Missed, Hit, Guarded }
+public enum HitOutcome { Missed, Hit, Guarded, Countered }

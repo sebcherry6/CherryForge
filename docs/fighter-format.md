@@ -188,6 +188,31 @@ A move says which animation to play, how the fighter moves during it, and what i
 }
 ```
 
+### Special abilities
+
+Three more keys a move can have, for the things that make a fighter more than their attacks:
+
+```jsonc
+"white-heat": {
+  ...
+  "superPause": 20            // the whole fight freezes this many ticks as the move starts (Forge Arts, Heartfires)
+},
+"overdrive": {
+  ...
+  "buff": { "ticks": 360, "speed": 120, "damage": 115, "defence": 100 }   // percentages, 100 = normal
+},
+"redline": {
+  ...
+  "counter": { "frames": [2, 2], "move": "redline-strike" }   // hit during these frames = do this move instead
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `superPause` | Freezes both fighters and the clock, darkens the arena and lights up the fighter using it. Players can still enter inputs during it. |
+| `buff` | A boost for `ticks` ticks: `speed` (walking, running, jumping across), `damage` dealt, `defence` (damage taken is divided by it). The fighter glows while it runs. Using the move again restarts it. |
+| `counter` | A counter stance. If an attack lands while the move is on those frames, the fighter takes no damage and goes straight into the counter move. |
+
 ### Move names for normals
 
 Normal attacks are found by name, so naming a move like this binds it to a button:

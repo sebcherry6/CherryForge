@@ -86,6 +86,8 @@ and moves. His hand-drawn frames replace it one at a time. Inputs are for facing
 | --- | --- | --- |
 | ↓ ↘ → + punch | Breaker (rushing palm, knocks down) | Free |
 | ↓ ↙ ← + punch | White Heat (three strikes, Forge Art) | 1 bar |
+| ↓ ↙ ← + middle punch | Redline (counter stance: get hit during it and he strikes back) | Free |
+| ↓ ↓ + middle punch | Overdrive (faster and 15% more damage for 6 seconds) | Free |
 | ↓ ↘ → ↓ ↘ → + punch | Protocol Breach (Heartfire) | 3 bars |
 | → → / ← ← | Dash / hop back | Free |
 

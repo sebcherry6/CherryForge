@@ -103,6 +103,8 @@ AIR_KICK = pose(t=-6, h=6, fs=40, fe=100, bs=30, be=100, fh=84, fk=0, bh=14, bk=
 PALM_WIND = pose(t=4, h=0, fs=20, fe=120, bs=10, be=120, fh=30, fk=-30, bh=-30, bk=-10)
 PALM_OUT = pose(t=30, h=8, fs=90, fe=-2, bs=84, be=6, fh=44, fk=-10, bh=-38, bk=-4)
 UPPER_WIND = dict(CROUCH, fs=10, fe=130, t=20)
+POWER_UP = pose(t=-6, h=-14, fs=20, fe=140, bs=14, be=146, fh=30, fk=-26, bh=-30, bk=-20)
+REDLINE = pose(t=10, h=0, fs=74, fe=64, bs=40, be=120, fh=34, fk=-30, bh=-34, bk=-14)
 UPPER_OUT = pose(t=-8, h=14, fs=162, fe=26, bs=30, be=110, fh=16, fk=-6, bh=-24, bk=-4)
 
 def mix(a, b, t):
@@ -278,6 +280,11 @@ ANIMATIONS = {
                  (dict(PALM_OUT, t=26), 10, None), (mix(PALM_OUT, STAND_A, 0.5), 6, None), (STAND_A, 4, None)], 0),
     "white-heat": ([(STRAIGHT_WIND, 5, None), (JAB_OUT, 4, "f_fist"), (STRAIGHT_WIND, 3, None), (STRAIGHT_OUT, 4, "b_fist"),
                     (UPPER_WIND, 4, None), (UPPER_OUT, 7, "f_fist"), (mix(UPPER_OUT, STAND_A, 0.5), 10, None), (STAND_A, 6, None)], 0),
+    "overdrive": ([(mix(STAND_A, POWER_UP, 0.5), 4, None), (POWER_UP, 6, None), (dict(POWER_UP, h=-20, fe=150, be=150), 18, "f_fist"),
+                   (POWER_UP, 6, "f_fist"), (mix(POWER_UP, STAND_A, 0.5), 6, None)], 0),
+    # Redline: frame 2 is the counter window - get hit then and the strike comes out instead
+    "redline": ([(mix(STAND_A, REDLINE, 0.5), 3, None), (REDLINE, 24, None), (mix(REDLINE, STAND_A, 0.5), 10, None)], 0),
+    "redline-strike": ([(PALM_WIND, 2, None), (PALM_OUT, 6, "f_fist"), (dict(PALM_OUT, t=26), 10, None), (STAND_A, 6, None)], 0),
     "protocol-breach": ([(GUARD, 10, None), (PALM_WIND, 4, None),
                          (JAB_OUT, 3, "f_fist"), (STRAIGHT_OUT, 3, "b_fist"), (JAB_OUT, 3, "f_fist"), (STRAIGHT_OUT, 3, "b_fist"),
                          (UPPER_WIND, 4, None), (UPPER_OUT, 5, "f_fist"), (PALM_WIND, 8, None), (PALM_OUT, 8, "f_fist"),
@@ -319,12 +326,21 @@ MOVES = {
     "breaker": {"animation": "breaker", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": 60,
                 "steps": [{"frame": 2, "velocity": [26, None]}, {"frame": 4, "velocity": [4, None]}],
                 "hits": [hit(3, 90, "hard", -28, pause=(12, 14), hit_time=20, knockdown=True, lift=-20, air=(-16, -22), chip=8)]},
+    "overdrive": {"animation": "overdrive", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+                  "buff": {"ticks": 360, "speed": 120, "damage": 115}},
+    "redline": {"animation": "redline", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+                "counter": {"frames": [2, 2], "move": "redline-strike"}},
+    "redline-strike": {"animation": "redline-strike", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+                       "steps": [{"frame": 1, "velocity": [20, None]}],
+                       "hits": [hit(2, 80, "hard", -26, pause=(14, 16), hit_time=22, knockdown=True, lift=-24, air=(-16, -24))]},
     "white-heat": {"animation": "white-heat", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": -1000,
+                   "superPause": 20,
                    "steps": [{"frame": 4, "move": [24, None]}, {"frame": 6, "move": [16, None]}],
                    "hits": [hit(2, 40, "medium", -8, pause=(8, 10), hit_time=20, chip=4),
                             hit(4, 40, "medium", -8, pause=(8, 10), hit_time=20, chip=4),
                             hit(6, 80, "up", -18, pause=(14, 16), hit_time=24, knockdown=True, lift=-36, air=(-12, -34), chip=8)]},
     "protocol-breach": {"animation": "protocol-breach", "stance": "stand", "physics": "stand", "velocity": [0, 0], "power": -3000,
+                        "superPause": 45,
                         "steps": [{"frame": 2, "velocity": [36, None]}, {"frame": 3, "velocity": [6, None]}],
                         "hits": [hit(3, 35, "light", -4, pause=(6, 8), hit_time=30, chip=4),
                                  hit(4, 35, "medium", -4, pause=(6, 8), hit_time=30, chip=4),
@@ -340,6 +356,8 @@ SPECIALS = [
     {"name": "White Heat", "move": "white-heat", "power": 1000,
      "inputs": [{"command": "D, DB, B, x", "time": 15}]},
     {"name": "Breaker", "move": "breaker", "inputs": [{"command": "D, DF, F, x", "time": 15}]},
+    {"name": "Redline", "move": "redline", "inputs": [{"command": "D, DB, B, y", "time": 15}]},
+    {"name": "Overdrive", "move": "overdrive", "inputs": [{"command": "D, D, y", "time": 15}]},
     {"name": "Dash", "move": "move-100", "inputs": [{"command": "F, F", "time": 10}]},
     {"name": "Hop back", "move": "move-105", "inputs": [{"command": "B, B", "time": 10}]},
 ]

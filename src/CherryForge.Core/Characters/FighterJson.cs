@@ -59,6 +59,10 @@ public static class FighterJson
     public const string Physics = "physics";
     public const string Velocity = "velocity";
     public const string Hits = "hits";
+    public const string SuperPause = "superPause";
+    public const string Buff = "buff";
+    public const string Speed = "speed";
+    public const string Counter = "counter";
     public const string Steps = "steps";
     public const string Frame = "frame";
     public const string Move = "move";

@@ -183,6 +183,18 @@
     { "name": "white-heat-6", "file": "sprites/white-heat-6.png", "axis": [300, 560] },
     { "name": "white-heat-7", "file": "sprites/white-heat-7.png", "axis": [300, 560] },
     { "name": "white-heat-8", "file": "sprites/white-heat-8.png", "axis": [300, 560] },
+    { "name": "overdrive-1", "file": "sprites/overdrive-1.png", "axis": [300, 560] },
+    { "name": "overdrive-2", "file": "sprites/overdrive-2.png", "axis": [300, 560] },
+    { "name": "overdrive-3", "file": "sprites/overdrive-3.png", "axis": [300, 560] },
+    { "name": "overdrive-4", "file": "sprites/overdrive-4.png", "axis": [300, 560] },
+    { "name": "overdrive-5", "file": "sprites/overdrive-5.png", "axis": [300, 560] },
+    { "name": "redline-1", "file": "sprites/redline-1.png", "axis": [300, 560] },
+    { "name": "redline-2", "file": "sprites/redline-2.png", "axis": [300, 560] },
+    { "name": "redline-3", "file": "sprites/redline-3.png", "axis": [300, 560] },
+    { "name": "redline-strike-1", "file": "sprites/redline-strike-1.png", "axis": [300, 560] },
+    { "name": "redline-strike-2", "file": "sprites/redline-strike-2.png", "axis": [300, 560] },
+    { "name": "redline-strike-3", "file": "sprites/redline-strike-3.png", "axis": [300, 560] },
+    { "name": "redline-strike-4", "file": "sprites/redline-strike-4.png", "axis": [300, 560] },
     { "name": "protocol-breach-1", "file": "sprites/protocol-breach-1.png", "axis": [300, 560] },
     { "name": "protocol-breach-2", "file": "sprites/protocol-breach-2.png", "axis": [300, 560] },
     { "name": "protocol-breach-3", "file": "sprites/protocol-breach-3.png", "axis": [300, 560] },
@@ -691,6 +703,48 @@
         { "sprite": "white-heat-8", "ticks": 6, "hurt": [[-24, -378, 42, -159], [-73, -197, 38, 0]] }
       ]
     },
+    "overdrive": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "overdrive-1", "ticks": 4, "hurt": [[-27, -375, 24, -156], [-99, -194, 51, 0]] },
+        { "sprite": "overdrive-2", "ticks": 6, "hurt": [[-48, -367, 24, -150], [-123, -188, 63, 0]] },
+        {
+          "sprite": "overdrive-3",
+          "ticks": 18,
+          "hurt": [[-52, -366, 24, -150], [-123, -188, 63, 0], [1, -295, 32, -212]],
+          "hit": [[0, -303, 40, -246]]
+        },
+        {
+          "sprite": "overdrive-4",
+          "ticks": 6,
+          "hurt": [[-48, -367, 24, -150], [-123, -188, 63, 0], [1, -292, 43, -212]],
+          "hit": [[8, -300, 51, -244]]
+        },
+        { "sprite": "overdrive-5", "ticks": 6, "hurt": [[-27, -375, 24, -156], [-99, -194, 51, 0]] }
+      ]
+    },
+    "redline": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "redline-1", "ticks": 3, "hurt": [[-24, -373, 46, -154], [-101, -192, 53, 0]] },
+        { "sprite": "redline-2", "ticks": 24, "hurt": [[-24, -365, 50, -147], [-126, -185, 68, 0]] },
+        { "sprite": "redline-3", "ticks": 10, "hurt": [[-24, -373, 46, -154], [-101, -192, 53, 0]] }
+      ]
+    },
+    "redline-strike": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "redline-strike-1", "ticks": 2, "hurt": [[-24, -370, 34, -150], [-112, -188, 57, 0]] },
+        {
+          "sprite": "redline-strike-2",
+          "ticks": 6,
+          "hurt": [[-24, -321, 102, -123], [-124, -161, 122, 0], [111, -252, 195, -230]],
+          "hit": [[146, -259, 203, -222]]
+        },
+        { "sprite": "redline-strike-3", "ticks": 10, "hurt": [[-24, -326, 93, -123], [-124, -161, 122, 0]] },
+        { "sprite": "redline-strike-4", "ticks": 6, "hurt": [[-24, -378, 42, -159], [-73, -197, 38, 0]] }
+      ]
+    },
     "protocol-breach": {
       "loopStart": 0,
       "frames": [
@@ -923,12 +977,49 @@
         }
       ]
     },
+    "overdrive": {
+      "animation": "overdrive",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "buff": { "ticks": 360, "speed": 120, "damage": 115 }
+    },
+    "redline": {
+      "animation": "redline",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "counter": { "frames": [2, 2], "move": "redline-strike" }
+    },
+    "redline-strike": {
+      "animation": "redline-strike",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "steps": [{ "frame": 1, "velocity": [20, null] }],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 80,
+          "guard": "MA",
+          "pause": [14, 16],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 22,
+          "slideTime": 8,
+          "groundVelocity": [-26, -24],
+          "airVelocity": [-16, -24],
+          "knockdown": true
+        }
+      ]
+    },
     "white-heat": {
       "animation": "white-heat",
       "stance": "stand",
       "physics": "stand",
       "velocity": [0, 0],
       "power": -1000,
+      "superPause": 20,
       "steps": [{ "frame": 4, "move": [24, null] }, { "frame": 6, "move": [16, null] }],
       "hits": [
         {
@@ -979,6 +1070,7 @@
       "physics": "stand",
       "velocity": [0, 0],
       "power": -3000,
+      "superPause": 45,
       "steps": [{ "frame": 2, "velocity": [36, null] }, { "frame": 3, "velocity": [6, null] }],
       "hits": [
         {
@@ -1077,6 +1169,8 @@
       "inputs": [{ "command": "D, DB, B, x", "time": 15 }]
     },
     { "name": "Breaker", "move": "breaker", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
+    { "name": "Redline", "move": "redline", "inputs": [{ "command": "D, DB, B, y", "time": 15 }] },
+    { "name": "Overdrive", "move": "overdrive", "inputs": [{ "command": "D, D, y", "time": 15 }] },
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
     { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
   ]

@@ -81,6 +81,7 @@ public sealed partial class Fighter
         HitPause = 0;
         JuggleCount = 0;
         Commands.Clear();
+        ClearAbilities();
 
         if (playIntro && HasAnim(190))
             SetState(FighterState.Intro, 190, loop: false);
@@ -93,6 +94,7 @@ public sealed partial class Fighter
     {
         StartedMoveThisTick = false;
         Landed = false;
+        TickBuff();
         _input = ControlEnabled ? input : FighterInput.None;
         Commands.Record(_input, Facing);
 
