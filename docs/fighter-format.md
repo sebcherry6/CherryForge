@@ -116,6 +116,9 @@ to `loopStart` (0 = the first frame).
 | `hurt` | Boxes where the fighter can be hit, `[left, top, right, bottom]`. |
 | `hit` | Boxes that hit the opponent. They only count while a move's hit is active. |
 
+You don't have to type the boxes. The hitbox editor shows each frame and lets you draw them with
+the mouse: `dotnet run --project src/CherryForge.Editor -- content/fighters/<name>`.
+
 ### Animation names the engine looks for
 
 The game plays these on its own - walking, jumping, getting hit and so on. A fighter should have

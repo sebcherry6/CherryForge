@@ -96,7 +96,12 @@ dotnet run --project src/CherryForge.Desktop
 ## Mods
 
 Fighters are a folder of hand-drawn PNG frames plus a `fighter.json`.
-[docs/fighter-format.md](docs/fighter-format.md) explains the format.
+[docs/fighter-format.md](docs/fighter-format.md) explains the format, and the hitbox editor lets you
+draw each frame's hurt and hit boxes with the mouse instead of typing numbers:
+
+```
+dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
+```
 
 ## Credits
 
