@@ -39,7 +39,7 @@ public sealed class IntroScreen : IScreen
                 _tick = StudioEnd - 1; // straight to the title
             else
             {
-                _game.ShowSelect();
+                _game.ShowMainMenu();
                 return;
             }
         }

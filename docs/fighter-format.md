@@ -60,6 +60,23 @@ multiply every distance, speed and box by 4 (a walk speed of 2.4 becomes 9.6).
 }
 ```
 
+## profile
+
+Who the fighter is, shown on the character select screen. Everything is optional.
+
+```jsonc
+"profile": {
+  "forgeName": "TEMPER",            // the big name on the select screen
+  "realName": "Kade Vorhal",
+  "style": "Balanced martial arts",
+  "bio": "Former Cindrex security officer...",
+  "portrait": "portrait.png"        // a painted portrait; leave it out to show the fighter's standing animation
+}
+```
+
+The fighter's folder name is its id - put the same id in `content/roster.json` to give it its place
+on the select screen grid.
+
 ## stats
 
 How the fighter moves. Speeds are pixels per tick (60 ticks a second). Anything you leave out

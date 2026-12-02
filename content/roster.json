@@ -1,0 +1,16 @@
+{
+  // the launch roster, in select-screen order. Ids are fighter folder names in content/fighters.
+  // A fighter that isn't made yet shows up locked. Crucible is story-only, so he isn't here.
+  "launch": [
+    { "id": "temper", "name": "TEMPER", "style": "Balanced martial arts" },
+    { "id": "arc", "name": "ARC", "style": "Fast rushdown" },
+    { "id": "kiln", "name": "KILN", "style": "Heavyweight wall" },
+    { "id": "hamon", "name": "HAMON", "style": "Precision blade" },
+    { "id": "grind", "name": "GRIND", "style": "Brawling boxer" },
+    { "id": "solder", "name": "SOLDER", "style": "Traps and tricks" },
+    { "id": "quench", "name": "QUENCH", "style": "Counter kickboxing" },
+    { "id": "alloy", "name": "ALLOY", "style": "Mixed martial arts" },
+    { "id": "flux", "name": "FLUX", "style": "Unknown" },
+    { "id": "anvil", "name": "ANVIL", "style": "Heavy grappler" }
+  ]
+}

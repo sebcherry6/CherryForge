@@ -36,7 +36,7 @@ And waiting at the end of the story: **CRUCIBLE**.
 | --- | --- | --- |
 | Grudge Match | You against the CPU, or against a friend on the same PC | Playable |
 | Combat Lab | Training: practise combos with hitboxes and frame data shown | Coming |
-| The Protocol | The story campaign | Coming |
+| The Protocol | The story campaign | Prologue playable |
 | Survival Circuit | Arcade ladder | Coming |
 | Live Fire | Online rooms against other players | Coming |
 | The Ladder | Ranked online play and leaderboards | Coming |
@@ -49,8 +49,13 @@ with the crimson Heart hanging in its cage over a channel of molten metal. More 
 
 ## Playing
 
-Start the game, press **Enter** on the title, pick an arena with **Left/Right** and a mode with
-**Up/Down**, then **Enter** to fight. **F11** switches to fullscreen.
+Press **Enter** on the title, pick a mode from the main menu, choose your fighters, then the arena.
+**F11** switches to fullscreen.
+
+On the fighter select screen, in **Grudge Match** you pick your fighter and then your opponent. With
+**2 players** you both pick at the same time: P1 with WASD and U (J to go back), P2 with the arrows and
+NumPad 4 (NumPad 1 to go back). The whole launch roster is on the grid - fighters that aren't finished
+yet are locked.
 
 | | Player 1 | Player 2 | Gamepad |
 | --- | --- | --- | --- |

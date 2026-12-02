@@ -17,6 +17,10 @@ public sealed class HudRenderer
     private readonly BitmapFont _small;
     private readonly BitmapFont _big;
 
+    // what to say under "P1 WINS THE MATCH", and a title over the fight (story fights)
+    public string MatchOverHint { get; set; } = "Press Enter to choose your fighters again";
+    public string Title { get; set; } = "";
+
     // the light "recent damage" part of each bar catches up to the real life slowly
     private float _p1Trail = 1f;
     private float _p2Trail = 1f;
@@ -37,6 +41,9 @@ public sealed class HudRenderer
         DrawPowerBar(batch, match.P1, leftSide: true, tick);
         DrawPowerBar(batch, match.P2, leftSide: false, tick);
         DrawBanner(batch, match);
+
+        if (Title.Length > 0)
+            _small.DrawCentred(batch, Title, new Vector2(CentreX, BarTop + BarHeight + 52), ForgeColours.Ember * 0.9f, 0.8f);
     }
 
     // bars drain from the outside in, towards the timer
@@ -91,7 +98,7 @@ public sealed class HudRenderer
     // a little cherry for each round won
     private void DrawRoundWins(SpriteBatch batch, Match match)
     {
-        for (int i = 0; i < Match.RoundsToWin; i++)
+        for (int i = 0; i < match.Rules.RoundsToWin; i++)
         {
             var p1Dot = new Vector2(CentreX - 70 - i * 20, BarTop + BarHeight + 18);
             var p2Dot = new Vector2(CentreX + 70 + i * 20, BarTop + BarHeight + 18);
@@ -195,9 +202,9 @@ public sealed class HudRenderer
         }
 
         if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
-            _small.DrawCentred(batch, "Press Enter to choose another arena", centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);
+            _small.DrawCentred(batch, MatchOverHint, centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);
     }
 
     private static bool IsFinalRound(Match match) =>
-        match.P1Wins == Match.RoundsToWin - 1 && match.P2Wins == Match.RoundsToWin - 1;
+        match.P1Wins == match.Rules.RoundsToWin - 1 && match.P2Wins == match.Rules.RoundsToWin - 1;
 }

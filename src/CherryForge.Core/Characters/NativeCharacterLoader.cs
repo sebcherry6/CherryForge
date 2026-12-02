@@ -32,6 +32,8 @@ public static class NativeCharacterLoader
             Name = name,
             DisplayName = Json.Text(root, FighterJson.DisplayName, name),
             Author = Json.Text(root, FighterJson.Author, ""),
+            Id = Path.GetFileName(folder),
+            Profile = ReadProfile(root, folder, Json.Text(root, FighterJson.DisplayName, name)),
             LocalWidth = float.IsNaN(size[0]) ? 320 : (int)size[0],
             LocalHeight = float.IsNaN(size[1]) ? 240 : (int)size[1],
             Constants = ReadStats(root),
@@ -40,6 +42,22 @@ public static class NativeCharacterLoader
             SpecialMoves = ReadSpecials(root, moveNumbers),
             Sprites = new ImageSpriteSet(sprites)
         };
+    }
+
+    // "profile": { "forgeName": "TEMPER", "realName": "Kade Vorhal", "style": "...", "bio": "...", "portrait": "portrait.png" }
+    private static FighterProfile ReadProfile(JsonElement root, string folder, string displayName)
+    {
+        if (!root.TryGetProperty(FighterJson.Profile, out var profile) || profile.ValueKind != JsonValueKind.Object)
+            return FighterProfile.From(displayName);
+
+        var portrait = Json.Text(profile, "portrait", "");
+        return new FighterProfile(
+            Json.Text(profile, "forgeName", displayName.ToUpperInvariant()),
+            Json.Text(profile, "realName", ""),
+            Json.Text(profile, "style", ""),
+            Json.Text(profile, "bio", ""),
+            portrait.Length > 0 ? Path.GetFullPath(Path.Combine(folder, portrait)) : "",
+            Json.Bool(profile, "npc", false));
     }
 
     // ---- sprites -----------------------------------------------------------------

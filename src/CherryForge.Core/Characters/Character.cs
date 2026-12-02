@@ -13,6 +13,16 @@ public sealed class Character
     public required string DisplayName { get; init; }
     public string Author { get; init; } = "";
 
+    // the folder (or .def) name - what roster.json uses to find this fighter
+    public string Id { get; init; } = "";
+
+    private FighterProfile? _profile;
+    public FighterProfile Profile
+    {
+        get => _profile ?? FighterProfile.From(DisplayName);
+        init => _profile = value;
+    }
+
     // the coordinate space the character was drawn for (320x240 for classic MUGEN content)
     public int LocalWidth { get; init; } = 320;
     public int LocalHeight { get; init; } = 240;

@@ -1,6 +1,7 @@
 using CherryForge.Core.Fight;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
+using CherryForge.Desktop.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -15,7 +16,9 @@ public sealed class FightScreen : IScreen
     private readonly Assets _assets;
     private readonly Arena _arena;
     private readonly int _arenaIndex;
-    private readonly GameMode _mode;
+    private readonly MatchSetup _setup;
+    private readonly StoryFight? _story;
+    private bool _storyFinished;
     private readonly Match _match;
     private readonly CpuController? _p1Cpu;
     private readonly CpuController? _p2Cpu;
@@ -32,42 +35,48 @@ public sealed class FightScreen : IScreen
     private bool _paused;
     private bool _showDebug;
 
-    public FightScreen(CherryForgeGame game, Arena arena, int arenaIndex, GameMode mode)
+    // story = null for a Grudge Match; set when the fight is part of The Protocol
+    public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex, StoryFight? story = null)
     {
+        _story = story;
         _game = game;
         _assets = game.Assets;
         _arena = arena;
         _arenaIndex = arenaIndex;
-        _mode = mode;
+        _setup = setup;
         _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont);
 
-        // P1 gets the first character, P2 the second if there is one - otherwise the same one in another colour
-        var characters = _assets.Characters;
-        var p1 = new Fighter(characters[0], playerNumber: 1, paletteNumber: 1);
-        var p2Character = characters[Math.Min(1, characters.Count - 1)];
+        var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
+        var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
+        _match = new Match(arena.Stage, p1, p2, story?.Rules);
 
-        // same character on both sides (a mirror match) - give P2 its second colours
-        bool mirror = p2Character.DisplayName == characters[0].DisplayName;
-        var p2 = new Fighter(p2Character, playerNumber: 2, paletteNumber: mirror ? 2 : 1);
-        _match = new Match(arena.Stage, p1, p2);
-
-        if (mode == GameMode.Watch)
+        if (setup.Mode == GameMode.Watch)
             _p1Cpu = new CpuController(seed: 11);
-        if (mode != GameMode.VsHuman)
-            _p2Cpu = new CpuController(seed: 22);
+        if (setup.Mode != GameMode.VsHuman)
+            _p2Cpu = new CpuController(seed: 22) { BlockChance = story?.BlockChance ?? 0.45f };
+
+        if (story != null)
+        {
+            _hud.Title = story.Title;
+            _hud.MatchOverHint = "Press Enter to continue";
+        }
     }
 
     public void Update(InputState input)
     {
         if (input.Pressed(Keys.Escape) || input.Pressed(0, Buttons.Back))
         {
-            _game.ShowSelect();
+            // leaving a story fight leaves the story
+            if (_story != null)
+                _game.ShowMainMenu();
+            else
+                _game.ShowCharacterSelect(_setup.Mode);
             return;
         }
 
         if (input.Pressed(Keys.F5))
         {
-            _game.StartFight(_arenaIndex, _mode);
+            _game.ShowScreen(new FightScreen(_game, _setup, _arena, _arenaIndex, _story));
             return;
         }
 
@@ -99,7 +108,15 @@ public sealed class FightScreen : IScreen
             _calloutTime--;
 
         if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 600))
-            _game.ShowSelect();
+        {
+            if (_story == null)
+                _game.ShowCharacterSelect(_setup.Mode);
+            else if (!_storyFinished)
+            {
+                _storyFinished = true;
+                _story.Finished(_match);
+            }
+        }
     }
 
     private void HandleEvent(MatchEvent e)
@@ -352,7 +369,7 @@ public sealed class FightScreen : IScreen
         {
             _assets.Primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian * 0.6f);
             _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(CherryForgeGame.CanvasWidth / 2f, 330), ForgeColours.Steel, 0.9f);
-            small.DrawCentred(batch, "P to carry on   F5 restart   Esc arena select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), ForgeColours.Steel * 0.7f);
+            small.DrawCentred(batch, "P to carry on   F5 restart   Esc fighter select", new Vector2(CherryForgeGame.CanvasWidth / 2f, 390), ForgeColours.Steel * 0.7f);
             return;
         }
 
