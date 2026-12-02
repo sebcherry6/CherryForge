@@ -117,6 +117,7 @@ public sealed class FightScreen : IScreen
                 sounds.Play("block", 0.7f);
                 break;
             case MatchEventKind.KnockOut:
+                _sparks.KnockOutBurst(e.X, e.Y);
                 sounds.Play("ko", 1f);
                 _shake = Math.Max(_shake, 14);
                 break;

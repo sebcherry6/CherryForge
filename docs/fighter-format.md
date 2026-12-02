@@ -126,6 +126,7 @@ to `loopStart` (0 = the first frame).
 | Frame key | What it does |
 | --- | --- |
 | `sprite` | Which image to show. Leave it out for an empty frame. |
+| `clean` | A toned-down image shown instead when the player turns gore off. Same size and axis as `sprite`, so the frame's timing and boxes don't change. |
 | `ticks` | How long the frame shows. |
 | `offset` | Nudges the image `[x, y]` pixels without moving the fighter. |
 | `flip` | `"H"`, `"V"` or `"HV"` to mirror the image. |

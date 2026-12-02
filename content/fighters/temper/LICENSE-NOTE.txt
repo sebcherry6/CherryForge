@@ -1,0 +1,2 @@
+Temper greybox - placeholder frames made by tools/make_temper_greybox.py.
+Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.

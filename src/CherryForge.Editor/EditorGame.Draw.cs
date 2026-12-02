@@ -264,6 +264,8 @@ public sealed partial class EditorGame
             var frame = _document.Frame(Animation, _frame);
             Line($"Frame {_frame + 1} of {FrameCount}{(_playing ? "   playing" : "")}", ForgeColours.Steel * 0.8f);
             Line($"Sprite  {(frame.Sprite.Length > 0 ? Shorten(frame.Sprite, 24) : "(empty)")}", ForgeColours.Steel * 0.6f);
+            if (frame.Clean.Length > 0)
+                Line($"Gore off  {Shorten(frame.Clean, 22)}", ForgeColours.Steel * 0.6f);
             Line($"Ticks   {(frame.Ticks < 0 ? "hold forever" : frame.Ticks.ToString())}", ForgeColours.Steel * 0.6f);
             if (frame.OffsetX != 0 || frame.OffsetY != 0)
                 Line($"Offset  {frame.OffsetX}, {frame.OffsetY}", ForgeColours.Steel * 0.6f);

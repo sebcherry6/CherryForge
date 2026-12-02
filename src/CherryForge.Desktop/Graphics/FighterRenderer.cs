@@ -20,6 +20,9 @@ public sealed class FighterRenderer
         _world = world;
     }
 
+    // false = draw each frame's clean version instead, where it has one (GameSettings.Gore)
+    public bool Gore { get; set; } = true;
+
     // classic pixel art keeps its sharp pixels, hand-drawn PNG frames get smooth filtering
     public static SamplerState SamplerFor(Fighter fighter) =>
         fighter.Character.Sprites is ImageSpriteSet ? SamplerState.LinearClamp : SamplerState.PointClamp;
@@ -100,7 +103,9 @@ public sealed class FighterRenderer
         offset = Vector2.Zero;
 
         var frame = fighter.CurrentFrame;
-        var sprite = frame == null ? null : fighter.Character.Sprites.Find(frame.Group, frame.Number);
+        var sprite = frame == null ? null
+            : !Gore && frame.CleanSprite >= 0 ? fighter.Character.Sprites.Find(0, frame.CleanSprite)
+            : fighter.Character.Sprites.Find(frame.Group, frame.Number);
         if (frame == null || sprite == null)
             return false;
 

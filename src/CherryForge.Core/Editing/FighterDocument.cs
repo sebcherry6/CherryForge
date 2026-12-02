@@ -8,7 +8,9 @@ namespace CherryForge.Core.Editing;
 
 public sealed record SpriteImage(string Name, string FilePath, int AxisX, int AxisY);
 
-public sealed record FrameInfo(string Sprite, int Ticks, int OffsetX, int OffsetY, bool FlipHorizontal, bool FlipVertical);
+// Clean = the sprite shown instead when gore is off ("" if the frame doesn't have one)
+public sealed record FrameInfo(string Sprite, int Ticks, int OffsetX, int OffsetY, bool FlipHorizontal, bool FlipVertical,
+    string Clean = "");
 
 // Inherited = the frame has no boxes of its own and uses the ones set on the animation
 public sealed record FrameBoxes(IReadOnlyList<ClsnBox> Boxes, bool Inherited);
@@ -24,7 +26,7 @@ public sealed class FighterDocument
     // frame keys get written back in this order, whatever order they ended up in
     private static readonly string[] FrameKeyOrder =
     {
-        FighterJson.Sprite, FighterJson.Ticks, FighterJson.Offset, FighterJson.Flip, FighterJson.Hurt, FighterJson.Hit
+        FighterJson.Sprite, FighterJson.Clean, FighterJson.Ticks, FighterJson.Offset, FighterJson.Flip, FighterJson.Hurt, FighterJson.Hit
     };
 
     private static readonly JsonDocumentOptions ReadOptions = new()
@@ -89,7 +91,8 @@ public sealed class FighterDocument
             offset is { Count: > 0 } ? ToInt(offset[0]) : 0,
             offset is { Count: > 1 } ? ToInt(offset[1]) : 0,
             flip.Contains('H'),
-            flip.Contains('V'));
+            flip.Contains('V'),
+            frame[FighterJson.Clean]?.GetValue<string>() ?? "");
     }
 
     public SpriteImage? Sprite(string name) =>

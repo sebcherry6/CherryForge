@@ -71,10 +71,28 @@ The three bars under your health are the Forge Meter. They fill as you attack, l
 damage. Specials are free, Forge Arts cost one bar, Heartfires cost all three, and a Meltdown ends
 the fight once you've won.
 
+### Settings
+
+On the menu, **G** switches gore on or off. With gore off, the most graphic Meltdown frames are
+replaced with clean versions. It only changes what you see, so it's safe to play online against
+someone with a different setting.
+
+### Temper (greybox)
+
+Temper is playable as a greybox: a stand-in made of simple shapes, with his real timing, hitboxes
+and moves. His hand-drawn frames replace it one at a time. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↘ → + punch | Breaker (rushing palm, knocks down) | Free |
+| ↓ ↙ ← + punch | White Heat (three strikes, Forge Art) | 1 bar |
+| ↓ ↘ → ↓ ↘ → + punch | Protocol Breach (Heartfire) | 3 bars |
+| → → / ← ← | Dash / hop back | Free |
+
 ### The test character
 
-For now both players fight as Kung Fu Man, a sample character from Elecbyte used to test the engine.
-He'll be removed once Temper is finished.
+Kung Fu Man is a sample character from Elecbyte used to test the engine. He'll be removed once
+Temper is finished.
 
 | Input (facing right) | Move |
 | --- | --- |

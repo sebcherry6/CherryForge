@@ -156,6 +156,12 @@ public static class NativeCharacterLoader
                     : spriteNumbers.TryGetValue(spriteName, out int found) ? found
                     : throw new InvalidDataException($"Animation \"{item.Name}\" uses sprite \"{spriteName}\", which isn't in the sprites list.");
 
+                // the gore-off version of this frame, if it has one
+                var cleanName = Json.Text(frame, FighterJson.Clean, "");
+                int clean = cleanName.Length == 0 ? -1
+                    : spriteNumbers.TryGetValue(cleanName, out int cleanFound) ? cleanFound
+                    : throw new InvalidDataException($"Animation \"{item.Name}\" uses clean sprite \"{cleanName}\", which isn't in the sprites list.");
+
                 var offset = Json.Floats(frame, FighterJson.Offset, 2, 0);
                 var flip = Json.Text(frame, FighterJson.Flip, "").ToUpperInvariant();
 
@@ -166,7 +172,10 @@ public static class NativeCharacterLoader
                     (int)Json.Float(frame, FighterJson.Ticks, 1),
                     flip.Contains('H'), flip.Contains('V'),
                     frame.TryGetProperty(FighterJson.Hit, out _) ? Boxes(frame, FighterJson.Hit) : defaultHit,
-                    frame.TryGetProperty(FighterJson.Hurt, out _) ? Boxes(frame, FighterJson.Hurt) : defaultHurt));
+                    frame.TryGetProperty(FighterJson.Hurt, out _) ? Boxes(frame, FighterJson.Hurt) : defaultHurt)
+                {
+                    CleanSprite = clean
+                });
             }
 
             if (frames.Count == 0)

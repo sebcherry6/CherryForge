@@ -51,6 +51,9 @@ public sealed class SelectScreen : IScreen
         if (input.MenuDown)
             _mode = (_mode + 1) % Modes.Length;
 
+        if (input.Pressed(Microsoft.Xna.Framework.Input.Keys.G))
+            _game.ToggleGore();
+
         if (input.Confirm)
             _game.StartFight(_arena, Modes[_mode].Mode);
         else if (input.Back)
@@ -118,11 +121,18 @@ public sealed class SelectScreen : IScreen
             small.Draw(batch, Modes[i].Detail, new Vector2(x, y + 22), ForgeColours.Steel * (selected ? 0.6f : 0.3f), 0.75f);
         }
 
+        // settings
+        float settingsY = 314 + Modes.Length * 58 + 14;
+        small.Draw(batch, "SETTINGS", new Vector2(x, settingsY), ForgeColours.Steel * 0.45f, 0.8f);
+        small.Draw(batch, "G   Gore", new Vector2(x, settingsY + 24), ForgeColours.Steel * 0.7f, 0.85f);
+        small.Draw(batch, _game.Settings.Gore ? "ON" : "OFF", new Vector2(x + 130, settingsY + 24),
+            _game.Settings.Gore ? ForgeColours.Molten : ForgeColours.Steel * 0.5f, 0.85f);
+
         // controls
         for (int i = 0; i < ControlLines.Length; i++)
             small.Draw(batch, ControlLines[i], new Vector2(48, 596 + i * 22), ForgeColours.Steel * 0.6f, 0.75f);
 
-        small.DrawRightAligned(batch, "Left/Right arena   Up/Down mode   Enter fight   Esc quit   F11 fullscreen",
+        small.DrawRightAligned(batch, "Left/Right arena   Up/Down mode   G gore   Enter fight   Esc quit   F11 fullscreen",
             new Vector2(CherryForgeGame.CanvasWidth - 24, CherryForgeGame.CanvasHeight - 30), ForgeColours.Ember, 0.75f);
 
         batch.End();
