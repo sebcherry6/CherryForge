@@ -8,7 +8,7 @@ namespace CherryForge.Core.Tests;
 // and restoring a snapshot then replaying gives exactly the same result as never having rolled back.
 public class RollbackTests
 {
-    private static readonly Character Kfm = Character.Load(TestContent.PathTo("chars", "kfm", "kfm.def"));
+
 
     [Fact]
     public void Two_matches_given_the_same_inputs_stay_identical()
@@ -85,7 +85,9 @@ public class RollbackTests
         Assert.Equal(reference.Checksum(), match.Checksum());
     }
 
-    private static Match NewMatch() => new(new StageDefinition(), new Fighter(Kfm, 1, 1), new Fighter(Kfm, 2, 2));
+    // Temper against Grind: between them they use most of the engine (buffs, counters, wall bounces)
+    private static Match NewMatch() =>
+        new(new StageDefinition(), new Fighter(TestContent.Temper.Value, 1, 1), new Fighter(TestContent.Grind.Value, 2, 1));
 
     // plays a CPU-vs-CPU match once and keeps the inputs, so tests can replay them exactly
     private static List<(FighterInput P1, FighterInput P2)> RecordCpuInputs(int ticks, int seed)

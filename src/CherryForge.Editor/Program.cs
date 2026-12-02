@@ -5,8 +5,8 @@ using CherryForge.Editor;
 var fighter = FighterFinder.Find(args);
 if (fighter == null)
 {
-    Console.Error.WriteLine("No fighter to edit. Give me a folder with a fighter.json in it, or convert Kung Fu Man first:");
-    Console.Error.WriteLine("  dotnet run --project src/CherryForge.Tools -- import-mugen content/chars/kfm/kfm.def content/fighters/kfm");
+    Console.Error.WriteLine("No fighter to edit. Give me a folder with a fighter.json in it, e.g.:");
+    Console.Error.WriteLine("  dotnet run --project src/CherryForge.Editor -- content/fighters/temper");
     return 1;
 }
 

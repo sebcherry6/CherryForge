@@ -1,5 +1,2 @@
-kfm.* (Mountainside Temple) and stage0.* (Training Room) are Elecbyte's sample stages from the
-M.U.G.E.N 1.0 download, licensed under Creative Commons Attribution-NonCommercial.
-Test content only - don't include them in anything that's sold.
-
-cherry-rooftop.* and forge-core.* are original WebCherry arenas made for CherryForge.
+cherry-rooftop.* and forge-core.* are original WebCherry arenas made for CherryForge, in the
+older stage format (.def + .sff). New arenas use content/arenas.

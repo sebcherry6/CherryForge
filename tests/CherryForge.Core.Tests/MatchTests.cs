@@ -5,10 +5,10 @@ using CherryForge.Core.Stages;
 
 namespace CherryForge.Core.Tests;
 
-// Runs real fights between two Kung Fu Men, tick by tick, without any graphics.
+// Runs real fights between two Tempers, tick by tick, without any graphics.
 public class MatchTests
 {
-    private static readonly Character Kfm = Character.Load(TestContent.PathTo("chars", "kfm", "kfm.def"));
+    private static Character Temper => TestContent.Temper.Value;
 
     // start them 40 pixels apart so a standing jab can reach
     private static readonly StageDefinition CloseStart = new() { P1StartX = -20, P2StartX = 20 };
@@ -28,7 +28,7 @@ public class MatchTests
     }
 
     [Fact]
-    public void Standing_jab_hits_for_23()
+    public void Standing_jab_hits_for_25()
     {
         var match = NewMatch();
         RunUntilFight(match);
@@ -36,7 +36,7 @@ public class MatchTests
         Press(match, p1: InputButtons.X);
         Run(match, 30);
 
-        Assert.Equal(1000 - 23, match.P2.Life);
+        Assert.Equal(1000 - 25, match.P2.Life);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class MatchTests
     }
 
     [Fact]
-    public void Kung_fu_palm_comes_out_from_a_quarter_circle()
+    public void Breaker_comes_out_from_a_quarter_circle()
     {
         var match = NewMatch();
         RunUntilFight(match);
@@ -65,7 +65,7 @@ public class MatchTests
         match.Tick(new FighterInput(InputButtons.Right | InputButtons.X), FighterInput.None);
 
         Assert.Equal(FighterState.Attack, match.P1.State);
-        Assert.Equal(1000, match.P1.ActiveState?.Number);
+        Assert.Equal("breaker", match.P1.ActiveState?.Name);
 
         Run(match, 60);
         Assert.True(match.P2.Life < 1000);
@@ -131,7 +131,7 @@ public class MatchTests
     }
 
     private static Match NewMatch(StageDefinition? stage = null) =>
-        new(stage ?? CloseStart, new Fighter(Kfm, 1, 1), new Fighter(Kfm, 2, 2));
+        new(stage ?? CloseStart, new Fighter(Temper, 1, 1), new Fighter(Temper, 2, 2));
 
     private static void RunUntilFight(Match match)
     {

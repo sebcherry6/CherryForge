@@ -6,7 +6,7 @@ namespace CherryForge.Core.Tests;
 public class RosterTests
 {
     private static readonly Character Temper = Character.Load(TestContent.PathTo("fighters", "temper", "fighter.json"));
-    private static readonly Character Kfm = Character.Load(TestContent.PathTo("chars", "kfm", "kfm.def"));
+    private static readonly Character Extra = TestContent.HandWrittenFighter();
     private static readonly string RosterFile = TestContent.PathTo("roster.json");
 
     [Fact]
@@ -21,31 +21,31 @@ public class RosterTests
     [Fact]
     public void A_fighter_without_a_profile_just_shows_its_name()
     {
-        Assert.Equal("kfm", Kfm.Id);
-        Assert.Equal("KUNG FU MAN", Kfm.Profile.ForgeName);
-        Assert.Equal("", Kfm.Profile.Bio);
+        Assert.Equal("test-fighter", Extra.Id);
+        Assert.Equal("TEST FIGHTER", Extra.Profile.ForgeName);
+        Assert.Equal("", Extra.Profile.Bio);
     }
 
     [Fact]
     public void The_launch_roster_comes_first_with_unmade_fighters_locked()
     {
-        var roster = Roster.Arrange(RosterFile, new[] { Kfm, Temper });
+        var roster = Roster.Arrange(RosterFile, new[] { Extra, Temper });
 
-        // ten launch slots, then the test character on the end
+        // ten launch slots, then the fighter that isn't on the roster on the end
         Assert.Equal(11, roster.Count);
         Assert.Same(Temper, roster[0].Character);
         Assert.Equal("ARC", roster[1].Name);
         Assert.True(roster[1].IsLocked);
         Assert.Equal(9, roster.Take(10).Count(e => e.IsLocked));
-        Assert.Same(Kfm, roster[10].Character);
+        Assert.Same(Extra, roster[10].Character);
     }
 
     [Fact]
     public void Without_a_roster_file_everyone_is_listed_in_order()
     {
-        var roster = Roster.Arrange(null, new[] { Temper, Kfm });
+        var roster = Roster.Arrange(null, new[] { Temper, Extra });
 
-        Assert.Equal(new[] { "TEMPER", "KUNG FU MAN" }, roster.Select(e => e.Name));
+        Assert.Equal(new[] { "TEMPER", "TEST FIGHTER" }, roster.Select(e => e.Name));
         Assert.DoesNotContain(roster, e => e.IsLocked);
     }
 }
