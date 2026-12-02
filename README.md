@@ -61,8 +61,18 @@ back). The whole launch roster is on the grid - fighters that aren't finished ye
 | **Kicks** | J K L | NumPad 1 2 3 | A, B, left bumper |
 | **Forge** | H | NumPad 8 | Either trigger |
 | **Taunt** | Space | NumPad 0 | Start |
+| **Throw** | U + J | NumPad 4 + NumPad 1 | X + A |
 
 Hold **back** (away from your opponent) to block, and **down-back** to block low.
+
+### ✊ Throws
+
+Blocking doesn't stop a throw. Get up close and press **light punch + light kick** together to grab
+your opponent; hold **back** as well to throw them behind you. You can't throw someone who's in the
+air, or who's busy being hit or blocking a hit.
+
+When you're grabbed, press **light punch + light kick** straight away to break free - you have about
+a fifth of a second. Too slow and you're on the floor.
 
 | During a fight | |
 | --- | --- |
@@ -103,7 +113,7 @@ lose, and health refills a moment after each combo. Hitboxes are on from the sta
 
 | Key | What it does |
 | --- | --- |
-| **F2** | What the dummy does: stand, crouch, jump, block everything, or fight back |
+| **F2** | What the dummy does: stand, crouch, jump, block everything (and break every throw), or fight back |
 | **F3** | Keep both Forge Meters full |
 | **F1** | Hitboxes on or off |
 | **F5** | Reset positions (your settings stay) |

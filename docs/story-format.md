@@ -25,13 +25,16 @@ Leave out `speaker` for narration. Panels that share a picture keep it on screen
 
 ```jsonc
 { "scene": [
-  { "image": "scenes/lab.png", "text": "Cindrex Tower, sub-level nine." },
-  { "image": "scenes/lab.png", "speaker": "DR. ILSE MOREAU", "text": "You shouldn't be down here, officer." }
+  { "image": "scenes/lab.jpg", "text": "Cindrex Tower, sub-level nine." },
+  { "image": "scenes/lab.jpg", "speaker": "DR. ILSE MOREAU", "text": "You shouldn't be down here, officer." }
 ] }
 ```
 
 Paint scene pictures at **1280x720**. They fill the screen and push in slowly; the bottom third gets
 darkened for the text, so keep important things out of it.
+
+Save paintings as **JPEG** (quality 90 is plenty) - a 1280x720 painting is about 200 KB as a JPEG and
+over 1 MB as a PNG. Use PNG only for pictures with hard edges or transparency.
 
 ## Fights
 

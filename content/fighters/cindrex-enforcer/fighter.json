@@ -170,7 +170,23 @@
     { "name": "butt-strike-1", "file": "sprites/butt-strike-1.png", "axis": [300, 560] },
     { "name": "butt-strike-2", "file": "sprites/butt-strike-2.png", "axis": [300, 560] },
     { "name": "butt-strike-3", "file": "sprites/butt-strike-3.png", "axis": [300, 560] },
-    { "name": "butt-strike-4", "file": "sprites/butt-strike-4.png", "axis": [300, 560] }
+    { "name": "butt-strike-4", "file": "sprites/butt-strike-4.png", "axis": [300, 560] },
+    { "name": "throw-1", "file": "sprites/throw-1.png", "axis": [300, 560] },
+    { "name": "throw-2", "file": "sprites/throw-2.png", "axis": [300, 560] },
+    { "name": "throw-3", "file": "sprites/throw-3.png", "axis": [300, 560] },
+    { "name": "throw-4", "file": "sprites/throw-4.png", "axis": [300, 560] },
+    { "name": "throw-5", "file": "sprites/throw-5.png", "axis": [300, 560] },
+    { "name": "throw-6", "file": "sprites/throw-6.png", "axis": [300, 560] },
+    { "name": "throw-7", "file": "sprites/throw-7.png", "axis": [300, 560] },
+    { "name": "throw-back-1", "file": "sprites/throw-back-1.png", "axis": [300, 560] },
+    { "name": "throw-back-2", "file": "sprites/throw-back-2.png", "axis": [300, 560] },
+    { "name": "throw-back-3", "file": "sprites/throw-back-3.png", "axis": [300, 560] },
+    { "name": "throw-back-4", "file": "sprites/throw-back-4.png", "axis": [300, 560] },
+    { "name": "throw-back-5", "file": "sprites/throw-back-5.png", "axis": [300, 560] },
+    { "name": "throw-back-6", "file": "sprites/throw-back-6.png", "axis": [300, 560] },
+    { "name": "throw-back-7", "file": "sprites/throw-back-7.png", "axis": [300, 560] },
+    { "name": "thrown-1", "file": "sprites/thrown-1.png", "axis": [300, 560] },
+    { "name": "thrown-2", "file": "sprites/thrown-2.png", "axis": [300, 560] }
   ],
   "animations": {
     "stand": {
@@ -594,6 +610,37 @@
         { "sprite": "butt-strike-3", "ticks": 10, "hurt": [[-30, -378, 24, -162], [-84, -200, 38, -2]] },
         { "sprite": "butt-strike-4", "ticks": 6, "hurt": [[-24, -376, 42, -161], [-73, -199, 38, -2]] }
       ]
+    },
+    "throw": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "throw-1", "ticks": 2, "hurt": [[-24, -370, 60, -158], [-88, -196, 52, -2]] },
+        { "sprite": "throw-2", "ticks": 3, "hurt": [[-24, -359, 79, -154], [-102, -192, 67, -2]] },
+        { "sprite": "throw-3", "ticks": 12, "hurt": [[-24, -374, 41, -160], [-92, -198, 47, -2]] },
+        { "sprite": "throw-4", "ticks": 3, "hurt": [[-24, -356, 76, -150], [-111, -188, 79, -2]] },
+        { "sprite": "throw-5", "ticks": 10, "hurt": [[-24, -322, 108, -134], [-129, -172, 110, -2]] },
+        { "sprite": "throw-6", "ticks": 8, "hurt": [[-24, -358, 76, -152], [-102, -190, 75, -2]] },
+        { "sprite": "throw-7", "ticks": 6, "hurt": [[-24, -376, 42, -161], [-73, -199, 38, -2]] }
+      ]
+    },
+    "throw-back": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "throw-back-1", "ticks": 2, "hurt": [[-24, -370, 60, -158], [-88, -196, 52, -2]] },
+        { "sprite": "throw-back-2", "ticks": 3, "hurt": [[-24, -359, 79, -154], [-102, -192, 67, -2]] },
+        { "sprite": "throw-back-3", "ticks": 10, "hurt": [[-24, -374, 41, -160], [-92, -198, 47, -2]] },
+        { "sprite": "throw-back-4", "ticks": 4, "hurt": [[-74, -369, 24, -163], [-92, -201, 29, -2]] },
+        { "sprite": "throw-back-5", "ticks": 10, "hurt": [[-115, -343, 24, -161], [-119, -199, 14, -2]] },
+        { "sprite": "throw-back-6", "ticks": 8, "hurt": [[-65, -373, 24, -163], [-97, -201, 20, -2]] },
+        { "sprite": "throw-back-7", "ticks": 6, "hurt": [[-24, -376, 42, -161], [-73, -199, 38, -2]] }
+      ]
+    },
+    "thrown": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "thrown-1", "ticks": 6, "hurt": [[-24, -364, 71, -157], [-103, -195, 26, -2]] },
+        { "sprite": "thrown-2", "ticks": 6, "hurt": [[-24, -357, 76, -153], [-103, -191, 26, -2]] }
+      ]
     }
   },
   "moves": {
@@ -698,7 +745,21 @@
         }
       ]
     },
-    "taunt": { "animation": "taunt", "stance": "stand", "physics": "stand", "velocity": [0, 0] }
+    "taunt": { "animation": "taunt", "stance": "stand", "physics": "stand", "velocity": [0, 0] },
+    "throw": {
+      "animation": "throw",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "grab": { "frame": 2, "range": 260, "damage": 80, "velocity": [-22, -26], "behind": false }
+    },
+    "throw-back": {
+      "animation": "throw-back",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "grab": { "frame": 2, "range": 260, "damage": 80, "velocity": [-18, -30], "behind": true }
+    }
   },
   "specials": [
     { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },

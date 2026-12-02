@@ -246,6 +246,29 @@ Normal attacks are found by name, so naming a move like this binds it to a butto
 `taunt` plays when start is pressed. Specials, Forge Arts, Heartfires and Meltdowns use any
 other name and get their input from `specials`.
 
+### Throws
+
+`throw` is light punch + light kick together (x + a), and `throw-back` the same while holding back.
+A throw move needs a `grab`:
+
+```jsonc
+"throw": {
+  "animation": "throw", "stance": "stand", "physics": "stand", "velocity": [0, 0],
+  "grab": {
+    "frame": 2,               // the grab happens when this frame starts
+    "range": 260,             // how far it reaches, centre to centre, in the fighter's pixels
+    "damage": 110,
+    "velocity": [-22, -26],   // how they're thrown, like a hit's velocity (negative x = away from you)
+    "behind": false           // true = over the shoulder, they land behind you
+  }
+}
+```
+
+Anyone in reach who's on the ground and not being hit or blocking a hit is caught. They're held in
+front of the thrower and get 12 ticks to escape (light punch + light kick); then they're thrown and
+land like a knockdown. Make the throw animation hold its pulling-in pose for at least that long.
+While someone's held they show their `thrown` animation; without one they use a hit reaction.
+
 ## specials
 
 Which input does which move. Listed in priority order - put Heartfires and Forge Arts first,

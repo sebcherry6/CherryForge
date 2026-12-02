@@ -7,7 +7,7 @@ namespace CherryForge.Core.Fight;
 // One match between two fighters on a stage: rounds, timer, hits, pushing, camera.
 // Call Tick 60 times a second with both players' inputs. Nothing here draws anything -
 // the game reads the state back out, and plays sounds/effects from Events.
-public sealed class Match
+public sealed partial class Match
 {
     public const int RoundsToWin = 2;
     public const int RoundSeconds = 99;
@@ -119,6 +119,7 @@ public sealed class Match
 
         if (Phase is MatchPhase.FightCall or MatchPhase.Fighting)
             ResolveHits();
+        UpdateThrow();
 
         if (!p1WasHot && P1.Overheated)
             _events.Add(new MatchEvent(MatchEventKind.Overheat, P1.X.ToFloat(), P1.Y.ToFloat()));
@@ -162,6 +163,9 @@ public sealed class Match
         FinishTime = _finishTime,
         SuperPause = _superPause,
         SuperPauseOwner = _superPauseOwner,
+        ThrowOwner = _throwOwner,
+        ThrowTicks = _throwTicks,
+        Grab = _grab,
         P1 = P1.Save(),
         P2 = P2.Save()
     };
@@ -190,6 +194,9 @@ public sealed class Match
         _finishTime = s.FinishTime;
         _superPause = s.SuperPause;
         _superPauseOwner = s.SuperPauseOwner;
+        _throwOwner = s.ThrowOwner;
+        _throwTicks = s.ThrowTicks;
+        _grab = s.Grab;
         P1.Restore(s.P1);
         P2.Restore(s.P2);
         _events.Clear();
@@ -212,6 +219,8 @@ public sealed class Match
         hash.Add(_superPauseOwner);
         hash.Add(_meltdownPending);
         hash.Add(_calmTicks);
+        hash.Add(_throwOwner);
+        hash.Add(_throwTicks);
         hash.Add(_meltdownStarted);
         hash.Add(_finishTime);
         // string.GetHashCode changes every run, so hash the letters themselves
@@ -248,6 +257,7 @@ public sealed class Match
             _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X.ToFloat(), fighter.Y.ToFloat()));
         StartSuperPause(fighter);
         CheckMeltdown(fighter);
+        CheckGrab(fighter);
         if (fighter.Landed)
             _events.Add(new MatchEvent(MatchEventKind.FloorImpact, fighter.X.ToFloat(), fighter.Y.ToFloat()));
     }
@@ -630,6 +640,7 @@ public sealed class Match
         CameraX = Fix.Zero;
         CameraY = Fix.Zero;
         _superPause = 0;
+        EndThrow();
         _meltdownPending = false;
         _meltdownStarted = false;
         _finishEffect = null;

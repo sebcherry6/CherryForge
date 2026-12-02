@@ -7,7 +7,7 @@ public enum DummyMode
     Stand,
     Crouch,
     Jump,
-    Block,    // blocks everything, high or low as needed
+    Block,    // blocks everything, high or low as needed, and breaks every throw
     Fight     // fights back like a CPU opponent
 }
 
@@ -20,6 +20,10 @@ public sealed class DummyController
 
     public FighterInput NextInput(Fighter self, Fighter opponent)
     {
+        // light punch + light kick the moment it's caught
+        if (self.State == FighterState.Thrown && Mode == DummyMode.Block)
+            return new FighterInput(InputButtons.X | InputButtons.A);
+
         var back = opponent.X >= self.X ? InputButtons.Left : InputButtons.Right;
 
         return Mode switch

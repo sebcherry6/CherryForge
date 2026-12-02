@@ -174,7 +174,8 @@ def rooftop():
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("caldera", caldera), ("lab", lab), ("alarm", alarm), ("broadcast", broadcast), ("rooftop", rooftop)):
-        fn().save(os.path.join(OUT, name + ".png"), optimize=True)
+        # JPEG: these are paintings full of grain, which PNG stores very badly
+        fn().save(os.path.join(OUT, name + ".jpg"), quality=90, subsampling=0, optimize=True)
         print("painted", name)
 
 
