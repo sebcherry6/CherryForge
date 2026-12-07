@@ -340,6 +340,37 @@ def throw_moves(damage=110):
     }
 
 
+# ---- enhanced specials ----------------------------------------------------------------------
+# The EX version of a special: same animation and motion, two punches instead of one, a bar of meter,
+# a short flash, and more of everything.
+
+def enhanced_move(move, damage=(), changes=None, last_hit=None):
+    """A copy of a move for its enhanced version. damage = new damage for each hit in order;
+    last_hit = extra fields for the final hit (knockdown, wall bounce...)."""
+    import copy
+    ex = copy.deepcopy(move)
+    ex["power"] = 0
+    ex["superPause"] = 8
+    for hit, amount in zip(ex.get("hits", []), damage):
+        hit["damage"] = amount
+    if last_hit and ex.get("hits"):
+        ex["hits"][-1].update(last_hit)
+    ex.update(changes or {})
+    return ex
+
+
+def enhanced_special(name, move, command):
+    return {"name": name, "move": move, "power": 1000, "enhanced": True,
+            "inputs": [{"command": command, "time": 15}]}
+
+
+def insert_before(specials, base_name, special):
+    """Puts the enhanced special just before the plain one, so two buttons pick it first."""
+    specials = [s for s in specials if s["name"] != special["name"]]
+    index = next(i for i, s in enumerate(specials) if s["name"] == base_name)
+    return specials[:index] + [special] + specials[index:]
+
+
 # ---- moves --------------------------------------------------------------------------------
 
 def hit(frame, damage, strength, push, guard="MA", height="high", pause=(8, 8), hit_time=12, slide=8,

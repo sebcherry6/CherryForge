@@ -2,9 +2,17 @@ using CherryForge.Core.Numerics;
 
 namespace CherryForge.Core.Fight;
 
-// A simple computer opponent so one person can test fights.
-// It presses the same buttons a player would (including motion inputs for specials),
-// so it exercises the input and command code too.
+// How good the CPU is. Normal is the original behaviour; Easy is slower and rarely blocks;
+// Hard blocks most things, combos into specials, anti-airs jumps, punishes misses and breaks throws.
+public enum CpuLevel
+{
+    Easy,
+    Normal,
+    Hard
+}
+
+// The computer opponent. It presses the same buttons a player would (including motion inputs for
+// specials), so it exercises the input and command code too.
 public sealed class CpuController
 {
     private readonly Random _random;
@@ -19,10 +27,38 @@ public sealed class CpuController
     private int _caughtTicks;
     private int _escapeOnTick;
 
+    // Hard: a combo already queued for the move that's hitting, and the last jump-in it reacted to
+    private bool _comboQueued;
+    private bool _antiAired;
+
     // 0 = never blocks, 1 = blocks everything it can
     public float BlockChance { get; set; } = 0.45f;
 
+    public CpuLevel Level { get; init; } = CpuLevel.Normal;
+
     public CpuController(int seed) => _random = new Random(seed);
+
+    // a CPU at one of the difficulty levels, with that level's blocking
+    public static CpuController For(CpuLevel level, int seed) => new(seed)
+    {
+        Level = level,
+        BlockChance = BlockChanceFor(level)
+    };
+
+    public static float BlockChanceFor(CpuLevel level) => level switch
+    {
+        CpuLevel.Easy => 0.12f,
+        CpuLevel.Hard => 0.8f,
+        _ => 0.45f
+    };
+
+    // story fights set their own blocking; the difficulty nudges it
+    public static float Adjust(float blockChance, CpuLevel level) => level switch
+    {
+        CpuLevel.Easy => blockChance * 0.4f,
+        CpuLevel.Hard => Math.Min(0.9f, blockChance + 0.3f),
+        _ => blockChance
+    };
 
     public FighterInput NextInput(Fighter self, Fighter opponent)
     {
@@ -54,6 +90,9 @@ public sealed class CpuController
             return new FighterInput(back | (opponent.IsCrouching ? InputButtons.Down : InputButtons.None));
         }
 
+        if (Level == CpuLevel.Hard && HardReaction(self, opponent, forward, distance) is { } reaction)
+            return reaction;
+
         // wait for the current move to finish before planning the next thing
         if (self.State is FighterState.Attack or FighterState.HitStun or FighterState.GuardHit
             or FighterState.Fall or FighterState.Down or FighterState.GetUp)
@@ -67,9 +106,74 @@ public sealed class CpuController
         }
 
         if (_queue.Count == 0)
-            Plan(distance, forward, back, CanThrow(self));
+        {
+            Plan(distance, forward, back, CanThrow(self) && Level != CpuLevel.Easy);
+            // Easy thinks for a while between everything it does
+            if (Level == CpuLevel.Easy)
+                Wait(_random.Next(15, 40));
+        }
 
         return new FighterInput(_queue.Dequeue());
+    }
+
+    // What a Hard CPU does on top of the plan. Returns null to carry on as normal.
+    private FighterInput? HardReaction(Fighter self, Fighter opponent, InputButtons forward, int distance)
+    {
+        // a normal that's hitting: cancel it into a special (or the Forge move, with the meter)
+        if (self.State == FighterState.Attack && self.MoveContact && self.ActiveState?.Number is >= 200 and < 500)
+        {
+            if (!_comboQueued)
+            {
+                _comboQueued = true;
+                _queue.Clear();
+                if (self.ReadyForgeMove != null && _random.NextDouble() < 0.5)
+                    _queue.Enqueue(InputButtons.Forge);
+                else
+                    QueueSpecialMotion(forward, InputButtons.X);
+            }
+            return _queue.Count > 0 ? new FighterInput(_queue.Dequeue()) : FighterInput.None;
+        }
+        if (self.State != FighterState.Attack)
+            _comboQueued = false;
+
+        if (!self.IsNeutral)
+            return null;
+
+        // a jump coming in: anti-air it
+        bool jumpingIn = opponent.IsAirborne && distance < 100 && opponent.State == FighterState.Air;
+        if (jumpingIn && !_antiAired)
+        {
+            _antiAired = true;
+            _queue.Clear();
+            var button = self.Character.States.ContainsKey(410) ? InputButtons.Down | InputButtons.Y : InputButtons.Y;
+            _queue.Enqueue(button & InputButtons.Down);
+            _queue.Enqueue(button);
+            Wait(10);
+            return new FighterInput(_queue.Dequeue());
+        }
+        if (!opponent.IsAirborne)
+            _antiAired = false;
+
+        // they missed and are stuck recovering: punish it
+        bool recovering = opponent.State == FighterState.Attack && !opponent.MoveContact && opponent.ActiveHitDef == null
+                          && opponent.StateTime > 8;
+        if (recovering && distance < 75 && _queue.Count == 0)
+        {
+            QueueSpecialMotion(forward, InputButtons.X);
+            return new FighterInput(_queue.Dequeue());
+        }
+
+        return null;
+    }
+
+    // down, down-forward, forward + button, quickly (no pause after - it's part of a combo)
+    private void QueueSpecialMotion(InputButtons forward, InputButtons button)
+    {
+        _queue.Enqueue(InputButtons.Down);
+        _queue.Enqueue(InputButtons.Down | forward);
+        _queue.Enqueue(forward);
+        _queue.Enqueue(forward | button);
+        Wait(6);
     }
 
     // types the fighter's Meltdown command in, one step per tick, like a player would

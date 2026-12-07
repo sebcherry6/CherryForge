@@ -1,3 +1,4 @@
+using CherryForge.Core.Cmd;
 using CherryForge.Core.Cns;
 using CherryForge.Core.Numerics;
 
@@ -89,6 +90,10 @@ public sealed partial class Fighter
     {
         // pressing light punch a tick before light kick starts a jab - let the throw take over
         if (ControlEnabled && StateTime <= 2 && ActiveState?.Number is 200 or 230 or 400 or 430 && TryStartThrow())
+            return;
+
+        // the same with a special: the second punch a tick late turns it into the enhanced version
+        if (ControlEnabled && StateTime <= 2 && !MoveContact && TryUpgradeToEnhanced())
             return;
 
         // a normal that connected can be cancelled into a special
@@ -198,7 +203,8 @@ public sealed partial class Fighter
 
     private bool TryStartNormal(int baseState)
     {
-        var pressed = Commands.Pressed;
+        // this tick's presses, plus any from the last few ticks that didn't get to start anything
+        var pressed = Commands.Pressed | Commands.Buffered(CommandRecognizer.NormalBufferTicks);
         if (pressed == InputButtons.None)
             return false;
 
@@ -221,53 +227,117 @@ public sealed partial class Fighter
         return false;
     }
 
+    // Simple inputs: Forge + a direction does the special whose motion ends that way, no motion needed.
+    // Set before the fight (it's a player's setting, so it never changes mid-match).
+    public bool SimpleInputs { get; set; }
+
     private bool TryStartSpecial(bool inAir)
     {
+        if (SimpleInputs && (Commands.Pressed & InputButtons.Forge) != 0 && TryStartSimpleSpecial(inAir))
+            return true;
+
         foreach (var move in Character.SpecialMoves)
         {
-            if (move.InAir != inAir || Power < move.RequiredPower)
+            if (!CanUse(move, inAir) || !move.Commands.Any(Commands.Matches))
                 continue;
-            if (move.IsMeltdown != MeltdownAllowed)
-                continue; // Meltdowns only in the window, and nothing else while it's open
-            if (!move.Commands.Any(Commands.Matches))
-                continue;
-
-            // MUGEN's run (100) and hop back (105) live in common1.cns, so they're built in here
-            if (move.StateNumber == 100)
-            {
-                if (inAir) continue;
-                VelX = Speed(_tuning.RunForward);
-                SetState(FighterState.Run, HasAnim(100) ? 100 : 20);
+            if (StartSpecial(move, inAir))
                 return true;
-            }
-
-            if (move.StateNumber == 105)
-            {
-                if (inAir) continue;
-                VelX = Speed(_tuning.RunBackX);
-                VelY = _tuning.RunBackY;
-                _airAttackUsed = true;
-                SetState(FighterState.Air, HasAnim(105) ? 105 : 43, loop: false);
-                return true;
-            }
-
-            if (!Character.States.TryGetValue(move.StateNumber, out var state))
-                continue;
-
-            // one projectile on screen at a time - the input just doesn't come out until it's gone
-            if (state.Projectile != null && ProjectileOut)
-                continue;
-
-            // the power check in the CMD only says "you need this much" - the state usually takes it away
-            // with a PowerAdd controller we don't run yet, so take it here
-            if (move.RequiredPower > 0 && state.PowerAdd >= 0)
-                AddPower(-move.RequiredPower);
-
-            StartMove(state);
-            return true;
         }
 
         return false;
+    }
+
+    // Meltdowns only in the window, and nothing else while it's open
+    private bool CanUse(SpecialMove move, bool inAir) =>
+        move.InAir == inAir && Power >= move.RequiredPower && move.IsMeltdown == MeltdownAllowed;
+
+    // Forge + forward / back / down: the first free special whose motion ends that way.
+    // Forge on its own (or up) is left to the normal Forge button: the best meter move, or the Meltdown.
+    private bool TryStartSimpleSpecial(bool inAir)
+    {
+        int wanted = Direction switch
+        {
+            3 or 6 or 9 => 6,
+            1 or 4 or 7 => 4,
+            2 => 2,
+            _ => 0
+        };
+
+        if (MeltdownAllowed)
+        {
+            var meltdown = Character.SpecialMoves.FirstOrDefault(m => m.IsMeltdown && m.InAir == inAir);
+            return meltdown != null && StartSpecial(meltdown, inAir);
+        }
+        if (wanted == 0)
+            return false;
+
+        var move = Character.SpecialMoves.FirstOrDefault(m =>
+            CanUse(m, inAir) && m.RequiredPower == 0 && !m.IsEnhanced && m.StateNumber is not (100 or 105)
+            && DirectionGroup(m.FinalDirection) == wanted);
+        return move != null && StartSpecial(move, inAir);
+    }
+
+    private static int DirectionGroup(int direction) => direction switch
+    {
+        3 or 6 or 9 => 6,
+        1 or 4 or 7 => 4,
+        2 => 2,
+        _ => 0
+    };
+
+    // A special just started from one button, and the second button of its enhanced version came a
+    // tick or two later: swap to the enhanced one (if the meter can pay for it).
+    private bool TryUpgradeToEnhanced()
+    {
+        if (Commands.Pressed == InputButtons.None || ActiveState == null)
+            return false;
+
+        int current = ActiveState.Number;
+        bool startedBySpecial = Character.SpecialMoves.Any(m => m.StateNumber == current && !m.IsEnhanced);
+        if (!startedBySpecial)
+            return false;
+
+        var enhanced = Character.SpecialMoves.FirstOrDefault(m =>
+            m.IsEnhanced && CanUse(m, IsAirborne) && m.Commands.Any(Commands.Matches));
+        return enhanced != null && StartSpecial(enhanced, IsAirborne);
+    }
+
+    private bool StartSpecial(SpecialMove move, bool inAir)
+    {
+        // the run (100) and hop back (105) are built in rather than being moves
+        if (move.StateNumber == 100)
+        {
+            if (inAir) return false;
+            VelX = Speed(_tuning.RunForward);
+            SetState(FighterState.Run, HasAnim(100) ? 100 : 20);
+            Commands.Consume();
+            return true;
+        }
+
+        if (move.StateNumber == 105)
+        {
+            if (inAir) return false;
+            VelX = Speed(_tuning.RunBackX);
+            VelY = _tuning.RunBackY;
+            _airAttackUsed = true;
+            SetState(FighterState.Air, HasAnim(105) ? 105 : 43, loop: false);
+            Commands.Consume();
+            return true;
+        }
+
+        if (!Character.States.TryGetValue(move.StateNumber, out var state))
+            return false;
+
+        // one projectile on screen at a time - the input just doesn't come out until it's gone
+        if (state.Projectile != null && ProjectileOut)
+            return false;
+
+        // "power" on a special says what it needs; the move takes it unless it has its own (negative) power
+        if (move.RequiredPower > 0 && state.PowerAdd >= 0)
+            AddPower(-move.RequiredPower);
+
+        StartMove(state);
+        return true;
     }
 
     private void StartMove(StateDefinition state)
@@ -286,6 +356,7 @@ public sealed partial class Fighter
 
         GainPower(state.PowerAdd);
         StartAbilities(state);
+        Commands.Consume();
         if (IsAirborne)
             _airAttackUsed = true;
 

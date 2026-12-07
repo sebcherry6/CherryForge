@@ -60,8 +60,14 @@ public sealed class FightScreen : IScreen
         bool training = setup.Mode == GameMode.Training;
         _match = new Match(arena.Stage, p1, p2, training ? MatchRules.CombatLab : story?.Rules);
 
+        // simple inputs only matter for a person's side; the CPU types motions
+        var settings = game.Settings;
+        p1.SimpleInputs = setup.Mode != GameMode.Watch && settings.P1SimpleInputs;
+        p2.SimpleInputs = setup.Mode == GameMode.VsHuman && settings.P2SimpleInputs;
+
+        var level = settings.Difficulty;
         if (setup.Mode == GameMode.Watch)
-            _p1Cpu = new CpuController(seed: 11);
+            _p1Cpu = CpuController.For(level, seed: 11);
         if (training)
         {
             _dummy = new DummyController();
@@ -71,7 +77,11 @@ public sealed class FightScreen : IScreen
         }
         else if (setup.Mode != GameMode.VsHuman)
         {
-            _p2Cpu = new CpuController(seed: 22) { BlockChance = story?.BlockChance ?? 0.45f };
+            _p2Cpu = new CpuController(seed: 22)
+            {
+                Level = level,
+                BlockChance = story != null ? CpuController.Adjust(story.BlockChance, level) : CpuController.BlockChanceFor(level)
+            };
         }
 
         if (story != null)

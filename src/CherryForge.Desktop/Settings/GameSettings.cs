@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CherryForge.Core.Fight;
 
 namespace CherryForge.Desktop.Settings;
 
@@ -17,6 +18,13 @@ public sealed class GameSettings
 
     // the chapter last picked on the menu
     public int StoryChapter { get; set; }
+
+    // how good the CPU is, everywhere the CPU fights (Grudge Match, Watch and the story)
+    public CpuLevel Difficulty { get; set; } = CpuLevel.Normal;
+
+    // Simple inputs: Forge + a direction does the specials, for each player
+    public bool P1SimpleInputs { get; set; }
+    public bool P2SimpleInputs { get; set; }
 
     public static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CherryForge", "settings.json");

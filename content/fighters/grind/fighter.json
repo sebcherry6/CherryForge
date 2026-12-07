@@ -1408,6 +1408,62 @@
       "physics": "stand",
       "velocity": [0, 0],
       "grab": { "frame": 2, "range": 260, "damage": 120, "velocity": [-18, -30], "behind": true }
+    },
+    "body-shop-ex": {
+      "animation": "body-shop",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": 0,
+      "steps": [
+        { "frame": 1, "velocity": [16, null] },
+        { "frame": 6, "velocity": [6, null] },
+        { "frame": 7, "velocity": [0, null] }
+      ],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 34,
+          "guard": "MA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 18,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 4,
+          "damage": 34,
+          "guard": "MA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 18,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 6,
+          "damage": 60,
+          "guard": "MA",
+          "pause": [14, 14],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 8,
+          "groundVelocity": [-30, -18],
+          "airVelocity": [-26, -20],
+          "chip": 8,
+          "knockdown": true,
+          "wallBounce": true
+        }
+      ],
+      "superPause": 8
     }
   },
   "specials": [
@@ -1422,6 +1478,13 @@
       "move": "knuckle-furnace",
       "power": 1000,
       "inputs": [{ "command": "D, DF, F, y", "time": 15 }, { "command": "forge", "time": 1 }]
+    },
+    {
+      "name": "Body Shop EX",
+      "move": "body-shop-ex",
+      "power": 1000,
+      "enhanced": true,
+      "inputs": [{ "command": "D, DF, F, x+y", "time": 15 }]
     },
     { "name": "Body Shop", "move": "body-shop", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
     { "name": "Haymaker", "move": "haymaker", "inputs": [{ "command": "D, DB, B, y", "time": 15 }] },

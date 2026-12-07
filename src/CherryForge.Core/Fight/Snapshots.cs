@@ -17,7 +17,8 @@ public sealed record CommandSnapshot(
     int LastDirection,
     InputButtons LastHeld,
     long Tick,
-    InputButtons Pressed);
+    InputButtons Pressed,
+    long ConsumedTick);
 
 public sealed record FighterSnapshot
 {

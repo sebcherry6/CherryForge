@@ -97,6 +97,33 @@ When the meter can pay for one, it burns orange and says what's ready. Press **F
 your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
 land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
 
+### 💥 Enhanced specials
+
+Do a special with **two punches** instead of one (for example ↓ ↘ → + **LP + MP**) and, if you have
+a bar of meter, you get its **enhanced** version: a flash, more damage and an extra trick - Temper's
+Breaker EX bounces them off the wall, Grind's Body Shop EX finishes with a knockdown. If the second
+punch comes a moment late it still counts. The move list shows which specials have one.
+
+### 🎮 Simple inputs
+
+New to fighting games? Turn **P1 INPUTS** (or **P2 INPUTS**) to **SIMPLE** in the main menu. Then
+**Forge + a direction** does your specials without the motions: Forge + forward, Forge + back or
+Forge + down. Forge on its own still fires your Forge moves when the meter's ready. The move list
+shows each fighter's shortcuts.
+
+### 🤖 Difficulty
+
+**DIFFICULTY** in the main menu sets how good the CPU is, everywhere it fights - Grudge Match,
+Watch and the story:
+
+- **Easy** - slow to react and hardly ever blocks.
+- **Normal** - blocks about half the time.
+- **Hard** - blocks most things, breaks throws, punishes your misses, knocks you out of the air and
+  turns its hits into combos.
+
+The controls are forgiving too: a button pressed just before your move or hit reaction ends still
+comes out the moment you're free.
+
 ### ⚡ Projectiles
 
 Some moves fire something across the screen - the Cindrex Enforcers' **Stun Round** is the first.
