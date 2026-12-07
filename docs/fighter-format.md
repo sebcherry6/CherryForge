@@ -251,6 +251,11 @@ Normal attacks are found by name, so naming a move like this binds it to a butto
 `taunt` plays when start is pressed. Specials, Forge Arts, Heartfires and Meltdowns use any
 other name and get their input from `specials`.
 
+Give a fighter all 18. Players have light, medium and heavy punch on x / y / z and the same kicks on
+a / b / c, and a button that does nothing feels broken. Light should be quick, heavy slow and
+harder-hitting (the tests check heavy out-damages light), and crouching heavy kick is usually a
+sweep (`"height": "trip"`).
+
 ### Projectiles
 
 A move can fire a projectile on one of its frames. The projectile has its own animation (in the
@@ -273,6 +278,10 @@ same file - its frames' `hit` boxes are what hit) and one hit, written like an e
 Each fighter can have one on screen at a time - while it's out, the special that fires it just
 doesn't come out. It disappears when it hits, is blocked, meets the other fighter's projectile, flies
 off the screen or runs out of `life`. Holding back blocks it like any attack.
+
+A projectile with `"velocity": [0, 0]` stays where it appears - a **trap**. Solder's Spark Mine sits on
+the floor in front of him (`"offset": [190, -10]`) for `"life": 300` ticks and trips whoever walks into
+it. Anyone near a trap, on either side, can hold back to block it.
 
 ### Throws
 
@@ -304,15 +313,20 @@ While someone's held they show their `thrown` animation; without one they use a 
 
 ## specials
 
-Which input does which move. Listed in priority order - put Heartfires and Forge Arts first,
-so a long input isn't read as a shorter special inside it.
+Which input does which move. Listed in priority order - put Heartfires first, then enhanced (EX)
+specials, then Forge Arts, then everything else, so a long input isn't read as a shorter special
+inside it, and an EX's two buttons aren't read as a Forge Art that uses one of them on the same motion.
+
+CherryForge's own fighters use **arrows only** - `D, F` (down, then forward) rather than `D, DF, F` -
+so players never have to press two directions at once. Steps only have to happen in order, with
+anything allowed in between, so rolling through the diagonal still works.
 
 ```jsonc
 "specials": [
   { "name": "Execution Protocol", "move": "execution-protocol", "power": 3000,
-    "inputs": [ { "command": "D, DF, F, D, DF, F, x", "time": 20 } ] },
+    "inputs": [ { "command": "D, F, D, F, x", "time": 20 } ] },
   { "name": "Iron Breaker", "move": "iron-breaker",
-    "inputs": [ { "command": "D, DF, F, x", "time": 15 } ] },
+    "inputs": [ { "command": "D, F, x", "time": 15 } ] },
   { "name": "Dash", "move": "move-100", "inputs": [ { "command": "F, F", "time": 10 } ] }
 ]
 ```
@@ -325,7 +339,7 @@ so a long input isn't read as a shorter special inside it.
 | `air` | `true` if it's done in the air. |
 | `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
 | `note` | A short line about the move, shown next to it in the move list ("Armoured charge - takes a hit and keeps going"). |
-| `enhanced` | `true` for an enhanced (EX) version of a special: same motion with two buttons (`"D, DF, F, x+y"`), `"power": 1000`, and its own move (usually the plain move with more damage, a `superPause` of about 8 for the flash, and an extra effect). List it just before the plain version. If the second button comes a tick or two after the first, the plain special that started is swapped for it. |
+| `enhanced` | `true` for an enhanced (EX) version of a special: same motion with two buttons (`"D, F, x+y"`), `"power": 1000`, and its own move (usually the plain move with more damage, a `superPause` of about 8 for the flash, and an extra effect). List it before the plain version and before any Forge Art on the same motion. If the second button comes a tick or two after the first, the plain special that started is swapped for it. |
 
 With **simple inputs** on (a player setting), Forge + forward / back / down does the first free
 special whose motion ends that way, so give each direction's main special its motion's last step

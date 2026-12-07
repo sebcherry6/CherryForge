@@ -250,10 +250,11 @@ def boxes_for(s, active, body):
         joint = s["f_elbow" if active == "f_fist" else "b_elbow" if active == "b_fist" else
                   "f_knee" if active == "f_foot" else "b_knee"]
         hurt.append(box_around([joint, tip], 10))
-        # a held weapon reaches further, and it's the weapon that hits
+        # a held weapon hits along its whole length, hand to tip - so it still connects up close
         if active == "f_fist" and body.weapon:
-            joint, tip = tip, s["weapon"]
-        hit.append(box_around([tip, ((tip[0] * 2 + joint[0]) / 3, (tip[1] * 2 + joint[1]) / 3)], 18))
+            hit.append(box_around([tip, s["weapon"]], 18))
+        else:
+            hit.append(box_around([tip, ((tip[0] * 2 + joint[0]) / 3, (tip[1] * 2 + joint[1]) / 3)], 18))
     return hurt, hit
 
 
@@ -369,6 +370,124 @@ def insert_before(specials, base_name, special):
     specials = [s for s in specials if s["name"] != special["name"]]
     index = next(i for i, s in enumerate(specials) if s["name"] == base_name)
     return specials[:index] + [special] + specials[index:]
+
+
+# ---- the six buttons ------------------------------------------------------------------------
+# Every fighter has all 18 normals: standing, crouching and in the air, on light / medium / heavy
+# punch (x y z) and light / medium / heavy kick (a b c). full_normals() fills in whichever ones a
+# fighter doesn't have its own version of, posed from their stance so they still look like them.
+
+HP_WIND = pose(t=-6, h=0, fs=30, fe=110, bs=-14, be=124, fh=14, fk=-14, bh=-22, bk=-10)
+HP_OUT = pose(t=30, h=8, fs=40, fe=100, bs=96, be=-2, fh=40, fk=-12, bh=-36, bk=-4)
+RH_WIND = pose(t=-10, h=4, fs=50, fe=100, bs=40, be=100, fh=-10, fk=-10, bh=60, bk=-110)
+RH_OUT = pose(t=-34, h=12, fs=40, fe=90, bs=20, be=90, fh=-4, fk=-6, bh=118, bk=-6)
+C_PUNCH = dict(CROUCH, t=38, fs=70, fe=50)
+C_UPPER_WIND = dict(CROUCH, t=20, fs=10, fe=130)
+C_UPPER = pose(t=-8, h=14, fs=162, fe=26, bs=30, be=110, fh=16, fk=-6, bh=-24, bk=-4)
+C_KICK_WIND = dict(CROUCH, fh=70, fk=-130)
+C_KICK = dict(CROUCH, t=36, fh=84, fk=-6, bh=40, bk=-140)
+C_LIGHT_KICK = dict(CROUCH, t=32, fh=78, fk=-30, bh=40, bk=-140)
+C_SWEEP_WIND = dict(CROUCH, t=40, fh=70, fk=-140)
+C_SWEEP = dict(CROUCH, t=44, h=-6, fh=96, fk=0, bh=40, bk=-140, fs=40, fe=60)
+A_LIGHT_PUNCH = dict(JUMP_TUCK, fs=120, fe=4, t=34)
+A_MID_PUNCH = dict(JUMP_TUCK, fs=100, fe=30, t=30)
+A_HEAVY_WIND = dict(JUMP_TUCK, bs=170, be=40, t=6)
+A_HEAVY_PUNCH = dict(JUMP_TUCK, bs=104, be=10, fs=40, t=42)
+A_LIGHT_KICK = pose(t=-6, h=6, fs=40, fe=100, bs=30, be=100, fh=80, fk=-10, bh=14, bk=-110)
+A_MID_KICK = pose(t=-10, h=6, fs=44, fe=96, bs=30, be=100, fh=90, fk=-2, bh=20, bk=-120)
+A_HEAVY_KICK_WIND = pose(t=10, h=0, fs=50, fe=100, bs=30, be=100, fh=60, fk=-120, bh=40, bk=-130)
+A_HEAVY_KICK = pose(t=-22, h=8, fs=40, fe=90, bs=30, be=90, fh=24, fk=-100, bh=100, bk=-4)
+
+NORMAL_SLOTS = ["stand-x", "stand-y", "stand-z", "stand-a", "stand-b", "stand-c",
+                "crouch-x", "crouch-y", "crouch-z", "crouch-a", "crouch-b", "crouch-c",
+                "air-x", "air-y", "air-z", "air-a", "air-b", "air-c"]
+
+
+def _generic_normal(slot, stand, crouch):
+    """(animation name, frames, move) for one normal, posed from this fighter's stance."""
+    S, C, J = stand, crouch, JUMP_TUCK
+    stand_move = {"stance": "stand", "physics": "stand", "velocity": [0, 0]}
+    crouch_move = {"stance": "crouch", "physics": "crouch", "velocity": [0, 0]}
+    air_move = {"stance": "air", "physics": "air"}
+    table = {
+        "stand-x": ("light-punch", [(mix(S, JAB_OUT, 0.4), 2, None), (JAB_OUT, 4, "f_fist"), (mix(S, JAB_OUT, 0.5), 4, None), (S, 3, None)],
+                    dict(stand_move, hits=[hit(2, 24, "light", -16)])),
+        "stand-y": ("medium-punch", [(STRAIGHT_WIND, 4, None), (STRAIGHT_OUT, 5, "b_fist"), (mix(STRAIGHT_OUT, S, 0.4), 6, None), (S, 5, None)],
+                    dict(stand_move, hits=[hit(2, 44, "medium", -22, pause=(10, 10), hit_time=15, slide=10)])),
+        "stand-z": ("heavy-punch", [(mix(S, HP_WIND, 0.5), 3, None), (HP_WIND, 5, None), (HP_OUT, 5, "b_fist"),
+                                    (mix(HP_OUT, S, 0.4), 10, None), (S, 6, None)],
+                    dict(stand_move, steps=[{"frame": 3, "velocity": [8, None]}, {"frame": 4, "velocity": [0, None]}],
+                         hits=[hit(3, 70, "hard", -30, pause=(13, 13), hit_time=18, slide=12)])),
+        "stand-a": ("light-kick", [(KICK_LIFT, 3, None), (KICK_OUT, 4, "f_foot"), (KICK_LIFT, 5, None), (S, 3, None)],
+                    dict(stand_move, hits=[hit(2, 30, "light", -18, hit_time=12)])),
+        "stand-b": ("medium-kick", [(HIGH_LIFT, 5, None), (dict(HIGH_OUT, bh=100), 5, "b_foot"), (mix(HIGH_OUT, S, 0.4), 7, None), (S, 5, None)],
+                    dict(stand_move, hits=[hit(2, 46, "medium", -24, pause=(10, 10), hit_time=15, slide=10)])),
+        "stand-c": ("roundhouse", [(mix(S, RH_WIND, 0.5), 3, None), (RH_WIND, 5, None), (RH_OUT, 5, "b_foot"),
+                                   (mix(RH_OUT, S, 0.4), 10, None), (S, 6, None)],
+                    dict(stand_move, hits=[hit(3, 74, "hard", -32, pause=(13, 13), hit_time=18, slide=12)])),
+        "crouch-x": ("crouch-light-punch", [(mix(C, CROUCH_JAB, 0.4), 2, None), (CROUCH_JAB, 4, "f_fist"), (C, 5, None)],
+                     dict(crouch_move, hits=[hit(2, 20, "light", -14, guard="L", height="low")])),
+        "crouch-y": ("crouch-punch", [(mix(C, C_PUNCH, 0.5), 2, None), (C_PUNCH, 4, "f_fist"), (mix(C_PUNCH, C, 0.5), 5, None), (C, 3, None)],
+                     dict(crouch_move, hits=[hit(2, 38, "medium", -16, hit_time=14)])),
+        "crouch-z": ("rising-punch", [(C_UPPER_WIND, 4, None), (mix(C_UPPER_WIND, C_UPPER, 0.5), 2, "f_fist"), (C_UPPER, 6, "f_fist"),
+                                      (mix(C_UPPER, S, 0.5), 10, None), (S, 6, None)],
+                     dict(stand_move, hits=[hit(2, 64, "up", -10, pause=(12, 12), hit_time=20, knockdown=True, lift=-34, air=(-10, -32))])),
+        "crouch-a": ("crouch-light-kick", [(mix(C, C_LIGHT_KICK, 0.5), 2, None), (C_LIGHT_KICK, 4, "f_foot"), (C, 5, None)],
+                     dict(crouch_move, hits=[hit(2, 22, "light", -12, guard="L", height="low", hit_time=14)])),
+        "crouch-b": ("crouch-kick", [(C_KICK_WIND, 3, None), (C_KICK, 4, "f_foot"), (mix(C_KICK, C, 0.5), 6, None), (C, 4, None)],
+                     dict(crouch_move, hits=[hit(2, 36, "medium", -16, guard="L", height="low", hit_time=15)])),
+        "crouch-c": ("low-sweep", [(C_SWEEP_WIND, 5, None), (C_SWEEP, 6, "f_foot"), (mix(C_SWEEP, C, 0.5), 8, None), (C, 6, None)],
+                     dict(crouch_move, hits=[hit(2, 52, "hard", -10, guard="L", height="trip", pause=(10, 10), hit_time=20)])),
+        "air-x": ("air-light-punch", [(mix(J, A_LIGHT_PUNCH, 0.5), 2, None), (A_LIGHT_PUNCH, 7, "f_fist"), (J, -1, None)],
+                  dict(air_move, hits=[hit(2, 26, "light", -12, guard="HA")])),
+        "air-y": ("air-medium-punch", [(mix(J, A_MID_PUNCH, 0.5), 3, None), (A_MID_PUNCH, 8, "f_fist"), (J, -1, None)],
+                  dict(air_move, hits=[hit(2, 36, "medium", -14, guard="HA")])),
+        "air-z": ("air-heavy-punch", [(A_HEAVY_WIND, 4, None), (A_HEAVY_PUNCH, 9, "b_fist"), (J, -1, None)],
+                  dict(air_move, hits=[hit(2, 52, "hard", -18, guard="HA", pause=(12, 12))])),
+        "air-a": ("air-light-kick", [(J, 2, None), (A_LIGHT_KICK, 8, "f_foot"), (JUMP_UP, -1, None)],
+                  dict(air_move, hits=[hit(2, 28, "light", -12, guard="HA")])),
+        "air-b": ("air-medium-kick", [(J, 3, None), (A_MID_KICK, 9, "f_foot"), (JUMP_UP, -1, None)],
+                  dict(air_move, hits=[hit(2, 40, "medium", -16, guard="HA")])),
+        "air-c": ("air-heavy-kick", [(A_HEAVY_KICK_WIND, 4, None), (A_HEAVY_KICK, 9, "b_foot"), (JUMP_UP, -1, None)],
+                  dict(air_move, hits=[hit(2, 56, "hard", -20, guard="HA", pause=(12, 12))])),
+    }
+    return table[slot]
+
+
+def full_normals(have, stand, crouch=CROUCH, speed=1.0, power=1.0, own=None):
+    """The animations and moves for every normal this fighter is missing.
+    have  = move names they already have (left alone)
+    stand = their standing pose, so the moves start and end in their own stance
+    speed = multiplies every frame's ticks (1.2 = slower, 0.85 = quicker)
+    power = multiplies the damage
+    own   = {slot: (animation name, frames, move)} for the ones they do their own way"""
+    animations, moves = {}, {}
+    for slot in NORMAL_SLOTS:
+        if slot in have:
+            continue
+        name, frames, move = (own or {}).get(slot) or _generic_normal(slot, stand, crouch)
+        frames = [(p, ticks if ticks < 0 else max(1, round(ticks * speed)), active) for p, ticks, active in frames]
+        move = json.loads(json.dumps(move))
+        move["animation"] = name
+        for h in move.get("hits", []):
+            h["damage"] = round(h["damage"] * power)
+        animations[name] = (frames, 0)
+        moves[slot] = {"animation": name, **{k: v for k, v in move.items() if k != "animation"}}
+    return animations, moves
+
+
+def special_order(specials):
+    """Heartfires first, then EX specials, then Forge Arts, then everything else - so an EX's two
+    buttons aren't read as a Forge Art on the same motion with one of them."""
+    def rank(s):
+        if s.get("power", 0) >= 3000 and not s.get("enhanced"):
+            return 0
+        if s.get("enhanced"):
+            return 1
+        if s.get("power", 0) > 0:
+            return 2
+        return 3
+    return sorted(specials, key=rank)
 
 
 # ---- armour and command grabs ----------------------------------------------------------------

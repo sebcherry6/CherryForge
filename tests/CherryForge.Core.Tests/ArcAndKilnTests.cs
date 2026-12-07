@@ -343,6 +343,6 @@ public class ArcAndKilnTests
         var specials = MoveList.For(Kiln).Single(s => s.Title == "SPECIALS").Entries;
         Assert.Contains("can't be escaped", specials.Single(e => e.Name == "Kiln Lock").Note);
         Assert.Contains("Armoured", specials.Single(e => e.Name == "Bulwark").Note);
-        Assert.Equal("← ↙ ↓ ↘ → + LK", specials.Single(e => e.Name == "Kiln Lock").Input);
+        Assert.Equal("← ↓ → + LK", specials.Single(e => e.Name == "Kiln Lock").Input);
     }
 }

@@ -28,13 +28,13 @@ the crimson Heart hanging in its cage over a channel of molten metal. More arena
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
 > chapters of the story work. The fighters are being drawn now - until they arrive, Temper, Arc,
-> Kiln and Grind fight as greyboxes.
+> Kiln, Hamon, Grind and Solder fight as greyboxes.
 
 <br>
 
 <img src="docs/readme/header-fighters.svg" alt="The fighters" width="100%">
 
-<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
+<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade, playable), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks, playable), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
 
 <br>
 
@@ -64,6 +64,15 @@ back). The whole launch roster is on the grid - fighters that aren't finished ye
 | **Throw** | U + J | NumPad 4 + NumPad 1 | X + A |
 
 Hold **back** (away from your opponent) to block, and **down-back** to block low.
+
+Every fighter has **three punches** (light, medium, heavy - U I O) and **three kicks** (J K L), and
+each one does something different standing, crouching (hold down) and in the air. Light is fast and
+safe, heavy is slow and hits hardest - most fighters' crouching heavy kick is a sweep that knocks
+them off their feet.
+
+Special moves only use the four directions. **↓ →** means press down, then forward - you never need
+to hold two directions at once. Rolling through the corner still works if that's how you play.
+In the move list, LP / MP / HP are the three punches and LK / MK / HK the three kicks.
 
 ### 📜 The move list
 
@@ -102,7 +111,7 @@ land a normal, then press Forge. Every fighter also has a motion input for both,
 
 ### 💥 Enhanced specials
 
-Do a special with **two punches** instead of one (for example ↓ ↘ → + **LP + MP**) and, if you have
+Do a special with **two punches** instead of one (for example ↓ → + **LP + MP**) and, if you have
 a bar of meter, you get its **enhanced** version: a flash, more damage and an extra trick - Temper's
 Breaker EX and Arc's Live Wire EX bounce them off the wall, Grind's Body Shop EX finishes with a
 knockdown, and Kiln's Bulwark EX shrugs off two hits instead of one. If the second
@@ -130,8 +139,8 @@ comes out the moment you're free.
 
 ### ⚡ Projectiles
 
-Some moves fire something across the screen - Kiln's **Firebrick** and the Cindrex Enforcers'
-**Stun Round**.
+Some moves fire something across the screen - Kiln's **Firebrick**, Hamon's **Wind Cut**, Solder's
+**Tin Spit** and the Cindrex Enforcers' **Stun Round**.
 Block it by holding back, jump it, or duck under it if it's flying high. Each fighter can only have
 one on screen at a time, and two that meet in the middle cancel each other out.
 
@@ -145,6 +154,12 @@ it. It happens once a round, so don't waste it.
 
 Some big hits, like Grind's **Haymaker**, send the opponent flying. If they reach the edge of the
 screen they bounce off it and come back towards you - straight into your next attack.
+
+### 🪤 Traps
+
+Solder's **Spark Mine** stays on the floor in front of him for five seconds. Step on it and it trips
+you - jump over it, block it low (down-back) or hit it with a projectile of your own to set it off.
+While his mine is down he can't use his Tin Spit.
 
 ### 🛡️ Armour
 
@@ -197,13 +212,14 @@ and moves. His hand-drawn frames replace it one at a time. Inputs are for facing
 
 | Input | Move | Forge Meter |
 | --- | --- | --- |
-| ↓ ↘ → + punch | **Breaker** - rushing palm, knocks down | Free |
-| ↓ ↘ → + LP + MP | **Breaker EX** - harder, further, bounces them off the wall | 1 bar |
-| ↓ ↙ ← + punch, or Forge | **White Heat** - three strikes (Forge Art) | 1 bar |
-| ↓ ↙ ← + middle punch | **Redline** - counter stance: get hit during it and he strikes back | Free |
-| ↓ ↓ + middle punch | **Overdrive** - faster and 15% more damage for 6 seconds | Free |
-| ↓ ↘ → ↓ ↘ → + punch, or Forge | **Protocol Breach** (Heartfire) | 3 bars |
-| → ↓ → + punch, in the Meltdown window | **Tempered** (Meltdown) | Free |
+| ↓ → + LP | **Breaker** - rushing palm, knocks down | Free |
+| ↓ → + LP + MP | **Breaker EX** - harder, further, bounces them off the wall | 1 bar |
+| ↓ ← + LP, or Forge | **White Heat** - three strikes (Forge Art) | 1 bar |
+| ↓ ← + MP | **Redline** - counter stance: get hit during it and he strikes back | Free |
+| ↓ ↓ + MP | **Overdrive** - faster and 15% more damage for 6 seconds | Free |
+| ↓ → ↓ → + LP, or Forge | **Protocol Breach** (Heartfire) | 3 bars |
+| → ↓ → + LP, in the Meltdown window | **Tempered** (Meltdown) | Free |
+| ↓ + HK | Sweep - knocks them down | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>
@@ -218,14 +234,15 @@ overhand that has to be blocked standing. Inputs are for facing right.
 
 | Input | Move | Forge Meter |
 | --- | --- | --- |
-| ↓ ↘ → + punch | **Body Shop** - three hooks to the ribs, walking forward | Free |
-| ↓ ↘ → + LP + MP | **Body Shop EX** - harder hooks, the last one knocks them down | 1 bar |
-| ↓ ↙ ← + middle punch | **Haymaker** - slow, huge, knocks down | Free |
-| ↓ ↓ + punch | **Ring Rust** - 25% more damage for 8 seconds | Free |
-| ↓ ↘ → + middle punch, or Forge | **Knuckle Furnace** - burning hook combination (Forge Art) | 1 bar |
-| ↓ ↘ → ↓ ↘ → + middle punch, or Forge | **Last Round** (Heartfire) | 3 bars |
-| → ← → + middle punch, in the Meltdown window | **Lights Out** (Meltdown) | Free |
-| ↓ + middle punch | Uppercut - knocks jumping opponents down | Free |
+| ↓ → + LP | **Body Shop** - three hooks to the ribs, walking forward | Free |
+| ↓ → + LP + MP | **Body Shop EX** - harder hooks, the last one knocks them down | 1 bar |
+| ↓ ← + MP | **Haymaker** - slow, huge, knocks down | Free |
+| ↓ ↓ + LP | **Ring Rust** - 25% more damage for 8 seconds | Free |
+| ↓ → + MP, or Forge | **Knuckle Furnace** - burning hook combination (Forge Art) | 1 bar |
+| ↓ → ↓ → + MP, or Forge | **Last Round** (Heartfire) | 3 bars |
+| → ← → + MP, in the Meltdown window | **Lights Out** (Meltdown) | Free |
+| ↓ + MP | Uppercut - knocks jumping opponents down | Free |
+| ↓ + HK | Sweep - knocks them down | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>
@@ -241,15 +258,15 @@ keep moving. Inputs are for facing right.
 
 | Input | Move | Forge Meter |
 | --- | --- | --- |
-| ↓ ↘ → + punch | **Live Wire** - dashes in fist first, almost full screen | Free |
-| ↓ ↘ → + LP + MP | **Live Wire EX** - further, harder, bounces them off the wall | 1 bar |
-| ↓ ↙ ← + kick | **Ground Fault** - a slide: low, trips them | Free |
-| ↓ ↓ + kick | **Flashover** - axe kick, has to be blocked standing | Free |
-| In the air: ↓ ↘ → + kick | **Lightning Rod** - dive kick | Free |
-| ↓ ↙ ← + punch, or Forge | **Overcurrent** - five-hit flurry (Forge Art) | 1 bar |
-| ↓ ↘ → ↓ ↘ → + kick, or Forge | **Blackout** (Heartfire) | 3 bars |
-| → ← → + kick, in the Meltdown window | **Grounded** (Meltdown) | Free |
-| ↓ + middle punch | Rising palm - knocks jumping opponents down | Free |
+| ↓ → + LP | **Live Wire** - dashes in fist first, almost full screen | Free |
+| ↓ → + LP + MP | **Live Wire EX** - further, harder, bounces them off the wall | 1 bar |
+| ↓ ← + LK | **Ground Fault** - a slide: low, trips them | Free |
+| ↓ ↓ + LK | **Flashover** - axe kick, has to be blocked standing | Free |
+| In the air: ↓ → + LK | **Lightning Rod** - dive kick | Free |
+| ↓ ← + LP, or Forge | **Overcurrent** - five-hit flurry (Forge Art) | 1 bar |
+| ↓ → ↓ → + LK, or Forge | **Blackout** (Heartfire) | 3 bars |
+| → ← → + LK, in the Meltdown window | **Grounded** (Meltdown) | Free |
+| ↓ + MP | Rising palm - knocks jumping opponents down | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>
@@ -265,16 +282,61 @@ Inputs are for facing right.
 
 | Input | Move | Forge Meter |
 | --- | --- | --- |
-| ↓ ↘ → + punch | **Firebrick** - a slow lump of molten slag, too low to duck | Free |
-| ← ↙ ↓ ↘ → + kick | **Kiln Lock** - command grab: up close, can't be escaped | Free |
-| ↓ ↙ ← + middle punch | **Bulwark** - armoured shoulder charge, knocks down | Free |
-| ↓ ↙ ← + LP + MP | **Bulwark EX** - soaks up two hits, bounces them off the wall | 1 bar |
-| ↓ ↓ + middle punch | **Stoke** - takes a third less damage and hits harder for 8 seconds | Free |
-| ↓ ↘ → + middle punch, or Forge | **Firing Line** - armoured three-hit combination (Forge Art) | 1 bar |
-| ↓ ↘ → ↓ ↘ → + middle punch, or Forge | **Kiln Door** - armoured charge (Heartfire) | 3 bars |
-| → ← → + punch, in the Meltdown window | **Glaze** (Meltdown) | Free |
-| Middle kick | Club - two-fisted overhead, armoured as he winds up | Free |
-| ↓ + middle punch | Heave - knocks jumping opponents down | Free |
+| ↓ → + LP | **Firebrick** - a slow lump of molten slag, too low to duck | Free |
+| ← ↓ → + LK | **Kiln Lock** - command grab: up close, can't be escaped | Free |
+| ↓ ← + MP | **Bulwark** - armoured shoulder charge, knocks down | Free |
+| ↓ ← + LP + MP | **Bulwark EX** - soaks up two hits, bounces them off the wall | 1 bar |
+| ↓ ↓ + MP | **Stoke** - takes a third less damage and hits harder for 8 seconds | Free |
+| ↓ → + MP, or Forge | **Firing Line** - armoured three-hit combination (Forge Art) | 1 bar |
+| ↓ → ↓ → + MP, or Forge | **Kiln Door** - armoured charge (Heartfire) | 3 bars |
+| → ← → + LP, in the Meltdown window | **Glaze** (Meltdown) | Free |
+| MK | Club - two-fisted overhead, armoured as he winds up | Free |
+| ↓ + MP | Heave - knocks jumping opponents down | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Hamon's moves (greybox)</b></summary>
+
+<br>
+
+Sayo Mibu fights with a blade, and it's the longest reach in the Forge: every punch button is a cut.
+She can send a cut flying across the screen, parry, and cut jumpers out of the air. Inputs are for
+facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ → + LP | **Edge Line** - a lunge that reaches half the screen | Free |
+| ↓ → + LP + MP | **Edge Line EX** - further, harder, bounces them off the wall | 1 bar |
+| ↓ → + HP | **Wind Cut** - the cut flies across the screen | Free |
+| ↓ ← + MP | **Mirror Guard** - parry: get hit as she raises the blade and she cuts back | Free |
+| ↓ ↓ + HP | **Crescent** - rising cut, knocks jumpers down | Free |
+| ↓ ← + LP, or Forge | **Thousand Folds** - five cuts (Forge Art) | 1 bar |
+| ↓ → ↓ → + MP, or Forge | **Final Edge** (Heartfire) | 3 bars |
+| → ← → + MP, in the Meltdown window | **Clean Cut** (Meltdown) | Free |
+| ↓ + MP | Shin cut - low | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Solder's moves (greybox)</b></summary>
+
+<br>
+
+Ilya Fen doesn't fight fair. He leaves mines on the floor, spits molten tin and whips your feet out
+from under you with his soldering lance. Keep him guessing where to stand. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↓ + LP | **Spark Mine** - leaves a mine on the floor for 5 seconds: low, trips | Free |
+| ↓ → + LP | **Tin Spit** - molten tin, fast but only flies about half the screen | Free |
+| ↓ → + LP + MP | **Tin Spit EX** - bigger, further, knocks them down | 1 bar |
+| ↓ ← + LK | **Tripwire** - long low whip with the lance, trips them | Free |
+| ↓ ← + LP, or Forge | **Flashpoint** - lance combination, bounces them off the wall (Forge Art) | 1 bar |
+| ↓ → ↓ → + LP, or Forge | **Meltwork** (Heartfire) | 3 bars |
+| → ← → + LP, in the Meltdown window | **Cold Joint** (Meltdown) | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>

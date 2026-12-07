@@ -168,17 +168,17 @@ MOVES.update(throw_moves(damage=100))
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first
     {"name": "Blackout", "move": "blackout", "power": 3000,
-     "inputs": [{"command": "D, DF, F, D, DF, F, a", "time": 30}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, F, D, F, a", "time": 30}, {"command": "forge", "time": 1}]},
     {"name": "Overcurrent", "move": "overcurrent", "power": 1000,
-     "inputs": [{"command": "D, DB, B, x", "time": 15}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, B, x", "time": 15}, {"command": "forge", "time": 1}]},
     {"name": "Live Wire", "move": "live-wire", "note": "Dashes in fist first - goes almost full screen",
-     "inputs": [{"command": "D, DF, F, x", "time": 15}]},
+     "inputs": [{"command": "D, F, x", "time": 15}]},
     {"name": "Ground Fault", "move": "ground-fault", "note": "A slide - low, trips them, and ducks under high attacks",
-     "inputs": [{"command": "D, DB, B, a", "time": 15}]},
+     "inputs": [{"command": "D, B, a", "time": 15}]},
     {"name": "Flashover", "move": "flashover", "note": "Axe kick - only blocks standing",
      "inputs": [{"command": "D, D, a", "time": 15}]},
     {"name": "Lightning Rod", "move": "lightning-rod", "air": True, "note": "In the air: dive kick down at them",
-     "inputs": [{"command": "D, DF, F, a", "time": 15}]},
+     "inputs": [{"command": "D, F, a", "time": 15}]},
     # only works in the "STRIKE WHILE IT'S HOT" window after winning the match
     {"name": "Grounded", "move": "grounded", "meltdown": True, "inputs": [{"command": "F, B, F, a", "time": 20}]},
     {"name": "Dash", "move": "move-100", "inputs": [{"command": "F, F", "time": 10}]},
@@ -201,7 +201,7 @@ MOVES["live-wire-ex"] = enhanced_move(
                        {"frame": 5, "velocity": [0, None]}]},
     last_hit={"knockdown": True, "wallBounce": True, "groundVelocity": [-32, -20], "airVelocity": [-28, -22],
               "pause": [14, 16], "chip": 10})
-SPECIALS = insert_before(SPECIALS, "Live Wire", enhanced_special("Live Wire EX", "live-wire-ex", "D, DF, F, x+y"))
+SPECIALS = insert_before(SPECIALS, "Live Wire", enhanced_special("Live Wire EX", "live-wire-ex", "D, F, x+y"))
 
 # shown in the pause menu's move list
 COMBOS = [
@@ -209,6 +209,14 @@ COMBOS = [
     {"name": "Low kick, slide", "steps": ["crouch-a", "Ground Fault"], "note": "Two lows in a row - they have to crouch"},
     {"name": "Overcurrent", "steps": ["stand-y", "forge"], "note": "Needs 1 bar - press Forge as the elbow lands"},
 ]
+
+
+# every fighter has all six buttons standing, crouching and in the air - this fills in any the moves
+# above don't cover, in their own stance (quicker than the standard set)
+NEW_ANIMATIONS, NEW_MOVES = full_normals(set(MOVES), ARC_A, speed=0.85, power=0.9)
+ANIMATIONS.update(NEW_ANIMATIONS)
+MOVES.update(NEW_MOVES)
+SPECIALS = special_order(SPECIALS)
 
 
 def main():

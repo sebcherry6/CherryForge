@@ -28,11 +28,11 @@ public class MoveListTests
     {
         var temper = TestContent.Temper.Value;
 
-        Assert.Equal("↓ ↘ → + LP", Find(temper, "SPECIALS", "Breaker").Input);
+        Assert.Equal("↓ → + LP", Find(temper, "SPECIALS", "Breaker").Input);
         Assert.Equal("↓ ↓ + MP", Find(temper, "SPECIALS", "Overdrive").Input);
 
         var whiteHeat = Find(temper, "FORGE ARTS & HEARTFIRE", "White Heat");
-        Assert.Equal("↓ ↙ ← + LP  or  FORGE", whiteHeat.Input);
+        Assert.Equal("↓ ← + LP  or  FORGE", whiteHeat.Input);
         Assert.Equal("1 BAR", whiteHeat.Cost);
         Assert.Equal("3 BARS", Find(temper, "FORGE ARTS & HEARTFIRE", "Protocol Breach").Cost);
 
@@ -61,7 +61,7 @@ public class MoveListTests
     public void Combos_are_written_out_step_by_step()
     {
         var combo = Find(TestContent.Temper.Value, "COMBOS TO TRY", "Low into palm");
-        Assert.Equal("↓ + LK  >  ↓ ↘ → + LP", combo.Input);
+        Assert.Equal("↓ + LK  >  ↓ → + LP", combo.Input);
 
         var forge = Find(TestContent.Grind.Value, "COMBOS TO TRY", "Furnace");
         Assert.Equal("MP  >  FORGE", forge.Input);
@@ -121,7 +121,7 @@ public class MoveListTests
     public void The_enforcer_shows_his_stun_round_and_is_on_the_combat_lab_grid()
     {
         var enforcer = TestContent.Enforcer.Value;
-        Assert.Equal("↓ ↘ → + LP", Find(enforcer, "SPECIALS", "Stun Round").Input);
+        Assert.Equal("↓ → + LP", Find(enforcer, "SPECIALS", "Stun Round").Input);
 
         var fighters = new[] { TestContent.Temper.Value, enforcer };
         Assert.DoesNotContain(Roster.Arrange(null, fighters), e => e.Character == enforcer);
