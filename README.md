@@ -136,6 +136,9 @@ Watch and the story:
 - **Hard** - blocks most things, breaks throws, punishes your misses, knocks you out of the air and
   turns its hits into combos.
 
+Whatever the level, the CPU fights with its fighter's own moves - Kiln throws bricks from range,
+Anvil goes for his grabs up close, Flux teleports - and spends a bar on an EX special now and then.
+
 The controls are forgiving too: a button pressed just before your move or hit reaction ends still
 comes out the moment you're free.
 
