@@ -178,28 +178,31 @@ public class CombatCoreTests
 
     private static (int Guards, int Hits) Defend(CpuLevel level)
     {
-        // a Normal CPU attacks, the CPU being tested defends
-        var match = new Match(new StageDefinition(), new Fighter(Temper, 1, 1), new Fighter(Grind, 2, 1),
-            new MatchRules { PlayIntros = false, RoundsToWin = 9 });
-        var attacker = new CpuController(71) { BlockChance = 0 };
-        var defender = CpuController.For(level, 72);
-
-        // match events don't say who got hit, so watch the defender's own state instead -
-        // otherwise every hit the defender lands on the attacker counts against it
         int guards = 0, hits = 0;
-        var before = match.P2.State;
-        for (int i = 0; i < 60 * 60; i++)
+        foreach (int seed in new[] { 71, 73, 75 })
         {
-            match.Tick(attacker.NextInput(match.P1, match.P2), defender.NextInput(match.P2, match.P1));
-            var now = match.P2.State;
-            if (now != before)
+            // a Normal CPU attacks, the CPU being tested defends
+            var match = new Match(new StageDefinition(), new Fighter(Temper, 1, 1), new Fighter(Grind, 2, 1),
+                new MatchRules { PlayIntros = false, RoundsToWin = 9 });
+            var attacker = new CpuController(seed) { BlockChance = 0 };
+            var defender = CpuController.For(level, seed + 1);
+
+            // Only attacks that arrive while the defender is free to block count - a CPU that's in the
+            // middle of its own move can't block, and that's about how aggressive it is, not how well it
+            // defends. Match events don't say who got hit, so watch the defender's own state.
+            var before = match.P2.State;
+            for (int i = 0; i < 60 * 120; i++)
             {
-                if (now == FighterState.GuardHit) guards++;
-                else if (now is FighterState.HitStun or FighterState.Fall
-                         && before is not (FighterState.HitStun or FighterState.Fall))
-                    hits++;
+                match.Tick(attacker.NextInput(match.P1, match.P2), defender.NextInput(match.P2, match.P1));
+                var now = match.P2.State;
+                bool couldBlock = before is FighterState.Stand or FighterState.Walk or FighterState.Crouch or FighterState.Guard;
+                if (now != before && couldBlock)
+                {
+                    if (now == FighterState.GuardHit) guards++;
+                    else if (now is FighterState.HitStun or FighterState.Fall) hits++;
+                }
+                before = now;
             }
-            before = now;
         }
         return (guards, hits);
     }

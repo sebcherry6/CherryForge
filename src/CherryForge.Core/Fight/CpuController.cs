@@ -1,3 +1,4 @@
+using CherryForge.Core.Cmd;
 using CherryForge.Core.Numerics;
 
 namespace CherryForge.Core.Fight;
@@ -12,7 +13,8 @@ public enum CpuLevel
 }
 
 // The computer opponent. It presses the same buttons a player would (including motion inputs for
-// specials), so it exercises the input and command code too.
+// specials), so it exercises the input and command code too. It reads the fighter's own specials and
+// types their real inputs, so every fighter plays like themselves.
 public sealed class CpuController
 {
     private readonly Random _random;
@@ -30,6 +32,11 @@ public sealed class CpuController
     // Hard: a combo already queued for the move that's hitting, and the last jump-in it reacted to
     private bool _comboQueued;
     private bool _antiAired;
+
+    // the fighter's specials sorted by what they're good for, worked out the first time it's needed
+    // (and again if this controller ends up playing someone else)
+    private Moveset? _moves;
+    private CherryForge.Core.Characters.Character? _movesFor;
 
     // 0 = never blocks, 1 = blocks everything it can
     public float BlockChance { get; set; } = 0.45f;
@@ -107,7 +114,7 @@ public sealed class CpuController
 
         if (_queue.Count == 0)
         {
-            Plan(distance, forward, back, CanThrow(self) && Level != CpuLevel.Easy);
+            Plan(self, distance, forward, back, CanThrow(self) && Level != CpuLevel.Easy);
             // Easy thinks for a while between everything it does
             if (Level == CpuLevel.Easy)
                 Wait(_random.Next(15, 40));
@@ -128,8 +135,8 @@ public sealed class CpuController
                 _queue.Clear();
                 if (self.ReadyForgeMove != null && _random.NextDouble() < 0.5)
                     _queue.Enqueue(InputButtons.Forge);
-                else
-                    QueueSpecialMotion(forward, InputButtons.X);
+                else if (MovesFor(self).ComboStarter is { } special)
+                    QueueSpecial(self, special, forward, back: Opposite(forward), wait: 6);
             }
             return _queue.Count > 0 ? new FighterInput(_queue.Dequeue()) : FighterInput.None;
         }
@@ -157,38 +164,122 @@ public sealed class CpuController
         // they missed and are stuck recovering: punish it
         bool recovering = opponent.State == FighterState.Attack && !opponent.MoveContact && opponent.ActiveHitDef == null
                           && opponent.StateTime > 8;
-        if (recovering && distance < 75 && _queue.Count == 0)
+        if (recovering && distance < 75 && _queue.Count == 0 && MovesFor(self).ComboStarter is { } punish)
         {
-            QueueSpecialMotion(forward, InputButtons.X);
+            QueueSpecial(self, punish, forward, Opposite(forward), wait: 6);
             return new FighterInput(_queue.Dequeue());
         }
 
         return null;
     }
 
-    // down, down-forward, forward + button, quickly (no pause after - it's part of a combo)
-    private void QueueSpecialMotion(InputButtons forward, InputButtons button)
-    {
-        _queue.Enqueue(InputButtons.Down);
-        _queue.Enqueue(InputButtons.Down | forward);
-        _queue.Enqueue(forward);
-        _queue.Enqueue(forward | button);
-        Wait(6);
-    }
-
     // types the fighter's Meltdown command in, one step per tick, like a player would
     private void QueueMeltdown(Fighter self, InputButtons forward, InputButtons back)
     {
         var command = self.Character.SpecialMoves.FirstOrDefault(m => m.IsMeltdown)?.Commands.FirstOrDefault(c => c.IsSupported);
+        if (command != null)
+            QueueCommand(command, forward, back);
+    }
+
+    // ---- the fighter's own specials ----------------------------------------------------------
+
+    // What the CPU uses each free special for. Strikes are anything that hits; ComboStarter is the
+    // first of them (or a projectile, which comes out point-blank) - what it cancels normals into.
+    private sealed record Moveset(
+        IReadOnlyList<SpecialMove> Strikes,
+        IReadOnlyList<SpecialMove> Projectiles,
+        IReadOnlyList<SpecialMove> Grabs,
+        IReadOnlyList<SpecialMove> Others,
+        IReadOnlyDictionary<SpecialMove, SpecialMove> Enhanced)
+    {
+        public SpecialMove? ComboStarter => Strikes.FirstOrDefault() ?? Projectiles.FirstOrDefault();
+    }
+
+    private Moveset MovesFor(Fighter self)
+    {
+        if (_moves != null && _movesFor == self.Character)
+            return _moves;
+
+        var fighter = self.Character;
+        _movesFor = fighter;
+        var free = fighter.SpecialMoves
+            .Where(m => !m.InAir && m.RequiredPower == 0 && !m.IsMeltdown && !m.IsEnhanced && m.StateNumber is not (100 or 105)
+                        && m.Commands.Any(c => c.HasMotion) && fighter.States.ContainsKey(m.StateNumber))
+            .ToList();
+
+        var projectiles = free.Where(m => fighter.States[m.StateNumber].Projectile != null).ToList();
+        var grabs = free.Where(m => fighter.States[m.StateNumber].Grab != null).ToList();
+        var strikes = free.Where(m => fighter.States[m.StateNumber].IsAttack).ToList();
+        var others = free.Except(projectiles).Except(grabs).Except(strikes).ToList();
+
+        // "Breaker EX" goes with "Breaker"
+        var enhanced = new Dictionary<SpecialMove, SpecialMove>();
+        foreach (var ex in fighter.SpecialMoves.Where(m => m.IsEnhanced))
+        {
+            var plain = free.FirstOrDefault(m => m.CommandName + " EX" == ex.CommandName);
+            if (plain != null)
+                enhanced[plain] = ex;
+        }
+
+        return _moves = new Moveset(strikes, projectiles, grabs, others, enhanced);
+    }
+
+    // one of the fighter's specials for the situation, or null if they've got nothing that fits
+    private SpecialMove? PickSpecial(Fighter self, bool close)
+    {
+        var moves = MovesFor(self);
+
+        // a quarter of the time it's the fighter's other tricks - the buff, the counter, the teleport
+        if (moves.Others.Count > 0 && _random.NextDouble() < 0.25)
+            return moves.Others[_random.Next(moves.Others.Count)];
+
+        var pool = new List<SpecialMove>();
+        if (close)
+        {
+            // up close: grabs half the time if there are any, otherwise anything that hits, now and then the rest
+            if (moves.Grabs.Count > 0 && _random.NextDouble() < 0.5)
+                pool.AddRange(moves.Grabs);
+            else
+                pool.AddRange(moves.Strikes.Concat(moves.Projectiles));
+        }
+        else
+        {
+            // at range: the projectile if they have one, otherwise whatever covers the distance
+            pool.AddRange(moves.Projectiles.Count > 0 && _random.NextDouble() < 0.7 ? moves.Projectiles : moves.Strikes);
+        }
+        if (pool.Count == 0)
+            pool.AddRange(moves.Others);
+
+        return pool.Count == 0 ? null : pool[_random.Next(pool.Count)];
+    }
+
+    // types a special's input, or its EX version's now and then when there's a bar to spend
+    private void QueueSpecial(Fighter self, SpecialMove move, InputButtons forward, InputButtons back, int wait)
+    {
+        if (self.Power >= 1000 && MovesFor(self).Enhanced.TryGetValue(move, out var ex) && _random.NextDouble() < 0.3)
+            move = ex;
+
+        var command = move.Commands.FirstOrDefault(c => c.HasMotion);
         if (command == null)
             return;
+        QueueCommand(command, forward, back);
+        Wait(wait);
+    }
 
+    // a command one step per tick. The same direction twice in a row (down, down) needs letting go in
+    // between, or it's just holding down.
+    private void QueueCommand(CommandDefinition command, InputButtons forward, InputButtons back)
+    {
         var held = InputButtons.None;
+        int lastDirection = 0;
         foreach (var step in command.Steps)
         {
             if (step.Direction != 0)
             {
+                if (step.Direction == lastDirection)
+                    _queue.Enqueue(InputButtons.None);
                 held = DirectionButtons(step.Direction, forward, back);
+                lastDirection = step.Direction;
                 _queue.Enqueue(held);
             }
             else
@@ -197,6 +288,9 @@ public sealed class CpuController
             }
         }
     }
+
+    private static InputButtons Opposite(InputButtons forward) =>
+        forward == InputButtons.Right ? InputButtons.Left : InputButtons.Right;
 
     // numpad direction relative to facing (6 = forward) -> the buttons to hold
     private static InputButtons DirectionButtons(int direction, InputButtons forward, InputButtons back)
@@ -255,7 +349,7 @@ public sealed class CpuController
     private static bool CanThrow(Fighter self) =>
         self.Character.States.TryGetValue(800, out var state) && state.Grab != null;
 
-    private void Plan(int distance, InputButtons forward, InputButtons back, bool canThrow)
+    private void Plan(Fighter self, int distance, InputButtons forward, InputButtons back, bool canThrow)
     {
         double roll = _random.NextDouble();
 
@@ -268,7 +362,7 @@ public sealed class CpuController
         else if (distance > 65)
         {
             if (roll < 0.35) Hold(forward, _random.Next(6, 16));
-            else if (roll < 0.55) QuarterCircle(forward, InputButtons.X);
+            else if (roll < 0.55) Special(self, close: false, forward, back);
             else if (roll < 0.7) Wait(_random.Next(10, 25));
             else if (roll < 0.82) Hold(back, _random.Next(8, 18));
             else JumpIn(forward, InputButtons.Y);
@@ -280,7 +374,7 @@ public sealed class CpuController
         else
         {
             if (roll < 0.6) Attack(forward);
-            else if (roll < 0.72) DragonPunch(forward, InputButtons.Y);
+            else if (roll < 0.72) Special(self, close: true, forward, back);
             else if (roll < 0.86) Hold(back, _random.Next(8, 20));
             else Hold(InputButtons.Down, _random.Next(8, 20));
         }
@@ -310,22 +404,21 @@ public sealed class CpuController
         Wait(_random.Next(20, 30));
     }
 
-    private void QuarterCircle(InputButtons forward, InputButtons button)
+    // one of the fighter's own specials, or a plain attack if they've nothing for the situation
+    private void Special(Fighter self, bool close, InputButtons forward, InputButtons back)
     {
-        _queue.Enqueue(InputButtons.Down);
-        _queue.Enqueue(InputButtons.Down | forward);
-        _queue.Enqueue(forward);
-        _queue.Enqueue(forward | button);
-        Wait(_random.Next(20, 35));
-    }
+        // a grappler with nothing to throw would rather walk in and get hold of them
+        var moves = MovesFor(self);
+        if (!close && moves.Grabs.Count > 0 && moves.Projectiles.Count == 0 && _random.NextDouble() < 0.5)
+        {
+            Hold(forward, _random.Next(12, 24));
+            return;
+        }
 
-    private void DragonPunch(InputButtons forward, InputButtons button)
-    {
-        _queue.Enqueue(forward);
-        _queue.Enqueue(InputButtons.Down);
-        _queue.Enqueue(InputButtons.Down | forward);
-        _queue.Enqueue(InputButtons.Down | forward | button);
-        Wait(_random.Next(20, 35));
+        if (PickSpecial(self, close) is { } move)
+            QueueSpecial(self, move, forward, back, wait: _random.Next(20, 35));
+        else
+            Attack(forward);
     }
 
     private void Dash(InputButtons forward)
