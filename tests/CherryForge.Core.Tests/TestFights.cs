@@ -7,7 +7,8 @@ namespace CherryForge.Core.Tests;
 // Shared helpers for tests that play out a few seconds of a fight with scripted inputs.
 internal static class TestFights
 {
-    public static readonly string[] Fighters = { "temper", "grind", "arc", "kiln", "hamon", "solder", "cindrex-enforcer" };
+    public static readonly string[] Fighters =
+        { "temper", "arc", "kiln", "hamon", "grind", "solder", "quench", "alloy", "flux", "anvil", "cindrex-enforcer" };
 
     private static readonly Dictionary<string, Character> Loaded = new();
 

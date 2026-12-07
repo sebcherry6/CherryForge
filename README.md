@@ -27,14 +27,14 @@ the crimson Heart hanging in its cage over a channel of molten metal. More arena
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
-> chapters of the story work. The fighters are being drawn now - until they arrive, Temper, Arc,
-> Kiln, Hamon, Grind and Solder fight as greyboxes.
+> chapters of the story work. The fighters are being drawn now - until they arrive, all ten launch
+> fighters fight as greyboxes.
 
 <br>
 
 <img src="docs/readme/header-fighters.svg" alt="The fighters" width="100%">
 
-<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade, playable), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks, playable), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
+<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade, playable), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks, playable), Quench (Silvan Roth, counter kickboxing, playable), Alloy (Maren Holt, mixed martial arts, playable), Flux (Subject 00, unknown, playable), Anvil (Abel Dane, heavy grappler, playable). Waiting at the end of the story: Crucible." width="100%">
 
 <br>
 
@@ -92,7 +92,9 @@ When you're grabbed, press **light punch + light kick** straight away to break f
 a fifth of a second. Too slow and you're on the floor.
 
 Some fighters also have a **command grab**, a special move that grabs - Kiln's **Kiln Lock** is the
-first. Those can't be broken: the only way out is not to be standing next to him when it comes.
+first, and Anvil has two. Those can't be broken: the only way out is not to be standing next to them
+when it comes. Alloy's **Double Leg** takedown is the exception - it grabs from further away than a
+throw, but you can break it like one.
 
 | During a fight | |
 | --- | --- |
@@ -163,7 +165,7 @@ While his mine is down he can't use his Tin Spit.
 
 ### 🛡️ Armour
 
-Some of Kiln's moves are **armoured**. Hit him while one is starting and he takes the damage but
+Some of Kiln's and Anvil's moves are **armoured**. Hit him while one is starting and he takes the damage but
 doesn't flinch - the move keeps coming. The move list says which moves have it. Most armour only
 takes one hit, so two quick hits break through it, and it won't save him from the hit that would
 knock him out. Throws and blocking beat it too.
@@ -337,6 +339,93 @@ from under you with his soldering lance. Keep him guessing where to stand. Input
 | ↓ ← + LP, or Forge | **Flashpoint** - lance combination, bounces them off the wall (Forge Art) | 1 bar |
 | ↓ → ↓ → + LP, or Forge | **Meltwork** (Heartfire) | 3 bars |
 | → ← → + LP, in the Meltdown window | **Cold Joint** (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Quench's moves (greybox)</b></summary>
+
+<br>
+
+Silvan Roth waits for you to commit, then makes you pay. Long legs, a push kick that shoves you across
+the screen, and a counter that turns your attack into a spinning kick. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ → + LK | **Steam Kick** - push kick, drives them back across the screen | Free |
+| ↓ → + LK + MK | **Steam Kick EX** - harder, knocks them down off the wall | 1 bar |
+| ↓ ← + MK | **Cold Snap** - counter: hit him while he dares you and he spins and kicks | Free |
+| ↓ ↓ + HK | **Rising Heel** - kick straight up, knocks jumpers down | Free |
+| ↓ ← + LK, or Forge | **Flash Freeze** - kick combination (Forge Art) | 1 bar |
+| ↓ → ↓ → + HK, or Forge | **Hard Water** (Heartfire) | 3 bars |
+| → ← → + HK, in the Meltdown window | **Quenched** (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Alloy's moves (greybox)</b></summary>
+
+<br>
+
+Maren Holt is good at everything and great at putting you on the floor: a takedown from range, a
+leaping punch over your guard, and leg kicks that make you crouch. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ → + LK | **Double Leg** - takedown, reaches further than a throw, can be broken like one | Free |
+| ↓ ← + MK | **Leg Kick** - low chopping kick | Free |
+| ↓ ↓ + HP | **Superman Punch** - hops in and punches down, only blocks standing | Free |
+| ↓ ↓ + MP + HP | **Superman Punch EX** - further, harder, bounces them off the wall | 1 bar |
+| ↓ ← + LP, or Forge | **Ground Game** - strikes into an uppercut (Forge Art) | 1 bar |
+| ↓ → ↓ → + MP, or Forge | **Title Shot** (Heartfire) | 3 bars |
+| → ← → + LK, in the Meltdown window | **Tap Out** (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Flux's moves (greybox)</b></summary>
+
+<br>
+
+Subject 00 was the first person ever tested on the Heart. Nobody knows what's left of them. They
+throw shards of it, vanish and reappear somewhere else, and can push themselves faster than anyone
+should move. While they're vanished nothing can hit them. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ → + LP | **Heart Shard** - a splinter of the Heart across the screen | Free |
+| ↓ → + LP + MP | **Heart Shard EX** - faster, harder, knocks them down | 1 bar |
+| ↓ → + LK | **Phase Step** - vanishes and reappears a long way forward, even through them | Free |
+| ↓ ← + LK | **Phase Back** - vanishes and reappears a long way back | Free |
+| ↓ ↓ + MP | **Overclock** - a quarter faster and hits harder for 5 seconds | Free |
+| ↓ ← + LP, or Forge | **Arrhythmia** - vanishes in front of them and strikes (Forge Art) | 1 bar |
+| ↓ → ↓ → + HP, or Forge | **Flatline** (Heartfire) | 3 bars |
+| → ← → + LP, in the Meltdown window | **Feedback** (Meltdown) | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Anvil's moves (greybox)</b></summary>
+
+<br>
+
+Abel Dane is the biggest fighter in the Forge and he wants to get his hands on you. Two grabs that
+can't be broken, an armoured shoulder block, and a Heartfire that's a grab too. The slowest walk in
+the game - make him come to you. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ → + HP | **Forge Press** - command grab: lifts and slams, can't be escaped | Free |
+| ↓ ← + LK | **Hammerlock** - command grab: throws them behind him, can't be escaped | Free |
+| ↓ ↓ + MP | **Shoulder Block** - armoured charge, knocks them flat | Free |
+| ↓ ↓ + LP + MP | **Shoulder Block EX** - soaks up two hits, bounces them off the wall | 1 bar |
+| ↓ ← + MP, or Forge | **Strike the Anvil** - armoured double hammer (Forge Art) | 1 bar |
+| ↓ → ↓ → + LK, or Forge | **Final Weld** - a grab that can't be escaped (Heartfire) | 3 bars |
+| → ← → + HP, in the Meltdown window | **Cast Iron** (Meltdown) | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>
