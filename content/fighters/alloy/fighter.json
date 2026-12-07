@@ -1,0 +1,1785 @@
+{
+  "format": "cherryforge-fighter",
+  "version": 1,
+  "name": "Alloy",
+  "displayName": "Alloy",
+  "author": "WebCherry",
+  "localSize": [1280, 960],
+  "profile": {
+    "forgeName": "ALLOY",
+    "realName": "Maren Holt",
+    "style": "Mixed martial arts",
+    "bio": "Undefeated in Caldera's cage league until the league became a Cindrex sponsorship. She was told to sign or retire. She tore up both contracts, and now she's in the Forge to win the wish and buy the league back."
+  },
+  "stats": {
+    "life": 1000,
+    "power": 3000,
+    "attack": 100,
+    "defence": 100,
+    "groundBack": 60,
+    "groundFront": 64,
+    "height": 232,
+    "walkForward": 9.6,
+    "walkBack": -8.8,
+    "runForward": 19.2,
+    "runBack": [-18, -15.2],
+    "jumpUp": -33.2,
+    "jumpForward": 10,
+    "jumpBack": -10.2,
+    "gravity": 1.76,
+    "standFriction": 0.85,
+    "crouchFriction": 0.82
+  },
+  "sprites": [
+    { "name": "stand-1", "file": "sprites/stand-1.png", "axis": [300, 560] },
+    { "name": "stand-2", "file": "sprites/stand-2.png", "axis": [300, 560] },
+    { "name": "stand-3", "file": "sprites/stand-3.png", "axis": [300, 560] },
+    { "name": "stand-4", "file": "sprites/stand-4.png", "axis": [300, 560] },
+    { "name": "turn-1", "file": "sprites/turn-1.png", "axis": [300, 560] },
+    { "name": "turn-2", "file": "sprites/turn-2.png", "axis": [300, 560] },
+    { "name": "stand-to-crouch-1", "file": "sprites/stand-to-crouch-1.png", "axis": [300, 560] },
+    { "name": "stand-to-crouch-2", "file": "sprites/stand-to-crouch-2.png", "axis": [300, 560] },
+    { "name": "crouch-1", "file": "sprites/crouch-1.png", "axis": [300, 560] },
+    { "name": "crouch-2", "file": "sprites/crouch-2.png", "axis": [300, 560] },
+    { "name": "crouch-to-stand-1", "file": "sprites/crouch-to-stand-1.png", "axis": [300, 560] },
+    { "name": "crouch-to-stand-2", "file": "sprites/crouch-to-stand-2.png", "axis": [300, 560] },
+    { "name": "crouch-turn-1", "file": "sprites/crouch-turn-1.png", "axis": [300, 560] },
+    { "name": "crouch-turn-2", "file": "sprites/crouch-turn-2.png", "axis": [300, 560] },
+    { "name": "walk-forward-1", "file": "sprites/walk-forward-1.png", "axis": [300, 560] },
+    { "name": "walk-forward-2", "file": "sprites/walk-forward-2.png", "axis": [300, 560] },
+    { "name": "walk-forward-3", "file": "sprites/walk-forward-3.png", "axis": [300, 560] },
+    { "name": "walk-forward-4", "file": "sprites/walk-forward-4.png", "axis": [300, 560] },
+    { "name": "walk-forward-5", "file": "sprites/walk-forward-5.png", "axis": [300, 560] },
+    { "name": "walk-forward-6", "file": "sprites/walk-forward-6.png", "axis": [300, 560] },
+    { "name": "walk-forward-7", "file": "sprites/walk-forward-7.png", "axis": [300, 560] },
+    { "name": "walk-forward-8", "file": "sprites/walk-forward-8.png", "axis": [300, 560] },
+    { "name": "walk-back-1", "file": "sprites/walk-back-1.png", "axis": [300, 560] },
+    { "name": "walk-back-2", "file": "sprites/walk-back-2.png", "axis": [300, 560] },
+    { "name": "walk-back-3", "file": "sprites/walk-back-3.png", "axis": [300, 560] },
+    { "name": "walk-back-4", "file": "sprites/walk-back-4.png", "axis": [300, 560] },
+    { "name": "walk-back-5", "file": "sprites/walk-back-5.png", "axis": [300, 560] },
+    { "name": "walk-back-6", "file": "sprites/walk-back-6.png", "axis": [300, 560] },
+    { "name": "walk-back-7", "file": "sprites/walk-back-7.png", "axis": [300, 560] },
+    { "name": "walk-back-8", "file": "sprites/walk-back-8.png", "axis": [300, 560] },
+    { "name": "run-1", "file": "sprites/run-1.png", "axis": [300, 560] },
+    { "name": "run-2", "file": "sprites/run-2.png", "axis": [300, 560] },
+    { "name": "run-3", "file": "sprites/run-3.png", "axis": [300, 560] },
+    { "name": "run-4", "file": "sprites/run-4.png", "axis": [300, 560] },
+    { "name": "run-5", "file": "sprites/run-5.png", "axis": [300, 560] },
+    { "name": "run-6", "file": "sprites/run-6.png", "axis": [300, 560] },
+    { "name": "hop-back-1", "file": "sprites/hop-back-1.png", "axis": [300, 560] },
+    { "name": "hop-back-2", "file": "sprites/hop-back-2.png", "axis": [300, 560] },
+    { "name": "jump-start-1", "file": "sprites/jump-start-1.png", "axis": [300, 560] },
+    { "name": "jump-start-2", "file": "sprites/jump-start-2.png", "axis": [300, 560] },
+    { "name": "jump-up-1", "file": "sprites/jump-up-1.png", "axis": [300, 560] },
+    { "name": "jump-up-2", "file": "sprites/jump-up-2.png", "axis": [300, 560] },
+    { "name": "jump-up-3", "file": "sprites/jump-up-3.png", "axis": [300, 560] },
+    { "name": "jump-forward-1", "file": "sprites/jump-forward-1.png", "axis": [300, 560] },
+    { "name": "jump-forward-2", "file": "sprites/jump-forward-2.png", "axis": [300, 560] },
+    { "name": "jump-forward-3", "file": "sprites/jump-forward-3.png", "axis": [300, 560] },
+    { "name": "jump-forward-4", "file": "sprites/jump-forward-4.png", "axis": [300, 560] },
+    { "name": "jump-back-1", "file": "sprites/jump-back-1.png", "axis": [300, 560] },
+    { "name": "jump-back-2", "file": "sprites/jump-back-2.png", "axis": [300, 560] },
+    { "name": "jump-back-3", "file": "sprites/jump-back-3.png", "axis": [300, 560] },
+    { "name": "land-1", "file": "sprites/land-1.png", "axis": [300, 560] },
+    { "name": "land-2", "file": "sprites/land-2.png", "axis": [300, 560] },
+    { "name": "guard-stand-1", "file": "sprites/guard-stand-1.png", "axis": [300, 560] },
+    { "name": "guard-crouch-1", "file": "sprites/guard-crouch-1.png", "axis": [300, 560] },
+    { "name": "guard-air-1", "file": "sprites/guard-air-1.png", "axis": [300, 560] },
+    { "name": "guard-hit-stand-1", "file": "sprites/guard-hit-stand-1.png", "axis": [300, 560] },
+    { "name": "guard-hit-stand-2", "file": "sprites/guard-hit-stand-2.png", "axis": [300, 560] },
+    { "name": "guard-hit-crouch-1", "file": "sprites/guard-hit-crouch-1.png", "axis": [300, 560] },
+    { "name": "guard-hit-crouch-2", "file": "sprites/guard-hit-crouch-2.png", "axis": [300, 560] },
+    { "name": "guard-hit-air-1", "file": "sprites/guard-hit-air-1.png", "axis": [300, 560] },
+    { "name": "hit-high-light-1", "file": "sprites/hit-high-light-1.png", "axis": [300, 560] },
+    { "name": "hit-high-light-2", "file": "sprites/hit-high-light-2.png", "axis": [300, 560] },
+    { "name": "hit-high-medium-1", "file": "sprites/hit-high-medium-1.png", "axis": [300, 560] },
+    { "name": "hit-high-medium-2", "file": "sprites/hit-high-medium-2.png", "axis": [300, 560] },
+    { "name": "hit-high-medium-3", "file": "sprites/hit-high-medium-3.png", "axis": [300, 560] },
+    { "name": "hit-high-hard-1", "file": "sprites/hit-high-hard-1.png", "axis": [300, 560] },
+    { "name": "hit-high-hard-2", "file": "sprites/hit-high-hard-2.png", "axis": [300, 560] },
+    { "name": "hit-high-hard-3", "file": "sprites/hit-high-hard-3.png", "axis": [300, 560] },
+    { "name": "hit-low-light-1", "file": "sprites/hit-low-light-1.png", "axis": [300, 560] },
+    { "name": "hit-low-light-2", "file": "sprites/hit-low-light-2.png", "axis": [300, 560] },
+    { "name": "hit-low-medium-1", "file": "sprites/hit-low-medium-1.png", "axis": [300, 560] },
+    { "name": "hit-low-medium-2", "file": "sprites/hit-low-medium-2.png", "axis": [300, 560] },
+    { "name": "hit-low-medium-3", "file": "sprites/hit-low-medium-3.png", "axis": [300, 560] },
+    { "name": "hit-low-hard-1", "file": "sprites/hit-low-hard-1.png", "axis": [300, 560] },
+    { "name": "hit-low-hard-2", "file": "sprites/hit-low-hard-2.png", "axis": [300, 560] },
+    { "name": "hit-low-hard-3", "file": "sprites/hit-low-hard-3.png", "axis": [300, 560] },
+    { "name": "hit-crouch-light-1", "file": "sprites/hit-crouch-light-1.png", "axis": [300, 560] },
+    { "name": "hit-crouch-light-2", "file": "sprites/hit-crouch-light-2.png", "axis": [300, 560] },
+    { "name": "hit-crouch-medium-1", "file": "sprites/hit-crouch-medium-1.png", "axis": [300, 560] },
+    { "name": "hit-crouch-medium-2", "file": "sprites/hit-crouch-medium-2.png", "axis": [300, 560] },
+    { "name": "hit-crouch-medium-3", "file": "sprites/hit-crouch-medium-3.png", "axis": [300, 560] },
+    { "name": "hit-crouch-hard-1", "file": "sprites/hit-crouch-hard-1.png", "axis": [300, 560] },
+    { "name": "hit-crouch-hard-2", "file": "sprites/hit-crouch-hard-2.png", "axis": [300, 560] },
+    { "name": "hit-crouch-hard-3", "file": "sprites/hit-crouch-hard-3.png", "axis": [300, 560] },
+    { "name": "fall-1", "file": "sprites/fall-1.png", "axis": [300, 560] },
+    { "name": "fall-2", "file": "sprites/fall-2.png", "axis": [300, 560] },
+    { "name": "fall-3", "file": "sprites/fall-3.png", "axis": [300, 560] },
+    { "name": "fall-4", "file": "sprites/fall-4.png", "axis": [300, 560] },
+    { "name": "bounce-1", "file": "sprites/bounce-1.png", "axis": [300, 560] },
+    { "name": "bounce-2", "file": "sprites/bounce-2.png", "axis": [300, 560] },
+    { "name": "lie-down-1", "file": "sprites/lie-down-1.png", "axis": [300, 560] },
+    { "name": "get-up-1", "file": "sprites/get-up-1.png", "axis": [300, 560] },
+    { "name": "get-up-2", "file": "sprites/get-up-2.png", "axis": [300, 560] },
+    { "name": "get-up-3", "file": "sprites/get-up-3.png", "axis": [300, 560] },
+    { "name": "get-up-4", "file": "sprites/get-up-4.png", "axis": [300, 560] },
+    { "name": "get-up-5", "file": "sprites/get-up-5.png", "axis": [300, 560] },
+    { "name": "get-up-6", "file": "sprites/get-up-6.png", "axis": [300, 560] },
+    { "name": "intro-1", "file": "sprites/intro-1.png", "axis": [300, 560] },
+    { "name": "intro-2", "file": "sprites/intro-2.png", "axis": [300, 560] },
+    { "name": "intro-3", "file": "sprites/intro-3.png", "axis": [300, 560] },
+    { "name": "intro-4", "file": "sprites/intro-4.png", "axis": [300, 560] },
+    { "name": "intro-5", "file": "sprites/intro-5.png", "axis": [300, 560] },
+    { "name": "intro-6", "file": "sprites/intro-6.png", "axis": [300, 560] },
+    { "name": "win-1", "file": "sprites/win-1.png", "axis": [300, 560] },
+    { "name": "win-2", "file": "sprites/win-2.png", "axis": [300, 560] },
+    { "name": "win-3", "file": "sprites/win-3.png", "axis": [300, 560] },
+    { "name": "win-4", "file": "sprites/win-4.png", "axis": [300, 560] },
+    { "name": "lose-time-over-1", "file": "sprites/lose-time-over-1.png", "axis": [300, 560] },
+    { "name": "lose-time-over-2", "file": "sprites/lose-time-over-2.png", "axis": [300, 560] },
+    { "name": "dazed-1", "file": "sprites/dazed-1.png", "axis": [300, 560] },
+    { "name": "dazed-2", "file": "sprites/dazed-2.png", "axis": [300, 560] },
+    { "name": "dazed-3", "file": "sprites/dazed-3.png", "axis": [300, 560] },
+    { "name": "dazed-4", "file": "sprites/dazed-4.png", "axis": [300, 560] },
+    { "name": "thrown-1", "file": "sprites/thrown-1.png", "axis": [300, 560] },
+    { "name": "thrown-2", "file": "sprites/thrown-2.png", "axis": [300, 560] },
+    { "name": "taunt-1", "file": "sprites/taunt-1.png", "axis": [300, 560] },
+    { "name": "taunt-2", "file": "sprites/taunt-2.png", "axis": [300, 560] },
+    { "name": "taunt-3", "file": "sprites/taunt-3.png", "axis": [300, 560] },
+    { "name": "taunt-4", "file": "sprites/taunt-4.png", "axis": [300, 560] },
+    { "name": "taunt-5", "file": "sprites/taunt-5.png", "axis": [300, 560] },
+    { "name": "taunt-6", "file": "sprites/taunt-6.png", "axis": [300, 560] },
+    { "name": "throw-1", "file": "sprites/throw-1.png", "axis": [300, 560] },
+    { "name": "throw-2", "file": "sprites/throw-2.png", "axis": [300, 560] },
+    { "name": "throw-3", "file": "sprites/throw-3.png", "axis": [300, 560] },
+    { "name": "throw-4", "file": "sprites/throw-4.png", "axis": [300, 560] },
+    { "name": "throw-5", "file": "sprites/throw-5.png", "axis": [300, 560] },
+    { "name": "throw-6", "file": "sprites/throw-6.png", "axis": [300, 560] },
+    { "name": "throw-7", "file": "sprites/throw-7.png", "axis": [300, 560] },
+    { "name": "throw-back-1", "file": "sprites/throw-back-1.png", "axis": [300, 560] },
+    { "name": "throw-back-2", "file": "sprites/throw-back-2.png", "axis": [300, 560] },
+    { "name": "throw-back-3", "file": "sprites/throw-back-3.png", "axis": [300, 560] },
+    { "name": "throw-back-4", "file": "sprites/throw-back-4.png", "axis": [300, 560] },
+    { "name": "throw-back-5", "file": "sprites/throw-back-5.png", "axis": [300, 560] },
+    { "name": "throw-back-6", "file": "sprites/throw-back-6.png", "axis": [300, 560] },
+    { "name": "throw-back-7", "file": "sprites/throw-back-7.png", "axis": [300, 560] },
+    { "name": "double-leg-1", "file": "sprites/double-leg-1.png", "axis": [300, 560] },
+    { "name": "double-leg-2", "file": "sprites/double-leg-2.png", "axis": [300, 560] },
+    { "name": "double-leg-3", "file": "sprites/double-leg-3.png", "axis": [300, 560] },
+    { "name": "double-leg-4", "file": "sprites/double-leg-4.png", "axis": [300, 560] },
+    { "name": "double-leg-5", "file": "sprites/double-leg-5.png", "axis": [300, 560] },
+    { "name": "double-leg-6", "file": "sprites/double-leg-6.png", "axis": [300, 560] },
+    { "name": "double-leg-7", "file": "sprites/double-leg-7.png", "axis": [300, 560] },
+    { "name": "superman-punch-1", "file": "sprites/superman-punch-1.png", "axis": [300, 560] },
+    { "name": "superman-punch-2", "file": "sprites/superman-punch-2.png", "axis": [300, 560] },
+    { "name": "superman-punch-3", "file": "sprites/superman-punch-3.png", "axis": [300, 560] },
+    { "name": "superman-punch-4", "file": "sprites/superman-punch-4.png", "axis": [300, 560] },
+    { "name": "leg-kick-1", "file": "sprites/leg-kick-1.png", "axis": [300, 560] },
+    { "name": "leg-kick-2", "file": "sprites/leg-kick-2.png", "axis": [300, 560] },
+    { "name": "leg-kick-3", "file": "sprites/leg-kick-3.png", "axis": [300, 560] },
+    { "name": "leg-kick-4", "file": "sprites/leg-kick-4.png", "axis": [300, 560] },
+    { "name": "ground-game-1", "file": "sprites/ground-game-1.png", "axis": [300, 560] },
+    { "name": "ground-game-2", "file": "sprites/ground-game-2.png", "axis": [300, 560] },
+    { "name": "ground-game-3", "file": "sprites/ground-game-3.png", "axis": [300, 560] },
+    { "name": "ground-game-4", "file": "sprites/ground-game-4.png", "axis": [300, 560] },
+    { "name": "ground-game-5", "file": "sprites/ground-game-5.png", "axis": [300, 560] },
+    { "name": "ground-game-6", "file": "sprites/ground-game-6.png", "axis": [300, 560] },
+    { "name": "ground-game-7", "file": "sprites/ground-game-7.png", "axis": [300, 560] },
+    { "name": "ground-game-8", "file": "sprites/ground-game-8.png", "axis": [300, 560] },
+    { "name": "ground-game-9", "file": "sprites/ground-game-9.png", "axis": [300, 560] },
+    { "name": "ground-game-10", "file": "sprites/ground-game-10.png", "axis": [300, 560] },
+    { "name": "title-shot-1", "file": "sprites/title-shot-1.png", "axis": [300, 560] },
+    { "name": "title-shot-2", "file": "sprites/title-shot-2.png", "axis": [300, 560] },
+    { "name": "title-shot-3", "file": "sprites/title-shot-3.png", "axis": [300, 560] },
+    { "name": "title-shot-4", "file": "sprites/title-shot-4.png", "axis": [300, 560] },
+    { "name": "title-shot-5", "file": "sprites/title-shot-5.png", "axis": [300, 560] },
+    { "name": "title-shot-6", "file": "sprites/title-shot-6.png", "axis": [300, 560] },
+    { "name": "title-shot-7", "file": "sprites/title-shot-7.png", "axis": [300, 560] },
+    { "name": "title-shot-8", "file": "sprites/title-shot-8.png", "axis": [300, 560] },
+    { "name": "title-shot-9", "file": "sprites/title-shot-9.png", "axis": [300, 560] },
+    { "name": "title-shot-10", "file": "sprites/title-shot-10.png", "axis": [300, 560] },
+    { "name": "title-shot-11", "file": "sprites/title-shot-11.png", "axis": [300, 560] },
+    { "name": "title-shot-12", "file": "sprites/title-shot-12.png", "axis": [300, 560] },
+    { "name": "tap-out-1", "file": "sprites/tap-out-1.png", "axis": [300, 560] },
+    { "name": "tap-out-2", "file": "sprites/tap-out-2.png", "axis": [300, 560] },
+    { "name": "tap-out-3", "file": "sprites/tap-out-3.png", "axis": [300, 560] },
+    { "name": "tap-out-4", "file": "sprites/tap-out-4.png", "axis": [300, 560] },
+    { "name": "tap-out-5", "file": "sprites/tap-out-5.png", "axis": [300, 560] },
+    { "name": "tap-out-6", "file": "sprites/tap-out-6.png", "axis": [300, 560] },
+    { "name": "light-punch-1", "file": "sprites/light-punch-1.png", "axis": [300, 560] },
+    { "name": "light-punch-2", "file": "sprites/light-punch-2.png", "axis": [300, 560] },
+    { "name": "light-punch-3", "file": "sprites/light-punch-3.png", "axis": [300, 560] },
+    { "name": "light-punch-4", "file": "sprites/light-punch-4.png", "axis": [300, 560] },
+    { "name": "medium-punch-1", "file": "sprites/medium-punch-1.png", "axis": [300, 560] },
+    { "name": "medium-punch-2", "file": "sprites/medium-punch-2.png", "axis": [300, 560] },
+    { "name": "medium-punch-3", "file": "sprites/medium-punch-3.png", "axis": [300, 560] },
+    { "name": "medium-punch-4", "file": "sprites/medium-punch-4.png", "axis": [300, 560] },
+    { "name": "heavy-punch-1", "file": "sprites/heavy-punch-1.png", "axis": [300, 560] },
+    { "name": "heavy-punch-2", "file": "sprites/heavy-punch-2.png", "axis": [300, 560] },
+    { "name": "heavy-punch-3", "file": "sprites/heavy-punch-3.png", "axis": [300, 560] },
+    { "name": "heavy-punch-4", "file": "sprites/heavy-punch-4.png", "axis": [300, 560] },
+    { "name": "heavy-punch-5", "file": "sprites/heavy-punch-5.png", "axis": [300, 560] },
+    { "name": "light-kick-1", "file": "sprites/light-kick-1.png", "axis": [300, 560] },
+    { "name": "light-kick-2", "file": "sprites/light-kick-2.png", "axis": [300, 560] },
+    { "name": "light-kick-3", "file": "sprites/light-kick-3.png", "axis": [300, 560] },
+    { "name": "light-kick-4", "file": "sprites/light-kick-4.png", "axis": [300, 560] },
+    { "name": "medium-kick-1", "file": "sprites/medium-kick-1.png", "axis": [300, 560] },
+    { "name": "medium-kick-2", "file": "sprites/medium-kick-2.png", "axis": [300, 560] },
+    { "name": "medium-kick-3", "file": "sprites/medium-kick-3.png", "axis": [300, 560] },
+    { "name": "medium-kick-4", "file": "sprites/medium-kick-4.png", "axis": [300, 560] },
+    { "name": "roundhouse-1", "file": "sprites/roundhouse-1.png", "axis": [300, 560] },
+    { "name": "roundhouse-2", "file": "sprites/roundhouse-2.png", "axis": [300, 560] },
+    { "name": "roundhouse-3", "file": "sprites/roundhouse-3.png", "axis": [300, 560] },
+    { "name": "roundhouse-4", "file": "sprites/roundhouse-4.png", "axis": [300, 560] },
+    { "name": "roundhouse-5", "file": "sprites/roundhouse-5.png", "axis": [300, 560] },
+    { "name": "crouch-light-punch-1", "file": "sprites/crouch-light-punch-1.png", "axis": [300, 560] },
+    { "name": "crouch-light-punch-2", "file": "sprites/crouch-light-punch-2.png", "axis": [300, 560] },
+    { "name": "crouch-light-punch-3", "file": "sprites/crouch-light-punch-3.png", "axis": [300, 560] },
+    { "name": "crouch-punch-1", "file": "sprites/crouch-punch-1.png", "axis": [300, 560] },
+    { "name": "crouch-punch-2", "file": "sprites/crouch-punch-2.png", "axis": [300, 560] },
+    { "name": "crouch-punch-3", "file": "sprites/crouch-punch-3.png", "axis": [300, 560] },
+    { "name": "crouch-punch-4", "file": "sprites/crouch-punch-4.png", "axis": [300, 560] },
+    { "name": "rising-punch-1", "file": "sprites/rising-punch-1.png", "axis": [300, 560] },
+    { "name": "rising-punch-2", "file": "sprites/rising-punch-2.png", "axis": [300, 560] },
+    { "name": "rising-punch-3", "file": "sprites/rising-punch-3.png", "axis": [300, 560] },
+    { "name": "rising-punch-4", "file": "sprites/rising-punch-4.png", "axis": [300, 560] },
+    { "name": "rising-punch-5", "file": "sprites/rising-punch-5.png", "axis": [300, 560] },
+    { "name": "crouch-light-kick-1", "file": "sprites/crouch-light-kick-1.png", "axis": [300, 560] },
+    { "name": "crouch-light-kick-2", "file": "sprites/crouch-light-kick-2.png", "axis": [300, 560] },
+    { "name": "crouch-light-kick-3", "file": "sprites/crouch-light-kick-3.png", "axis": [300, 560] },
+    { "name": "crouch-kick-1", "file": "sprites/crouch-kick-1.png", "axis": [300, 560] },
+    { "name": "crouch-kick-2", "file": "sprites/crouch-kick-2.png", "axis": [300, 560] },
+    { "name": "crouch-kick-3", "file": "sprites/crouch-kick-3.png", "axis": [300, 560] },
+    { "name": "crouch-kick-4", "file": "sprites/crouch-kick-4.png", "axis": [300, 560] },
+    { "name": "low-sweep-1", "file": "sprites/low-sweep-1.png", "axis": [300, 560] },
+    { "name": "low-sweep-2", "file": "sprites/low-sweep-2.png", "axis": [300, 560] },
+    { "name": "low-sweep-3", "file": "sprites/low-sweep-3.png", "axis": [300, 560] },
+    { "name": "low-sweep-4", "file": "sprites/low-sweep-4.png", "axis": [300, 560] },
+    { "name": "air-light-punch-1", "file": "sprites/air-light-punch-1.png", "axis": [300, 560] },
+    { "name": "air-light-punch-2", "file": "sprites/air-light-punch-2.png", "axis": [300, 560] },
+    { "name": "air-light-punch-3", "file": "sprites/air-light-punch-3.png", "axis": [300, 560] },
+    { "name": "air-medium-punch-1", "file": "sprites/air-medium-punch-1.png", "axis": [300, 560] },
+    { "name": "air-medium-punch-2", "file": "sprites/air-medium-punch-2.png", "axis": [300, 560] },
+    { "name": "air-medium-punch-3", "file": "sprites/air-medium-punch-3.png", "axis": [300, 560] },
+    { "name": "air-heavy-punch-1", "file": "sprites/air-heavy-punch-1.png", "axis": [300, 560] },
+    { "name": "air-heavy-punch-2", "file": "sprites/air-heavy-punch-2.png", "axis": [300, 560] },
+    { "name": "air-heavy-punch-3", "file": "sprites/air-heavy-punch-3.png", "axis": [300, 560] },
+    { "name": "air-light-kick-1", "file": "sprites/air-light-kick-1.png", "axis": [300, 560] },
+    { "name": "air-light-kick-2", "file": "sprites/air-light-kick-2.png", "axis": [300, 560] },
+    { "name": "air-light-kick-3", "file": "sprites/air-light-kick-3.png", "axis": [300, 560] },
+    { "name": "air-medium-kick-1", "file": "sprites/air-medium-kick-1.png", "axis": [300, 560] },
+    { "name": "air-medium-kick-2", "file": "sprites/air-medium-kick-2.png", "axis": [300, 560] },
+    { "name": "air-medium-kick-3", "file": "sprites/air-medium-kick-3.png", "axis": [300, 560] },
+    { "name": "air-heavy-kick-1", "file": "sprites/air-heavy-kick-1.png", "axis": [300, 560] },
+    { "name": "air-heavy-kick-2", "file": "sprites/air-heavy-kick-2.png", "axis": [300, 560] },
+    { "name": "air-heavy-kick-3", "file": "sprites/air-heavy-kick-3.png", "axis": [300, 560] }
+  ],
+  "animations": {
+    "stand": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "stand-1", "ticks": 10, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] },
+        { "sprite": "stand-2", "ticks": 8, "hurt": [[-24, -357, 64, -148], [-114, -186, 51, 0]] },
+        { "sprite": "stand-3", "ticks": 10, "hurt": [[-24, -355, 67, -148], [-117, -186, 51, 0]] },
+        { "sprite": "stand-4", "ticks": 8, "hurt": [[-24, -357, 64, -148], [-114, -186, 51, 0]] }
+      ]
+    },
+    "turn": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "turn-1", "ticks": 3, "hurt": [[-24, -369, 27, -155], [-71, -193, 37, 0]] },
+        { "sprite": "turn-2", "ticks": 3, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "stand-to-crouch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "stand-to-crouch-1", "ticks": 2, "hurt": [[-24, -325, 65, -118], [-70, -156, 84, 0]] },
+        { "sprite": "stand-to-crouch-2", "ticks": 2, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "crouch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-1", "ticks": 14, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] },
+        { "sprite": "crouch-2", "ticks": 14, "hurt": [[-24, -252, 96, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "crouch-to-stand": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-to-stand-1", "ticks": 2, "hurt": [[-24, -325, 65, -118], [-70, -156, 84, 0]] },
+        { "sprite": "crouch-to-stand-2", "ticks": 2, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "crouch-turn": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-turn-1", "ticks": 3, "hurt": [[-24, -265, 65, -58], [-46, -111, 97, -2]] },
+        { "sprite": "crouch-turn-2", "ticks": 3, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "walk-forward": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "walk-forward-1", "ticks": 5, "hurt": [[-24, -362, 67, -155], [-84, -193, 20, 0]] },
+        { "sprite": "walk-forward-2", "ticks": 5, "hurt": [[-24, -358, 68, -152], [-116, -190, 49, 0]] },
+        { "sprite": "walk-forward-3", "ticks": 5, "hurt": [[-24, -352, 69, -145], [-116, -183, 71, 0]] },
+        { "sprite": "walk-forward-4", "ticks": 5, "hurt": [[-24, -355, 68, -148], [-99, -186, 46, 0]] },
+        { "sprite": "walk-forward-5", "ticks": 5, "hurt": [[-24, -358, 67, -151], [-64, -189, 20, 0]] },
+        { "sprite": "walk-forward-6", "ticks": 5, "hurt": [[-24, -363, 65, -155], [-102, -193, 33, 0]] },
+        { "sprite": "walk-forward-7", "ticks": 5, "hurt": [[-24, -361, 64, -153], [-102, -191, 43, 0]] },
+        { "sprite": "walk-forward-8", "ticks": 5, "hurt": [[-24, -356, 65, -148], [-82, -186, 33, 0]] }
+      ]
+    },
+    "walk-back": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "walk-back-1", "ticks": 5, "hurt": [[-24, -362, 67, -155], [-84, -193, 20, 0]] },
+        { "sprite": "walk-back-2", "ticks": 5, "hurt": [[-24, -356, 65, -148], [-82, -186, 33, 0]] },
+        { "sprite": "walk-back-3", "ticks": 5, "hurt": [[-24, -361, 64, -153], [-102, -191, 43, 0]] },
+        { "sprite": "walk-back-4", "ticks": 5, "hurt": [[-24, -363, 65, -155], [-102, -193, 33, 0]] },
+        { "sprite": "walk-back-5", "ticks": 5, "hurt": [[-24, -358, 67, -151], [-64, -189, 20, 0]] },
+        { "sprite": "walk-back-6", "ticks": 5, "hurt": [[-24, -355, 68, -148], [-99, -186, 46, 0]] },
+        { "sprite": "walk-back-7", "ticks": 5, "hurt": [[-24, -352, 69, -145], [-116, -183, 71, 0]] },
+        { "sprite": "walk-back-8", "ticks": 5, "hurt": [[-24, -358, 68, -152], [-116, -190, 49, 0]] }
+      ]
+    },
+    "run": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "run-1", "ticks": 4, "hurt": [[-24, -354, 83, -153], [-98, -191, 14, 0]] },
+        { "sprite": "run-2", "ticks": 4, "hurt": [[-24, -332, 83, -131], [-153, -169, 101, 0]] },
+        { "sprite": "run-3", "ticks": 4, "hurt": [[-24, -336, 83, -135], [-144, -173, 70, 0]] },
+        { "sprite": "run-4", "ticks": 4, "hurt": [[-24, -354, 83, -153], [-98, -191, 14, 0]] },
+        { "sprite": "run-5", "ticks": 4, "hurt": [[-24, -332, 83, -131], [-153, -169, 101, 0]] },
+        { "sprite": "run-6", "ticks": 4, "hurt": [[-24, -336, 83, -135], [-144, -173, 70, 0]] }
+      ]
+    },
+    "hop-back": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hop-back-1", "ticks": 6, "hurt": [[-62, -305, 24, -96], [-55, -134, 87, 0]] },
+        { "sprite": "hop-back-2", "ticks": -1, "hurt": [[-62, -305, 24, -96], [-69, -134, 68, 0]] }
+      ]
+    },
+    "jump-start": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "jump-start-1", "ticks": 2, "hurt": [[-24, -322, 61, -113], [-58, -151, 80, 0]] },
+        { "sprite": "jump-start-2", "ticks": 2, "hurt": [[-24, -333, 61, -124], [-45, -162, 80, 0]] }
+      ]
+    },
+    "jump-up": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "jump-up-1", "ticks": 6, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] },
+        { "sprite": "jump-up-2", "ticks": 6, "hurt": [[-24, -283, 60, -74], [-44, -112, 97, 0]] },
+        { "sprite": "jump-up-3", "ticks": -1, "hurt": [[-24, -332, 36, -118], [-63, -156, 89, 0]] }
+      ]
+    },
+    "jump-forward": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "jump-forward-1", "ticks": 4, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] },
+        { "sprite": "jump-forward-2", "ticks": 6, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] },
+        { "sprite": "jump-forward-3", "ticks": 6, "hurt": [[-24, -232, 110, -47], [-14, -106, 96, 0]] },
+        { "sprite": "jump-forward-4", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }
+      ]
+    },
+    "jump-back": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "jump-back-1", "ticks": 6, "hurt": [[-62, -305, 24, -96], [-55, -134, 87, 0]] },
+        { "sprite": "jump-back-2", "ticks": 6, "hurt": [[-85, -296, 24, -96], [-55, -134, 87, 0]] },
+        { "sprite": "jump-back-3", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }
+      ]
+    },
+    "land": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "land-1", "ticks": 2, "hurt": [[-24, -353, 51, -142], [-68, -180, 60, 0]] },
+        { "sprite": "land-2", "ticks": 2, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "guard-stand": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "guard-stand-1", "ticks": -1, "hurt": [[-31, -369, 24, -156], [-79, -194, 34, 0]] }
+      ]
+    },
+    "guard-crouch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "guard-crouch-1", "ticks": -1, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "guard-air": {
+      "loopStart": 0,
+      "frames": [{ "sprite": "guard-air-1", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }]
+    },
+    "guard-hit-stand": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "guard-hit-stand-1", "ticks": 3, "hurt": [[-49, -367, 24, -156], [-79, -194, 34, 0]] },
+        { "sprite": "guard-hit-stand-2", "ticks": -1, "hurt": [[-31, -369, 24, -156], [-79, -194, 34, 0]] }
+      ]
+    },
+    "guard-hit-crouch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "guard-hit-crouch-1", "ticks": 3, "hurt": [[-24, -265, 65, -58], [-46, -111, 97, -2]] },
+        { "sprite": "guard-hit-crouch-2", "ticks": -1, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "guard-hit-air": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "guard-hit-air-1", "ticks": -1, "hurt": [[-46, -295, 24, -83], [-77, -121, 89, 0]] }
+      ]
+    },
+    "hit-high-light": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-high-light-1", "ticks": 3, "hurt": [[-63, -364, 24, -157], [-82, -195, 29, 0]] },
+        { "sprite": "hit-high-light-2", "ticks": -1, "hurt": [[-35, -370, 24, -156], [-77, -194, 31, 0]] }
+      ]
+    },
+    "hit-high-medium": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-high-medium-1", "ticks": 4, "hurt": [[-84, -352, 24, -153], [-95, -191, 23, 0]] },
+        { "sprite": "hit-high-medium-2", "ticks": 4, "hurt": [[-63, -364, 24, -157], [-82, -195, 29, 0]] },
+        { "sprite": "hit-high-medium-3", "ticks": -1, "hurt": [[-35, -370, 24, -156], [-77, -194, 31, 0]] }
+      ]
+    },
+    "hit-high-hard": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-high-hard-1", "ticks": 5, "hurt": [[-108, -326, 24, -144], [-115, -182, 17, 0]] },
+        { "sprite": "hit-high-hard-2", "ticks": 5, "hurt": [[-84, -352, 24, -153], [-95, -191, 23, 0]] },
+        { "sprite": "hit-high-hard-3", "ticks": -1, "hurt": [[-35, -370, 24, -156], [-77, -194, 31, 0]] }
+      ]
+    },
+    "hit-low-light": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-low-light-1", "ticks": 3, "hurt": [[-24, -346, 94, -151], [-73, -189, 45, 0]] },
+        { "sprite": "hit-low-light-2", "ticks": -1, "hurt": [[-24, -360, 68, -154], [-72, -192, 40, 0]] }
+      ]
+    },
+    "hit-low-medium": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-low-medium-1", "ticks": 4, "hurt": [[-24, -335, 110, -151], [-73, -189, 45, 0]] },
+        { "sprite": "hit-low-medium-2", "ticks": 4, "hurt": [[-24, -346, 94, -151], [-73, -189, 45, 0]] },
+        { "sprite": "hit-low-medium-3", "ticks": -1, "hurt": [[-24, -360, 68, -154], [-72, -192, 40, 0]] }
+      ]
+    },
+    "hit-low-hard": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-low-hard-1", "ticks": 5, "hurt": [[-24, -319, 127, -151], [-73, -189, 45, 0]] },
+        { "sprite": "hit-low-hard-2", "ticks": 5, "hurt": [[-24, -346, 94, -151], [-73, -189, 45, 0]] },
+        { "sprite": "hit-low-hard-3", "ticks": -1, "hurt": [[-24, -360, 68, -154], [-72, -192, 40, 0]] }
+      ]
+    },
+    "hit-crouch-light": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-crouch-light-1", "ticks": 3, "hurt": [[-24, -270, 46, -58], [-46, -111, 97, -2]] },
+        { "sprite": "hit-crouch-light-2", "ticks": -1, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "hit-crouch-medium": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-crouch-medium-1", "ticks": 4, "hurt": [[-27, -271, 31, -58], [-46, -111, 97, -2]] },
+        { "sprite": "hit-crouch-medium-2", "ticks": 4, "hurt": [[-24, -270, 46, -58], [-46, -111, 97, -2]] },
+        { "sprite": "hit-crouch-medium-3", "ticks": -1, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "hit-crouch-hard": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "hit-crouch-hard-1", "ticks": 5, "hurt": [[-50, -266, 24, -58], [-46, -111, 97, -2]] },
+        { "sprite": "hit-crouch-hard-2", "ticks": 5, "hurt": [[-24, -270, 46, -58], [-46, -111, 97, -2]] },
+        { "sprite": "hit-crouch-hard-3", "ticks": -1, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "fall": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "fall-1", "ticks": 4, "hurt": [[-108, -326, 24, -144], [-115, -182, 17, 0]] },
+        { "sprite": "fall-2", "ticks": 4, "hurt": [[-134, -311, 24, -152], [-32, -190, 64, 0]] },
+        { "sprite": "fall-3", "ticks": 6, "hurt": [[-154, -265, 24, -137], [-14, -175, 143, 0]] },
+        { "sprite": "fall-4", "ticks": -1, "hurt": [[-164, -227, 24, -137], [-14, -175, 143, 0]] }
+      ]
+    },
+    "bounce": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "bounce-1", "ticks": 3, "hurt": [[-163, -180, 24, -81], [-14, -119, 170, 0]] },
+        { "sprite": "bounce-2", "ticks": -1, "hurt": [[-166, -85, 24, -10], [-14, -51, 182, 0]] }
+      ]
+    },
+    "lie-down": {
+      "loopStart": 0,
+      "frames": [{ "sprite": "lie-down-1", "ticks": -1, "hurt": [[-166, -85, 24, -10], [-14, -51, 182, 0]] }]
+    },
+    "get-up": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "get-up-1", "ticks": 4, "hurt": [[-166, -85, 24, -10], [-14, -51, 182, 0]] },
+        { "sprite": "get-up-2", "ticks": 5, "hurt": [[-145, -216, 24, -69], [-14, -110, 177, 0]] },
+        { "sprite": "get-up-3", "ticks": 6, "hurt": [[-89, -285, 24, -87], [-14, -128, 164, 0]] },
+        { "sprite": "get-up-4", "ticks": 6, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] },
+        { "sprite": "get-up-5", "ticks": 5, "hurt": [[-24, -325, 65, -118], [-70, -156, 84, 0]] },
+        { "sprite": "get-up-6", "ticks": 4, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "intro": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "intro-1", "ticks": 20, "hurt": [[-31, -369, 24, -156], [-79, -194, 34, 0]] },
+        { "sprite": "intro-2", "ticks": 5, "hurt": [[-24, -369, 28, -155], [-78, -193, 40, 0]] },
+        {
+          "sprite": "intro-3",
+          "ticks": 10,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [48, -364, 78, -285]],
+          "hit": [[40, -372, 80, -316]]
+        },
+        {
+          "sprite": "intro-4",
+          "ticks": 20,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [45, -374, 76, -295]],
+          "hit": [[37, -382, 77, -327]]
+        },
+        { "sprite": "intro-5", "ticks": 6, "hurt": [[-24, -368, 41, -155], [-74, -193, 42, 0]] },
+        { "sprite": "intro-6", "ticks": 20, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "win": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "win-1", "ticks": 8, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] },
+        { "sprite": "win-2", "ticks": 6, "hurt": [[-24, -367, 38, -154], [-75, -192, 50, 0]] },
+        {
+          "sprite": "win-3",
+          "ticks": 30,
+          "hurt": [[-24, -364, 34, -150], [-80, -188, 63, 0], [7, -411, 33, -331]],
+          "hit": [[3, -419, 41, -363]]
+        },
+        {
+          "sprite": "win-4",
+          "ticks": -1,
+          "hurt": [[-24, -363, 38, -150], [-80, -188, 63, 0], [7, -411, 33, -331]],
+          "hit": [[3, -419, 41, -363]]
+        }
+      ]
+    },
+    "lose-time-over": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "lose-time-over-1", "ticks": 10, "hurt": [[-24, -359, 73, -156], [-76, -194, 31, 0]] },
+        { "sprite": "lose-time-over-2", "ticks": -1, "hurt": [[-24, -340, 101, -153], [-81, -191, 29, 0]] }
+      ]
+    },
+    "dazed": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "dazed-1", "ticks": 14, "hurt": [[-24, -358, 72, -154], [-79, -192, 37, 0]] },
+        { "sprite": "dazed-2", "ticks": 10, "hurt": [[-26, -367, 49, -155], [-85, -193, 31, 0]] },
+        { "sprite": "dazed-3", "ticks": 14, "hurt": [[-28, -370, 27, -156], [-91, -194, 25, 0]] },
+        { "sprite": "dazed-4", "ticks": 10, "hurt": [[-26, -367, 49, -155], [-85, -193, 31, 0]] }
+      ]
+    },
+    "thrown": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "thrown-1", "ticks": 6, "hurt": [[-24, -356, 71, -151], [-101, -189, 26, 0]] },
+        { "sprite": "thrown-2", "ticks": 6, "hurt": [[-24, -349, 76, -147], [-101, -185, 26, 0]] }
+      ]
+    },
+    "taunt": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "taunt-1", "ticks": 5, "hurt": [[-24, -368, 41, -155], [-74, -193, 42, 0]] },
+        {
+          "sprite": "taunt-2",
+          "ticks": 8,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [59, -345, 104, -270]],
+          "hit": [[68, -353, 112, -298]]
+        },
+        {
+          "sprite": "taunt-3",
+          "ticks": 8,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [59, -325, 128, -270]],
+          "hit": [[84, -333, 136, -285]]
+        },
+        {
+          "sprite": "taunt-4",
+          "ticks": 8,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [59, -345, 104, -270]],
+          "hit": [[68, -353, 112, -298]]
+        },
+        {
+          "sprite": "taunt-5",
+          "ticks": 8,
+          "hurt": [[-24, -367, 40, -154], [-77, -192, 46, 0], [59, -325, 128, -270]],
+          "hit": [[84, -333, 136, -285]]
+        },
+        { "sprite": "taunt-6", "ticks": 6, "hurt": [[-24, -368, 41, -155], [-74, -193, 42, 0]] }
+      ]
+    },
+    "throw": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "throw-1", "ticks": 2, "hurt": [[-24, -362, 60, -152], [-86, -190, 52, 0]] },
+        { "sprite": "throw-2", "ticks": 3, "hurt": [[-24, -351, 78, -148], [-100, -186, 65, 0]] },
+        { "sprite": "throw-3", "ticks": 12, "hurt": [[-24, -367, 41, -154], [-90, -192, 46, 0]] },
+        { "sprite": "throw-4", "ticks": 3, "hurt": [[-24, -348, 76, -144], [-109, -182, 78, 0]] },
+        { "sprite": "throw-5", "ticks": 10, "hurt": [[-24, -315, 107, -129], [-126, -167, 107, 0]] },
+        { "sprite": "throw-6", "ticks": 8, "hurt": [[-24, -350, 76, -146], [-100, -184, 74, 0]] },
+        { "sprite": "throw-7", "ticks": 6, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "throw-back": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "throw-back-1", "ticks": 2, "hurt": [[-24, -362, 60, -152], [-86, -190, 52, 0]] },
+        { "sprite": "throw-back-2", "ticks": 3, "hurt": [[-24, -351, 78, -148], [-100, -186, 65, 0]] },
+        { "sprite": "throw-back-3", "ticks": 10, "hurt": [[-24, -367, 41, -154], [-90, -192, 46, 0]] },
+        { "sprite": "throw-back-4", "ticks": 4, "hurt": [[-74, -361, 24, -157], [-90, -195, 29, 0]] },
+        { "sprite": "throw-back-5", "ticks": 10, "hurt": [[-115, -335, 24, -155], [-116, -193, 14, 0]] },
+        { "sprite": "throw-back-6", "ticks": 8, "hurt": [[-64, -365, 24, -157], [-95, -195, 20, 0]] },
+        { "sprite": "throw-back-7", "ticks": 6, "hurt": [[-24, -368, 41, -155], [-71, -193, 37, 0]] }
+      ]
+    },
+    "double-leg": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "double-leg-1", "ticks": 3, "hurt": [[-24, -316, 106, -128], [-134, -166, 76, 0]] },
+        { "sprite": "double-leg-2", "ticks": 5, "hurt": [[-24, -250, 139, -98], [-139, -136, 93, 0]] },
+        { "sprite": "double-leg-3", "ticks": 16, "hurt": [[-24, -262, 130, -98], [-139, -136, 93, 0]] },
+        { "sprite": "double-leg-4", "ticks": 8, "hurt": [[-24, -353, 67, -145], [-120, -183, 56, 0]] },
+        { "sprite": "double-leg-5", "ticks": 12, "hurt": [[-24, -212, 154, -84], [-125, -122, 97, 0]] },
+        { "sprite": "double-leg-6", "ticks": 10, "hurt": [[-24, -301, 117, -122], [-127, -160, 81, 0]] },
+        { "sprite": "double-leg-7", "ticks": 6, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "superman-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "superman-punch-1", "ticks": 6, "hurt": [[-24, -323, 49, -111], [-157, -149, 115, 0]] },
+        { "sprite": "superman-punch-2", "ticks": 6, "hurt": [[-24, -319, 63, -111], [-157, -149, 115, 0]] },
+        {
+          "sprite": "superman-punch-3",
+          "ticks": 8,
+          "hurt": [[-24, -335, 90, -137], [-166, -175, 83, 0], [95, -304, 172, -268]],
+          "hit": [[125, -312, 180, -271]]
+        },
+        { "sprite": "superman-punch-4", "ticks": -1, "hurt": [[-24, -339, 81, -137], [-166, -175, 83, 0]] }
+      ]
+    },
+    "leg-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "leg-kick-1", "ticks": 4, "hurt": [[-24, -368, 44, -155], [-14, -193, 56, 0]] },
+        {
+          "sprite": "leg-kick-2",
+          "ticks": 5,
+          "hurt": [[-50, -367, 24, -156], [-37, -194, 155, 0], [63, -148, 151, -79]],
+          "hit": [[100, -123, 159, -71]]
+        },
+        { "sprite": "leg-kick-3", "ticks": 8, "hurt": [[-25, -370, 24, -156], [-16, -194, 71, 0]] },
+        { "sprite": "leg-kick-4", "ticks": 4, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "ground-game": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "ground-game-1", "ticks": 6, "hurt": [[-24, -359, 56, -149], [-111, -187, 51, 0]] },
+        {
+          "sprite": "ground-game-2",
+          "ticks": 3,
+          "hurt": [[-24, -363, 56, -152], [-85, -190, 52, 0], [74, -290, 154, -270]],
+          "hit": [[106, -298, 162, -262]]
+        },
+        {
+          "sprite": "ground-game-3",
+          "ticks": 3,
+          "hurt": [[-24, -348, 81, -146], [-103, -184, 74, 0], [92, -281, 172, -259]],
+          "hit": [[124, -287, 180, -251]]
+        },
+        { "sprite": "ground-game-4", "ticks": 3, "hurt": [[-24, -368, 44, -155], [-14, -193, 56, 0]] },
+        {
+          "sprite": "ground-game-5",
+          "ticks": 4,
+          "hurt": [[-50, -367, 24, -156], [-37, -194, 155, 0], [63, -148, 151, -79]],
+          "hit": [[100, -123, 159, -71]]
+        },
+        {
+          "sprite": "ground-game-6",
+          "ticks": 3,
+          "hurt": [[-24, -363, 56, -152], [-85, -190, 52, 0], [74, -290, 154, -270]],
+          "hit": [[106, -298, 162, -262]]
+        },
+        { "sprite": "ground-game-7", "ticks": 4, "hurt": [[-24, -265, 65, -58], [-46, -111, 97, -2]] },
+        {
+          "sprite": "ground-game-8",
+          "ticks": 6,
+          "hurt": [[-39, -366, 24, -153], [-88, -191, 52, 0], [-14, -411, 14, -331]],
+          "hit": [[-22, -419, 17, -363]]
+        },
+        { "sprite": "ground-game-9", "ticks": 12, "hurt": [[-24, -366, 38, -152], [-100, -190, 47, 0]] },
+        { "sprite": "ground-game-10", "ticks": 5, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "title-shot": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "title-shot-1", "ticks": 10, "hurt": [[-24, -359, 56, -149], [-111, -187, 51, 0]] },
+        { "sprite": "title-shot-2", "ticks": 4, "hurt": [[-24, -323, 49, -111], [-157, -149, 115, 0]] },
+        {
+          "sprite": "title-shot-3",
+          "ticks": 4,
+          "hurt": [[-24, -335, 90, -137], [-166, -175, 83, 0], [95, -304, 172, -268]],
+          "hit": [[125, -312, 180, -271]]
+        },
+        {
+          "sprite": "title-shot-4",
+          "ticks": 3,
+          "hurt": [[-24, -363, 56, -152], [-85, -190, 52, 0], [74, -290, 154, -270]],
+          "hit": [[106, -298, 162, -262]]
+        },
+        {
+          "sprite": "title-shot-5",
+          "ticks": 3,
+          "hurt": [[-24, -348, 81, -146], [-103, -184, 74, 0], [92, -281, 172, -259]],
+          "hit": [[124, -287, 180, -251]]
+        },
+        {
+          "sprite": "title-shot-6",
+          "ticks": 3,
+          "hurt": [[-50, -367, 24, -156], [-37, -194, 155, 0], [63, -148, 151, -79]],
+          "hit": [[100, -123, 159, -71]]
+        },
+        {
+          "sprite": "title-shot-7",
+          "ticks": 3,
+          "hurt": [[-24, -363, 56, -152], [-85, -190, 52, 0], [74, -290, 154, -270]],
+          "hit": [[106, -298, 162, -262]]
+        },
+        {
+          "sprite": "title-shot-8",
+          "ticks": 3,
+          "hurt": [[-24, -348, 81, -146], [-103, -184, 74, 0], [92, -281, 172, -259]],
+          "hit": [[124, -287, 180, -251]]
+        },
+        { "sprite": "title-shot-9", "ticks": 6, "hurt": [[-24, -265, 65, -58], [-46, -111, 97, -2]] },
+        {
+          "sprite": "title-shot-10",
+          "ticks": 8,
+          "hurt": [[-39, -366, 24, -153], [-88, -191, 52, 0], [-14, -411, 14, -331]],
+          "hit": [[-22, -419, 17, -363]]
+        },
+        { "sprite": "title-shot-11", "ticks": 18, "hurt": [[-39, -366, 24, -153], [-88, -191, 52, 0]] },
+        { "sprite": "title-shot-12", "ticks": 8, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "tap-out": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "tap-out-1", "ticks": 12, "hurt": [[-24, -250, 139, -98], [-139, -136, 93, 0]] },
+        {
+          "sprite": "tap-out-2",
+          "ticks": 14,
+          "hurt": [[-24, -353, 67, -145], [-120, -183, 56, 0], [87, -349, 118, -270]],
+          "hit": [[86, -357, 126, -301]]
+        },
+        {
+          "sprite": "tap-out-3",
+          "ticks": 6,
+          "hurt": [[-24, -355, 57, -145], [-120, -183, 56, 0], [80, -351, 111, -272]],
+          "hit": [[79, -359, 119, -304]]
+        },
+        {
+          "sprite": "tap-out-4",
+          "ticks": 56,
+          "hurt": [[-24, -357, 46, -145], [-120, -183, 56, 0], [73, -353, 104, -274]],
+          "hit": [[72, -361, 112, -305]]
+        },
+        { "sprite": "tap-out-5", "ticks": 10, "hurt": [[-24, -355, 65, -147], [-117, -185, 54, 0]] },
+        { "sprite": "tap-out-6", "ticks": 20, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "light-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "light-punch-1", "ticks": 2, "hurt": [[-24, -360, 60, -151], [-101, -189, 48, 0]] },
+        {
+          "sprite": "light-punch-2",
+          "ticks": 4,
+          "hurt": [[-24, -363, 56, -152], [-85, -190, 52, 0], [74, -290, 154, -270]],
+          "hit": [[106, -298, 162, -262]]
+        },
+        { "sprite": "light-punch-3", "ticks": 4, "hurt": [[-24, -361, 59, -151], [-99, -189, 47, 0]] },
+        { "sprite": "light-punch-4", "ticks": 3, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "medium-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "medium-punch-1", "ticks": 4, "hurt": [[-24, -369, 25, -155], [-82, -193, 37, 0]] },
+        {
+          "sprite": "medium-punch-2",
+          "ticks": 5,
+          "hurt": [[-24, -348, 81, -146], [-103, -184, 74, 0], [92, -281, 172, -259]],
+          "hit": [[124, -287, 180, -251]]
+        },
+        { "sprite": "medium-punch-3", "ticks": 6, "hurt": [[-24, -354, 73, -149], [-107, -187, 61, 0]] },
+        { "sprite": "medium-punch-4", "ticks": 5, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "heavy-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "heavy-punch-1", "ticks": 3, "hurt": [[-24, -366, 36, -153], [-101, -191, 43, 0]] },
+        { "sprite": "heavy-punch-2", "ticks": 5, "hurt": [[-39, -369, 24, -156], [-90, -194, 34, 0]] },
+        {
+          "sprite": "heavy-punch-3",
+          "ticks": 5,
+          "hurt": [[-24, -321, 99, -129], [-117, -167, 107, 0], [105, -265, 185, -241]],
+          "hit": [[137, -273, 193, -236]]
+        },
+        { "sprite": "heavy-punch-4", "ticks": 10, "hurt": [[-24, -341, 85, -141], [-115, -179, 82, 0]] },
+        { "sprite": "heavy-punch-5", "ticks": 6, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "light-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "light-kick-1", "ticks": 3, "hurt": [[-31, -368, 24, -154], [-49, -192, 93, 0]] },
+        {
+          "sprite": "light-kick-2",
+          "ticks": 4,
+          "hurt": [[-50, -367, 24, -156], [-40, -197, 182, 0], [74, -193, 178, -173]],
+          "hit": [[122, -201, 186, -165]]
+        },
+        { "sprite": "light-kick-3", "ticks": 5, "hurt": [[-31, -368, 24, -154], [-49, -192, 93, 0]] },
+        { "sprite": "light-kick-4", "ticks": 3, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "medium-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "medium-kick-1", "ticks": 5, "hurt": [[-55, -367, 24, -157], [-34, -195, 93, 0]] },
+        {
+          "sprite": "medium-kick-2",
+          "ticks": 5,
+          "hurt": [[-89, -353, 24, -155], [-43, -214, 181, 0], [73, -210, 177, -184]],
+          "hit": [[121, -218, 185, -180]]
+        },
+        { "sprite": "medium-kick-3", "ticks": 7, "hurt": [[-49, -368, 24, -156], [-20, -194, 160, 0]] },
+        { "sprite": "medium-kick-4", "ticks": 5, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "roundhouse": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "roundhouse-1", "ticks": 3, "hurt": [[-24, -369, 32, -155], [-52, -193, 39, 0]] },
+        { "sprite": "roundhouse-2", "ticks": 5, "hurt": [[-46, -364, 24, -152], [-57, -190, 87, 0]] },
+        {
+          "sprite": "roundhouse-3",
+          "ticks": 5,
+          "hurt": [[-97, -350, 24, -157], [-34, -265, 166, 0], [64, -261, 162, -210]],
+          "hit": [[108, -269, 170, -223]]
+        },
+        { "sprite": "roundhouse-4", "ticks": 10, "hurt": [[-54, -367, 24, -156], [-15, -194, 150, 0]] },
+        { "sprite": "roundhouse-5", "ticks": 6, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "crouch-light-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-light-punch-1", "ticks": 2, "hurt": [[-24, -254, 92, -58], [-46, -111, 97, -2]] },
+        {
+          "sprite": "crouch-light-punch-2",
+          "ticks": 4,
+          "hurt": [[-24, -251, 97, -58], [-46, -111, 97, -2], [111, -184, 191, -162]],
+          "hit": [[143, -192, 199, -156]]
+        },
+        { "sprite": "crouch-light-punch-3", "ticks": 5, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "crouch-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-punch-1", "ticks": 2, "hurt": [[-24, -251, 97, -58], [-46, -111, 97, -2]] },
+        {
+          "sprite": "crouch-punch-2",
+          "ticks": 4,
+          "hurt": [[-24, -246, 105, -58], [-46, -111, 97, -2], [114, -185, 185, -135]],
+          "hit": [[140, -193, 193, -147]]
+        },
+        { "sprite": "crouch-punch-3", "ticks": 5, "hurt": [[-24, -251, 97, -58], [-46, -111, 97, -2]] },
+        { "sprite": "crouch-punch-4", "ticks": 3, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "rising-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "rising-punch-1", "ticks": 4, "hurt": [[-24, -265, 65, -58], [-46, -111, 97, -2]] },
+        {
+          "sprite": "rising-punch-2",
+          "ticks": 2,
+          "hurt": [[-24, -331, 39, -117], [-77, -155, 85, 0], [63, -310, 99, -233]],
+          "hit": [[66, -318, 107, -263]]
+        },
+        {
+          "sprite": "rising-punch-3",
+          "ticks": 6,
+          "hurt": [[-39, -366, 24, -153], [-88, -191, 52, 0], [-14, -411, 14, -331]],
+          "hit": [[-22, -419, 17, -363]]
+        },
+        { "sprite": "rising-punch-4", "ticks": 10, "hurt": [[-24, -366, 38, -152], [-100, -190, 47, 0]] },
+        { "sprite": "rising-punch-5", "ticks": 6, "hurt": [[-24, -358, 62, -149], [-111, -187, 51, 0]] }
+      ]
+    },
+    "crouch-light-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-light-kick-1", "ticks": 2, "hurt": [[-24, -271, 90, -74], [-45, -112, 113, 0]] },
+        {
+          "sprite": "crouch-light-kick-2",
+          "ticks": 4,
+          "hurt": [[-24, -259, 92, -64], [-43, -102, 159, 0], [72, -80, 155, -4]],
+          "hit": [[106, -51, 163, 4]]
+        },
+        { "sprite": "crouch-light-kick-3", "ticks": 5, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "crouch-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "crouch-kick-1", "ticks": 3, "hurt": [[-24, -259, 88, -61], [-46, -99, 93, 0]] },
+        {
+          "sprite": "crouch-kick-2",
+          "ticks": 4,
+          "hurt": [[-24, -247, 101, -56], [-43, -94, 180, -2], [74, -82, 176, -44]],
+          "hit": [[120, -78, 184, -36]]
+        },
+        { "sprite": "crouch-kick-3", "ticks": 6, "hurt": [[-24, -258, 95, -63], [-45, -104, 133, 0]] },
+        { "sprite": "crouch-kick-4", "ticks": 4, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "low-sweep": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "low-sweep-1", "ticks": 5, "hurt": [[-24, -243, 109, -58], [-46, -96, 93, -2]] },
+        {
+          "sprite": "low-sweep-2",
+          "ticks": 6,
+          "hurt": [[-24, -233, 120, -56], [-43, -112, 181, -2], [74, -108, 177, -79]],
+          "hit": [[121, -116, 185, -77]]
+        },
+        { "sprite": "low-sweep-3", "ticks": 8, "hurt": [[-24, -246, 105, -57], [-45, -107, 144, -2]] },
+        { "sprite": "low-sweep-4", "ticks": 6, "hurt": [[-24, -256, 88, -58], [-46, -111, 97, -2]] }
+      ]
+    },
+    "air-light-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-light-punch-1", "ticks": 2, "hurt": [[-24, -241, 96, -47], [-14, -106, 96, 0]] },
+        {
+          "sprite": "air-light-punch-2",
+          "ticks": 7,
+          "hurt": [[-24, -240, 98, -47], [-14, -106, 96, 0], [103, -234, 173, -180]],
+          "hit": [[128, -242, 181, -195]]
+        },
+        { "sprite": "air-light-punch-3", "ticks": -1, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] }
+      ]
+    },
+    "air-medium-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-medium-punch-1", "ticks": 3, "hurt": [[-24, -244, 91, -47], [-14, -106, 96, 0]] },
+        {
+          "sprite": "air-medium-punch-2",
+          "ticks": 8,
+          "hurt": [[-24, -245, 89, -47], [-14, -106, 96, 0], [104, -222, 170, -164]],
+          "hit": [[127, -230, 178, -182]]
+        },
+        { "sprite": "air-medium-punch-3", "ticks": -1, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] }
+      ]
+    },
+    "air-heavy-punch": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-heavy-punch-1", "ticks": 4, "hurt": [[-24, -261, 35, -47], [-14, -106, 96, 0]] },
+        {
+          "sprite": "air-heavy-punch-2",
+          "ticks": 9,
+          "hurt": [[-24, -229, 114, -47], [-14, -106, 96, 0], [121, -199, 196, -155]],
+          "hit": [[150, -207, 204, -163]]
+        },
+        { "sprite": "air-heavy-punch-3", "ticks": -1, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] }
+      ]
+    },
+    "air-light-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-light-kick-1", "ticks": 2, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] },
+        {
+          "sprite": "air-light-kick-2",
+          "ticks": 8,
+          "hurt": [[-35, -287, 24, -74], [-77, -112, 176, -2], [73, -93, 172, -44]],
+          "hit": [[117, -82, 180, -36]]
+        },
+        { "sprite": "air-light-kick-3", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }
+      ]
+    },
+    "air-medium-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-medium-kick-1", "ticks": 3, "hurt": [[-24, -243, 94, -47], [-14, -106, 96, 0]] },
+        {
+          "sprite": "air-medium-kick-2",
+          "ticks": 9,
+          "hurt": [[-45, -283, 24, -71], [-68, -109, 182, -2], [74, -105, 178, -82]],
+          "hit": [[122, -111, 186, -74]]
+        },
+        { "sprite": "air-medium-kick-3", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }
+      ]
+    },
+    "air-heavy-kick": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "air-heavy-kick-1", "ticks": 4, "hurt": [[-24, -286, 49, -74], [-44, -112, 87, 0]] },
+        {
+          "sprite": "air-heavy-kick-2",
+          "ticks": 9,
+          "hurt": [[-72, -292, 24, -87], [-61, -148, 180, 0], [73, -144, 176, -116]],
+          "hit": [[120, -152, 184, -113]]
+        },
+        { "sprite": "air-heavy-kick-3", "ticks": -1, "hurt": [[-24, -296, 36, -83], [-77, -121, 89, 0]] }
+      ]
+    }
+  },
+  "moves": {
+    "taunt": { "animation": "taunt", "stance": "stand", "physics": "stand", "velocity": [0, 0] },
+    "double-leg": {
+      "animation": "double-leg",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": 80,
+      "steps": [{ "frame": 2, "velocity": [14, null] }, { "frame": 3, "velocity": [0, null] }],
+      "grab": { "frame": 2, "range": 300, "damage": 150, "velocity": [-10, -20], "behind": false }
+    },
+    "superman-punch": {
+      "animation": "superman-punch",
+      "stance": "stand",
+      "physics": "air",
+      "velocity": [0, 0],
+      "power": 50,
+      "steps": [{ "frame": 2, "velocity": [16, -18] }],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 72,
+          "guard": "HA",
+          "pause": [12, 12],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 12,
+          "groundVelocity": [-24, 0],
+          "airVelocity": [-12, -16],
+          "chip": 6
+        }
+      ]
+    },
+    "leg-kick": {
+      "animation": "leg-kick",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": 50,
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 56,
+          "guard": "L",
+          "pause": [10, 10],
+          "height": "low",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 8,
+          "groundVelocity": [-14, 0],
+          "airVelocity": [-12, -16],
+          "chip": 5
+        }
+      ]
+    },
+    "ground-game": {
+      "animation": "ground-game",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": -1000,
+      "superPause": 20,
+      "steps": [
+        { "frame": 2, "velocity": [14, null] },
+        { "frame": 6, "velocity": [6, null] },
+        { "frame": 8, "velocity": [0, null] }
+      ],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 28,
+          "guard": "MA",
+          "pause": [6, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 22,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 3,
+          "damage": 28,
+          "guard": "MA",
+          "pause": [6, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 22,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 5,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [6, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 22,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 6,
+          "damage": 28,
+          "guard": "MA",
+          "pause": [6, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 22,
+          "slideTime": 8,
+          "groundVelocity": [-6, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 8,
+          "damage": 84,
+          "guard": "MA",
+          "pause": [14, 16],
+          "height": "high",
+          "strength": "up",
+          "hitTime": 26,
+          "slideTime": 8,
+          "groundVelocity": [-12, -38],
+          "airVelocity": [-12, -36],
+          "chip": 8,
+          "knockdown": true
+        }
+      ]
+    },
+    "title-shot": {
+      "animation": "title-shot",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": -3000,
+      "superPause": 45,
+      "steps": [
+        { "frame": 2, "velocity": [36, null] },
+        { "frame": 4, "velocity": [6, null] },
+        { "frame": 9, "velocity": [0, null] }
+      ],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 40,
+          "guard": "MA",
+          "pause": [6, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 4
+        },
+        {
+          "frame": 4,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [5, 6],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 5,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [5, 6],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 6,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [5, 6],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 7,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [5, 6],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 8,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [5, 6],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-4, 0],
+          "airVelocity": [-12, -16],
+          "chip": 3
+        },
+        {
+          "frame": 10,
+          "damage": 140,
+          "guard": "MA",
+          "pause": [20, 24],
+          "height": "high",
+          "strength": "up",
+          "hitTime": 30,
+          "slideTime": 8,
+          "groundVelocity": [-14, -42],
+          "airVelocity": [-12, -42],
+          "chip": 12,
+          "knockdown": true
+        }
+      ]
+    },
+    "tap-out": {
+      "animation": "tap-out",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "finish": { "frame": 3, "effect": "burn", "range": 160 }
+    },
+    "throw": {
+      "animation": "throw",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "grab": { "frame": 2, "range": 260, "damage": 115, "velocity": [-22, -26], "behind": false }
+    },
+    "throw-back": {
+      "animation": "throw-back",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "grab": { "frame": 2, "range": 260, "damage": 115, "velocity": [-18, -30], "behind": true }
+    },
+    "stand-x": {
+      "animation": "light-punch",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 24,
+          "guard": "MA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "light",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-16, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "stand-y": {
+      "animation": "medium-punch",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 44,
+          "guard": "MA",
+          "pause": [10, 10],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 15,
+          "slideTime": 10,
+          "groundVelocity": [-22, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "stand-z": {
+      "animation": "heavy-punch",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "steps": [{ "frame": 3, "velocity": [8, null] }, { "frame": 4, "velocity": [0, null] }],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 70,
+          "guard": "MA",
+          "pause": [13, 13],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 12,
+          "groundVelocity": [-30, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "stand-a": {
+      "animation": "light-kick",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 30,
+          "guard": "MA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "light",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-18, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "stand-b": {
+      "animation": "medium-kick",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 46,
+          "guard": "MA",
+          "pause": [10, 10],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 15,
+          "slideTime": 10,
+          "groundVelocity": [-24, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "stand-c": {
+      "animation": "roundhouse",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 74,
+          "guard": "MA",
+          "pause": [13, 13],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 12,
+          "groundVelocity": [-32, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "crouch-x": {
+      "animation": "crouch-light-punch",
+      "stance": "crouch",
+      "physics": "crouch",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 20,
+          "guard": "L",
+          "pause": [8, 8],
+          "height": "low",
+          "strength": "light",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-14, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "crouch-y": {
+      "animation": "crouch-punch",
+      "stance": "crouch",
+      "physics": "crouch",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 38,
+          "guard": "MA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 14,
+          "slideTime": 8,
+          "groundVelocity": [-16, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "crouch-z": {
+      "animation": "rising-punch",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 64,
+          "guard": "MA",
+          "pause": [12, 12],
+          "height": "high",
+          "strength": "up",
+          "hitTime": 20,
+          "slideTime": 8,
+          "groundVelocity": [-10, -34],
+          "airVelocity": [-10, -32],
+          "knockdown": true
+        }
+      ]
+    },
+    "crouch-a": {
+      "animation": "crouch-light-kick",
+      "stance": "crouch",
+      "physics": "crouch",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 22,
+          "guard": "L",
+          "pause": [8, 8],
+          "height": "low",
+          "strength": "light",
+          "hitTime": 14,
+          "slideTime": 8,
+          "groundVelocity": [-12, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "crouch-b": {
+      "animation": "crouch-kick",
+      "stance": "crouch",
+      "physics": "crouch",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 36,
+          "guard": "L",
+          "pause": [8, 8],
+          "height": "low",
+          "strength": "medium",
+          "hitTime": 15,
+          "slideTime": 8,
+          "groundVelocity": [-16, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "crouch-c": {
+      "animation": "low-sweep",
+      "stance": "crouch",
+      "physics": "crouch",
+      "velocity": [0, 0],
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 52,
+          "guard": "L",
+          "pause": [10, 10],
+          "height": "trip",
+          "strength": "hard",
+          "hitTime": 20,
+          "slideTime": 8,
+          "groundVelocity": [-10, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-x": {
+      "animation": "air-light-punch",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 26,
+          "guard": "HA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "light",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-12, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-y": {
+      "animation": "air-medium-punch",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 36,
+          "guard": "HA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-14, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-z": {
+      "animation": "air-heavy-punch",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 52,
+          "guard": "HA",
+          "pause": [12, 12],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-18, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-a": {
+      "animation": "air-light-kick",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 28,
+          "guard": "HA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "light",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-12, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-b": {
+      "animation": "air-medium-kick",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 40,
+          "guard": "HA",
+          "pause": [8, 8],
+          "height": "high",
+          "strength": "medium",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-16, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "air-c": {
+      "animation": "air-heavy-kick",
+      "stance": "air",
+      "physics": "air",
+      "hits": [
+        {
+          "frame": 2,
+          "damage": 56,
+          "guard": "HA",
+          "pause": [12, 12],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 12,
+          "slideTime": 8,
+          "groundVelocity": [-20, 0],
+          "airVelocity": [-12, -16]
+        }
+      ]
+    },
+    "superman-punch-ex": {
+      "animation": "superman-punch",
+      "stance": "stand",
+      "physics": "air",
+      "velocity": [0, 0],
+      "power": 0,
+      "steps": [{ "frame": 2, "velocity": [20, -18] }],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 100,
+          "guard": "HA",
+          "pause": [14, 16],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 18,
+          "slideTime": 12,
+          "groundVelocity": [-30, -20],
+          "airVelocity": [-28, -22],
+          "chip": 10,
+          "knockdown": true,
+          "wallBounce": true
+        }
+      ],
+      "superPause": 8
+    }
+  },
+  "specials": [
+    {
+      "name": "Title Shot",
+      "move": "title-shot",
+      "power": 3000,
+      "inputs": [{ "command": "D, F, D, F, y", "time": 30 }, { "command": "forge", "time": 1 }]
+    },
+    {
+      "name": "Superman Punch EX",
+      "move": "superman-punch-ex",
+      "power": 1000,
+      "enhanced": true,
+      "inputs": [{ "command": "D, D, y+z", "time": 15 }]
+    },
+    {
+      "name": "Ground Game",
+      "move": "ground-game",
+      "power": 1000,
+      "inputs": [{ "command": "D, B, x", "time": 15 }, { "command": "forge", "time": 1 }]
+    },
+    {
+      "name": "Double Leg",
+      "move": "double-leg",
+      "note": "Takedown - reaches further than a throw, can be broken like one",
+      "inputs": [{ "command": "D, F, a", "time": 15 }]
+    },
+    {
+      "name": "Leg Kick",
+      "move": "leg-kick",
+      "note": "Low chopping kick",
+      "inputs": [{ "command": "D, B, b", "time": 15 }]
+    },
+    {
+      "name": "Superman Punch",
+      "move": "superman-punch",
+      "note": "Hops in and punches down - only blocks standing",
+      "inputs": [{ "command": "D, D, z", "time": 15 }]
+    },
+    {
+      "name": "Tap Out",
+      "move": "tap-out",
+      "meltdown": true,
+      "inputs": [{ "command": "F, B, F, a", "time": 20 }]
+    },
+    { "name": "Dash", "move": "move-100", "inputs": [{ "command": "F, F", "time": 10 }] },
+    { "name": "Hop back", "move": "move-105", "inputs": [{ "command": "B, B", "time": 10 }] }
+  ],
+  "combos": [
+    {
+      "name": "Jab, leg kick",
+      "steps": ["stand-x", "Leg Kick"],
+      "note": "High then low - cancel the jab as it lands"
+    },
+    {
+      "name": "Low kick, superman",
+      "steps": ["crouch-b", "Superman Punch"],
+      "note": "Low, then over the top"
+    },
+    {
+      "name": "Ground game",
+      "steps": ["stand-y", "forge"],
+      "note": "Needs 1 bar - press Forge as the punch lands"
+    }
+  ]
+}

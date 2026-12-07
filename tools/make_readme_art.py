@@ -201,10 +201,10 @@ FIGHTERS = [
     ("HAMON", "Sayo Mibu", "Precision blade", True),
     ("GRIND", "Dez Malloy", "Brawling boxer", True),
     ("SOLDER", "Ilya Fen", "Traps and tricks", True),
-    ("QUENCH", "Silvan Roth", "Counter kickboxing", False),
-    ("ALLOY", "Maren Holt", "Mixed martial arts", False),
-    ("FLUX", "Subject 00", "Unknown", False),
-    ("ANVIL", "Abel Dane", "Heavy grappler", False),
+    ("QUENCH", "Silvan Roth", "Counter kickboxing", True),
+    ("ALLOY", "Maren Holt", "Mixed martial arts", True),
+    ("FLUX", "Subject 00", "Unknown", True),
+    ("ANVIL", "Abel Dane", "Heavy grappler", True),
 ]
 
 

@@ -207,6 +207,9 @@ A move says which animation to play, how the fighter moves during it, and what i
 }
 ```
 
+A big `move` on one frame is a **teleport** - Flux's Phase Step is `{ "frame": 2, "move": [240, null] }`.
+Give that frame `"hurt": []` and nothing can hit the fighter while they're gone.
+
 ### Special abilities
 
 A few more keys a move can have, for the things that make a fighter more than their attacks:
