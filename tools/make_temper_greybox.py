@@ -61,7 +61,8 @@ MOVES = {
                 "hits": [hit(2, 60, "hard", -28, pause=(12, 12), hit_time=17, slide=12)]},
     "crouch-x": {"animation": "crouch-jab", "stance": "crouch", "physics": "crouch", "velocity": [0, 0],
                  "hits": [hit(2, 20, "light", -14, guard="L", height="low")]},
-    "crouch-a": {"animation": "sweep", "stance": "crouch", "physics": "crouch", "velocity": [0, 0],
+    # the sweep is on heavy kick; light kick gets the standard quick low kick below
+    "crouch-c": {"animation": "sweep", "stance": "crouch", "physics": "crouch", "velocity": [0, 0],
                  "hits": [hit(2, 50, "hard", -10, guard="L", height="trip", pause=(10, 10), hit_time=20)]},
     "air-x": {"animation": "air-punch", "stance": "air", "physics": "air",
               "hits": [hit(2, 30, "medium", -14, guard="HA")]},
@@ -101,11 +102,11 @@ MOVES.update(throw_moves(damage=110))
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first
     {"name": "Protocol Breach", "move": "protocol-breach", "power": 3000,
-     "inputs": [{"command": "D, DF, F, D, DF, F, x", "time": 30}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, F, D, F, x", "time": 30}, {"command": "forge", "time": 1}]},
     {"name": "White Heat", "move": "white-heat", "power": 1000,
-     "inputs": [{"command": "D, DB, B, x", "time": 15}, {"command": "forge", "time": 1}]},
-    {"name": "Breaker", "move": "breaker", "inputs": [{"command": "D, DF, F, x", "time": 15}]},
-    {"name": "Redline", "move": "redline", "inputs": [{"command": "D, DB, B, y", "time": 15}]},
+     "inputs": [{"command": "D, B, x", "time": 15}, {"command": "forge", "time": 1}]},
+    {"name": "Breaker", "move": "breaker", "inputs": [{"command": "D, F, x", "time": 15}]},
+    {"name": "Redline", "move": "redline", "inputs": [{"command": "D, B, y", "time": 15}]},
     {"name": "Overdrive", "move": "overdrive", "inputs": [{"command": "D, D, y", "time": 15}]},
     # only works in the "STRIKE WHILE IT'S HOT" window after winning the match
     {"name": "Tempered", "move": "tempered", "meltdown": True, "inputs": [{"command": "F, D, F, x", "time": 20}]},
@@ -127,7 +128,7 @@ MOVES["breaker-ex"] = enhanced_move(
     MOVES["breaker"], damage=[125],
     changes={"steps": [{"frame": 2, "velocity": [32, None]}, {"frame": 4, "velocity": [4, None]}]},
     last_hit={"wallBounce": True, "pause": [14, 16], "chip": 12})
-SPECIALS = insert_before(SPECIALS, "Breaker", enhanced_special("Breaker EX", "breaker-ex", "D, DF, F, x+y"))
+SPECIALS = insert_before(SPECIALS, "Breaker", enhanced_special("Breaker EX", "breaker-ex", "D, F, x+y"))
 
 # shown in the pause menu's move list
 COMBOS = [
@@ -135,6 +136,15 @@ COMBOS = [
     {"name": "Jab, palm", "steps": ["stand-x", "Breaker"], "note": "Quick and safe up close"},
     {"name": "White heat", "steps": ["stand-y", "forge"], "note": "Needs 1 bar - press Forge as the punch lands"},
 ]
+
+
+# every fighter has all six buttons standing, crouching and in the air - this fills in any the moves
+# above don't cover, in their own stance
+NEW_ANIMATIONS, NEW_MOVES = full_normals(set(MOVES), STAND_A, speed=1.0, power=1.0)
+NEW_MOVES["crouch-c"] = MOVES["crouch-c"]  # the sweep moved here from light kick
+ANIMATIONS.update(NEW_ANIMATIONS)
+MOVES.update(NEW_MOVES)
+SPECIALS = special_order(SPECIALS)
 
 
 def main():

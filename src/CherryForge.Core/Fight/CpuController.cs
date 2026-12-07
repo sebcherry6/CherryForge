@@ -288,10 +288,12 @@ public sealed class CpuController
 
     private void Attack(InputButtons forward)
     {
+        // all six buttons, standing and crouching - the heavy ones less often, they're slow
         InputButtons[] options =
         {
             InputButtons.X, InputButtons.Y, InputButtons.A, InputButtons.B,
-            InputButtons.Down | InputButtons.X, InputButtons.Down | InputButtons.B
+            InputButtons.Down | InputButtons.X, InputButtons.Down | InputButtons.B,
+            InputButtons.X, InputButtons.A, InputButtons.Z, InputButtons.C, InputButtons.Down | InputButtons.C
         };
         var pick = options[_random.Next(options.Length)];
 

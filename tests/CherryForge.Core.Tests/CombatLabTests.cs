@@ -161,7 +161,7 @@ public class CombatLabTests
         var sweep = new List<MatchEventKind>();
         for (int i = 0; i < 90; i++)
         {
-            Tick(match, i < 2 ? InputButtons.Down | InputButtons.A : InputButtons.None, dummy);
+            Tick(match, i < 2 ? InputButtons.Down | InputButtons.C : InputButtons.None, dummy);
             sweep.AddRange(match.Events.Select(e => e.Kind));
         }
         Assert.Contains(MatchEventKind.Guard, sweep);

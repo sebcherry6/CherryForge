@@ -58,7 +58,7 @@ MOVES = {
 MOVES.update(throw_moves(damage=80))
 
 SPECIALS = [
-    {"name": "Stun Round", "move": "stun-round", "inputs": [{"command": "D, DF, F, x", "time": 15}]},
+    {"name": "Stun Round", "move": "stun-round", "inputs": [{"command": "D, F, x", "time": 15}]},
     {"name": "Dash", "move": "move-100", "inputs": [{"command": "F, F", "time": 10}]},
     {"name": "Hop back", "move": "move-105", "inputs": [{"command": "B, B", "time": 10}]},
 ]
@@ -71,6 +71,14 @@ STATS = {
     "jumpUp": -31, "jumpForward": 9, "jumpBack": -9, "gravity": 1.76,
     "standFriction": 0.85, "crouchFriction": 0.82,
 }
+
+
+# every fighter has all six buttons standing, crouching and in the air - this fills in any the moves
+# above don't cover, in their own stance (slower than the standard set)
+NEW_ANIMATIONS, NEW_MOVES = full_normals(set(MOVES), STAND_A, speed=1.05, power=0.9)
+ANIMATIONS.update(NEW_ANIMATIONS)
+MOVES.update(NEW_MOVES)
+SPECIALS = special_order(SPECIALS)
 
 
 def stun_round_frames():

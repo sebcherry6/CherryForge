@@ -30,6 +30,10 @@ public sealed partial class Match
 
     private static bool IsComingAt(Projectile projectile, Fighter fighter)
     {
+        // one that sits still (Solder's mine) is a threat from either side
+        if (projectile.VelX == Fix.Zero)
+            return Fix.Abs(fighter.X - projectile.X) < IncomingRange;
+
         var ahead = (fighter.X - projectile.X) * (projectile.VelX >= Fix.Zero ? 1 : -1);
         return ahead > -(Fix)20 && ahead < IncomingRange;
     }

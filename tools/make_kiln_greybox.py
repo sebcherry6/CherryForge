@@ -169,15 +169,15 @@ MOVES.update(throw_moves(damage=130))
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first
     {"name": "Kiln Door", "move": "kiln-door", "power": 3000, "note": "Armoured as he charges in",
-     "inputs": [{"command": "D, DF, F, D, DF, F, y", "time": 30}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, F, D, F, y", "time": 30}, {"command": "forge", "time": 1}]},
     {"name": "Firing Line", "move": "firing-line", "power": 1000, "note": "Armoured - walks through two hits",
-     "inputs": [{"command": "D, DF, F, y", "time": 15}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, F, y", "time": 15}, {"command": "forge", "time": 1}]},
     {"name": "Firebrick", "move": "firebrick", "note": "Throws molten slag - slow and heavy",
-     "inputs": [{"command": "D, DF, F, x", "time": 15}]},
+     "inputs": [{"command": "D, F, x", "time": 15}]},
     {"name": "Kiln Lock", "move": "kiln-lock", "note": "Command grab - up close, can't be escaped",
-     "inputs": [{"command": "B, DB, D, DF, F, a", "time": 25}]},
+     "inputs": [{"command": "B, D, F, a", "time": 25}]},
     {"name": "Bulwark", "move": "bulwark", "note": "Armoured charge - takes a hit and keeps going",
-     "inputs": [{"command": "D, DB, B, y", "time": 15}]},
+     "inputs": [{"command": "D, B, y", "time": 15}]},
     {"name": "Stoke", "move": "stoke", "note": "Takes less damage and hits harder for 8 seconds",
      "inputs": [{"command": "D, D, y", "time": 15}]},
     # only works in the "STRIKE WHILE IT'S HOT" window after winning the match
@@ -201,7 +201,7 @@ MOVES["bulwark-ex"] = enhanced_move(
     changes={"armour": armour(1, 3, hits=2),
              "steps": [{"frame": 2, "velocity": [30, None]}, {"frame": 4, "velocity": [4, None]}]},
     last_hit={"wallBounce": True, "pause": [16, 18], "chip": 12})
-SPECIALS = insert_before(SPECIALS, "Bulwark", dict(enhanced_special("Bulwark EX", "bulwark-ex", "D, DB, B, x+y"),
+SPECIALS = insert_before(SPECIALS, "Bulwark", dict(enhanced_special("Bulwark EX", "bulwark-ex", "D, B, x+y"),
                                                    note="Two buttons - soaks up two hits, bounces them off the wall"))
 
 # shown in the pause menu's move list
@@ -242,6 +242,14 @@ def firebrick_frames():
             d.ellipse([x, y, x + 8, y + 10], fill=(255, 154, 77, 220))
         frames.append((frame, 4, [[-44, -30, 44, 30]]))
     return frames, axis
+
+
+# every fighter has all six buttons standing, crouching and in the air - this fills in any the moves
+# above don't cover, in their own stance (slower than the standard set)
+NEW_ANIMATIONS, NEW_MOVES = full_normals(set(MOVES), KILN_A, speed=1.2, power=1.15)
+ANIMATIONS.update(NEW_ANIMATIONS)
+MOVES.update(NEW_MOVES)
+SPECIALS = special_order(SPECIALS)
 
 
 def main():

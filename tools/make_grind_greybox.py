@@ -163,11 +163,11 @@ MOVES.update(throw_moves(damage=120))
 SPECIALS = [
     # the Forge button fires whichever of these the meter can pay for, Heartfire first
     {"name": "Last Round", "move": "last-round", "power": 3000,
-     "inputs": [{"command": "D, DF, F, D, DF, F, y", "time": 30}, {"command": "forge", "time": 1}]},
+     "inputs": [{"command": "D, F, D, F, y", "time": 30}, {"command": "forge", "time": 1}]},
     {"name": "Knuckle Furnace", "move": "knuckle-furnace", "power": 1000,
-     "inputs": [{"command": "D, DF, F, y", "time": 15}, {"command": "forge", "time": 1}]},
-    {"name": "Body Shop", "move": "body-shop", "inputs": [{"command": "D, DF, F, x", "time": 15}]},
-    {"name": "Haymaker", "move": "haymaker", "inputs": [{"command": "D, DB, B, y", "time": 15}]},
+     "inputs": [{"command": "D, F, y", "time": 15}, {"command": "forge", "time": 1}]},
+    {"name": "Body Shop", "move": "body-shop", "inputs": [{"command": "D, F, x", "time": 15}]},
+    {"name": "Haymaker", "move": "haymaker", "inputs": [{"command": "D, B, y", "time": 15}]},
     {"name": "Ring Rust", "move": "ring-rust", "inputs": [{"command": "D, D, x", "time": 15}]},
     # only works in the "STRIKE WHILE IT'S HOT" window after winning the match
     {"name": "Lights Out", "move": "lights-out", "meltdown": True, "inputs": [{"command": "F, B, F, y", "time": 20}]},
@@ -191,7 +191,7 @@ MOVES["body-shop-ex"] = enhanced_move(
     MOVES["body-shop"], damage=[34, 34, 60],
     last_hit={"knockdown": True, "wallBounce": True, "groundVelocity": [-30, -18], "airVelocity": [-26, -20],
               "pause": [14, 14], "chip": 8})
-SPECIALS = insert_before(SPECIALS, "Body Shop", enhanced_special("Body Shop EX", "body-shop-ex", "D, DF, F, x+y"))
+SPECIALS = insert_before(SPECIALS, "Body Shop", enhanced_special("Body Shop EX", "body-shop-ex", "D, F, x+y"))
 
 # shown in the pause menu's move list
 COMBOS = [
@@ -199,6 +199,14 @@ COMBOS = [
     {"name": "Lead hook, haymaker", "steps": ["stand-a", "Haymaker"], "note": "Near the edge it bounces them back to you"},
     {"name": "Furnace", "steps": ["stand-y", "forge"], "note": "Needs 1 bar - press Forge as the cross lands"},
 ]
+
+
+# every fighter has all six buttons standing, crouching and in the air - this fills in any the moves
+# above don't cover, in their own stance
+NEW_ANIMATIONS, NEW_MOVES = full_normals(set(MOVES), BOX_A, speed=1.0, power=1.05)
+ANIMATIONS.update(NEW_ANIMATIONS)
+MOVES.update(NEW_MOVES)
+SPECIALS = special_order(SPECIALS)
 
 
 def main():
