@@ -371,6 +371,19 @@ def insert_before(specials, base_name, special):
     return specials[:index] + [special] + specials[index:]
 
 
+# ---- armour and command grabs ----------------------------------------------------------------
+
+def armour(first, last, hits=1):
+    """Soaks up `hits` hits while the move is on frames first..last (they still do damage)."""
+    return {"frames": [first, last], "hits": hits}
+
+
+def command_grab(frame, damage, velocity=(-24, -30), range=280, behind=False):
+    """A grab on a special: like a throw, but it can't be escaped."""
+    return {"frame": frame, "range": range, "damage": damage, "velocity": list(velocity), "behind": behind,
+            "escape": False}
+
+
 # ---- moves --------------------------------------------------------------------------------
 
 def hit(frame, damage, strength, push, guard="MA", height="high", pause=(8, 8), hit_time=12, slide=8,

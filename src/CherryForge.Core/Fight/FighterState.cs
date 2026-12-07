@@ -25,4 +25,4 @@ public enum FighterState
     Thrown  // caught in a throw, held until they escape or get thrown
 }
 
-public enum HitOutcome { Missed, Hit, Guarded, Countered }
+public enum HitOutcome { Missed, Hit, Guarded, Countered, Armoured }

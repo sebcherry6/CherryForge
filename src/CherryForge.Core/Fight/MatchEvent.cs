@@ -30,7 +30,8 @@ public enum MatchEventKind
     Grab,             // a throw caught someone
     ThrowEscape,      // ...and they broke out of it
     ProjectileFired,  // a projectile just left someone's hands
-    ProjectileClash   // two projectiles met and cancelled out
+    ProjectileClash,  // two projectiles met and cancelled out
+    Armour            // an armoured move soaked up a hit and kept going
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

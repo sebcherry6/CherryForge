@@ -32,6 +32,7 @@ public sealed record StateDefinition
     public FinishDefinition? Finish { get; init; }
     public GrabDefinition? Grab { get; init; }
     public ProjectileDefinition? Projectile { get; init; }
+    public ArmourDefinition? Armour { get; init; }
 
     public bool IsAttack => HitDefs.Count > 0;
 }

@@ -81,6 +81,9 @@ public sealed partial class Fighter
         if (TryCounter(hit, towardAttacker))
             return HitOutcome.Countered;
 
+        if (TryArmour(attacker, hit))
+            return HitOutcome.Armoured;
+
         if (CanGuardNow() && IsHoldingAwayFrom(towardAttacker) && hit.CanBeGuarded(stance))
         {
             TakeGuardedHit(attacker, hit, towardAttacker);

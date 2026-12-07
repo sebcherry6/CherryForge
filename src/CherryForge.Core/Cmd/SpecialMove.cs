@@ -16,6 +16,9 @@ public sealed record SpecialMove(
     // an enhanced (EX) version of a special: the same motion with two buttons, for a bar of meter
     public bool IsEnhanced { get; init; }
 
+    // a line about the move for the move list ("Armoured - walks through one hit")
+    public string Note { get; init; } = "";
+
     // the direction its motion ends on, relative to facing (6 = forward, 4 = back, 2 = down) -
     // simple inputs use it: Forge + that direction does the move
     public int FinalDirection =>

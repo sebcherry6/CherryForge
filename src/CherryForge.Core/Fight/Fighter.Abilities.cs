@@ -11,6 +11,9 @@ public sealed partial class Fighter
     private BuffDefinition? _buff;
     private int _buffTime;
 
+    // how many hits the current move's armour has soaked up so far
+    private int _armourHits;
+
     public bool IsBuffed => _buffTime > 0;
     public int BuffTimeLeft => _buffTime;
 
@@ -152,6 +155,8 @@ public sealed partial class Fighter
 
     private void StartAbilities(StateDefinition state)
     {
+        _armourHits = 0;
+
         if (state.Buff is { } buff)
         {
             _buff = buff;
@@ -172,6 +177,7 @@ public sealed partial class Fighter
     {
         _buff = null;
         _buffTime = 0;
+        _armourHits = 0;
         PendingSuperPause = 0;
         PendingFinish = null;
         PendingGrab = null;
@@ -195,6 +201,30 @@ public sealed partial class Fighter
         Facing = towardAttacker;
         StartMove(strike);
         HitPause = hit.AttackerPause;
+        return true;
+    }
+
+    // Hit on the armoured frames of a move: take the damage but keep going. Both freeze for the hit
+    // pause so you can see it land. The hit that would finish them off isn't soaked up.
+    private bool TryArmour(Fighter attacker, HitDefinition hit)
+    {
+        if (State != FighterState.Attack || ActiveState?.Armour is not { } armour || _armourHits >= armour.Hits)
+            return false;
+
+        int element = FrameIndex + 1;
+        if (element < armour.FirstFrame || element > armour.LastFrame)
+            return false;
+
+        int damage = ScaleDamage(hit.Damage, attacker);
+        if (damage >= Life)
+            return false;
+
+        _armourHits++;
+        Life -= damage;
+        GainPower(damage);
+        attacker.GainPower(damage / 2);
+        HitPause = hit.DefenderPause;
+        CheckOverheat();
         return true;
     }
 }
