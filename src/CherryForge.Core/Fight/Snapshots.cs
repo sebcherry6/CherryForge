@@ -59,6 +59,7 @@ public sealed record FighterSnapshot
     public required int SlideTime { get; init; }
     public required BuffDefinition? Buff { get; init; }
     public required int BuffTime { get; init; }
+    public required int ArmourHits { get; init; }
 
     public required CommandSnapshot Commands { get; init; }
 }

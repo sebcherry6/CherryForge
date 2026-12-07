@@ -27,14 +27,14 @@ the crimson Heart hanging in its cage over a channel of molten metal. More arena
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
-> chapters of the story work. The fighters are being drawn now - until they arrive, Temper and Grind
-> fight as greyboxes.
+> chapters of the story work. The fighters are being drawn now - until they arrive, Temper, Arc,
+> Kiln and Grind fight as greyboxes.
 
 <br>
 
 <img src="docs/readme/header-fighters.svg" alt="The fighters" width="100%">
 
-<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown), Kiln (Otto Brennan, heavyweight wall), Hamon (Sayo Mibu, precision blade), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
+<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks), Quench (Silvan Roth, counter kickboxing), Alloy (Maren Holt, mixed martial arts), Flux (Subject 00, unknown), Anvil (Abel Dane, heavy grappler). Waiting at the end of the story: Crucible." width="100%">
 
 <br>
 
@@ -82,6 +82,9 @@ air, or who's busy being hit or blocking a hit.
 When you're grabbed, press **light punch + light kick** straight away to break free - you have about
 a fifth of a second. Too slow and you're on the floor.
 
+Some fighters also have a **command grab**, a special move that grabs - Kiln's **Kiln Lock** is the
+first. Those can't be broken: the only way out is not to be standing next to him when it comes.
+
 | During a fight | |
 | --- | --- |
 | **Esc** or **P** | Pause: resume, **move list**, restart or quit |
@@ -101,7 +104,8 @@ land a normal, then press Forge. Every fighter also has a motion input for both,
 
 Do a special with **two punches** instead of one (for example ↓ ↘ → + **LP + MP**) and, if you have
 a bar of meter, you get its **enhanced** version: a flash, more damage and an extra trick - Temper's
-Breaker EX bounces them off the wall, Grind's Body Shop EX finishes with a knockdown. If the second
+Breaker EX and Arc's Live Wire EX bounce them off the wall, Grind's Body Shop EX finishes with a
+knockdown, and Kiln's Bulwark EX shrugs off two hits instead of one. If the second
 punch comes a moment late it still counts. The move list shows which specials have one.
 
 ### 🎮 Simple inputs
@@ -126,7 +130,8 @@ comes out the moment you're free.
 
 ### ⚡ Projectiles
 
-Some moves fire something across the screen - the Cindrex Enforcers' **Stun Round** is the first.
+Some moves fire something across the screen - Kiln's **Firebrick** and the Cindrex Enforcers'
+**Stun Round**.
 Block it by holding back, jump it, or duck under it if it's flying high. Each fighter can only have
 one on screen at a time, and two that meet in the middle cancel each other out.
 
@@ -140,6 +145,13 @@ it. It happens once a round, so don't waste it.
 
 Some big hits, like Grind's **Haymaker**, send the opponent flying. If they reach the edge of the
 screen they bounce off it and come back towards you - straight into your next attack.
+
+### 🛡️ Armour
+
+Some of Kiln's moves are **armoured**. Hit him while one is starting and he takes the damage but
+doesn't flinch - the move keeps coming. The move list says which moves have it. Most armour only
+takes one hit, so two quick hits break through it, and it won't save him from the hit that would
+knock him out. Throws and blocking beat it too.
 
 ### 💀 Meltdowns
 
@@ -186,6 +198,7 @@ and moves. His hand-drawn frames replace it one at a time. Inputs are for facing
 | Input | Move | Forge Meter |
 | --- | --- | --- |
 | ↓ ↘ → + punch | **Breaker** - rushing palm, knocks down | Free |
+| ↓ ↘ → + LP + MP | **Breaker EX** - harder, further, bounces them off the wall | 1 bar |
 | ↓ ↙ ← + punch, or Forge | **White Heat** - three strikes (Forge Art) | 1 bar |
 | ↓ ↙ ← + middle punch | **Redline** - counter stance: get hit during it and he strikes back | Free |
 | ↓ ↓ + middle punch | **Overdrive** - faster and 15% more damage for 6 seconds | Free |
@@ -206,12 +219,62 @@ overhand that has to be blocked standing. Inputs are for facing right.
 | Input | Move | Forge Meter |
 | --- | --- | --- |
 | ↓ ↘ → + punch | **Body Shop** - three hooks to the ribs, walking forward | Free |
+| ↓ ↘ → + LP + MP | **Body Shop EX** - harder hooks, the last one knocks them down | 1 bar |
 | ↓ ↙ ← + middle punch | **Haymaker** - slow, huge, knocks down | Free |
 | ↓ ↓ + punch | **Ring Rust** - 25% more damage for 8 seconds | Free |
 | ↓ ↘ → + middle punch, or Forge | **Knuckle Furnace** - burning hook combination (Forge Art) | 1 bar |
 | ↓ ↘ → ↓ ↘ → + middle punch, or Forge | **Last Round** (Heartfire) | 3 bars |
 | → ← → + middle punch, in the Meltdown window | **Lights Out** (Meltdown) | Free |
 | ↓ + middle punch | Uppercut - knocks jumping opponents down | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Arc's moves (greybox)</b></summary>
+
+<br>
+
+Tess Okoro is the fastest fighter in the Forge: quick strikes, a dash punch from across the screen,
+a slide that goes under high attacks and a dive kick from the air. She has the least health, so
+keep moving. Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↘ → + punch | **Live Wire** - dashes in fist first, almost full screen | Free |
+| ↓ ↘ → + LP + MP | **Live Wire EX** - further, harder, bounces them off the wall | 1 bar |
+| ↓ ↙ ← + kick | **Ground Fault** - a slide: low, trips them | Free |
+| ↓ ↓ + kick | **Flashover** - axe kick, has to be blocked standing | Free |
+| In the air: ↓ ↘ → + kick | **Lightning Rod** - dive kick | Free |
+| ↓ ↙ ← + punch, or Forge | **Overcurrent** - five-hit flurry (Forge Art) | 1 bar |
+| ↓ ↘ → ↓ ↘ → + kick, or Forge | **Blackout** (Heartfire) | 3 bars |
+| → ← → + kick, in the Meltdown window | **Grounded** (Meltdown) | Free |
+| ↓ + middle punch | Rising palm - knocks jumping opponents down | Free |
+| → → / ← ← | Dash / hop back | Free |
+
+</details>
+
+<details>
+<summary><b>Kiln's moves (greybox)</b></summary>
+
+<br>
+
+Otto Brennan is slow and enormous, with the most health in the Forge. His big moves are armoured,
+he throws molten slag, and up close his grab can't be broken. Make the other fighter come to you.
+Inputs are for facing right.
+
+| Input | Move | Forge Meter |
+| --- | --- | --- |
+| ↓ ↘ → + punch | **Firebrick** - a slow lump of molten slag, too low to duck | Free |
+| ← ↙ ↓ ↘ → + kick | **Kiln Lock** - command grab: up close, can't be escaped | Free |
+| ↓ ↙ ← + middle punch | **Bulwark** - armoured shoulder charge, knocks down | Free |
+| ↓ ↙ ← + LP + MP | **Bulwark EX** - soaks up two hits, bounces them off the wall | 1 bar |
+| ↓ ↓ + middle punch | **Stoke** - takes a third less damage and hits harder for 8 seconds | Free |
+| ↓ ↘ → + middle punch, or Forge | **Firing Line** - armoured three-hit combination (Forge Art) | 1 bar |
+| ↓ ↘ → ↓ ↘ → + middle punch, or Forge | **Kiln Door** - armoured charge (Heartfire) | 3 bars |
+| → ← → + punch, in the Meltdown window | **Glaze** (Meltdown) | Free |
+| Middle kick | Club - two-fisted overhead, armoured as he winds up | Free |
+| ↓ + middle punch | Heave - knocks jumping opponents down | Free |
 | → → / ← ← | Dash / hop back | Free |
 
 </details>

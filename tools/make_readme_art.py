@@ -196,8 +196,8 @@ def header(name, title, number):
 
 FIGHTERS = [
     ("TEMPER", "Kade Vorhal", "Balanced martial arts", True),
-    ("ARC", "Tess Okoro", "Fast rushdown", False),
-    ("KILN", "Otto Brennan", "Heavyweight wall", False),
+    ("ARC", "Tess Okoro", "Fast rushdown", True),
+    ("KILN", "Otto Brennan", "Heavyweight wall", True),
     ("HAMON", "Sayo Mibu", "Precision blade", False),
     ("GRIND", "Dez Malloy", "Brawling boxer", True),
     ("SOLDER", "Ilya Fen", "Traps and tricks", False),

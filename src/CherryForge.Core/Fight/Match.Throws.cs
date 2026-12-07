@@ -6,7 +6,7 @@ namespace CherryForge.Core.Fight;
 // Throws: light punch + light kick close up. The thrower's move reaches its grab frame, and if the
 // opponent is in reach and on the ground (not mid-hit or mid-block) they're caught. They then have
 // EscapeWindow ticks to press light punch + light kick themselves and break free; otherwise they're
-// thrown when the window closes.
+// thrown when the window closes. Command grabs (escape: false) can't be broken.
 public sealed partial class Match
 {
     public const int EscapeWindow = 12;
@@ -50,7 +50,7 @@ public sealed partial class Match
         var victim = Other(thrower);
         _throwTicks++;
 
-        if (_throwTicks <= EscapeWindow && victim.Commands.PressedTogether(InputButtons.X, InputButtons.A))
+        if (_throwTicks <= EscapeWindow && grab.Escapable && victim.Commands.PressedTogether(InputButtons.X, InputButtons.A))
         {
             thrower.Stagger();
             victim.Stagger();

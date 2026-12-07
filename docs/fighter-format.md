@@ -209,7 +209,7 @@ A move says which animation to play, how the fighter moves during it, and what i
 
 ### Special abilities
 
-Three more keys a move can have, for the things that make a fighter more than their attacks:
+A few more keys a move can have, for the things that make a fighter more than their attacks:
 
 ```jsonc
 "white-heat": {
@@ -223,6 +223,10 @@ Three more keys a move can have, for the things that make a fighter more than th
 "redline": {
   ...
   "counter": { "frames": [2, 2], "move": "redline-strike" }   // hit during these frames = do this move instead
+},
+"bulwark": {
+  ...
+  "armour": { "frames": [1, 3], "hits": 1 }   // soaks up one hit on frames 1-3 and keeps going
 }
 ```
 
@@ -232,6 +236,7 @@ Three more keys a move can have, for the things that make a fighter more than th
 | `buff` | A boost for `ticks` ticks: `speed` (walking, running, jumping across), `damage` dealt, `defence` (damage taken is divided by it). The fighter glows while it runs. Using the move again restarts it. |
 | `finish` | Makes the move a Meltdown's killing blow: `{ "frame": 3, "effect": "shatter", "range": 190 }`. When the move reaches `frame` the loser is destroyed with `effect` - `shatter` (cools and breaks apart), `melt` (sinks into a molten puddle) or `burn` (chars and crumbles into embers). `range` is how far in front of them the fighter is placed when the Meltdown starts. With gore off, the effect becomes a white flash and a fade. |
 | `counter` | A counter stance. If an attack lands while the move is on those frames, the fighter takes no damage and goes straight into the counter move. |
+| `armour` | While the move is on `frames` (first and last), it soaks up `hits` hits (default 1): they still do their damage, but the fighter doesn't flinch and the move carries on. Any hit after that knocks them out of it as normal, and so does a hit that would KO them. |
 
 ### Move names for normals
 
@@ -282,7 +287,8 @@ A throw move needs a `grab`:
     "range": 260,             // how far it reaches, centre to centre, in the fighter's pixels
     "damage": 110,
     "velocity": [-22, -26],   // how they're thrown, like a hit's velocity (negative x = away from you)
-    "behind": false           // true = over the shoulder, they land behind you
+    "behind": false,          // true = over the shoulder, they land behind you
+    "escape": true            // false = a command grab: it can't be broken
   }
 }
 ```
@@ -290,6 +296,10 @@ A throw move needs a `grab`:
 Anyone in reach who's on the ground and not being hit or blocking a hit is caught. They're held in
 front of the thrower and get 12 ticks to escape (light punch + light kick); then they're thrown and
 land like a knockdown. Make the throw animation hold its pulling-in pose for at least that long.
+
+A `grab` works on any move, not just `throw` and `throw-back` - put one on a special and you've got a
+**command grab** (Kiln's Kiln Lock). Give it `"escape": false` so it can't be broken, and a bit more
+`range` and `damage` than a throw to make up for having to do the motion.
 While someone's held they show their `thrown` animation; without one they use a hit reaction.
 
 ## specials
@@ -314,6 +324,7 @@ so a long input isn't read as a shorter special inside it.
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
 | `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
+| `note` | A short line about the move, shown next to it in the move list ("Armoured charge - takes a hit and keeps going"). |
 | `enhanced` | `true` for an enhanced (EX) version of a special: same motion with two buttons (`"D, DF, F, x+y"`), `"power": 1000`, and its own move (usually the plain move with more damage, a `superPause` of about 8 for the flash, and an extra effect). List it just before the plain version. If the second button comes a tick or two after the first, the plain special that started is swapped for it. |
 
 With **simple inputs** on (a player setting), Forge + forward / back / down does the first free

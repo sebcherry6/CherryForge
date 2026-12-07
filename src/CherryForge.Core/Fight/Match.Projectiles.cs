@@ -113,7 +113,8 @@ public sealed partial class Match
                     return;
                 }
 
-                var kind = outcome == HitOutcome.Guarded ? MatchEventKind.Guard
+                var kind = outcome == HitOutcome.Armoured ? MatchEventKind.Armour
+                    : outcome == HitOutcome.Guarded ? MatchEventKind.Guard
                     : hit.Damage >= 50 || defender.State == FighterState.Fall ? MatchEventKind.HeavyHit
                     : MatchEventKind.Hit;
                 _events.Add(new MatchEvent(kind, x.ToFloat(), y.ToFloat()));

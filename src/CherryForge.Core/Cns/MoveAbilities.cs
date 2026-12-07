@@ -26,4 +26,11 @@ public sealed record FinishDefinition(int Frame, string Effect, int Range);
 public sealed record ProjectileDefinition(int Frame, int Animation, float OffsetX, float OffsetY,
     float VelocityX, float VelocityY, int Life, HitDefinition Hit);
 
-public sealed record GrabDefinition(int Frame, int Range, int Damage, float VelocityX, float VelocityY, bool Behind);
+// Escapable = false for a command grab: no breaking out with light punch + light kick.
+public sealed record GrabDefinition(int Frame, int Range, int Damage, float VelocityX, float VelocityY, bool Behind,
+    bool Escapable = true);
+
+// Armour (Kiln's moves): while the move is on frames FirstFrame..LastFrame it soaks up to Hits hits.
+// They still do their damage, but the move carries on instead of being knocked out of.
+// A hit that would KO them goes through as normal.
+public sealed record ArmourDefinition(int FirstFrame, int LastFrame, int Hits);

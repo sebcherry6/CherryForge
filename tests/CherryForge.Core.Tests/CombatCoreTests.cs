@@ -93,7 +93,7 @@ public class CombatCoreTests
     [Fact]
     public void Every_enhanced_special_has_a_plain_version_and_costs_a_bar()
     {
-        foreach (var fighter in new[] { Temper, Grind })
+        foreach (var fighter in new[] { Temper, Grind, TestContent.Arc.Value, TestContent.Kiln.Value })
         {
             var enhanced = fighter.SpecialMoves.Where(m => m.IsEnhanced).ToList();
             Assert.NotEmpty(enhanced);

@@ -273,6 +273,11 @@ public sealed class FightScreen : IScreen
                 sounds.Play("fight", 0.7f, -0.5f);
                 Callout("OVERHEAT");
                 break;
+            case MatchEventKind.Armour:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
+                sounds.Play("hit_heavy", 0.8f, -0.4f);
+                _shake = Math.Max(_shake, 5);
+                break;
             case MatchEventKind.SuperPause:
                 sounds.Play("hit_heavy", 1f, -0.6f);
                 _shake = Math.Max(_shake, 6);

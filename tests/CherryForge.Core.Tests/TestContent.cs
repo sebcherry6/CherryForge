@@ -10,6 +10,8 @@ internal static class TestContent
 
     public static readonly Lazy<Character> Temper = new(() => Character.Load(PathTo("fighters", "temper", "fighter.json")));
     public static readonly Lazy<Character> Grind = new(() => Character.Load(PathTo("fighters", "grind", "fighter.json")));
+    public static readonly Lazy<Character> Arc = new(() => Character.Load(PathTo("fighters", "arc", "fighter.json")));
+    public static readonly Lazy<Character> Kiln = new(() => Character.Load(PathTo("fighters", "kiln", "fighter.json")));
     public static readonly Lazy<Character> Enforcer = new(() => Character.Load(PathTo("fighters", "cindrex-enforcer", "fighter.json")));
 
     // A tiny fighter written by hand into a temp folder (folder name = its id). No profile, one move.

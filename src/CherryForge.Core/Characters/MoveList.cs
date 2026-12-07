@@ -63,6 +63,7 @@ public static class MoveList
             _ => "1 BAR"
         };
         string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO"
+            : move.Note.Length > 0 ? move.Note
             : move.IsEnhanced ? "The stronger version - two buttons at once"
             : "";
         return new MoveListEntry(move.CommandName, string.Join("  or  ", inputs), cost, note);

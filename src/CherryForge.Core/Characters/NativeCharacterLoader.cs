@@ -252,7 +252,8 @@ public static class NativeCharacterLoader
                 Counter = ReadCounter(move, item.Name, moveNumbers),
                 Finish = ReadFinish(move),
                 Grab = ReadGrab(move),
-                Projectile = ReadProjectile(move, animationNumbers)
+                Projectile = ReadProjectile(move, animationNumbers),
+                Armour = ReadArmour(move)
             };
         }
 
@@ -312,7 +313,18 @@ public static class NativeCharacterLoader
             (int)Json.Float(grab, FighterJson.Damage, 100),
             velocity is { Length: > 0 } ? velocity[0] ?? -16 : -16,
             velocity is { Length: > 1 } ? velocity[1] ?? -24 : -24,
-            Json.Bool(grab, FighterJson.Behind, false));
+            Json.Bool(grab, FighterJson.Behind, false),
+            Json.Bool(grab, FighterJson.Escape, true));
+    }
+
+    // "armour": { "frames": [1, 3], "hits": 1 }
+    private static ArmourDefinition? ReadArmour(JsonElement move)
+    {
+        if (!move.TryGetProperty(FighterJson.Armour, out var armour) || armour.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var frames = Json.Floats(armour, FighterJson.Frames, 2, 1);
+        return new ArmourDefinition((int)frames[0], (int)frames[1], (int)Json.Float(armour, FighterJson.Hits, 1));
     }
 
     // "projectile": { "frame": 3, "animation": "stun-round", "offset": [150, -250], "velocity": [18, 0],
@@ -424,7 +436,8 @@ public static class NativeCharacterLoader
                 Json.Bool(special, FighterJson.Air, false))
             {
                 IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false),
-                IsEnhanced = Json.Bool(special, FighterJson.Enhanced, false)
+                IsEnhanced = Json.Bool(special, FighterJson.Enhanced, false),
+                Note = Json.Text(special, FighterJson.Note, "")
             });
         }
 

@@ -42,6 +42,7 @@ public sealed partial class Fighter
         SlideTime = _slideTime,
         Buff = _buff,
         BuffTime = _buffTime,
+        ArmourHits = _armourHits,
         Commands = Commands.Save()
     };
 
@@ -82,6 +83,7 @@ public sealed partial class Fighter
         _slideTime = s.SlideTime;
         _buff = s.Buff;
         _buffTime = s.BuffTime;
+        _armourHits = s.ArmourHits;
         PendingSuperPause = 0;
         PendingFinish = null;
         PendingGrab = null;
@@ -110,6 +112,7 @@ public sealed partial class Fighter
         hash.Add(_hitDefConnected);
         hash.Add(IsKnockedOut);
         hash.Add(_buffTime);
+        hash.Add(_armourHits);
         hash.Add(_buff?.SpeedPercent ?? 0);
         hash.Add(_buff?.DamagePercent ?? 0);
         hash.Add(_buff?.DefencePercent ?? 0);

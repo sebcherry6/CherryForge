@@ -70,7 +70,8 @@ public class MoveListTests
     [Fact]
     public void Every_fighter_s_combos_name_real_moves()
     {
-        foreach (var fighter in new[] { TestContent.Temper.Value, TestContent.Grind.Value, TestContent.Enforcer.Value })
+        foreach (var fighter in new[] { TestContent.Temper.Value, TestContent.Grind.Value, TestContent.Arc.Value,
+                     TestContent.Kiln.Value, TestContent.Enforcer.Value })
         {
             Assert.NotEmpty(fighter.Combos);
             foreach (var step in fighter.Combos.SelectMany(c => c.Steps))
