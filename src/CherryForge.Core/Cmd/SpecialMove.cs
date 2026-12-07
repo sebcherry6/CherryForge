@@ -1,7 +1,8 @@
 namespace CherryForge.Core.Cmd;
 
-// A move from the CMD's [Statedef -1] block: "go to state StateNumber when one of these commands
-// is entered". Listed in file order, which is also priority order - supers come before specials.
+// A special move from fighter.json's "specials": "start move StateNumber when one of these commands
+// is entered". Listed in file order, which is also priority order - Heartfires before Forge Arts,
+// enhanced versions before the plain ones.
 public sealed record SpecialMove(
     int StateNumber,
     string CommandName,
@@ -11,4 +12,14 @@ public sealed record SpecialMove(
 {
     // a Meltdown: only works in the few seconds after the winning KO ("STRIKE WHILE IT'S HOT")
     public bool IsMeltdown { get; init; }
+
+    // an enhanced (EX) version of a special: the same motion with two buttons, for a bar of meter
+    public bool IsEnhanced { get; init; }
+
+    // the direction its motion ends on, relative to facing (6 = forward, 4 = back, 2 = down) -
+    // simple inputs use it: Forge + that direction does the move
+    public int FinalDirection =>
+        Commands.Where(c => c.HasMotion)
+            .Select(c => c.Steps.Where(s => s.Direction != 0).Select(s => s.Direction).LastOrDefault())
+            .FirstOrDefault();
 }

@@ -19,6 +19,7 @@ public static class FighterJson
     public const string Moves = "moves";
     public const string Specials = "specials";
     public const string Combos = "combos";
+    public const string Enhanced = "enhanced";
     public const string Note = "note";
     public const string Profile = "profile";
 

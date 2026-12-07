@@ -14,6 +14,9 @@ public sealed class CommandRecognizer
     // a special's button can be pressed a few ticks early or during hit pause and still come out
     private const int ButtonBufferTicks = 3;
 
+    // a normal pressed this many ticks before you can act again still comes out the moment you can
+    public const int NormalBufferTicks = 4;
+
     private static readonly InputButtons[] AllButtons =
     {
         InputButtons.A, InputButtons.B, InputButtons.C,
@@ -25,6 +28,9 @@ public sealed class CommandRecognizer
     private int _lastDirection = 5;
     private InputButtons _lastHeld;
     private long _tick;
+
+    // presses up to this tick have already started something, so they can't come out again from the buffer
+    private long _consumedTick = -1;
 
     // buttons that went down this tick
     public InputButtons Pressed { get; private set; }
@@ -66,16 +72,33 @@ public sealed class CommandRecognizer
         return Recent(first) && Recent(second);
     }
 
+    // Buttons pressed in the last few ticks that haven't started anything yet - so a button pressed
+    // just before a move or a hit reaction ends still comes out the moment the fighter is free.
+    public InputButtons Buffered(int ticks)
+    {
+        var buttons = InputButtons.None;
+        foreach (var (button, tick) in _presses)
+        {
+            if (tick > _consumedTick && tick > _tick - ticks)
+                buttons |= button;
+        }
+        return buttons;
+    }
+
+    // something just started: every press so far has been used
+    public void Consume() => _consumedTick = _tick;
+
     // forget everything, e.g. at the start of a round
     public void Clear()
     {
         _directions.Clear();
         _presses.Clear();
         Pressed = InputButtons.None;
+        _consumedTick = _tick;
     }
 
     public CommandSnapshot Save() => new(
-        _directions.ToArray(), _presses.ToArray(), _lastDirection, _lastHeld, _tick, Pressed);
+        _directions.ToArray(), _presses.ToArray(), _lastDirection, _lastHeld, _tick, Pressed, _consumedTick);
 
     public void Restore(CommandSnapshot snapshot)
     {
@@ -87,6 +110,7 @@ public sealed class CommandRecognizer
         _lastHeld = snapshot.LastHeld;
         _tick = snapshot.Tick;
         Pressed = snapshot.Pressed;
+        _consumedTick = snapshot.ConsumedTick;
     }
 
     public bool Matches(CommandDefinition command)

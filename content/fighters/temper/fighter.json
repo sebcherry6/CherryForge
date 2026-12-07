@@ -1272,6 +1272,32 @@
       "physics": "stand",
       "velocity": [0, 0],
       "grab": { "frame": 2, "range": 260, "damage": 110, "velocity": [-18, -30], "behind": true }
+    },
+    "breaker-ex": {
+      "animation": "breaker",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "power": 0,
+      "steps": [{ "frame": 2, "velocity": [32, null] }, { "frame": 4, "velocity": [4, null] }],
+      "hits": [
+        {
+          "frame": 3,
+          "damage": 125,
+          "guard": "MA",
+          "pause": [14, 16],
+          "height": "high",
+          "strength": "hard",
+          "hitTime": 20,
+          "slideTime": 8,
+          "groundVelocity": [-28, -20],
+          "airVelocity": [-16, -22],
+          "chip": 12,
+          "knockdown": true,
+          "wallBounce": true
+        }
+      ],
+      "superPause": 8
     }
   },
   "specials": [
@@ -1286,6 +1312,13 @@
       "move": "white-heat",
       "power": 1000,
       "inputs": [{ "command": "D, DB, B, x", "time": 15 }, { "command": "forge", "time": 1 }]
+    },
+    {
+      "name": "Breaker EX",
+      "move": "breaker-ex",
+      "power": 1000,
+      "enhanced": true,
+      "inputs": [{ "command": "D, DF, F, x+y", "time": 15 }]
     },
     { "name": "Breaker", "move": "breaker", "inputs": [{ "command": "D, DF, F, x", "time": 15 }] },
     { "name": "Redline", "move": "redline", "inputs": [{ "command": "D, DB, B, y", "time": 15 }] },

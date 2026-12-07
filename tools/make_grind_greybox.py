@@ -185,6 +185,14 @@ STATS = {
 }
 
 
+# Body Shop EX: down, down-forward, forward + LP + MP. Harder hooks, and the last one knocks them
+# down and off the wall.
+MOVES["body-shop-ex"] = enhanced_move(
+    MOVES["body-shop"], damage=[34, 34, 60],
+    last_hit={"knockdown": True, "wallBounce": True, "groundVelocity": [-30, -18], "airVelocity": [-26, -20],
+              "pause": [14, 14], "chip": 8})
+SPECIALS = insert_before(SPECIALS, "Body Shop", enhanced_special("Body Shop EX", "body-shop-ex", "D, DF, F, x+y"))
+
 # shown in the pause menu's move list
 COMBOS = [
     {"name": "Body work", "steps": ["crouch-x", "Body Shop"], "note": "Low jab, then walk them down"},

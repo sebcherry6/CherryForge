@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- the tests can set up fights directly (give a fighter meter, set their life) -->
+    <InternalsVisibleTo Include="CherryForge.Core.Tests" />
+  </ItemGroup>
+
 </Project>

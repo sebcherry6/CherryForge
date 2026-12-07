@@ -76,6 +76,22 @@ public sealed class CherryForgeGame : Game
         base.UnloadContent();
     }
 
+    public void CycleDifficulty(int step)
+    {
+        int count = Enum.GetValues<CherryForge.Core.Fight.CpuLevel>().Length;
+        Settings.Difficulty = (CherryForge.Core.Fight.CpuLevel)(((int)Settings.Difficulty + step + count) % count);
+        Settings.Save();
+    }
+
+    public void ToggleSimpleInputs(int player)
+    {
+        if (player == 1)
+            Settings.P1SimpleInputs = !Settings.P1SimpleInputs;
+        else
+            Settings.P2SimpleInputs = !Settings.P2SimpleInputs;
+        Settings.Save();
+    }
+
     public void ToggleGore()
     {
         Settings.Gore = !Settings.Gore;

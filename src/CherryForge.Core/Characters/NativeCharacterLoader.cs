@@ -423,7 +423,8 @@ public static class NativeCharacterLoader
                 (int)Json.Float(special, FighterJson.Power, 0),
                 Json.Bool(special, FighterJson.Air, false))
             {
-                IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false)
+                IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false),
+                IsEnhanced = Json.Bool(special, FighterJson.Enhanced, false)
             });
         }
 

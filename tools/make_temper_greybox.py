@@ -122,6 +122,13 @@ STATS = {
 }
 
 
+# Breaker EX: down, down-forward, forward + LP + MP. Hits harder, lunges further and wall-bounces.
+MOVES["breaker-ex"] = enhanced_move(
+    MOVES["breaker"], damage=[125],
+    changes={"steps": [{"frame": 2, "velocity": [32, None]}, {"frame": 4, "velocity": [4, None]}]},
+    last_hit={"wallBounce": True, "pause": [14, 16], "chip": 12})
+SPECIALS = insert_before(SPECIALS, "Breaker", enhanced_special("Breaker EX", "breaker-ex", "D, DF, F, x+y"))
+
 # shown in the pause menu's move list
 COMBOS = [
     {"name": "Low into palm", "steps": ["crouch-a", "Breaker"], "note": "Cancel the low kick into Breaker as it hits"},

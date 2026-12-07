@@ -20,11 +20,16 @@ public static class MoveList
         var sections = new List<MoveListSection>();
         var specials = fighter.SpecialMoves.Where(m => !IsMovement(m)).ToList();
 
-        var free = specials.Where(m => m.RequiredPower == 0 && !m.IsMeltdown).Select(Entry).ToList();
+        var freeMoves = specials.Where(m => m.RequiredPower == 0 && !m.IsMeltdown && !m.IsEnhanced).ToList();
+        var free = freeMoves.Select(m => WithSimpleInput(Entry(m), m, freeMoves)).ToList();
         if (free.Count > 0)
             sections.Add(new MoveListSection("SPECIALS", free));
 
-        var meter = specials.Where(m => m.RequiredPower > 0).OrderBy(m => m.RequiredPower).Select(Entry).ToList();
+        var enhanced = specials.Where(m => m.IsEnhanced).Select(Entry).ToList();
+        if (enhanced.Count > 0)
+            sections.Add(new MoveListSection("ENHANCED SPECIALS", enhanced));
+
+        var meter = specials.Where(m => m.RequiredPower > 0 && !m.IsEnhanced).OrderBy(m => m.RequiredPower).Select(Entry).ToList();
         if (meter.Count > 0)
             sections.Add(new MoveListSection("FORGE ARTS & HEARTFIRE", meter));
 
@@ -57,9 +62,32 @@ public static class MoveList
             >= 2000 => "2 BARS",
             _ => "1 BAR"
         };
-        string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO" : "";
+        string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO"
+            : move.IsEnhanced ? "The stronger version - two buttons at once"
+            : "";
         return new MoveListEntry(move.CommandName, string.Join("  or  ", inputs), cost, note);
     }
+
+    // with simple inputs on, Forge + the direction a special's motion ends on does it
+    // (the first special for each direction gets it)
+    private static MoveListEntry WithSimpleInput(MoveListEntry entry, SpecialMove move, List<SpecialMove> free)
+    {
+        int group = Group(move.FinalDirection);
+        bool first = group != 0 && free.First(m => Group(m.FinalDirection) == group) == move;
+        if (!first)
+            return entry;
+
+        string shortcut = $"Simple inputs: FORGE + {Arrow(group)}";
+        return entry with { Note = entry.Note.Length > 0 ? entry.Note + "   " + shortcut : shortcut };
+    }
+
+    private static int Group(int direction) => direction switch
+    {
+        3 or 6 or 9 => 6,
+        1 or 4 or 7 => 4,
+        2 => 2,
+        _ => 0
+    };
 
     private static List<MoveListEntry> Basics(Character fighter)
     {
@@ -79,6 +107,9 @@ public static class MoveList
 
         if (fighter.SpecialMoves.Any(m => m.Commands.Any(c => c.UsesForge)))
             basics.Add(new MoveListEntry("Forge", "FORGE", "", "Fires the best Forge move your meter can pay for, even mid-combo"));
+
+        basics.Add(new MoveListEntry("Simple inputs", "FORGE + → / ← / ↓", "",
+            "Turn on in the main menu: specials without the motions"));
 
         basics.Add(new MoveListEntry("Cancel", "Normal  >  special", "", "A normal that hits can go straight into a special"));
         return basics;

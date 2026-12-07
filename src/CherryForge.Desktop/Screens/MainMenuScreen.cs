@@ -10,7 +10,7 @@ namespace CherryForge.Desktop.Screens;
 // Modes that aren't built yet are listed (so you can see what's coming) but greyed out.
 public sealed class MainMenuScreen : IScreen
 {
-    private enum ItemKind { Mode, Story, ComingSoon, Gore, Quit }
+    private enum ItemKind { Mode, Story, ComingSoon, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
 
     private sealed record Item(string Label, string Detail, ItemKind Kind, GameMode Mode = GameMode.VsCpu);
 
@@ -23,6 +23,9 @@ public sealed class MainMenuScreen : IScreen
         new("SURVIVAL CIRCUIT", "Arcade ladder - coming soon", ItemKind.ComingSoon),
         new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
+        new("DIFFICULTY", "How hard the CPU fights - everywhere, the story included", ItemKind.Difficulty),
+        new("P1 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P1Inputs),
+        new("P2 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P2Inputs),
         new("GORE", "Meltdowns in full, or a flash and a fade", ItemKind.Gore),
         new("QUIT", "", ItemKind.Quit)
     };
@@ -54,8 +57,15 @@ public sealed class MainMenuScreen : IScreen
             Move(1);
 
         var item = Items[_selected];
-        if (item.Kind == ItemKind.Gore && (input.MenuLeft || input.MenuRight))
+        bool sideways = input.MenuLeft || input.MenuRight;
+        if (item.Kind == ItemKind.Gore && sideways)
             _game.ToggleGore();
+        if (item.Kind == ItemKind.Difficulty && sideways)
+            _game.CycleDifficulty(input.MenuRight ? 1 : -1);
+        if (item.Kind is ItemKind.P1Inputs or ItemKind.P2Inputs && sideways)
+            _game.ToggleSimpleInputs(item.Kind == ItemKind.P1Inputs ? 1 : 2);
+        if (sideways && item.Kind is ItemKind.Difficulty or ItemKind.P1Inputs or ItemKind.P2Inputs)
+            _assets.Sounds.Play("swing", 0.25f);
 
         // Left/Right on The Protocol picks the chapter, out of the ones you've reached
         if (item.Kind == ItemKind.Story && (input.MenuLeft || input.MenuRight))
@@ -79,6 +89,12 @@ public sealed class MainMenuScreen : IScreen
                     return;
                 case ItemKind.Gore:
                     _game.ToggleGore();
+                    break;
+                case ItemKind.Difficulty:
+                    _game.CycleDifficulty(1);
+                    break;
+                case ItemKind.P1Inputs or ItemKind.P2Inputs:
+                    _game.ToggleSimpleInputs(item.Kind == ItemKind.P1Inputs ? 1 : 2);
                     break;
                 case ItemKind.Quit:
                     _game.Exit();
@@ -139,30 +155,33 @@ public sealed class MainMenuScreen : IScreen
         for (int i = 0; i < Items.Length; i++)
         {
             var item = Items[i];
-            float y = 190 + i * 52;
+            float y = 176 + i * 40;
             bool selected = i == _selected;
             bool greyed = item.Kind == ItemKind.ComingSoon || (item.Kind == ItemKind.Story && _assets.Story == null);
             float dx = selected ? 14 + shake : 0;
 
             if (selected)
             {
-                primitives.Rect(batch, x - 20, y - 8, 460, 46, ForgeColours.Molten * 0.16f);
-                primitives.Rect(batch, x - 20, y - 8, 4, 46, ForgeColours.Molten);
+                primitives.Rect(batch, x - 20, y - 6, 520, 40, ForgeColours.Molten * 0.16f);
+                primitives.Rect(batch, x - 20, y - 6, 4, 40, ForgeColours.Molten);
             }
 
             var label = item.Kind switch
             {
                 ItemKind.Gore => $"GORE   {(_game.Settings.Gore ? "ON" : "OFF")}",
+                ItemKind.Difficulty => $"DIFFICULTY   <  {_game.Settings.Difficulty.ToString().ToUpperInvariant()}  >",
+                ItemKind.P1Inputs => $"P1 INPUTS   {(_game.Settings.P1SimpleInputs ? "SIMPLE" : "CLASSIC")}",
+                ItemKind.P2Inputs => $"P2 INPUTS   {(_game.Settings.P2SimpleInputs ? "SIMPLE" : "CLASSIC")}",
                 ItemKind.Story when _assets.Story != null => $"THE PROTOCOL   <  {_assets.Story.Chapters[_chapter].Title}  >",
                 _ => item.Label
             };
             var colour = greyed ? ForgeColours.Steel * 0.3f : selected ? ForgeColours.Steel : ForgeColours.Steel * 0.7f;
-            small.Draw(batch, label, new Vector2(x + dx, y), colour, 1.05f);
+            small.Draw(batch, label, new Vector2(x + dx, y), colour, 0.95f);
             if (selected && item.Detail.Length > 0)
-                small.Draw(batch, item.Detail, new Vector2(x + dx, y + 24), ForgeColours.Ember * 0.85f, 0.7f);
+                small.Draw(batch, item.Detail, new Vector2(x + dx, y + 21), ForgeColours.Ember * 0.85f, 0.62f);
         }
 
-        small.Draw(batch, "Up/Down choose   Enter select   Left/Right to change chapter or gore   Esc quit   F11 fullscreen",
+        small.Draw(batch, "Up/Down choose   Enter select   Left/Right change a setting or chapter   Esc quit   F11 fullscreen",
             new Vector2(40, CherryForgeGame.CanvasHeight - 34), ForgeColours.Steel * 0.45f, 0.72f);
 
         batch.End();

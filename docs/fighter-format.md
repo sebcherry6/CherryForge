@@ -314,3 +314,20 @@ so a long input isn't read as a shorter special inside it.
 | `power` | Forge Meter needed (1000 = one bar). |
 | `air` | `true` if it's done in the air. |
 | `meltdown` | `true` for the fighter's Meltdown. It only works in the "STRIKE WHILE IT'S HOT" window after winning the match. |
+| `enhanced` | `true` for an enhanced (EX) version of a special: same motion with two buttons (`"D, DF, F, x+y"`), `"power": 1000`, and its own move (usually the plain move with more damage, a `superPause` of about 8 for the flash, and an extra effect). List it just before the plain version. If the second button comes a tick or two after the first, the plain special that started is swapped for it. |
+
+With **simple inputs** on (a player setting), Forge + forward / back / down does the first free
+special whose motion ends that way, so give each direction's main special its motion's last step
+accordingly. The move list works the shortcuts out by itself.
+
+### Combos
+
+`"combos"` lists combos the pause menu's move list suggests:
+
+```jsonc
+"combos": [
+  { "name": "Low into palm", "steps": ["crouch-a", "Breaker"], "note": "Cancel the low kick into Breaker as it hits" }
+]
+```
+
+Steps are move names (`crouch-a`), special names (`Breaker`) or `forge` for the Forge button.
