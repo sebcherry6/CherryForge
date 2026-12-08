@@ -1,4 +1,5 @@
 using CherryForge.Branding;
+using CherryForge.Core.Survival;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
 using Microsoft.Xna.Framework;
@@ -10,7 +11,7 @@ namespace CherryForge.Desktop.Screens;
 // Modes that aren't built yet are listed (so you can see what's coming) but greyed out.
 public sealed class MainMenuScreen : IScreen
 {
-    private enum ItemKind { Mode, Story, ComingSoon, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
+    private enum ItemKind { Mode, Story, Endings, ComingSoon, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
 
     private sealed record Item(string Label, string Detail, ItemKind Kind, GameMode Mode = GameMode.VsCpu);
 
@@ -21,6 +22,7 @@ public sealed class MainMenuScreen : IScreen
         new("WATCH", "CPU against CPU", ItemKind.Mode, GameMode.Watch),
         new("THE PROTOCOL", "Story mode", ItemKind.Story),
         new("SURVIVAL CIRCUIT", "Arcade ladder - eight fights, your rival, your shadow and Crucible", ItemKind.Mode, GameMode.Survival),
+        new("ENDINGS", "Every Survival Circuit ending you've unlocked, and the credits", ItemKind.Endings),
         new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
         new("DIFFICULTY", "How hard the CPU fights - everywhere, the story included", ItemKind.Difficulty),
@@ -36,6 +38,7 @@ public sealed class MainMenuScreen : IScreen
     private long _tick;
     private int _nope; // a little shake when a greyed-out mode is picked
     private int _chapter;
+    private readonly string _endingsCount; // "3 / 10", or "" without a Survival Circuit
 
     public MainMenuScreen(CherryForgeGame game, GameMode lastMode)
     {
@@ -43,6 +46,18 @@ public sealed class MainMenuScreen : IScreen
         _assets = game.Assets;
         _selected = Math.Max(0, Array.FindIndex(Items, i => i.Kind == ItemKind.Mode && i.Mode == lastMode));
         _chapter = Math.Clamp(game.Settings.StoryChapter, 0, game.StoryChaptersUnlocked - 1);
+
+        var survival = game.Assets.Survival;
+        if (survival != null)
+        {
+            var roster = game.Assets.Roster.Where(e => e.Character != null).Select(e => e.Character!.Id);
+            var endings = EndingGallery.Build(survival, roster, game.Settings.SurvivalCleared);
+            _endingsCount = $"{endings.Count(e => e.Unlocked)} / {endings.Count}";
+        }
+        else
+        {
+            _endingsCount = "";
+        }
     }
 
     public void Update(InputState input)
@@ -82,6 +97,10 @@ public sealed class MainMenuScreen : IScreen
                 case ItemKind.Mode:
                     _assets.Sounds.Play("hit_heavy", 0.6f);
                     _game.ShowCharacterSelect(item.Mode);
+                    return;
+                case ItemKind.Endings when _assets.Survival != null:
+                    _assets.Sounds.Play("hit_heavy", 0.6f);
+                    _game.ShowScreen(new EndingsScreen(_game));
                     return;
                 case ItemKind.Story when _assets.Story != null:
                     _assets.Sounds.Play("hit_heavy", 0.6f);
@@ -155,15 +174,16 @@ public sealed class MainMenuScreen : IScreen
         for (int i = 0; i < Items.Length; i++)
         {
             var item = Items[i];
-            float y = 176 + i * 40;
+            float y = 172 + i * 38;
             bool selected = i == _selected;
-            bool greyed = item.Kind == ItemKind.ComingSoon || (item.Kind == ItemKind.Story && _assets.Story == null);
+            bool greyed = item.Kind == ItemKind.ComingSoon || (item.Kind == ItemKind.Story && _assets.Story == null)
+                          || (item.Kind == ItemKind.Endings && _assets.Survival == null);
             float dx = selected ? 14 + shake : 0;
 
             if (selected)
             {
-                primitives.Rect(batch, x - 20, y - 6, 520, 40, ForgeColours.Molten * 0.16f);
-                primitives.Rect(batch, x - 20, y - 6, 4, 40, ForgeColours.Molten);
+                primitives.Rect(batch, x - 20, y - 6, 520, 38, ForgeColours.Molten * 0.16f);
+                primitives.Rect(batch, x - 20, y - 6, 4, 38, ForgeColours.Molten);
             }
 
             var label = item.Kind switch
@@ -172,6 +192,7 @@ public sealed class MainMenuScreen : IScreen
                 ItemKind.Difficulty => $"DIFFICULTY   <  {_game.Settings.Difficulty.ToString().ToUpperInvariant()}  >",
                 ItemKind.P1Inputs => $"P1 INPUTS   {(_game.Settings.P1SimpleInputs ? "SIMPLE" : "CLASSIC")}",
                 ItemKind.P2Inputs => $"P2 INPUTS   {(_game.Settings.P2SimpleInputs ? "SIMPLE" : "CLASSIC")}",
+                ItemKind.Endings when _endingsCount.Length > 0 => $"ENDINGS   {_endingsCount}",
                 ItemKind.Story when _assets.Story != null => $"THE PROTOCOL   <  {_assets.Story.Chapters[_chapter].Title}  >",
                 _ => item.Label
             };

@@ -54,6 +54,13 @@ public sealed class SurvivalRun
     public IReadOnlyList<ScenePanel> Ending =>
         _definition.Fighters.TryGetValue(Player, out var fighter) ? fighter.Ending : Array.Empty<ScenePanel>();
 
+    // the ending's name for its title card ("" if it hasn't got one)
+    public string EndingTitle =>
+        _definition.Fighters.TryGetValue(Player, out var fighter) ? fighter.EndingTitle : "";
+
+    // the scene everyone gets when Crucible goes down, before their own ending
+    public IReadOnlyList<ScenePanel> BossDefeat => _definition.BossDefeat;
+
     // Builds the ladder for this fighter. roster = the ids that can be picked at random (the launch
     // roster); seed makes the order - the same seed always gives the same ladder.
     public static SurvivalRun Start(SurvivalDefinition definition, string player, IReadOnlyList<string> roster, int seed)

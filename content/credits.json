@@ -1,0 +1,35 @@
+{
+  // The credits that roll after a Survival Circuit ending (and from the Endings gallery).
+  // A section with "cast": true lists every fighter on the roster, forge name and real name.
+  "title": "CHERRYFORGE",
+  "sections": [
+    { "heading": "A WEBCHERRY GAME", "lines": ["Designed, written and built by WebCherry"] },
+    { "heading": "THE FIGHTERS", "cast": true },
+    { "heading": "ALSO IN CALDERA", "lines": [
+      "SERA VANE  -  the voice of the Forge",
+      "COMMANDER BRASK  -  Cindrex security",
+      "DR. ILSE MOREAU  -  sub-level nine",
+      "THE CINDREX ENFORCERS",
+      "CRUCIBLE"
+    ] },
+    { "heading": "ARENAS", "lines": [
+      "The Forge Floor",
+      "Cindrex Rooftop",
+      "The Slag Pits",
+      "Sub-Level Nine",
+      "The Pit",
+      "The Old Foundry"
+    ] },
+    { "heading": "ART AND SOUND", "lines": [
+      "Fighters, arenas and story pictures painted in code",
+      "Sound effects synthesised for CherryForge"
+    ] },
+    { "heading": "BUILT WITH", "lines": [
+      "C# and .NET",
+      "MonoGame",
+      "Inter by Rasmus Andersson, SIL Open Font License 1.1"
+    ] },
+    { "heading": "", "lines": ["Thank you for playing."] }
+  ],
+  "closing": "Everything burns. Legends don't."
+}

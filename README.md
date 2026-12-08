@@ -191,7 +191,7 @@ Pick a fighter and climb. Eight fights, each best of three:
 
 The CPU blocks more the higher you climb, on top of the difficulty setting. Lose and you can
 **continue** from the same fight, but it costs half your score. Beat Crucible and you see your
-fighter's own ending.
+fighter's own ending, then the credits.
 
 Every win scores:
 
@@ -207,6 +207,28 @@ Every win scores:
 
 Your best score with each fighter, and whether they've cleared the Circuit, shows on the fighter
 select screen.
+
+### Endings
+
+Every fighter has their own ending: what they do with the Heart once Crucible is down, and where
+they end up after. Some take the wish, some refuse it, and one of them puts their fist through it.
+
+| Fighter | Ending |
+| --- | --- |
+| Temper | Lights Out |
+| Arc | Everybody Out |
+| Kiln | The Forty |
+| Hamon | The Open Door |
+| Grind | Name on the Board |
+| Solder | Broadcast |
+| Quench | Home |
+| Alloy | Open League |
+| Flux | Noor |
+| Anvil | Homecoming |
+
+Clear the Survival Circuit with a fighter to unlock their ending in **Endings** on the main menu.
+You can watch any ending you've unlocked again there, and roll the credits. Locked endings show
+only the fighter's shape until you've earned them.
 
 ### Arenas
 

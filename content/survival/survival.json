@@ -4,6 +4,8 @@
   //   cpu    - how often the CPU blocks on each stage (it climbs with you; the difficulty setting adds to it)
   //   arenas - used in turn for the random fights; the rival fight is in the rival's "arena",
   //            the shadow in the shadow's, Crucible in the boss's
+  //   boss.defeat - plays for everyone once Crucible goes down, before your fighter's ending
+  //   endingTitle - the name of a fighter's ending, on its title card and in the Endings gallery
   "title": "SURVIVAL CIRCUIT",
   "randomFights": 5,
   "rounds": 2,
@@ -26,6 +28,10 @@
       { "image": "../story/scenes/forge-gate.jpg", "speaker": "SERA VANE", "text": "The Circuit is finished. One last fight, and the Heart is yours. Nobody has ever won it." },
       { "image": "../story/scenes/lab.jpg", "text": "Something walks down out of the light. It's bigger than a man, and the heat comes off it in waves." },
       { "image": "../story/scenes/lab.jpg", "speaker": "CRUCIBLE", "text": "Everyone who ever lost here is inside me. Come and join them." }
+    ],
+    "defeat": [
+      { "image": "endings/crucible-falls.jpg", "text": "Crucible hits the floor, and this time he doesn't get up. Above him, the cage around the Heart stands open." },
+      { "image": "endings/crucible-falls.jpg", "speaker": "SERA VANE", "text": "Caldera, I don't believe it. The Circuit is over, and the Heart is waiting for a wish." }
     ]
   },
 
@@ -37,10 +43,14 @@
         { "image": "../story/scenes/lab.jpg", "speaker": "FLUX", "text": "Officer. You were there. You watched through the glass." },
         { "image": "../story/scenes/lab.jpg", "speaker": "TEMPER", "text": "I got you out of that tank. I'm not leaving you in the Forge either." }
       ],
+      "endingTitle": "LIGHTS OUT",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Crucible falls, and the Heart hangs open in front of him, burning white." },
-        { "image": "../story/scenes/forge-gate.jpg", "speaker": "TEMPER", "text": "No wish. I'm here to put it out." },
-        { "image": "../story/scenes/rooftop.jpg", "text": "That night, for the first time anyone can remember, it gets dark over Caldera. And cold." }
+        { "image": "endings/temper-1.jpg", "text": "The Heart hangs open in front of him, burning white. The whole Forge is waiting for a wish." },
+        { "image": "endings/temper-1.jpg", "speaker": "TEMPER", "text": "No wish. I saw what this thing does to people. I'm here to put it out." },
+        { "image": "endings/temper-1.jpg", "text": "He puts his fist through it. The light goes out of the Forge all at once, like a held breath let go." },
+        { "image": "endings/temper-2.jpg", "text": "That night, for the first time anyone can remember, it gets dark over Caldera. And cold." },
+        { "image": "endings/temper-2.jpg", "text": "People climb onto the roofs to look up. Most of them have never seen the stars." },
+        { "image": "endings/temper-2.jpg", "speaker": "TEMPER", "text": "There. That's what it looked like before them." }
       ]
     },
     "arc": {
@@ -50,10 +60,13 @@
         { "image": "../story/scenes/rooftop.jpg", "speaker": "HAMON", "text": "Three years I chased you across the rooftops for Cindrex. You were always too fast." },
         { "image": "../story/scenes/rooftop.jpg", "speaker": "ARC", "text": "There aren't any rooftops in here, Mibu. Just you and me." }
       ],
+      "endingTitle": "EVERYBODY OUT",
       "ending": [
-        { "image": "../story/scenes/lab.jpg", "text": "Arc doesn't stop at the Heart. She runs straight past it, down, to the labs under the Forge." },
-        { "image": "../story/scenes/lab.jpg", "speaker": "ARC", "text": "Everybody up. Cindrex isn't running this place any more. Follow me, and keep up." },
-        { "image": "../story/scenes/rooftop.jpg", "text": "Forty-one people walk out of Cindrex Tower before dawn. Arc carries the last one herself." }
+        { "image": "endings/arc-1.jpg", "text": "Arc doesn't stop at the Heart. She runs straight past it, down the service stairs, to the labs under the Forge." },
+        { "image": "endings/arc-1.jpg", "speaker": "ARC", "text": "Everybody up. Cindrex isn't running this place any more. Follow me, and keep up." },
+        { "image": "endings/arc-1.jpg", "text": "Some of them haven't walked in months. For the first time in her life, Tess Okoro slows down." },
+        { "image": "endings/arc-2.jpg", "text": "Forty-one people walk out of Cindrex Tower before dawn. Arc carries the last one herself." },
+        { "image": "endings/arc-2.jpg", "speaker": "ARC", "text": "Three years of deliveries across this city. This is the first one that mattered." }
       ]
     },
     "kiln": {
@@ -63,10 +76,13 @@
         { "image": "../story/scenes/locker-room.jpg", "speaker": "ANVIL", "text": "Otto. I heard you walked out of the furnace. I thought it was a story." },
         { "image": "../story/scenes/locker-room.jpg", "speaker": "KILN", "text": "It was. Now get out of my way, Abel. I've got people to answer for." }
       ],
+      "endingTitle": "THE FORTY",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Kiln takes the Heart in both hands. It burns him. He's used to that." },
-        { "image": "../story/scenes/caldera.jpg", "speaker": "KILN", "text": "My crew's names go on the wall of the foundry. Every one of them. Cindrex pays for the stone." },
-        { "image": "../story/scenes/caldera.jpg", "text": "The foundry opens again in the spring, with a new name over the gate: THE FORTY." }
+        { "image": "endings/kiln-1.jpg", "text": "Kiln takes the Heart in both hands. It burns him. He's used to that." },
+        { "image": "endings/kiln-1.jpg", "speaker": "KILN", "text": "My crew were in that furnace when you sealed it. I walked out. You're going to remember every one of them." },
+        { "image": "endings/kiln-2.jpg", "speaker": "KILN", "text": "Every name goes on the wall by the gate. Cindrex pays for the stone." },
+        { "image": "endings/kiln-2.jpg", "text": "The foundry opens again in the spring, with a new name over the gate: THE FORTY." },
+        { "image": "endings/kiln-2.jpg", "text": "Otto Brennan works the first shift himself. He doesn't take a day off for a year." }
       ]
     },
     "hamon": {
@@ -76,10 +92,13 @@
         { "image": "../story/scenes/rooftop.jpg", "speaker": "ARC", "text": "Cindrex's head of security, in the Forge. What happened, they stop paying you?" },
         { "image": "../story/scenes/rooftop.jpg", "speaker": "HAMON", "text": "I stopped working for them. Draw, courier. I won't chase you this time." }
       ],
+      "endingTitle": "THE OPEN DOOR",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Hamon stands over Crucible, blade lowered. She doesn't touch the Heart." },
-        { "image": "../story/scenes/caldera.jpg", "speaker": "HAMON", "text": "My wish is a building. The old school, its forge, and every student they turned away." },
-        { "image": "../story/scenes/caldera.jpg", "text": "The sword school opens its doors again. Nothing is ever forged in it for Cindrex." }
+        { "image": "endings/hamon-1.jpg", "text": "Hamon stands over Crucible, blade lowered. She doesn't touch the Heart." },
+        { "image": "endings/hamon-1.jpg", "speaker": "SERA VANE", "text": "Hamon? Caldera is waiting. Your wish?" },
+        { "image": "endings/hamon-1.jpg", "speaker": "HAMON", "text": "A building. The old school, its forge, and every student they turned away." },
+        { "image": "endings/hamon-2.jpg", "text": "The sword school opens its doors again. Nothing is ever forged in it for Cindrex." },
+        { "image": "endings/hamon-2.jpg", "speaker": "HAMON", "text": "Again. Slower. A blade is only as honest as the hand holding it." }
       ]
     },
     "grind": {
@@ -89,10 +108,13 @@
         { "image": "../story/scenes/grind.jpg", "speaker": "ALLOY", "text": "Dez Malloy. I watched you fight in the pits when I was twelve. You were the reason I started." },
         { "image": "../story/scenes/grind.jpg", "speaker": "GRIND", "text": "Then you know I don't go easy on fans, kid." }
       ],
+      "endingTitle": "NAME ON THE BOARD",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Nine years undefeated. One loss. And now this." },
-        { "image": "../story/scenes/broadcast.jpg", "speaker": "GRIND", "text": "I want my name back. Not the title, not the money. Just my name, on the board, where they scratched it off." },
-        { "image": "../story/scenes/broadcast.jpg", "speaker": "SERA VANE", "text": "Caldera, your champion. Dez Malloy!" }
+        { "image": "endings/grind-1.jpg", "text": "Nine years undefeated. One loss, to something Cindrex grew in a tank. And now this." },
+        { "image": "endings/grind-1.jpg", "speaker": "GRIND", "text": "I want my name back. Not the title, not the money. Just my name, on the board, where they scratched it off." },
+        { "image": "endings/grind-1.jpg", "text": "They paint it back that night. Dez Malloy, in letters a foot high." },
+        { "image": "endings/grind-2.jpg", "speaker": "SERA VANE", "text": "Caldera, your champion. Dez Malloy!" },
+        { "image": "endings/grind-2.jpg", "text": "He keeps his hand up until the last of the crowd has gone home." }
       ]
     },
     "solder": {
@@ -102,10 +124,13 @@
         { "image": "../story/scenes/alarm.jpg", "speaker": "TEMPER", "text": "I know you. Maintenance. You rewired the cameras on sub-level nine." },
         { "image": "../story/scenes/alarm.jpg", "speaker": "SOLDER", "text": "And you walked right past them, officer. You're welcome. Now let's see what else I wired up." }
       ],
+      "endingTitle": "BROADCAST",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Solder doesn't make a wish. He opens a panel under the Heart's cage and starts cutting wires." },
-        { "image": "../story/scenes/alarm.jpg", "speaker": "SOLDER", "text": "Every log, every test, every name. Going out on every screen in Caldera. Now." },
-        { "image": "../story/scenes/broadcast.jpg", "text": "By morning the whole city has seen what happens to the Forge's losers. Cindrex never runs it again." }
+        { "image": "endings/solder-1.jpg", "text": "Solder doesn't make a wish. He opens a panel under the Heart's cage and starts cutting wires." },
+        { "image": "endings/solder-1.jpg", "speaker": "SOLDER", "text": "Every log, every test, every name. Going out on every screen in Caldera. Now." },
+        { "image": "endings/solder-2.jpg", "text": "By morning the whole city has seen what happens to the Forge's losers." },
+        { "image": "endings/solder-2.jpg", "text": "Cindrex tries to switch it off. They can't. Ilya Fen wired that up too." },
+        { "image": "endings/solder-2.jpg", "text": "The Forge never runs again." }
       ]
     },
     "quench": {
@@ -115,10 +140,14 @@
         { "image": "../story/scenes/locker-room.jpg", "speaker": "GRIND", "text": "The champion who never threw first. Go on then. Wait for me." },
         { "image": "../story/scenes/locker-room.jpg", "speaker": "QUENCH", "text": "I always do. It's why I'm still standing." }
       ],
+      "endingTitle": "HOME",
       "ending": [
-        { "image": "../story/scenes/lab.jpg", "text": "The Heart shows Quench what he asked to see: a room under the Forge, and an old man in it, alive." },
-        { "image": "../story/scenes/lab.jpg", "speaker": "QUENCH", "text": "Coach. Get up. We're going home." },
-        { "image": "../story/scenes/rooftop.jpg", "text": "Silvan Roth never fights professionally again. His gym is full every night." }
+        { "image": "endings/quench-1.jpg", "text": "The Heart shows Quench what he asked to see: a room under the Forge, and an old man in it, alive." },
+        { "image": "endings/quench-1.jpg", "speaker": "QUENCH", "text": "Coach. Get up. We're going home." },
+        { "image": "endings/quench-1.jpg", "speaker": "THE COACH", "text": "Took you long enough. Did you wait for them to throw first?" },
+        { "image": "endings/quench-1.jpg", "speaker": "QUENCH", "text": "Every time." },
+        { "image": "endings/quench-2.jpg", "text": "Silvan Roth never fights professionally again. The gym is full every night." },
+        { "image": "endings/quench-2.jpg", "text": "He teaches the late class. Nobody in it is allowed to throw first." }
       ]
     },
     "alloy": {
@@ -128,10 +157,13 @@
         { "image": "../story/scenes/grind.jpg", "speaker": "GRIND", "text": "Holt. The cage league. I heard they made you sign or retire." },
         { "image": "../story/scenes/grind.jpg", "speaker": "ALLOY", "text": "I did neither. And I'm not losing to my hero on the way to buying it back." }
       ],
+      "endingTitle": "OPEN LEAGUE",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Maren Holt wins the wish and spends it the way she said she would." },
-        { "image": "../story/scenes/broadcast.jpg", "speaker": "ALLOY", "text": "The league belongs to the fighters again. No sponsors, no Cindrex. Anyone who wants to fight, fights." },
-        { "image": "../story/scenes/broadcast.jpg", "text": "Her first signing is a sixteen-year-old from the crater districts. Alloy trains her herself." }
+        { "image": "endings/alloy-1.jpg", "text": "Maren Holt wins the wish and spends it the way she said she would." },
+        { "image": "endings/alloy-1.jpg", "speaker": "ALLOY", "text": "The league belongs to the fighters again. No sponsors, no Cindrex. Anyone who wants to fight, fights." },
+        { "image": "endings/alloy-1.jpg", "text": "The banners come down the same night. She pulls the first one down herself." },
+        { "image": "endings/alloy-2.jpg", "text": "Her first signing is a sixteen-year-old from the crater districts. Alloy trains her herself." },
+        { "image": "endings/alloy-2.jpg", "speaker": "ALLOY", "text": "Hands up. Again. You're going to be better than me one day, and I'm going to hate it." }
       ]
     },
     "flux": {
@@ -141,10 +173,13 @@
         { "image": "../story/scenes/lab.jpg", "speaker": "TEMPER", "text": "You. The tank. The hand on the glass." },
         { "image": "../story/scenes/lab.jpg", "speaker": "FLUX", "text": "You watched. You didn't stop them. Stand still, officer. It's my turn to watch." }
       ],
+      "endingTitle": "NOOR",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Flux reaches the Heart and puts a hand against it, the way they once put a hand against the glass." },
-        { "image": "../story/scenes/lab.jpg", "speaker": "FLUX", "text": "I remember now. My name was Noor. I had a sister." },
-        { "image": "../story/scenes/caldera.jpg", "text": "The Heart goes dark. Somewhere in the crater districts, someone answers a knock at the door she stopped hoping for." }
+        { "image": "endings/flux-1.jpg", "text": "Flux reaches the Heart and puts a hand against it, the way they once put a hand against the glass." },
+        { "image": "endings/flux-1.jpg", "text": "Everything the Protocol poured into them runs back out. The Heart goes cold." },
+        { "image": "endings/flux-1.jpg", "speaker": "FLUX", "text": "I remember now. My name was Noor. I had a sister." },
+        { "image": "endings/flux-2.jpg", "text": "Somewhere in the crater districts, someone answers a knock at the door she'd stopped hoping for." },
+        { "image": "endings/flux-2.jpg", "text": "Neither of them says anything for a long time." }
       ]
     },
     "anvil": {
@@ -154,10 +189,13 @@
         { "image": "../story/scenes/locker-room.jpg", "speaker": "KILN", "text": "Abel. Three years champion for the foundry, and you never once came looking for us." },
         { "image": "../story/scenes/locker-room.jpg", "speaker": "ANVIL", "text": "I came looking now, Otto. I'm just not stopping for you." }
       ],
+      "endingTitle": "HOMECOMING",
       "ending": [
-        { "image": "../story/scenes/forge-gate.jpg", "text": "Abel Dane wins the wish and finally tells someone what it's for." },
-        { "image": "../story/scenes/caldera.jpg", "speaker": "ANVIL", "text": "The foundry team. Every kid in the crater who wants to wrestle, gets a mat and a coach. Forever." },
-        { "image": "../story/scenes/caldera.jpg", "text": "The trophies come home from Cindrex Tower in the back of a truck. Anvil drives it himself." }
+        { "image": "endings/anvil-1.jpg", "text": "Abel Dane wins the wish and finally tells someone what it's for." },
+        { "image": "endings/anvil-1.jpg", "speaker": "ANVIL", "text": "The foundry team. Every kid in the crater who wants to wrestle gets a mat and a coach. Forever." },
+        { "image": "endings/anvil-2.jpg", "text": "The trophies come home from Cindrex Tower in the back of a truck. Anvil drives it himself." },
+        { "image": "endings/anvil-2.jpg", "speaker": "ANVIL", "text": "They were never Cindrex's. They were ours." },
+        { "image": "endings/anvil-2.jpg", "text": "The gym opens the next morning. There's a queue round the block." }
       ]
     }
   }

@@ -1,6 +1,7 @@
 using CherryForge.Core.Characters;
 using CherryForge.Core.Sff;
 using CherryForge.Core.Stages;
+using CherryForge.Core.Credits;
 using CherryForge.Core.Story;
 using CherryForge.Core.Survival;
 using CherryForge.Desktop.Audio;
@@ -41,6 +42,9 @@ public sealed class Assets : IDisposable
 
     // The Survival Circuit, if content/survival/survival.json is there
     public SurvivalDefinition? Survival { get; init; }
+
+    // the credits, if content/credits.json is there
+    public CreditsDefinition? Credits { get; init; }
 
     public Character? FindCharacter(string id) =>
         Characters.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
@@ -95,6 +99,7 @@ public sealed class Assets : IDisposable
             Portraits = new FighterPortrait(cache),
             Story = File.Exists(content.StoryFile) ? StoryDefinition.Load(content.StoryFile) : null,
             Survival = File.Exists(content.SurvivalFile) ? SurvivalDefinition.Load(content.SurvivalFile) : null,
+            Credits = File.Exists(content.CreditsFile) ? CreditsDefinition.Load(content.CreditsFile) : null,
             Arenas = arenas
         };
     }
