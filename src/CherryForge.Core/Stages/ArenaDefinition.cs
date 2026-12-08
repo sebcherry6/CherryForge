@@ -16,8 +16,13 @@ public sealed record ArenaLayer(
     string Image, float X, float Y, float Parallax, bool Front, bool Tile, float ScrollX,
     bool Additive, float PulseMin, float PulseMax, float PulseSpeed);
 
-// An area that keeps throwing up embers, in drawing pixels. Rate = embers per second.
-public sealed record EmberSource(float Left, float Top, float Right, float Bottom, float Rate, bool Front);
+// An area that keeps throwing up particles, in drawing pixels. Rate = particles per second.
+// Kind is what they are: "embers" (rise and cool, the default), "ash" (grey flakes drifting down),
+// "rain" (fast slanted streaks), "sparks" (bright bursts that fall) or "dust" (slow pale motes).
+public sealed record EmberSource(float Left, float Top, float Right, float Bottom, float Rate, bool Front, string Kind = "embers")
+{
+    public static readonly string[] Kinds = { "embers", "ash", "rain", "sparks", "dust" };
+}
 
 // A CherryForge arena: a folder with arena.json and hand-drawn PNG layers.
 // Drawn for a 16:9 screen; everything in arena.json is in the arena's own drawing pixels
@@ -25,6 +30,9 @@ public sealed record EmberSource(float Left, float Top, float Right, float Botto
 public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaLayer> Layers,
     IReadOnlyList<EmberSource> Embers, float Scale)
 {
+    // where it comes on the arena select (lowest first; ties go by folder name). The Forge Floor is 1.
+    public int Order { get; init; } = 100;
+
     public const string FileName = "arena.json";
 
     // the fight's screen in stage units - 16:9 at the classic 240 height
@@ -97,10 +105,12 @@ public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaL
         var embers = Json.Array(root, "embers").Select(source =>
         {
             var area = Json.Floats(source, "area", 4, 0);
+            var kind = Json.Text(source, "kind", "embers").ToLowerInvariant();
             return new EmberSource(area[0], area[1], area[2], area[3],
-                Json.Float(source, "rate", 20), Json.Bool(source, "front", false));
+                Json.Float(source, "rate", 20), Json.Bool(source, "front", false),
+                EmberSource.Kinds.Contains(kind) ? kind : "embers");
         }).ToList();
 
-        return new ArenaDefinition(stage, layers, embers, scale);
+        return new ArenaDefinition(stage, layers, embers, scale) { Order = (int)Json.Float(root, "order", 100) };
     }
 }

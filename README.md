@@ -22,8 +22,9 @@
 >
 > The Forge is really a test of who can survive the Heart, and the winner isn't meant to leave alive.
 
-The first arena is **The Forge Floor**: the tournament's main stage deep inside the Cindrex tower, with
-the crimson Heart hanging in its cage over a channel of molten metal. More arenas follow.
+The fights happen all over Caldera: **The Forge Floor**, the tournament's main stage deep inside the
+Cindrex tower, with the crimson Heart hanging in its cage over a channel of molten metal - and the
+rooftop above it, the slag pits, the labs below, the fight clubs and the foundries the city forgot.
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
@@ -74,7 +75,7 @@ Special moves only use the four directions. **↓ →** means press down, then f
 to hold two directions at once. Rolling through the corner still works if that's how you play.
 In the move list, LP / MP / HP are the three punches and LK / MK / HK the three kicks.
 
-### 📜 The move list
+### The move list
 
 Pause (**Esc**, **P** or the pad's Back button) and choose **MOVE LIST** to see everything your
 fighter can do: specials, Forge Arts and Heartfire with what they cost, their Meltdown, throws,
@@ -82,7 +83,7 @@ blocking, and a few combos to try. Left and Right switch to your opponent's list
 LP / MP / HP for light, medium and heavy punch and LK / MK / HK for kicks; the keys for them are
 at the bottom of the list.
 
-### ✊ Throws
+### Throws
 
 Blocking doesn't stop a throw. Get up close and press **light punch + light kick** together to grab
 your opponent; hold **back** as well to throw them behind you. You can't throw someone who's in the
@@ -102,7 +103,7 @@ throw, but you can break it like one.
 | **F5** | Restart the match |
 | **F1** | Show hitboxes |
 
-### 🔥 The Forge Meter
+### The Forge Meter
 
 The three bars under your health are the Forge Meter. They fill as you attack, land hits and take
 damage. Specials are free, **Forge Arts** cost one bar and **Heartfires** cost all three.
@@ -111,7 +112,7 @@ When the meter can pay for one, it burns orange and says what's ready. Press **F
 your Heartfire with a full meter, otherwise your Forge Art. It works in the middle of a combo too -
 land a normal, then press Forge. Every fighter also has a motion input for both, if you'd rather.
 
-### 💥 Enhanced specials
+### Enhanced specials
 
 Do a special with **two punches** instead of one (for example ↓ → + **LP + MP**) and, if you have
 a bar of meter, you get its **enhanced** version: a flash, more damage and an extra trick - Temper's
@@ -119,14 +120,14 @@ Breaker EX and Arc's Live Wire EX bounce them off the wall, Grind's Body Shop EX
 knockdown, and Kiln's Bulwark EX shrugs off two hits instead of one. If the second
 punch comes a moment late it still counts. The move list shows which specials have one.
 
-### 🎮 Simple inputs
+### Simple inputs
 
 New to fighting games? Turn **P1 INPUTS** (or **P2 INPUTS**) to **SIMPLE** in the main menu. Then
 **Forge + a direction** does your specials without the motions: Forge + forward, Forge + back or
 Forge + down. Forge on its own still fires your Forge moves when the meter's ready. The move list
 shows each fighter's shortcuts.
 
-### 🤖 Difficulty
+### Difficulty
 
 **DIFFICULTY** in the main menu sets how good the CPU is, everywhere it fights - Grudge Match,
 Watch and the story:
@@ -142,43 +143,43 @@ Anvil goes for his grabs up close, Flux teleports - and spends a bar on an EX sp
 The controls are forgiving too: a button pressed just before your move or hit reaction ends still
 comes out the moment you're free.
 
-### ⚡ Projectiles
+### Projectiles
 
 Some moves fire something across the screen - Kiln's **Firebrick**, Hamon's **Wind Cut**, Solder's
 **Tin Spit** and the Cindrex Enforcers' **Stun Round**.
 Block it by holding back, jump it, or duck under it if it's flying high. Each fighter can only have
 one on screen at a time, and two that meet in the middle cancel each other out.
 
-### 🌡️ Overheat
+### Overheat
 
 Drop below 30% health and you **overheat** until the end of the round: your hits do 15% more damage
 and your Forge Meter fills half as fast again. Your health bar runs white-hot so your opponent knows
 it. It happens once a round, so don't waste it.
 
-### 🧱 Wall bounces
+### Wall bounces
 
 Some big hits, like Grind's **Haymaker**, send the opponent flying. If they reach the edge of the
 screen they bounce off it and come back towards you - straight into your next attack.
 
-### 🪤 Traps
+### Traps
 
 Solder's **Spark Mine** stays on the floor in front of him for five seconds. Step on it and it trips
 you - jump over it, block it low (down-back) or hit it with a projectile of your own to set it off.
 While his mine is down he can't use his Tin Spit.
 
-### 🛡️ Armour
+### Armour
 
 Some of Kiln's and Anvil's moves are **armoured**. Hit him while one is starting and he takes the damage but
 doesn't flinch - the move keeps coming. The move list says which moves have it. Most armour only
 takes one hit, so two quick hits break through it, and it won't save him from the hit that would
 knock him out. Throws and blocking beat it too.
 
-### 💀 Meltdowns
+### Meltdowns
 
 Win the match with a KO and your opponent gets back up, dazed. **STRIKE WHILE IT'S HOT** appears and
 you have three seconds to enter your fighter's Meltdown. Miss it and they just drop.
 
-### 🏆 Survival Circuit
+### Survival Circuit
 
 Pick a fighter and climb. Eight fights, each best of three:
 
@@ -207,7 +208,24 @@ Every win scores:
 Your best score with each fighter, and whether they've cleared the Circuit, shows on the fighter
 select screen.
 
-### 🧪 Combat Lab
+### Arenas
+
+Six places to fight, each with its own weather:
+
+| Arena | What it's like |
+| --- | --- |
+| **The Forge Floor** | The tournament's main stage, under the Heart in its cage. Embers rise off the molten channel |
+| **Cindrex Rooftop** | The helipad on top of Cindrex Tower, at night, in the rain, with Caldera lit up below |
+| **The Slag Pits** | The open mine at the bottom of the crater. Cranes pour slag, the ground glows through its cracks and ash never stops falling |
+| **Sub-Level Nine** | The lab under the tower: a row of crimson tanks, one of them smashed open. The lights flicker and torn cables spark |
+| **The Pit** | Grind's old fight club, a brick cellar with the crowd pressed against the fence. Smaller than the rest - the walls are closer |
+| **The Old Foundry** | The works Cindrex shut down. Cold dawn light through broken windows and dust turning in the beams |
+
+Pick one before a Grudge Match. The Survival Circuit moves you through all of them: your rival
+fights you on their home ground, your shadow waits in the Slag Pits, and Crucible is always on the
+Forge Floor.
+
+### Combat Lab
 
 Training mode. Pick your fighter, then the one to use as the dummy. The story-only fighters are
 on the grid here too, so you can try the Cindrex Enforcer's Stun Round yourself. There's no clock, nobody can
@@ -230,7 +248,7 @@ The panel on the left shows the frame data of the last move you threw, in frames
 
 Below that is the combo counter: hits and total damage.
 
-### ⚙️ Settings
+### Settings
 
 On the menu, **G** switches gore on or off. With gore off, the most graphic Meltdown frames are
 replaced with clean versions. It only changes what you see, so it's safe to play online against

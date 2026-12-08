@@ -78,6 +78,22 @@ public class SurvivalTests
         Assert.Equal("crucible", ladder[7].Opponent);
     }
 
+    [Theory]
+    [MemberData(nameof(LaunchFighters))]
+    public void Every_fight_is_somewhere_real_and_the_rival_is_on_home_ground(string id)
+    {
+        var definition = Definition.Value;
+        var ladder = SurvivalRun.Start(definition, id, Launch, seed: 5).Ladder;
+
+        foreach (var stage in ladder)
+            Assert.True(File.Exists(TestContent.PathTo("arenas", stage.Arena, "arena.json")), $"stage {stage.Number}: no arena \"{stage.Arena}\"");
+
+        Assert.Equal(definition.Fighters[id].RivalArena, ladder[5].Arena);
+        Assert.Equal("slag-pits", ladder[6].Arena);
+        Assert.Equal("forge-floor", ladder[7].Arena);
+        Assert.True(ladder.Take(5).Select(s => s.Arena).Distinct().Count() >= 3, "the random fights should move around");
+    }
+
     [Fact]
     public void The_cpu_gets_harder_as_you_climb()
     {

@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop.Graphics;
 
 // Draws a CherryForge arena: its hand-drawn layers back to front with parallax, glow layers,
-// layers that pulse or drift, and embers rising off the arena's ember sources.
+// layers that pulse or drift, and particles off the arena's sources (embers, ash, rain, sparks, dust).
 // Layers are drawn at Scale (drawing pixels -> stage units), which the world target's own
 // scale-up undoes, so the art reaches the screen at the size it was painted.
 public sealed class ArenaRenderer
@@ -25,7 +25,7 @@ public sealed class ArenaRenderer
     private readonly Random _random = new(5);
     private ArenaDefinition? _embersFor;
     private long _lastTick = -1;
-    private float _spawnCarry;
+    private float[] _spawnCarry = Array.Empty<float>();
 
     public ArenaRenderer(SpriteTextureCache cache, Primitives primitives)
     {
@@ -102,55 +102,149 @@ public sealed class ArenaRenderer
         {
             _embers.Clear();
             _embersFor = arena;
+            _spawnCarry = new float[arena.Embers.Count];
         }
         if (tick == _lastTick)
             return;
         _lastTick = tick;
 
         float scale = arena.Scale;
-        foreach (var source in arena.Embers)
+        for (int i = 0; i < arena.Embers.Count; i++)
         {
-            _spawnCarry += source.Rate / 60f;
-            while (_spawnCarry >= 1f)
+            var source = arena.Embers[i];
+            _spawnCarry[i] += source.Rate / 60f;
+            while (_spawnCarry[i] >= 1f)
             {
-                _spawnCarry -= 1f;
-                _embers.Add(new Ember
+                _spawnCarry[i] -= 1f;
+                float x = (source.Left + _random.NextSingle() * (source.Right - source.Left)) * scale;
+                float y = (source.Top + _random.NextSingle() * (source.Bottom - source.Top)) * scale;
+                if (source.Kind == "sparks")
                 {
-                    X = (source.Left + _random.NextSingle() * (source.Right - source.Left)) * scale,
-                    Y = (source.Top + _random.NextSingle() * (source.Bottom - source.Top)) * scale,
-                    VelX = (_random.NextSingle() - 0.5f) * 0.3f,
-                    VelY = -0.15f - _random.NextSingle() * 0.5f,
-                    Size = 0.3f + _random.NextSingle() * 0.7f,
-                    Life = 60 + _random.Next(120),
-                    Front = source.Front
-                });
+                    // sparks come in little bursts from one spot
+                    int burst = 4 + _random.Next(5);
+                    for (int b = 0; b < burst; b++)
+                        _embers.Add(Spawn(source, x, y));
+                }
+                else
+                {
+                    _embers.Add(Spawn(source, x, y));
+                }
             }
         }
 
         foreach (var ember in _embers)
         {
-            ember.X += ember.VelX + MathF.Sin((ember.Age + ember.Y) * 0.05f) * 0.08f;
+            switch (ember.Kind)
+            {
+                case "sparks":
+                    ember.VelY += 0.06f;  // they fall
+                    break;
+                case "ash":
+                    ember.X += MathF.Sin((ember.Age + ember.Y) * 0.03f) * 0.12f;
+                    break;
+                case "rain":
+                    break;
+                default:
+                    ember.X += MathF.Sin((ember.Age + ember.Y) * 0.05f) * 0.08f;
+                    break;
+            }
+            ember.X += ember.VelX;
             ember.Y += ember.VelY;
             ember.Age++;
         }
         _embers.RemoveAll(e => e.Age > e.Life);
     }
 
+    // how each kind starts off: speed, size and how long it lasts (in ticks)
+    private Ember Spawn(EmberSource source, float x, float y)
+    {
+        float r1 = _random.NextSingle(), r2 = _random.NextSingle(), r3 = _random.NextSingle();
+        var ember = new Ember { X = x, Y = y, Front = source.Front, Kind = source.Kind };
+        switch (source.Kind)
+        {
+            case "ash":
+                ember.VelX = (r1 - 0.5f) * 0.2f;
+                ember.VelY = 0.1f + r2 * 0.25f;
+                ember.Size = 0.4f + r3 * 0.6f;
+                ember.Life = 240 + _random.Next(240);
+                break;
+            case "rain":
+                ember.VelX = -0.4f - r1 * 0.2f;
+                ember.VelY = 4f + r2 * 2f;
+                ember.Size = 0.3f + r3 * 0.3f;
+                ember.Life = 30 + _random.Next(40);
+                break;
+            case "sparks":
+                ember.VelX = (r1 - 0.5f) * 3f;
+                ember.VelY = -0.5f - r2 * 1.5f;
+                ember.Size = 0.3f + r3 * 0.3f;
+                ember.Life = 20 + _random.Next(30);
+                break;
+            case "dust":
+                ember.VelX = (r1 - 0.5f) * 0.16f;
+                ember.VelY = (r2 - 0.5f) * 0.1f;
+                ember.Size = 0.2f + r3 * 0.3f;
+                ember.Life = 200 + _random.Next(200);
+                break;
+            default:
+                ember.VelX = (r1 - 0.5f) * 0.3f;
+                ember.VelY = -0.15f - r2 * 0.5f;
+                ember.Size = 0.3f + r3 * 0.7f;
+                ember.Life = 60 + _random.Next(120);
+                break;
+        }
+        return ember;
+    }
+
+    private static readonly Color Ash = new(118, 112, 106);
+    private static readonly Color Rain = new(150, 172, 205);
+    private static readonly Color Dust = new(255, 236, 200);
+
     private void DrawEmbers(SpriteBatch batch, bool front, float cameraX, float cameraY, Matrix transform)
     {
+        // light first (embers, rain, sparks, dust add on), then ash, which covers instead
         batch.Begin(blendState: Glow, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         foreach (var ember in _embers)
         {
-            if (ember.Front != front)
+            if (ember.Front != front || ember.Kind == "ash")
                 continue;
 
-            // fade in, then cool and fade out
+            // fade in, then fade out
             float life = ember.Age / (float)ember.Life;
             float alpha = Math.Min(1f, life * 6f) * (1f - life);
-            var colour = life < 0.4f ? ForgeColours.Heat : life < 0.7f ? ForgeColours.Ember : ForgeColours.Molten;
             var centre = new Vector2(WorldView.Width / 2f + ember.X - cameraX, ember.Y - cameraY);
-            _primitives.Dot(batch, centre, ember.Size * 3f, colour * (alpha * 0.3f), soft: true);
-            _primitives.Dot(batch, centre, ember.Size, colour * alpha, soft: true);
+            switch (ember.Kind)
+            {
+                case "rain":
+                    _primitives.Line(batch, centre, centre - new Vector2(ember.VelX, ember.VelY) * 2.2f, Rain * (alpha * 0.35f), ember.Size);
+                    break;
+                case "dust":
+                    _primitives.Dot(batch, centre, ember.Size, Dust * (alpha * 0.25f), soft: true);
+                    break;
+                case "sparks":
+                    var spark = life < 0.5f ? ForgeColours.Heat : ForgeColours.Ember;
+                    _primitives.Dot(batch, centre, ember.Size * 2.5f, spark * (alpha * 0.35f), soft: true);
+                    _primitives.Dot(batch, centre, ember.Size, spark * alpha, soft: true);
+                    break;
+                default:
+                    // embers cool as they rise
+                    var colour = life < 0.4f ? ForgeColours.Heat : life < 0.7f ? ForgeColours.Ember : ForgeColours.Molten;
+                    _primitives.Dot(batch, centre, ember.Size * 3f, colour * (alpha * 0.3f), soft: true);
+                    _primitives.Dot(batch, centre, ember.Size, colour * alpha, soft: true);
+                    break;
+            }
+        }
+        batch.End();
+
+        batch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        foreach (var ember in _embers)
+        {
+            if (ember.Front != front || ember.Kind != "ash")
+                continue;
+            float life = ember.Age / (float)ember.Life;
+            float alpha = Math.Min(1f, life * 4f) * (1f - life);
+            var centre = new Vector2(WorldView.Width / 2f + ember.X - cameraX, ember.Y - cameraY);
+            _primitives.Dot(batch, centre, ember.Size, Ash * (alpha * 0.7f), soft: true);
         }
         batch.End();
     }
@@ -160,5 +254,6 @@ public sealed class ArenaRenderer
         public float X, Y, VelX, VelY, Size;
         public int Age, Life;
         public bool Front;
+        public string Kind = "embers";
     }
 }

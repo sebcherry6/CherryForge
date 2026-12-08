@@ -360,7 +360,7 @@ def main():
 
     arena = {
         "format": "cherryforge-arena", "version": 1,
-        "name": "The Forge Floor", "author": "WebCherry",
+        "name": "The Forge Floor", "author": "WebCherry", "order": 1,
         "size": [W, H],
         "floor": FLOOR,
         "start": [-280, 280],

@@ -34,6 +34,7 @@ and put that in `size`. Every number in `arena.json` is in those pixels.
   "version": 1,
   "name": "The Forge Floor",
   "author": "WebCherry",
+  "order": 1,                // where it comes on the arena select (lowest first, default 100)
   "size": [1704, 960],
   "floor": 880,              // where the fighters' feet are
   "start": [-280, 280],      // where P1 and P2 start
@@ -70,7 +71,7 @@ Listed back to front.
 
 ## embers
 
-Areas that keep throwing up embers.
+Areas that keep throwing up particles - embers by default, or the arena's weather.
 
 ```jsonc
 "embers": [
@@ -79,4 +80,23 @@ Areas that keep throwing up embers.
 ]
 ```
 
-`area` is `[left, top, right, bottom]` and `rate` is embers per second.
+`area` is `[left, top, right, bottom]` and `rate` is particles per second. `kind` says what they are:
+
+| `kind` | What you get |
+| --- | --- |
+| `embers` (default) | Glowing specks that rise, cooling from white to orange |
+| `ash` | Grey flakes drifting down and swaying (The Slag Pits) |
+| `rain` | Fast slanted streaks - put the area above the screen so it falls through it (Cindrex Rooftop) |
+| `sparks` | Bright bursts from one spot that fall under gravity - keep the rate low, each one is a handful (Sub-Level Nine) |
+| `dust` | Slow pale motes hanging in the light (The Old Foundry, The Pit) |
+
+```jsonc
+{ "area": [-1800, -200, 1800, 800], "rate": 90, "kind": "rain" }
+```
+
+## Making an arena in code
+
+The six arenas were first painted in code by `tools/make_*_arena.py` (the Forge Floor by
+`tools/make_forge_floor.py`), using the shared kit in `tools/arena_paint.py`. Each layer is its own PNG,
+so any of them can be repainted by hand later - just don't run the script again afterwards, it rewrites
+the folder.

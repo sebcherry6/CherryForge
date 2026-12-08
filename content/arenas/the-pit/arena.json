@@ -1,0 +1,106 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "The Pit",
+  "author": "WebCherry",
+  "order": 5,
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -260,
+    260
+  ],
+  "bounds": [
+    -1150,
+    1150
+  ],
+  "camera": [
+    -420,
+    420
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "layers/bricks.png",
+      "x": -994.0,
+      "y": 0,
+      "parallax": 0.1
+    },
+    {
+      "image": "layers/crowd.png",
+      "x": -1099.0,
+      "y": 0,
+      "parallax": 0.35
+    },
+    {
+      "image": "layers/fence.png",
+      "x": -1204.0,
+      "y": 0,
+      "parallax": 0.6
+    },
+    {
+      "image": "layers/bulbs.png",
+      "x": -1288.0,
+      "y": 0,
+      "parallax": 0.8
+    },
+    {
+      "image": "layers/bulb-glow.png",
+      "x": -1288.0,
+      "y": 0,
+      "parallax": 0.8,
+      "blend": "add",
+      "pulse": [
+        0.75,
+        1.0,
+        0.7
+      ]
+    },
+    {
+      "image": "layers/concrete.png",
+      "x": -1372.0,
+      "y": 0,
+      "parallax": 1.0
+    },
+    {
+      "image": "layers/foreground.png",
+      "x": -1400.0,
+      "y": 0,
+      "parallax": 1.4,
+      "front": true
+    },
+    {
+      "image": "layers/vignette.png",
+      "x": -852.0,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -1200,
+        100,
+        1200,
+        780
+      ],
+      "rate": 10,
+      "kind": "dust"
+    },
+    {
+      "area": [
+        -1200,
+        100,
+        1200,
+        900
+      ],
+      "rate": 3,
+      "kind": "dust",
+      "front": true
+    }
+  ]
+}
