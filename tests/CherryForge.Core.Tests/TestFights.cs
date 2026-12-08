@@ -8,7 +8,7 @@ namespace CherryForge.Core.Tests;
 internal static class TestFights
 {
     public static readonly string[] Fighters =
-        { "temper", "arc", "kiln", "hamon", "grind", "solder", "quench", "alloy", "flux", "anvil", "cindrex-enforcer" };
+        { "temper", "arc", "kiln", "hamon", "grind", "solder", "quench", "alloy", "flux", "anvil", "cindrex-enforcer", "crucible" };
 
     private static readonly Dictionary<string, Character> Loaded = new();
 

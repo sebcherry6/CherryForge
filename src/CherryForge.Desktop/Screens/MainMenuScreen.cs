@@ -20,7 +20,7 @@ public sealed class MainMenuScreen : IScreen
         new("GRUDGE MATCH  2 PLAYERS", "Two players on one PC", ItemKind.Mode, GameMode.VsHuman),
         new("WATCH", "CPU against CPU", ItemKind.Mode, GameMode.Watch),
         new("THE PROTOCOL", "Story mode", ItemKind.Story),
-        new("SURVIVAL CIRCUIT", "Arcade ladder - coming soon", ItemKind.ComingSoon),
+        new("SURVIVAL CIRCUIT", "Arcade ladder - eight fights, your rival, your shadow and Crucible", ItemKind.Mode, GameMode.Survival),
         new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
         new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
         new("DIFFICULTY", "How hard the CPU fights - everywhere, the story included", ItemKind.Difficulty),

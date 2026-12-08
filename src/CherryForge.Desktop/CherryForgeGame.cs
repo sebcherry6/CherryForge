@@ -2,6 +2,7 @@ using CherryForge.Desktop.Input;
 using CherryForge.Desktop.Settings;
 using CherryForge.Desktop.Screens;
 using CherryForge.Desktop.Story;
+using CherryForge.Desktop.Survival;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -126,6 +127,19 @@ public sealed class CherryForgeGame : Game
             return;
         Settings.StoryChaptersDone = chapter + 1;
         Settings.Save();
+    }
+
+    // the Survival Circuit, climbed as this fighter
+    public void StartSurvival(CherryForge.Core.Characters.Character fighter)
+    {
+        if (Assets.Survival == null)
+        {
+            _screen = new SceneScreen(this,
+                new[] { new CherryForge.Core.Story.ScenePanel("", "", "The Survival Circuit needs content/survival/survival.json.") },
+                null, ShowMainMenu);
+            return;
+        }
+        new SurvivalRunner(this, Assets.Survival, fighter).Begin();
     }
 
     public void ShowCharacterSelect(GameMode mode)

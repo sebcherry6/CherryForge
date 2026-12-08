@@ -34,13 +34,13 @@ the crimson Heart hanging in its cage over a channel of molten metal. More arena
 
 <img src="docs/readme/header-fighters.svg" alt="The fighters" width="100%">
 
-<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade, playable), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks, playable), Quench (Silvan Roth, counter kickboxing, playable), Alloy (Maren Holt, mixed martial arts, playable), Flux (Subject 00, unknown, playable), Anvil (Abel Dane, heavy grappler, playable). Waiting at the end of the story: Crucible." width="100%">
+<img src="docs/readme/fighters.svg" alt="The fighters: Temper (Kade Vorhal, balanced martial arts, playable), Arc (Tess Okoro, fast rushdown, playable), Kiln (Otto Brennan, heavyweight wall, playable), Hamon (Sayo Mibu, precision blade, playable), Grind (Dez Malloy, brawling boxer, playable), Solder (Ilya Fen, traps and tricks, playable), Quench (Silvan Roth, counter kickboxing, playable), Alloy (Maren Holt, mixed martial arts, playable), Flux (Subject 00, unknown, playable), Anvil (Abel Dane, heavy grappler, playable). Waiting at the top of the Survival Circuit: Crucible, the boss." width="100%">
 
 <br>
 
 <img src="docs/readme/header-modes.svg" alt="Game modes" width="100%">
 
-<img src="docs/readme/modes.svg" alt="Game modes: Grudge Match (playable), Combat Lab (playable), The Protocol (prologue and chapter 1 playable), Survival Circuit, Live Fire, The Ladder and Forge Trials (coming)." width="100%">
+<img src="docs/readme/modes.svg" alt="Game modes: Grudge Match (playable), Combat Lab (playable), The Protocol (prologue and chapter 1 playable), Survival Circuit (playable), Live Fire, The Ladder and Forge Trials (coming)." width="100%">
 
 <br>
 
@@ -177,6 +177,35 @@ knock him out. Throws and blocking beat it too.
 
 Win the match with a KO and your opponent gets back up, dazed. **STRIKE WHILE IT'S HOT** appears and
 you have three seconds to enter your fighter's Meltdown. Miss it and they just drop.
+
+### 🏆 Survival Circuit
+
+Pick a fighter and climb. Eight fights, each best of three:
+
+1. **Five opponents** off the roster, in a different order every climb
+2. **Your rival** - every fighter has one, and they've got something to say first
+3. **Your shadow** - your own fighter, in their other colours, who knows every move you know
+4. **Crucible** - the boss. More life than anyone, armour on his heavy attacks, a grab you can't
+   break and a ball of the Heart's fire. Nobody has ever got past him
+
+The CPU blocks more the higher you climb, on top of the difficulty setting. Lose and you can
+**continue** from the same fight, but it costs half your score. Beat Crucible and you see your
+fighter's own ending.
+
+Every win scores:
+
+| | Points |
+| --- | --- |
+| Clearing the stage | 1,000 x the stage number |
+| Life left | 2 for every point of health |
+| Time left | 20 for every second on the clock |
+| Won without losing a round | 2,000 |
+| Perfect (not a scratch on you) | 5,000 |
+| Finished with a Meltdown | 3,000 |
+| Beating Crucible | 10,000 |
+
+Your best score with each fighter, and whether they've cleared the Circuit, shows on the fighter
+select screen.
 
 ### 🧪 Combat Lab
 
