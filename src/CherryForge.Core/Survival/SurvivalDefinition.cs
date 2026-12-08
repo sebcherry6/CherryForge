@@ -5,9 +5,10 @@ using CherryForge.Core.Story;
 namespace CherryForge.Core.Survival;
 
 // What one fighter gets in the Survival Circuit: who their rival is, where that fight happens ("" = the
-// usual rotation), what's said before it, and the ending they see when they beat Crucible.
+// usual rotation), what's said before it, and the ending they see when they beat Crucible (EndingTitle is
+// its name, on the title card and in the Endings gallery).
 public sealed record SurvivalFighter(string Rival, IReadOnlyList<ScenePanel> RivalScene, IReadOnlyList<ScenePanel> Ending,
-    string RivalArena = "");
+    string RivalArena = "", string EndingTitle = "");
 
 // The Survival Circuit - content/survival/survival.json. The ladder is RandomFights opponents picked
 // at random, then the player's rival, then their shadow (themselves in their other colours), then the boss.
@@ -27,6 +28,9 @@ public sealed record SurvivalDefinition(
     IReadOnlyDictionary<string, SurvivalFighter> Fighters)
 {
     public const string FileName = "survival.json";
+
+    // plays for everyone once the boss goes down, before their own ending
+    public IReadOnlyList<ScenePanel> BossDefeat { get; init; } = Array.Empty<ScenePanel>();
 
     // the ladder is always this long: the random fights, the rival, the shadow and the boss
     public int Stages => RandomFights + 3;
@@ -56,7 +60,8 @@ public sealed record SurvivalDefinition(
         {
             foreach (var fighter in list.EnumerateObject())
                 fighters[fighter.Name] = new SurvivalFighter(Json.Text(fighter.Value, "rival", ""),
-                    Panels(fighter.Value, "rivalScene"), Panels(fighter.Value, "ending"), Json.Text(fighter.Value, "arena", ""));
+                    Panels(fighter.Value, "rivalScene"), Panels(fighter.Value, "ending"), Json.Text(fighter.Value, "arena", ""),
+                    Json.Text(fighter.Value, "endingTitle", ""));
         }
 
         var boss = root.TryGetProperty("boss", out var b) ? b : default;
@@ -72,6 +77,9 @@ public sealed record SurvivalDefinition(
             boss.ValueKind == JsonValueKind.Object ? Json.Text(boss, "id", "crucible") : "crucible",
             boss.ValueKind == JsonValueKind.Object ? Json.Text(boss, "arena", "") : "",
             boss.ValueKind == JsonValueKind.Object ? Panels(boss, "scene") : Array.Empty<ScenePanel>(),
-            fighters);
+            fighters)
+        {
+            BossDefeat = boss.ValueKind == JsonValueKind.Object ? Panels(boss, "defeat") : Array.Empty<ScenePanel>()
+        };
     }
 }

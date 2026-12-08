@@ -7,7 +7,8 @@ using CherryForge.Desktop.Story;
 namespace CherryForge.Desktop.Survival;
 
 // Plays one climb of the Survival Circuit: the ladder, each fight (with the rival's and the boss's
-// scenes before theirs), a continue when you lose, and at the top your fighter's ending and the score.
+// scenes before theirs), a continue when you lose, and at the top Crucible going down, your fighter's
+// ending, the credits and the score.
 public sealed class SurvivalRunner
 {
     private readonly CherryForgeGame _game;
@@ -97,9 +98,20 @@ public sealed class SurvivalRunner
             return;
         }
 
-        // the top: your fighter's ending, then the score
-        _game.ShowScreen(new SceneScreen(_game, _run.Ending, ("CIRCUIT CLEARED", _player.Profile.ForgeName),
-            () => Finish(cleared: true)));
+        // the top. Saved straight away, so the ending is unlocked even if the game's closed during the credits.
+        bool best = _game.Settings.RecordSurvival(_player.Id, _run.Score, cleared: true);
+        void Results() => _game.ShowScreen(new SurvivalResultsScreen(_game, _run, _player, cleared: true, best));
+        void Credits() => _game.ShowScreen(new CreditsScreen(_game, Results));
+
+        var name = _player.Profile.ForgeName;
+        var title = _run.EndingTitle.Length > 0 ? _run.EndingTitle : "CIRCUIT CLEARED";
+        void Ending() => _game.ShowScreen(new SceneScreen(_game, _run.Ending, (title, $"{name}'S ENDING"), Credits));
+
+        // Crucible going down is the same for everyone, then your own ending
+        if (_run.BossDefeat.Count > 0)
+            _game.ShowScreen(new SceneScreen(_game, _run.BossDefeat, null, Ending));
+        else
+            Ending();
     }
 
     private void Finish(bool cleared)
