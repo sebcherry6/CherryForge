@@ -28,8 +28,8 @@ rooftop above it, the slag pits, the labs below, the fight clubs and the foundri
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
-> chapters of the story work. The fighters are being drawn now - until they arrive, all ten launch
-> fighters fight as greyboxes.
+> chapters of the story work. The fighters are being drawn now. Temper is the first to get a body:
+> placeholder painted parts, with the real artwork on the way. The other nine still fight as greyboxes.
 
 <br>
 
@@ -277,12 +277,12 @@ replaced with clean versions. It only changes what you see, so it's safe to play
 someone with a different setting.
 
 <details>
-<summary><b>Temper's moves (greybox)</b></summary>
+<summary><b>Temper's moves</b></summary>
 
 <br>
 
-Temper is playable as a greybox: a stand-in made of simple shapes, with his real timing, hitboxes
-and moves. His hand-drawn frames replace it one at a time. Inputs are for facing right.
+Temper has his real timing, hitboxes and moves, drawn with placeholder body parts until his final
+artwork is finished. Inputs are for facing right.
 
 | Input | Move | Forge Meter |
 | --- | --- | --- |
@@ -524,6 +524,11 @@ draw each frame's hurt and hit boxes with the mouse instead of typing numbers:
 ```
 dotnet run --project src/CherryForge.Editor -- content/fighters/<your fighter>
 ```
+
+Instead of drawing every frame, a fighter can be drawn as **body parts on a skeleton**: a head, a
+torso, arms, hands, legs and feet, each drawn once. A script poses them into every frame of every
+move, and any frame that needs more punch can be swapped for a hand-drawn one. See
+[docs/rig-format.md](docs/rig-format.md).
 
 **Arenas** are a folder of hand-drawn PNG layers plus an `arena.json` - see
 [docs/arena-format.md](docs/arena-format.md). **Story chapters** are written in

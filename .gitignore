@@ -18,3 +18,6 @@ __pycache__/
 
 # test results
 TestResults/
+
+# contact sheets from tools/bake_fighter.py --sheet
+tools/out/

@@ -27,4 +27,9 @@
     <None Include="..\..\content\**\*" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- and the fighters' rigs and recorded poses from art/fighters, to check they still match the content -->
+  <ItemGroup>
+    <None Include="..\..\art\**\*" LinkBase="art" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

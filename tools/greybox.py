@@ -2,6 +2,10 @@
 Shared code for greybox fighters: posed mannequins drawn at the 1280x960 drawing size, with their
 hurt and hit boxes worked out from the body. make_temper_greybox.py and make_enforcer_greybox.py
 describe a fighter (body, animations, moves) and this does the drawing and writes fighter.json.
+
+A fighter with a painted rig (art/fighters/<id>/rig.json, see rig.py) is drawn from its body parts
+instead of the mannequin - same poses, same boxes. Every pose is also saved to art/fighters/<id>/poses.json
+so tools/bake_fighter.py can repaint the sprites later without rewriting fighter.json.
 """
 import json
 import math
@@ -528,7 +532,7 @@ def write_fighter(folder, info, body, animations, stats, moves, specials, note, 
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "sprites"))
 
-    sprites, written, sheet = draw_animations(out, body, animations)
+    sprites, written, sheet = draw_animations(out, body, animations, replace_poses=True, moves=moves)
 
     fighter = {"format": "cherryforge-fighter", "version": 1}
     fighter.update(info)
@@ -551,15 +555,26 @@ def write_fighter(folder, info, body, animations, stats, moves, specials, note, 
     return sheet
 
 
-def draw_animations(out, body, animations):
+def draw_animations(out, body, animations, replace_poses=False, moves=None):
     """Draws the frames of these animations into out/sprites. Returns the sprite list, the animations
-    as fighter.json wants them, and the images (for contact sheets)."""
-    sprites, written, sheet = [], {}, []
+    as fighter.json wants them, and the images (for contact sheets). Uses the fighter's painted rig if
+    they've got one, and records every pose in their poses.json either way."""
+    from rig import Rig, save_poses
+    fighter = os.path.basename(out)
+    rig = Rig.load(fighter)
+    # animations a hitting move uses, so the rig knows which frames are impacts
+    attacking = {m.get("animation") for m in (moves or {}).values() if m.get("hits")}
+
+    sprites, written, sheet, poses = [], {}, [], {}
     for name, (frames, loop_start) in animations.items():
         out_frames = []
         for i, (p, ticks, active) in enumerate(frames):
             sprite = f"{name}-{i + 1}"
-            image, s = render(p, active, f"{name}  {i + 1}/{len(frames)}", body)
+            if rig:
+                image, s = rig.render(p, body, sprite, active, impact=bool(active) and name in attacking)
+            else:
+                image, s = render(p, active, f"{name}  {i + 1}/{len(frames)}", body)
+            poses[sprite] = (p, active)
             image.save(os.path.join(out, "sprites", sprite + ".png"))
             sheet.append(image)
             sprites.append({"name": sprite, "file": f"sprites/{sprite}.png", "axis": list(AXIS)})
@@ -570,6 +585,8 @@ def draw_animations(out, body, animations):
                 frame["hit"] = hits
             out_frames.append(frame)
         written[name] = {"loopStart": loop_start, "frames": out_frames}
+
+    save_poses(fighter, body, poses, replace=replace_poses)
     return sprites, written, sheet
 
 
@@ -581,7 +598,7 @@ def add_to_fighter(folder, body, animations, moves, specials=()):
     with open(path, encoding="utf-8") as f:
         fighter = json.load(f)
 
-    sprites, written, _ = draw_animations(out, body, animations)
+    sprites, written, _ = draw_animations(out, body, animations, moves={**fighter["moves"], **moves})
     new_names = {s["name"] for s in sprites}
     fighter["sprites"] = [s for s in fighter["sprites"] if s["name"] not in new_names] + sprites
     fighter["animations"].update(written)
