@@ -114,7 +114,7 @@ public sealed class FightScreen : IScreen
         if (input.Pressed(Keys.Escape) || input.Pressed(Keys.P) || input.Pressed(0, Buttons.Back) || input.Pressed(1, Buttons.Back))
         {
             _pause = new PauseMenu(_assets, _match.P1.Character, _match.P2.Character,
-                _story != null ? "QUIT THE STORY" : "QUIT TO FIGHTER SELECT");
+                _story != null ? _story.QuitLabel : "QUIT TO FIGHTER SELECT");
             return;
         }
 

@@ -26,6 +26,22 @@ public sealed class GameSettings
     public bool P1SimpleInputs { get; set; }
     public bool P2SimpleInputs { get; set; }
 
+    // Survival Circuit: the best score with each fighter, and which fighters have beaten Crucible
+    public Dictionary<string, int> SurvivalBest { get; set; } = new();
+    public List<string> SurvivalCleared { get; set; } = new();
+
+    // Keeps a finished (or abandoned) climb. Returns true if it's a new best for that fighter.
+    public bool RecordSurvival(string fighter, int score, bool cleared)
+    {
+        bool best = score > SurvivalBest.GetValueOrDefault(fighter);
+        if (best)
+            SurvivalBest[fighter] = score;
+        if (cleared && !SurvivalCleared.Contains(fighter))
+            SurvivalCleared.Add(fighter);
+        Save();
+        return best;
+    }
+
     public static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CherryForge", "settings.json");
 

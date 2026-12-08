@@ -6,18 +6,21 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop.Screens;
 
 // Lost a story fight: try it again, or give up and go back to the main menu.
+// The Survival Circuit uses it too, where trying again is a continue that costs half your score.
 public sealed class DefeatScreen : IScreen
 {
     private readonly CherryForgeGame _game;
     private readonly Action _retry;
     private readonly Action _quit;
+    private readonly string _retryLabel;
     private int _time;
 
-    public DefeatScreen(CherryForgeGame game, Action retry, Action quit)
+    public DefeatScreen(CherryForgeGame game, Action retry, Action quit, string retryLabel = "try again")
     {
         _game = game;
         _retry = retry;
         _quit = quit;
+        _retryLabel = retryLabel;
     }
 
     public void Update(InputState input)
@@ -47,7 +50,7 @@ public sealed class DefeatScreen : IScreen
         assets.BigFont.DrawCentred(batch, "DEFEATED", new Vector2(centreX + 4, 314), ForgeColours.Molten * fade, 1f);
         assets.BigFont.DrawCentred(batch, "DEFEATED", new Vector2(centreX, 310), ForgeColours.Steel * fade, 1f);
         if (_time >= 30)
-            assets.SmallFont.DrawCentred(batch, "Enter  try again        Esc  back to the menu",
+            assets.SmallFont.DrawCentred(batch, $"Enter  {_retryLabel}        Esc  back to the menu",
                 new Vector2(centreX, 410), ForgeColours.Steel * 0.7f, 0.9f);
         batch.End();
     }

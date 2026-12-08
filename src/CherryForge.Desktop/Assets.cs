@@ -2,6 +2,7 @@ using CherryForge.Core.Characters;
 using CherryForge.Core.Sff;
 using CherryForge.Core.Stages;
 using CherryForge.Core.Story;
+using CherryForge.Core.Survival;
 using CherryForge.Desktop.Audio;
 using CherryForge.Desktop.Graphics;
 using Microsoft.Xna.Framework;
@@ -37,6 +38,9 @@ public sealed class Assets : IDisposable
 
     // The Protocol, if content/story/story.json is there
     public StoryDefinition? Story { get; init; }
+
+    // The Survival Circuit, if content/survival/survival.json is there
+    public SurvivalDefinition? Survival { get; init; }
 
     public Character? FindCharacter(string id) =>
         Characters.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
@@ -89,6 +93,7 @@ public sealed class Assets : IDisposable
             LabRoster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters, includeNpcs: true),
             Portraits = new FighterPortrait(cache),
             Story = File.Exists(content.StoryFile) ? StoryDefinition.Load(content.StoryFile) : null,
+            Survival = File.Exists(content.SurvivalFile) ? SurvivalDefinition.Load(content.SurvivalFile) : null,
             Arenas = arenas
         };
     }

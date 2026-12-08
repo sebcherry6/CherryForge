@@ -7,7 +7,7 @@ namespace CherryForge.Core.Tests;
 public class CpuSpecialsTests
 {
     public static IEnumerable<object[]> LaunchFighters =>
-        Fighters.Where(id => id != "cindrex-enforcer").Select(id => new object[] { id });
+        Fighters.Where(id => id is not ("cindrex-enforcer" or "crucible")).Select(id => new object[] { id });
 
     // the move names CPUs playing this fighter started against a Temper who just stands there - three
     // fights with different seeds, so the test is about what the CPU does, not one lucky roll

@@ -15,5 +15,6 @@ public enum GameMode
     VsCpu,
     VsHuman,
     Watch,
-    Training   // the Combat Lab: you against a dummy
+    Training,  // the Combat Lab: you against a dummy
+    Survival   // the Survival Circuit: pick a fighter, the ladder picks the opponents
 }

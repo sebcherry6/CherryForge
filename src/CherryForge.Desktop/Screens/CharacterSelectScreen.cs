@@ -11,6 +11,7 @@ namespace CherryForge.Desktop.Screens;
 //   2 players: each moves their own cursor and picks at the same time
 //   vs CPU / watch: P1 picks their fighter, then the opponent
 // Once both are picked it moves on to the arena select.
+//   Survival Circuit: just P1 picks, and it goes straight into the ladder
 public sealed class CharacterSelectScreen : IScreen
 {
     private const int Columns = 5;
@@ -79,6 +80,20 @@ public sealed class CharacterSelectScreen : IScreen
         {
             if (_locked[i] > 0)
                 _locked[i]--;
+        }
+
+        if (_mode == GameMode.Survival && _chosen[0] != null)
+        {
+            // the ladder picks the opponents - a moment to see your pick, then off you go
+            if (MenuInput.ForPlayer(input, 1).Back || input.Back)
+            {
+                _chosen[0] = null;
+                _readyTime = 0;
+                return;
+            }
+            if (++_readyTime > 40)
+                _game.StartSurvival(_chosen[0]!.Character!);
+            return;
         }
 
         if (_chosen[0] != null && _chosen[1] != null)
@@ -203,11 +218,13 @@ public sealed class CharacterSelectScreen : IScreen
         GameMode.VsHuman => "GRUDGE MATCH  -  2 PLAYERS",
         GameMode.Watch => "WATCH  -  CPU AGAINST CPU",
         GameMode.Training => "COMBAT LAB  -  TRAINING",
+        GameMode.Survival => "SURVIVAL CIRCUIT",
         _ => "GRUDGE MATCH  -  VS CPU"
     };
 
     private string Hint() => TwoPlayers
         ? "P1: WASD + U pick, J back        P2: arrows + NumPad 4 pick, NumPad 1 back"
+        : _mode == GameMode.Survival ? "Choose who climbs the Circuit   Enter pick   Esc back"
         : _chosen[0] == null ? "Choose your fighter   Enter pick   Esc back"
         : _mode == GameMode.Training ? "Now choose the training dummy   Enter pick   Esc back"
         : "Now choose the opponent   Enter pick   Esc back";
@@ -265,7 +282,8 @@ public sealed class CharacterSelectScreen : IScreen
     }
 
     // in 1 player modes the opponent's cursor only appears once you've picked
-    private bool SideShown(int side) => side == 0 || TwoPlayers || _chosen[0] != null;
+    // and in the Survival Circuit there isn't one
+    private bool SideShown(int side) => side == 0 || (_mode != GameMode.Survival && (TwoPlayers || _chosen[0] != null));
 
     private string SideTag(int side) => side == 0 ? (_mode == GameMode.Watch ? "CPU 1" : "P1")
         : TwoPlayers ? "P2" : _mode == GameMode.Watch ? "CPU 2" : _mode == GameMode.Training ? "DUMMY" : "CPU";
@@ -333,6 +351,17 @@ public sealed class CharacterSelectScreen : IScreen
             }
             batch.End();
             Begin(batch, SamplerState.LinearClamp);
+        }
+
+        // the Circuit: your best with this fighter, and whether they've beaten Crucible
+        if (_mode == GameMode.Survival && character != null)
+        {
+            var settings = _game.Settings;
+            int best = settings.SurvivalBest.GetValueOrDefault(character.Id);
+            bool cleared = settings.SurvivalCleared.Contains(character.Id);
+            Text(small, best > 0 ? $"BEST  {best:N0}" : "NO RUNS YET", 320, ForgeColours.Ember, 0.8f);
+            if (cleared)
+                Text(small, "CIRCUIT CLEARED", 344, ForgeColours.Molten, 0.7f);
         }
 
         if (_chosen[side] != null)

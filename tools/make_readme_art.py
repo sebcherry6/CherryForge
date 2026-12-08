@@ -234,9 +234,9 @@ def fighters():
     svg.add(f'<rect x="15" y="{y}" width="1250" height="90" rx="10" fill="#0B0C0F" stroke="{CHERRY}" stroke-width="1.5" stroke-dasharray="6 6"/>')
     svg.add(f'<circle cx="74" cy="{y + 45}" r="34" fill="url(#cherryGlow)"/>')
     svg.add(f'<circle cx="74" cy="{y + 45}" r="13" fill="{CHERRY}"/>')
-    svg.text("WAITING AT THE END OF THE STORY", 120, y + 38, 13, PINK, "mono", spacing=2)
+    svg.text("WAITING AT THE TOP OF THE CIRCUIT", 120, y + 38, 13, PINK, "mono", spacing=2)
     svg.text("CRUCIBLE", 120, y + 72, 30, TEXT, "heading", spacing=4)
-    svg.text("STORY ONLY", 1245, y + 52, 13, MUTED, "mono", spacing=2, anchor="end")
+    svg.text("THE BOSS", 1245, y + 52, 13, MUTED, "mono", spacing=2, anchor="end")
     svg.save("fighters.svg")
 
 
@@ -246,7 +246,7 @@ MODES = [
     ("GRUDGE MATCH", "You against the CPU, or a friend on the same PC", "PLAYABLE"),
     ("COMBAT LAB", "Training: a dummy, hitboxes, frame data and combos", "PLAYABLE"),
     ("THE PROTOCOL", "The story campaign", "CHAPTER 1"),
-    ("SURVIVAL CIRCUIT", "Arcade ladder", "COMING"),
+    ("SURVIVAL CIRCUIT", "Arcade ladder: eight fights, your rival, your shadow and Crucible", "PLAYABLE"),
     ("LIVE FIRE", "Online rooms against other players", "COMING"),
     ("THE LADDER", "Ranked online play and leaderboards", "COMING"),
     ("FORGE TRIALS", "Tournaments you create and run yourself", "COMING"),
