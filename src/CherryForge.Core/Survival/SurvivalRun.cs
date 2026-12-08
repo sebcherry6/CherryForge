@@ -86,8 +86,9 @@ public sealed class SurvivalRun
         foreach (var opponent in pool.Take(definition.RandomFights))
             Add(SurvivalStageKind.Fight, opponent, 1, "", Array.Empty<ScenePanel>());
         if (rival != null)
-            Add(SurvivalStageKind.Rival, rival, 2, "RIVAL", own!.RivalScene);
-        Add(SurvivalStageKind.Shadow, player, 2, "SHADOW", definition.ShadowScene);
+            Add(SurvivalStageKind.Rival, rival, 2, "RIVAL", own!.RivalScene, own.RivalArena.Length > 0 ? own.RivalArena : null);
+        Add(SurvivalStageKind.Shadow, player, 2, "SHADOW", definition.ShadowScene,
+            definition.ShadowArena.Length > 0 ? definition.ShadowArena : null);
         Add(SurvivalStageKind.Boss, definition.Boss, 1, "FINAL", definition.BossScene,
             definition.BossArena.Length > 0 ? definition.BossArena : null);
 

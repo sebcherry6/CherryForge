@@ -2,14 +2,16 @@
   // The Survival Circuit - CherryForge's arcade ladder. Pick a fighter and climb: randomFights opponents
   // off the roster, then your rival, then your shadow, then Crucible. Images are relative to this folder.
   //   cpu    - how often the CPU blocks on each stage (it climbs with you; the difficulty setting adds to it)
-  //   arenas - used in turn, stage by stage
+  //   arenas - used in turn for the random fights; the rival fight is in the rival's "arena",
+  //            the shadow in the shadow's, Crucible in the boss's
   "title": "SURVIVAL CIRCUIT",
   "randomFights": 5,
   "rounds": 2,
-  "arenas": ["forge-floor"],
+  "arenas": ["cindrex-rooftop", "the-pit", "slag-pits", "old-foundry", "sub-level-nine"],
   "cpu": [0.2, 0.26, 0.32, 0.38, 0.44, 0.52, 0.58, 0.66],
 
   "shadow": {
+    "arena": "slag-pits",
     "scene": [
       { "image": "../story/scenes/forge-gate.jpg", "speaker": "SERA VANE", "text": "Caldera, look closely. That isn't a mirror. Cindrex made it out of everything you've done on this floor tonight." },
       { "image": "../story/scenes/forge-gate.jpg", "speaker": "SERA VANE", "text": "Every move you've thrown, it knows. Let's see if you know yourself as well." }
@@ -29,6 +31,7 @@
 
   "fighters": {
     "temper": {
+      "arena": "sub-level-nine",
       "rival": "flux",
       "rivalScene": [
         { "image": "../story/scenes/lab.jpg", "speaker": "FLUX", "text": "Officer. You were there. You watched through the glass." },
@@ -41,6 +44,7 @@
       ]
     },
     "arc": {
+      "arena": "cindrex-rooftop",
       "rival": "hamon",
       "rivalScene": [
         { "image": "../story/scenes/rooftop.jpg", "speaker": "HAMON", "text": "Three years I chased you across the rooftops for Cindrex. You were always too fast." },
@@ -53,6 +57,7 @@
       ]
     },
     "kiln": {
+      "arena": "old-foundry",
       "rival": "anvil",
       "rivalScene": [
         { "image": "../story/scenes/locker-room.jpg", "speaker": "ANVIL", "text": "Otto. I heard you walked out of the furnace. I thought it was a story." },
@@ -65,6 +70,7 @@
       ]
     },
     "hamon": {
+      "arena": "cindrex-rooftop",
       "rival": "arc",
       "rivalScene": [
         { "image": "../story/scenes/rooftop.jpg", "speaker": "ARC", "text": "Cindrex's head of security, in the Forge. What happened, they stop paying you?" },
@@ -77,6 +83,7 @@
       ]
     },
     "grind": {
+      "arena": "the-pit",
       "rival": "alloy",
       "rivalScene": [
         { "image": "../story/scenes/grind.jpg", "speaker": "ALLOY", "text": "Dez Malloy. I watched you fight in the pits when I was twelve. You were the reason I started." },
@@ -89,6 +96,7 @@
       ]
     },
     "solder": {
+      "arena": "sub-level-nine",
       "rival": "temper",
       "rivalScene": [
         { "image": "../story/scenes/alarm.jpg", "speaker": "TEMPER", "text": "I know you. Maintenance. You rewired the cameras on sub-level nine." },
@@ -101,6 +109,7 @@
       ]
     },
     "quench": {
+      "arena": "the-pit",
       "rival": "grind",
       "rivalScene": [
         { "image": "../story/scenes/locker-room.jpg", "speaker": "GRIND", "text": "The champion who never threw first. Go on then. Wait for me." },
@@ -113,6 +122,7 @@
       ]
     },
     "alloy": {
+      "arena": "the-pit",
       "rival": "grind",
       "rivalScene": [
         { "image": "../story/scenes/grind.jpg", "speaker": "GRIND", "text": "Holt. The cage league. I heard they made you sign or retire." },
@@ -125,6 +135,7 @@
       ]
     },
     "flux": {
+      "arena": "sub-level-nine",
       "rival": "temper",
       "rivalScene": [
         { "image": "../story/scenes/lab.jpg", "speaker": "TEMPER", "text": "You. The tank. The hand on the glass." },
@@ -137,6 +148,7 @@
       ]
     },
     "anvil": {
+      "arena": "old-foundry",
       "rival": "kiln",
       "rivalScene": [
         { "image": "../story/scenes/locker-room.jpg", "speaker": "KILN", "text": "Abel. Three years champion for the foundry, and you never once came looking for us." },

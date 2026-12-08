@@ -1,0 +1,123 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "Sub-Level Nine",
+  "author": "WebCherry",
+  "order": 4,
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -280,
+    280
+  ],
+  "bounds": [
+    -1300,
+    1300
+  ],
+  "camera": [
+    -600,
+    600
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "layers/back-wall.png",
+      "x": -1042.0,
+      "y": 0,
+      "parallax": 0.15
+    },
+    {
+      "image": "layers/tanks.png",
+      "x": -1192.0,
+      "y": 0,
+      "parallax": 0.4
+    },
+    {
+      "image": "layers/tank-glow.png",
+      "x": -1192.0,
+      "y": 0,
+      "parallax": 0.4,
+      "blend": "add",
+      "pulse": [
+        0.5,
+        0.9,
+        0.2
+      ]
+    },
+    {
+      "image": "layers/lights.png",
+      "x": -1372.0,
+      "y": 0,
+      "parallax": 0.7
+    },
+    {
+      "image": "layers/lights-glow.png",
+      "x": -1372.0,
+      "y": 0,
+      "parallax": 0.7,
+      "blend": "add",
+      "pulse": [
+        0.55,
+        0.8,
+        3.5
+      ]
+    },
+    {
+      "image": "layers/floor.png",
+      "x": -1552.0,
+      "y": 0,
+      "parallax": 1.0
+    },
+    {
+      "image": "layers/foreground.png",
+      "x": 0,
+      "y": 0,
+      "parallax": 1.3,
+      "tile": true,
+      "front": true
+    },
+    {
+      "image": "layers/vignette.png",
+      "x": -852.0,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -1400,
+        200,
+        1400,
+        260
+      ],
+      "rate": 1.5,
+      "kind": "sparks"
+    },
+    {
+      "area": [
+        -1400,
+        20,
+        1400,
+        300
+      ],
+      "rate": 0.8,
+      "kind": "sparks",
+      "front": true
+    },
+    {
+      "area": [
+        -1400,
+        300,
+        1400,
+        800
+      ],
+      "rate": 6,
+      "kind": "dust"
+    }
+  ]
+}

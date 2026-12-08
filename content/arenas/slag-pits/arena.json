@@ -1,0 +1,148 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "The Slag Pits",
+  "author": "WebCherry",
+  "order": 3,
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -280,
+    280
+  ],
+  "bounds": [
+    -1560,
+    1560
+  ],
+  "camera": [
+    -800,
+    800
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "layers/sky.png",
+      "x": -1000.0,
+      "y": 0,
+      "parallax": 0.06,
+      "scrollX": 0
+    },
+    {
+      "image": "layers/pit-walls.png",
+      "x": -1112.0,
+      "y": 0,
+      "parallax": 0.2
+    },
+    {
+      "image": "layers/pools-glow.png",
+      "x": -1112.0,
+      "y": 0,
+      "parallax": 0.2,
+      "blend": "add",
+      "pulse": [
+        0.5,
+        1.0,
+        0.3
+      ]
+    },
+    {
+      "image": "layers/cranes.png",
+      "x": -1312.0,
+      "y": 0,
+      "parallax": 0.45
+    },
+    {
+      "image": "layers/slag-glow.png",
+      "x": -1312.0,
+      "y": 0,
+      "parallax": 0.45,
+      "blend": "add",
+      "pulse": [
+        0.6,
+        1.0,
+        0.5
+      ]
+    },
+    {
+      "image": "layers/slag-river.png",
+      "x": 0,
+      "y": 724,
+      "parallax": 0.8,
+      "tile": true,
+      "scrollX": 0.35,
+      "pulse": [
+        0.85,
+        1.0,
+        0.25
+      ]
+    },
+    {
+      "image": "layers/ground.png",
+      "x": -1752.0,
+      "y": 0,
+      "parallax": 1.0
+    },
+    {
+      "image": "layers/cracks-glow.png",
+      "x": -1752.0,
+      "y": 0,
+      "parallax": 1.0,
+      "blend": "add",
+      "pulse": [
+        0.3,
+        0.9,
+        0.4
+      ]
+    },
+    {
+      "image": "layers/foreground.png",
+      "x": 0,
+      "y": 0,
+      "parallax": 1.35,
+      "tile": true,
+      "front": true
+    },
+    {
+      "image": "layers/vignette.png",
+      "x": -852.0,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -1800,
+        -100,
+        1800,
+        700
+      ],
+      "rate": 30,
+      "kind": "ash"
+    },
+    {
+      "area": [
+        -1800,
+        -100,
+        1800,
+        900
+      ],
+      "rate": 10,
+      "kind": "ash",
+      "front": true
+    },
+    {
+      "area": [
+        -1700,
+        720,
+        1700,
+        800
+      ],
+      "rate": 18
+    }
+  ]
+}

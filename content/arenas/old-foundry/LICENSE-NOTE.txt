@@ -1,0 +1,1 @@
+The Old Foundry - original WebCherry arena, first pass painted by tools/make_old_foundry_arena.py.

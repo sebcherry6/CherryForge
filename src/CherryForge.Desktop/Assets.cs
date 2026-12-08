@@ -63,6 +63,7 @@ public sealed class Assets : IDisposable
         // told the screen is 426 wide - their backgrounds centre on it, and the fighters can use all of it
         var arenas = content.ArenaPaths()
             .Select(ArenaDefinition.Load)
+            .OrderBy(native => native.Order)
             .Select(native => new Arena(Path.GetFileName(Path.GetDirectoryName(native.Stage.DefPath)!), native.Stage, Native: native))
             .Concat(content.StagePaths()
                 .Select(StageDefinition.Load)

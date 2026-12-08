@@ -4,9 +4,10 @@ using CherryForge.Core.Story;
 
 namespace CherryForge.Core.Survival;
 
-// What one fighter gets in the Survival Circuit: who their rival is, what's said before that fight,
-// and the ending they see when they beat Crucible.
-public sealed record SurvivalFighter(string Rival, IReadOnlyList<ScenePanel> RivalScene, IReadOnlyList<ScenePanel> Ending);
+// What one fighter gets in the Survival Circuit: who their rival is, where that fight happens ("" = the
+// usual rotation), what's said before it, and the ending they see when they beat Crucible.
+public sealed record SurvivalFighter(string Rival, IReadOnlyList<ScenePanel> RivalScene, IReadOnlyList<ScenePanel> Ending,
+    string RivalArena = "");
 
 // The Survival Circuit - content/survival/survival.json. The ladder is RandomFights opponents picked
 // at random, then the player's rival, then their shadow (themselves in their other colours), then the boss.
@@ -19,6 +20,7 @@ public sealed record SurvivalDefinition(
     IReadOnlyList<string> Arenas,
     IReadOnlyList<float> Cpu,
     IReadOnlyList<ScenePanel> ShadowScene,
+    string ShadowArena,
     string Boss,
     string BossArena,
     IReadOnlyList<ScenePanel> BossScene,
@@ -54,7 +56,7 @@ public sealed record SurvivalDefinition(
         {
             foreach (var fighter in list.EnumerateObject())
                 fighters[fighter.Name] = new SurvivalFighter(Json.Text(fighter.Value, "rival", ""),
-                    Panels(fighter.Value, "rivalScene"), Panels(fighter.Value, "ending"));
+                    Panels(fighter.Value, "rivalScene"), Panels(fighter.Value, "ending"), Json.Text(fighter.Value, "arena", ""));
         }
 
         var boss = root.TryGetProperty("boss", out var b) ? b : default;
@@ -66,6 +68,7 @@ public sealed record SurvivalDefinition(
             Json.Array(root, "arenas").Select(a => a.GetString() ?? "").Where(a => a.Length > 0).ToList(),
             Json.Array(root, "cpu").Select(c => c.GetSingle()).ToList(),
             shadow.ValueKind == JsonValueKind.Object ? Panels(shadow, "scene") : Array.Empty<ScenePanel>(),
+            shadow.ValueKind == JsonValueKind.Object ? Json.Text(shadow, "arena", "") : "",
             boss.ValueKind == JsonValueKind.Object ? Json.Text(boss, "id", "crucible") : "crucible",
             boss.ValueKind == JsonValueKind.Object ? Json.Text(boss, "arena", "") : "",
             boss.ValueKind == JsonValueKind.Object ? Panels(boss, "scene") : Array.Empty<ScenePanel>(),

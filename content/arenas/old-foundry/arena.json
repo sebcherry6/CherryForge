@@ -1,0 +1,95 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "The Old Foundry",
+  "author": "WebCherry",
+  "order": 6,
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -280,
+    280
+  ],
+  "bounds": [
+    -1450,
+    1450
+  ],
+  "camera": [
+    -700,
+    700
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "layers/windows.png",
+      "x": -1022.0,
+      "y": 0,
+      "parallax": 0.1
+    },
+    {
+      "image": "layers/light-shafts.png",
+      "x": -1127.0,
+      "y": 0,
+      "parallax": 0.25,
+      "blend": "add",
+      "pulse": [
+        0.7,
+        1.0,
+        0.08
+      ]
+    },
+    {
+      "image": "layers/furnaces.png",
+      "x": -1267.0,
+      "y": 0,
+      "parallax": 0.45
+    },
+    {
+      "image": "layers/floor.png",
+      "x": -1652.0,
+      "y": 0,
+      "parallax": 1.0
+    },
+    {
+      "image": "layers/foreground.png",
+      "x": 0,
+      "y": 0,
+      "parallax": 1.35,
+      "tile": true,
+      "front": true
+    },
+    {
+      "image": "layers/vignette.png",
+      "x": -852.0,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -1600,
+        150,
+        1600,
+        800
+      ],
+      "rate": 14,
+      "kind": "dust"
+    },
+    {
+      "area": [
+        -1600,
+        150,
+        1600,
+        900
+      ],
+      "rate": 4,
+      "kind": "dust",
+      "front": true
+    }
+  ]
+}

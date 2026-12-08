@@ -122,7 +122,7 @@ public sealed class MainMenuScreen : IScreen
         var area = _game.CanvasArea();
 
         // The Forge Floor behind the menu, the camera drifting slowly across it
-        var arena = _assets.Arenas[0];
+        var arena = _assets.Arenas[_assets.FindArena("forge-floor")];
         var world = _assets.World;
         world.Fit(area);
         float cameraX = MathF.Sin(_tick / 400f) * arena.Stage.CameraBoundRight * 0.6f;
