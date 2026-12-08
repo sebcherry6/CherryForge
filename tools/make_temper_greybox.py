@@ -5,9 +5,10 @@ Every frame is a posed mannequin drawn at Temper's real size (1280x960 drawing s
 with the animation name and frame number printed on it. Hurt boxes are worked out from the body and
 hit boxes from the fist or foot that's attacking, so he plays properly straight away.
 
-Draw over the frames one at a time: keep the file name and the feet on the same spot (the axis) and
-the game picks your drawing up. Run this again only if you want to throw your fighter.json away -
-it rewrites content/fighters/temper completely.
+He has a painted rig (art/fighters/temper), so his frames are drawn from body parts rather than the
+mannequin - see tools/rig.py. To change how he looks, edit the parts and run tools/bake_fighter.py temper.
+Run this again only if you want to throw your fighter.json away - it rewrites content/fighters/temper
+completely (and forgets any hitboxes tuned in the editor).
 
     python tools/make_temper_greybox.py
 """
@@ -156,8 +157,9 @@ def main():
              "bio": "Former Cindrex security officer. He saw what the Forge Protocol does to the people it tests, "
                     "walked out, and came back as a fighter. He's in the Forge to reach the Heart and destroy it."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Temper greybox - placeholder frames made by tools/make_temper_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Temper - frames painted from his rig in art/fighters/temper (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/temper/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/temper/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 
