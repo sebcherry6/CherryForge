@@ -20,10 +20,14 @@ public static class MoveList
         var sections = new List<MoveListSection>();
         var specials = fighter.SpecialMoves.Where(m => !IsMovement(m)).ToList();
 
-        var freeMoves = specials.Where(m => m.RequiredPower == 0 && !m.IsMeltdown && !m.IsEnhanced).ToList();
+        var freeMoves = specials.Where(m => m.RequiredPower == 0 && m.RequiredKi == 0 && !m.IsMeltdown && !m.IsEnhanced).ToList();
         var free = freeMoves.Select(m => WithSimpleInput(Entry(m), m, freeMoves)).ToList();
         if (free.Count > 0)
             sections.Add(new MoveListSection("SPECIALS", free));
+
+        var ki = specials.Where(m => m.RequiredKi > 0).OrderBy(m => m.RequiredKi).Select(Entry).ToList();
+        if (ki.Count > 0)
+            sections.Add(new MoveListSection("KI", ki));
 
         var enhanced = specials.Where(m => m.IsEnhanced).Select(Entry).ToList();
         if (enhanced.Count > 0)
@@ -55,14 +59,15 @@ public static class MoveList
         if (move.Commands.Any(c => c.UsesForge && !c.HasMotion))
             inputs.Add("FORGE");
 
-        string cost = move.IsMeltdown ? "" : move.RequiredPower switch
+        string cost = move.IsMeltdown ? "" : move.RequiredKi > 0 ? $"{move.RequiredKi / Fighter.KiPerBar} KI" : move.RequiredPower switch
         {
             0 => "",
             >= 3000 => "3 BARS",
             >= 2000 => "2 BARS",
             _ => "1 BAR"
         };
-        string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO"
+        string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO. Plays out in full"
+            : move.RequiredPower >= 3000 && move.Note.Length == 0 ? "Land it and it plays out in full"
             : move.Note.Length > 0 ? move.Note
             : move.IsEnhanced ? "The stronger version - two buttons at once"
             : "";
@@ -109,8 +114,11 @@ public static class MoveList
         if (fighter.SpecialMoves.Any(m => m.Commands.Any(c => c.UsesForge)))
             basics.Add(new MoveListEntry("Forge", "FORGE", "", "Fires the best Forge move your meter can pay for, even mid-combo"));
 
-        basics.Add(new MoveListEntry("Simple inputs", "FORGE + → / ← / ↓", "",
-            "Turn on in the main menu: specials without the motions"));
+        if (fighter.SpecialMoves.Any(m => m.RequiredKi > 0))
+            basics.Add(new MoveListEntry("Power up", "↓ + FORGE  (hold)", "", "Charges your ki bar. You're wide open while you do it"));
+
+        basics.Add(new MoveListEntry("Simple inputs", "FORGE + → / ← / ↓ / ↑", "",
+            "Turn on in the main menu: specials without the motions, ↑ for your biggest ki attack"));
 
         basics.Add(new MoveListEntry("Cancel", "Normal  >  special", "", "A normal that hits can go straight into a special"));
         return basics;

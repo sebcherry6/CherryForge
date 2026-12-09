@@ -96,6 +96,13 @@ public sealed partial class Match
             return;
         }
 
+        // a Heartfire or Meltdown sequence: the Match drives both fighters until it's over
+        if (_cinematicOwner != 0)
+        {
+            UpdateCinematic();
+            return;
+        }
+
         PhaseTime++;
 
         bool control = Phase is MatchPhase.FightCall or MatchPhase.Fighting;
@@ -122,6 +129,13 @@ public sealed partial class Match
             ResolveHits();
         UpdateThrow();
         UpdateProjectiles();
+
+        // a Heartfire just landed: nothing else happens this tick, the sequence takes over from the next
+        if (_cinematicOwner != 0)
+        {
+            UpdateCamera();
+            return;
+        }
 
         if (!p1WasHot && P1.Overheated)
             _events.Add(new MatchEvent(MatchEventKind.Overheat, P1.X.ToFloat(), P1.Y.ToFloat()));
@@ -168,6 +182,12 @@ public sealed partial class Match
         ThrowOwner = _throwOwner,
         ThrowTicks = _throwTicks,
         Grab = _grab,
+        CinematicOwner = _cinematicOwner,
+        CinematicMove = _cinematicMove,
+        CinematicBeat = _cinematicBeat,
+        CinematicTick = _cinematicTick,
+        AttackerTargetX = _attackerTargetX,
+        VictimTargetX = _victimTargetX,
         Projectiles = _projectiles.Select(p => p.Save()).ToList(),
         P1 = P1.Save(),
         P2 = P2.Save()
@@ -200,6 +220,12 @@ public sealed partial class Match
         _throwOwner = s.ThrowOwner;
         _throwTicks = s.ThrowTicks;
         _grab = s.Grab;
+        _cinematicOwner = s.CinematicOwner;
+        _cinematicMove = s.CinematicMove;
+        _cinematicBeat = s.CinematicBeat;
+        _cinematicTick = s.CinematicTick;
+        _attackerTargetX = s.AttackerTargetX;
+        _victimTargetX = s.VictimTargetX;
         P1.Restore(s.P1);
         P2.Restore(s.P2);
         _projectiles.Clear();
@@ -226,6 +252,12 @@ public sealed partial class Match
         hash.Add(_calmTicks);
         hash.Add(_throwOwner);
         hash.Add(_throwTicks);
+        hash.Add(_cinematicOwner);
+        hash.Add(_cinematicMove);
+        hash.Add(_cinematicBeat);
+        hash.Add(_cinematicTick);
+        hash.Add(_attackerTargetX.Raw);
+        hash.Add(_victimTargetX.Raw);
         hash.Add(_projectiles.Count);
         foreach (var projectile in _projectiles)
             projectile.AddTo(ref hash);
@@ -264,6 +296,8 @@ public sealed partial class Match
         if (fighter.StartedMoveThisTick)
             _events.Add(new MatchEvent(MatchEventKind.Swing, fighter.X.ToFloat(), fighter.Y.ToFloat()));
         StartSuperPause(fighter);
+        if (fighter.IsCharging && fighter.StateTime == 0)
+            _events.Add(new MatchEvent(MatchEventKind.KiCharge, fighter.X.ToFloat(), fighter.Y.ToFloat()));
         CheckMeltdown(fighter);
         CheckGrab(fighter);
         FireProjectile(fighter);
@@ -283,6 +317,14 @@ public sealed partial class Match
             _meltdownStarted = true;
             var victim = Other(fighter);
             fighter.PlaceAt(victim.X - (Fix)(finish.Range * fighter.Facing) * fighter.Scale);
+        }
+
+        // a Meltdown with a cinematic: the move gets a tick to wind up, then its sequence takes over
+        if (_meltdownStarted && _finishEffect == null && fighter.State == FighterState.Attack && fighter.StateTime >= 2
+            && fighter.ActiveState is { Cinematic: not null } sequence)
+        {
+            StartCinematic(fighter, sequence);
+            return;
         }
 
         if (fighter.PendingFinish is { } effect)
@@ -308,6 +350,12 @@ public sealed partial class Match
                 continue;
 
             attacker.OnHitConnected(hit);
+
+            if (outcome == HitOutcome.Hit && attacker.ActiveState is { Cinematic: not null } move)
+            {
+                StartCinematic(attacker, move);
+                return;
+            }
 
             if (outcome == HitOutcome.Countered)
             {
@@ -474,7 +522,10 @@ public sealed partial class Match
             if (fighter.IsKnockedOut)
                 fighter.Revive();
             if (FullMeters)
+            {
                 fighter.SetPower(fighter.MaxPower);
+                fighter.SetKi(Fighter.MaxKi);
+            }
         }
 
         // once both have been free for a moment, top their health back up
@@ -600,6 +651,8 @@ public sealed partial class Match
     {
         var winner = RoundWinner!;
         var loser = Other(winner);
+        if (_cinematicOwner != 0)
+            return;
 
         if (_finishEffect != null)
         {
@@ -649,6 +702,9 @@ public sealed partial class Match
         RoundEndedOnTime = false;
         CameraX = Fix.Zero;
         CameraY = Fix.Zero;
+        _cinematicOwner = 0;
+        _cinematicBeat = 0;
+        _cinematicTick = 0;
         _superPause = 0;
         EndThrow();
         _projectiles.Clear();

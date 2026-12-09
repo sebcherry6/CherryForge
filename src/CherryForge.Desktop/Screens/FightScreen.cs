@@ -31,6 +31,7 @@ public sealed class FightScreen : IScreen
     private readonly FrameDataTracker? _frames;
     private readonly CombatLabPanel? _labPanel;
     private readonly HitSparks _sparks = new();
+    private readonly FightFx _fx = new();
     private readonly HudRenderer _hud;
     private readonly Random _shakeRandom = new(3);
 
@@ -55,6 +56,7 @@ public sealed class FightScreen : IScreen
         _arenaIndex = arenaIndex;
         _setup = setup;
         _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont, _assets.Comic);
+        _hud.KiColour = fighter => _fx.KiColour(fighter.Character);
 
         var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
         var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
@@ -152,6 +154,7 @@ public sealed class FightScreen : IScreen
         BurnVictim();
         _sparks.Gore = _assets.FighterRenderer.Gore;
         _sparks.Update();
+        _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
         if (_shake > 0)
             _shake--;
         if (_calloutTime > 0)
@@ -215,11 +218,11 @@ public sealed class FightScreen : IScreen
                 _shake = Math.Max(_shake, 4);
                 break;
             case MatchEventKind.Hit:
-                _sparks.Spawn(e.X, e.Y, SparkKind.Light);
+                _sparks.Spawn(e.X, e.Y, SparkKind.Light, HitDirection());
                 sounds.Play("hit_light", 0.8f);
                 break;
             case MatchEventKind.HeavyHit:
-                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
                 sounds.Play("hit_heavy", 0.9f);
                 _shake = Math.Max(_shake, 6);
                 break;
@@ -240,6 +243,22 @@ public sealed class FightScreen : IScreen
                 break;
             case MatchEventKind.RoundCall:
                 _sparks.Clear();
+                _fx.Reset();
+                break;
+            case MatchEventKind.CinematicStart:
+                sounds.Play("hit_heavy", 1f, -0.7f);
+                sounds.Play("fight", 0.8f, -0.6f);
+                _shake = Math.Max(_shake, 10);
+                Callout(CinematicName());
+                break;
+            case MatchEventKind.CinematicImpact:
+                _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
+                sounds.Play("hit_heavy", 1f, -0.35f);
+                sounds.Play("ko", 0.5f, 0.3f);
+                _shake = Math.Max(_shake, 14);
+                break;
+            case MatchEventKind.KiCharge:
+                sounds.Play("fight", 0.35f, -0.8f);
                 break;
             case MatchEventKind.Counter:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
@@ -288,6 +307,25 @@ public sealed class FightScreen : IScreen
                 _shake = Math.Max(_shake, 6);
                 break;
         }
+    }
+
+    // which way the last hit was going: from whoever's attacking towards whoever's taking it
+    private int HitDirection()
+    {
+        var (p1, p2) = (_match.P1, _match.P2);
+        var victim = p1.State is FighterState.HitStun or FighterState.Fall or FighterState.GuardHit or FighterState.Dazed
+            || (_match.Cinematic is { } c && c.Victim == p1) ? p1 : p2;
+        var attacker = victim == p1 ? p2 : p1;
+        return victim.X >= attacker.X ? 1 : -1;
+    }
+
+    // the move's name, shouted as its sequence starts
+    private string CinematicName()
+    {
+        if (_match.Cinematic is not { } c)
+            return "HEARTFIRE";
+        var special = c.Attacker.Character.SpecialMoves.FirstOrDefault(m => m.StateNumber == c.Move);
+        return (special?.CommandName ?? (c.IsMeltdown ? "MELTDOWN" : "HEARTFIRE")).ToUpperInvariant();
     }
 
     // while a "burn" or "melt" Meltdown plays out, embers keep rising off the victim
@@ -380,6 +418,12 @@ public sealed class FightScreen : IScreen
 
         _assets.DrawArena(batch, _arena, 0, cameraX, cameraY, _tick, transform);
 
+        // blood on the floor goes under the fighters' feet, and a cinematic drops the arena into darkness
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        _sparks.DrawStains(batch, _assets.Primitives, stage, cameraX, cameraY);
+        _fx.DrawBackdrop(batch, _assets.Primitives, stage, cameraX, cameraY, _tick);
+        batch.End();
+
         // a super pause darkens the arena so the fighter who started it stands out
         var superPauseOwner = _match.SuperPauseOwner;
         if (superPauseOwner != null)
@@ -415,11 +459,17 @@ public sealed class FightScreen : IScreen
         {
             batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
             foreach (var projectile in _match.Projectiles)
+            {
                 fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY);
+                _fx.DrawEnergy(batch, _assets.Primitives, projectile, OwnerOf(projectile), stage, cameraX, cameraY, _tick, glow: false);
+            }
             batch.End();
             batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
             foreach (var projectile in _match.Projectiles)
+            {
                 fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY, glow: true);
+                _fx.DrawEnergy(batch, _assets.Primitives, projectile, OwnerOf(projectile), stage, cameraX, cameraY, _tick, glow: true);
+            }
             batch.End();
         }
 
@@ -431,9 +481,13 @@ public sealed class FightScreen : IScreen
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
             else if (fighter.IsBuffed)
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
+            else if (fighter.IsCharging)
+                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, _fx.KiColour(fighter.Character) * (0.35f + 0.15f * MathF.Sin(_tick * 0.8f)));
             else if (fighter.Overheated)
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Ember * (0.1f + 0.06f * MathF.Sin(_tick * 0.35f)));
         }
+        _fx.DrawAuras(batch, _assets.Primitives, _match, stage, cameraX, cameraY, _tick);
+        _fx.DrawWorldGlows(batch, _assets.Primitives, stage, cameraX, cameraY);
         batch.End();
 
         _assets.DrawArena(batch, _arena, 1, cameraX, cameraY, _tick, transform);
@@ -468,12 +522,16 @@ public sealed class FightScreen : IScreen
                         (int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2));
         }
 
-        batch.Begin(samplerState: blitSampler);
-        batch.Draw(world.Target, area, Color.White);
+        // a cinematic closes the camera in on the two of them
+        var source = _fx.SourceRect(world.Target.Bounds, transform, stage, cameraX, cameraY);
+        var sampler = source == world.Target.Bounds ? blitSampler : SamplerState.LinearClamp;
+        batch.Begin(samplerState: sampler);
+        batch.Draw(world.Target, area, source, Color.White);
         batch.End();
 
         // the grade: harder contrast, darker and a touch redder, with film grain over the top
-        _assets.Grade.Draw(batch, world.Target, area, blitSampler, _tick);
+        _assets.Grade.Draw(batch, world.Target, area, sampler, _tick, source);
+        _fx.DrawScreen(batch, _assets.Primitives, area);
 
         batch.Begin(samplerState: blitSampler);
 
@@ -483,7 +541,10 @@ public sealed class FightScreen : IScreen
         batch.End();
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
-        _hud.Draw(batch, _match, _tick, _game.CanvasTransform());
+        // the HUD steps out of the way while a cinematic plays
+        if (!_fx.InCinematic)
+            _hud.Draw(batch, _match, _tick, _game.CanvasTransform());
+        _fx.DrawCanvas(batch, _assets.Comic, _assets.BigFont, _game.CanvasTransform(), _tick);
         if (_calloutTime > 0)
         {
             float fade = Math.Min(1f, _calloutTime / 12f);
@@ -498,10 +559,14 @@ public sealed class FightScreen : IScreen
     }
 
     // whoever is attacking is drawn on top
-    private (Fighter Back, Fighter Front) DrawOrder() =>
-        _match.P1.State == FighterState.Attack && _match.P2.State != FighterState.Attack
+    private (Fighter Back, Fighter Front) DrawOrder()
+    {
+        if (_match.Cinematic is { } c)
+            return (c.Victim, c.Attacker);
+        return _match.P1.State == FighterState.Attack && _match.P2.State != FighterState.Attack
             ? (_match.P2, _match.P1)
             : (_match.P1, _match.P2);
+    }
 
     private void DrawFooter(SpriteBatch batch)
     {

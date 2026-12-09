@@ -81,6 +81,7 @@ public sealed partial class Fighter
         HitPause = 0;
         JuggleCount = 0;
         Overheated = false;
+        Ki = StartingKi;
         _wallBounce = false;
         Commands.Clear();
         ClearAbilities();
@@ -161,6 +162,14 @@ public sealed partial class Fighter
                 UpdateRun(opponent);
                 break;
 
+            case FighterState.Charge:
+                UpdateCharge();
+                break;
+
+            case FighterState.Cinematic:
+                // the Match moves them; nothing to do here
+                break;
+
             case FighterState.Attack:
                 UpdateAttack();
                 break;
@@ -207,7 +216,7 @@ public sealed partial class Fighter
     {
         Fix friction = State switch
         {
-            FighterState.Stand or FighterState.Land or FighterState.Guard => _tuning.StandFriction,
+            FighterState.Stand or FighterState.Land or FighterState.Guard or FighterState.Charge => _tuning.StandFriction,
             FighterState.Crouch => _tuning.CrouchFriction,
             FighterState.Attack => ActiveState?.Physics switch
             {
@@ -216,7 +225,7 @@ public sealed partial class Fighter
                 _ => Fix.One
             },
             FighterState.Down or FighterState.GetUp => DownFriction,
-            FighterState.Intro or FighterState.Win or FighterState.Lose or FighterState.Dazed => Fix.Zero,
+            FighterState.Intro or FighterState.Win or FighterState.Lose or FighterState.Dazed or FighterState.Cinematic => Fix.Zero,
             _ => Fix.One // walking, running and hit states set their own speed
         };
 

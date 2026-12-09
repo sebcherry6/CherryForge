@@ -35,7 +35,8 @@ public sealed partial class Fighter
             return;
         }
 
-        if (TryStartThrow() || TryStartSpecial(inAir: false) || TryStartNormal(baseState: HoldingDown ? 400 : 200))
+        if (TryStartCharge() || TryStartThrow() || TryStartSpecial(inAir: false)
+            || TryStartNormal(baseState: HoldingDown ? 400 : 200))
             return;
 
         if (HoldingBack && ((opponent.IsThreatening && Fix.Abs(opponent.X - X) < GuardRange) || ProjectileIncoming))
@@ -249,7 +250,7 @@ public sealed partial class Fighter
 
     // Meltdowns only in the window, and nothing else while it's open
     private bool CanUse(SpecialMove move, bool inAir) =>
-        move.InAir == inAir && Power >= move.RequiredPower && move.IsMeltdown == MeltdownAllowed;
+        move.InAir == inAir && Power >= move.RequiredPower && Ki >= move.RequiredKi && move.IsMeltdown == MeltdownAllowed;
 
     // Forge + forward / back / down: the first free special whose motion ends that way.
     // Forge on its own (or up) is left to the normal Forge button: the best meter move, or the Meltdown.
@@ -268,11 +269,18 @@ public sealed partial class Fighter
             var meltdown = Character.SpecialMoves.FirstOrDefault(m => m.IsMeltdown && m.InAir == inAir);
             return meltdown != null && StartSpecial(meltdown, inAir);
         }
+        // Forge + up: the biggest ki attack the bar can pay for
+        if (Direction == 8)
+        {
+            var ki = Character.SpecialMoves.Where(m => CanUse(m, inAir) && m.RequiredKi > 0)
+                .OrderByDescending(m => m.RequiredKi).FirstOrDefault();
+            return ki != null && StartSpecial(ki, inAir);
+        }
         if (wanted == 0)
             return false;
 
         var move = Character.SpecialMoves.FirstOrDefault(m =>
-            CanUse(m, inAir) && m.RequiredPower == 0 && !m.IsEnhanced && m.StateNumber is not (100 or 105)
+            CanUse(m, inAir) && m.RequiredPower == 0 && m.RequiredKi == 0 && !m.IsEnhanced && m.StateNumber is not (100 or 105)
             && DirectionGroup(m.FinalDirection) == wanted);
         return move != null && StartSpecial(move, inAir);
     }
@@ -335,6 +343,8 @@ public sealed partial class Fighter
         // "power" on a special says what it needs; the move takes it unless it has its own (negative) power
         if (move.RequiredPower > 0 && state.PowerAdd >= 0)
             AddPower(-move.RequiredPower);
+        if (move.RequiredKi > 0)
+            SetKi(Ki - move.RequiredKi);
 
         StartMove(state);
         return true;

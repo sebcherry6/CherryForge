@@ -106,7 +106,7 @@ public sealed class CpuController
             return FighterInput.None;
 
         // when the meter lights up, now and then cash it in from close range
-        if (self.ReadyForgeMove != null && distance < 120 && _random.NextDouble() < 0.03)
+        if (self.ReadyForgeMove is { } forgeMove && distance < 120 && _random.NextDouble() < ForgeChance(forgeMove, 0.03))
         {
             _queue.Clear();
             return new FighterInput(InputButtons.Forge);
@@ -123,6 +123,11 @@ public sealed class CpuController
         return new FighterInput(_queue.Dequeue());
     }
 
+    // A Heartfire stops the whole fight for its sequence, so the CPU saves it for now and then rather than
+    // firing it every time the meter's full
+    private static double ForgeChance(SpecialMove move, double chance) =>
+        move.RequiredPower >= 3000 ? chance * 0.3 : chance;
+
     // What a Hard CPU does on top of the plan. Returns null to carry on as normal.
     private FighterInput? HardReaction(Fighter self, Fighter opponent, InputButtons forward, int distance)
     {
@@ -133,7 +138,7 @@ public sealed class CpuController
             {
                 _comboQueued = true;
                 _queue.Clear();
-                if (self.ReadyForgeMove != null && _random.NextDouble() < 0.5)
+                if (self.ReadyForgeMove is { } ready && _random.NextDouble() < ForgeChance(ready, 0.5))
                     _queue.Enqueue(InputButtons.Forge);
                 else if (MovesFor(self).ComboStarter is { } special)
                     QueueSpecial(self, special, forward, back: Opposite(forward), wait: 6);
@@ -203,7 +208,7 @@ public sealed class CpuController
         var fighter = self.Character;
         _movesFor = fighter;
         var free = fighter.SpecialMoves
-            .Where(m => !m.InAir && m.RequiredPower == 0 && !m.IsMeltdown && !m.IsEnhanced && m.StateNumber is not (100 or 105)
+            .Where(m => !m.InAir && m.RequiredPower == 0 && m.RequiredKi == 0 && !m.IsMeltdown && !m.IsEnhanced && m.StateNumber is not (100 or 105)
                         && m.Commands.Any(c => c.HasMotion) && fighter.States.ContainsKey(m.StateNumber))
             .ToList();
 
@@ -355,6 +360,22 @@ public sealed class CpuController
 
         if (distance > 140)
         {
+            // at range there's time to power up, or to spend it
+            var ki = self.Character.SpecialMoves
+                .Where(m => !m.InAir && m.RequiredKi > 0 && self.Ki >= m.RequiredKi && m.Commands.Any(c => c.HasMotion))
+                .OrderByDescending(m => m.RequiredKi).FirstOrDefault();
+            if (ki != null && roll < 0.3)
+            {
+                QueueCommand(ki.Commands.First(c => c.HasMotion), forward, back);
+                Wait(20);
+                return;
+            }
+            if (self.Ki < Fighter.MaxKi && roll < (Level == CpuLevel.Easy ? 0.4 : 0.22))
+            {
+                Hold(InputButtons.Down | InputButtons.Forge, _random.Next(40, 110));
+                return;
+            }
+            roll = _random.NextDouble();
             if (roll < 0.65) Hold(forward, _random.Next(12, 30));
             else if (roll < 0.8) Dash(forward);
             else JumpIn(forward, InputButtons.B);

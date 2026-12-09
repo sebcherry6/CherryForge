@@ -71,11 +71,12 @@ public sealed partial class Match
         {
             foreach (var theirs in _projectiles.Where(p => p.Owner == 2 && !p.Spent))
             {
-                if (!mine.AttackBoxes().Any(a => theirs.AttackBoxes().Any(a.Intersects)))
+                if (!mine.CanHitNow || !theirs.CanHitNow || !mine.AttackBoxes().Any(a => theirs.AttackBoxes().Any(a.Intersects)))
                     continue;
 
-                mine.Spend();
-                theirs.Spend();
+                // each loses a hit: a blast against a blast cancels out, a beam pushes through a blast
+                mine.UseHit();
+                theirs.UseHit();
                 _events.Add(new MatchEvent(MatchEventKind.ProjectileClash,
                     ((mine.X + theirs.X) * Fix.Half).ToFloat(), ((mine.Y + theirs.Y) * Fix.Half).ToFloat()));
                 break;
@@ -84,7 +85,7 @@ public sealed partial class Match
 
         if (Phase is MatchPhase.FightCall or MatchPhase.Fighting)
         {
-            foreach (var projectile in _projectiles.Where(p => !p.Spent))
+            foreach (var projectile in _projectiles.Where(p => p.CanHitNow))
                 HitWith(projectile);
         }
 
@@ -103,12 +104,15 @@ public sealed partial class Match
                 if (!attackBox.Intersects(hurtBox))
                     continue;
 
+                // a beam's hits push them back; its last one knocks them down
                 var hit = projectile.Definition.Hit;
+                if (projectile.Definition.Hits > 1 && !projectile.IsLastHit)
+                    hit = hit with { Fall = false, GroundHitTime = Math.Max(hit.GroundHitTime, projectile.Definition.Every + 8) };
                 var outcome = defender.ReceiveHit(owner, hit, hitFrom: projectile.X);
                 if (outcome == HitOutcome.Missed)
                     return; // e.g. they're on the floor - it flies on over them
 
-                projectile.Spend();
+                projectile.UseHit();
                 var (x, y) = attackBox.OverlapCentre(hurtBox);
                 if (outcome == HitOutcome.Countered)
                 {

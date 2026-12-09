@@ -104,6 +104,21 @@ throw, but you can break it like one.
 | **F1** | Show hitboxes |
 | **F4** | Arena lighting on the fighters on or off |
 
+### Ki
+
+Under the Forge Meter is your **ki bar**: four bars of it, in your fighter's own colour. Fighting doesn't
+fill it - you have to stop and power up. Hold **↓ + Forge** and your fighter crouches, screams and burns,
+and the bar climbs. You can't block while you're doing it, so do it from a distance.
+
+| Input | Move | Ki |
+| --- | --- | --- |
+| ↓ → + Forge | **Ki Blast** - a ball of ki from both hands | 1 bar |
+| ↓ ← → + Forge | **Ki Beam** - a beam that keeps hitting everything in its path, and knocks them down at the end | 3 bars |
+
+Every fighter has both, in their own colour. Two blasts that meet cancel out; a beam goes straight
+through a blast. With simple inputs on, **Forge + ↑** fires the biggest one you can pay for, and holding
+**Forge + ↓** after the down special powers you up.
+
 ### The Forge Meter
 
 The three bars under your health are the Forge Meter. They fill as you attack, land hits and take
@@ -174,6 +189,15 @@ Some of Kiln's and Anvil's moves are **armoured**. Hit him while one is starting
 doesn't flinch - the move keeps coming. The move list says which moves have it. Most armour only
 takes one hit, so two quick hits break through it, and it won't save him from the hit that would
 knock him out. Throws and blocking beat it too.
+
+### Heartfires and Meltdowns play out in full
+
+Land a Heartfire and the fight stops. The camera closes in, black bars come down, the arena drops into
+darkness and your fighter takes them apart - a string of their own strikes, a launch, an air smash, a slam
+into the floor and a point-blank blast of ki - with impact frames, X-ray bone breaks and, with gore on, a
+lot of blood. Nobody can do anything until it's over.
+
+Meltdowns are worse. They play out the same way before the finish itself.
 
 ### Meltdowns
 

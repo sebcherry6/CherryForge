@@ -51,7 +51,7 @@ public class CpuSpecialsTests
     {
         var fighter = Load(id);
         var projectile = fighter.SpecialMoves
-            .Where(m => m.RequiredPower == 0 && !m.IsEnhanced)
+            .Where(m => m.RequiredPower == 0 && m.RequiredKi == 0 && !m.IsEnhanced)
             .Select(m => fighter.States[m.StateNumber])
             .First(s => s.Projectile != null).Name;
 

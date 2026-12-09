@@ -11,7 +11,7 @@ public static class LiveMotion
 {
     private static readonly HashSet<string> Smoothed = new(StringComparer.OrdinalIgnoreCase)
     {
-        "stand", "walk-forward", "walk-back", "crouch", "guard-stand", "guard-crouch", "jump-up", "jump-forward",
+        "stand", "charge", "walk-forward", "walk-back", "crouch", "guard-stand", "guard-crouch", "jump-up", "jump-forward",
         "jump-back", "fall", "bounce", "get-up", "run", "intro", "win", "taunt", "dash-forward", "dash-back"
     };
 

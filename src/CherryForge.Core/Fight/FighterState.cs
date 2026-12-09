@@ -22,7 +22,9 @@ public enum FighterState
     Win,
     Lose,
     Dazed,  // beaten, swaying on their feet, waiting for the Meltdown
-    Thrown  // caught in a throw, held until they escape or get thrown
+    Thrown, // caught in a throw, held until they escape or get thrown
+    Charge, // powering up their ki (Forge + down)
+    Cinematic // being moved by the Match through a Heartfire or Meltdown sequence
 }
 
 public enum HitOutcome { Missed, Hit, Guarded, Countered, Armoured }

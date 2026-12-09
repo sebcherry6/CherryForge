@@ -31,7 +31,10 @@ public enum MatchEventKind
     ThrowEscape,      // ...and they broke out of it
     ProjectileFired,  // a projectile just left someone's hands
     ProjectileClash,  // two projectiles met and cancelled out
-    Armour            // an armoured move soaked up a hit and kept going
+    Armour,           // an armoured move soaked up a hit and kept going
+    CinematicStart,   // a Heartfire landed (or a Meltdown started) and its sequence begins
+    CinematicImpact,  // one of a cinematic's big hits - impact frame, the works
+    KiCharge          // someone started powering up
 }
 
 // Something the game should show or play a sound for. X/Y are stage coordinates where it happened.

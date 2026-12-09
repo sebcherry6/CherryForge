@@ -34,5 +34,8 @@ public sealed record StateDefinition
     public ProjectileDefinition? Projectile { get; init; }
     public ArmourDefinition? Armour { get; init; }
 
+    // a Heartfire or Meltdown that plays out as a scripted sequence once it lands
+    public CinematicDefinition? Cinematic { get; init; }
+
     public bool IsAttack => HitDefs.Count > 0;
 }

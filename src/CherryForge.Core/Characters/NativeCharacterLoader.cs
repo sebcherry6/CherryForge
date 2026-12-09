@@ -253,7 +253,8 @@ public static class NativeCharacterLoader
                 Finish = ReadFinish(move),
                 Grab = ReadGrab(move),
                 Projectile = ReadProjectile(move, animationNumbers),
-                Armour = ReadArmour(move)
+                Armour = ReadArmour(move),
+                Cinematic = ReadCinematic(move, animationNumbers)
             };
         }
 
@@ -338,12 +339,64 @@ public static class NativeCharacterLoader
         var velocity = Json.Floats(shot, FighterJson.Velocity, 2, 0);
         var hit = shot.TryGetProperty(FighterJson.Hit, out var h) ? ReadHit(h) : new HitDefinition();
 
+        var animation = Json.Text(shot, FighterJson.Animation, "");
+        EnergyLook? energy = null;
+        if (shot.TryGetProperty(FighterJson.Energy, out var e) && e.ValueKind == JsonValueKind.Object)
+        {
+            var colour = Json.Floats(e, FighterJson.Colour, 3, 255);
+            energy = new EnergyLook((byte)Math.Clamp(colour[0], 0, 255), (byte)Math.Clamp(colour[1], 0, 255),
+                (byte)Math.Clamp(colour[2], 0, 255), Json.Float(e, FighterJson.Size, 30),
+                Json.Text(e, FighterJson.Kind, "orb").ToLowerInvariant());
+        }
+        var box = Json.Floats(shot, FighterJson.Box, 4, float.NaN);
+
         return new ProjectileDefinition(
             (int)Json.Float(shot, FighterJson.Frame, 1),
-            NumberFor(Json.Text(shot, FighterJson.Animation, ""), animationNumbers, StandardNames.Animations, "anim"),
+            animation.Length == 0 ? -1 : NumberFor(animation, animationNumbers, StandardNames.Animations, "anim"),
             offset[0], offset[1], velocity[0], velocity[1],
             (int)Json.Float(shot, FighterJson.Life, 120),
-            hit);
+            hit)
+        {
+            Energy = energy,
+            Box = float.IsNaN(box[0]) ? null : box,
+            Hits = Math.Max(1, (int)Json.Float(shot, FighterJson.Hits, 1)),
+            Every = Math.Max(1, (int)Json.Float(shot, FighterJson.Every, 6))
+        };
+    }
+
+    // "cinematic": { "launch": [-12, -14], "beats": [ { "ticks": 18, "attacker": "heavy-punch",
+    //     "victim": "hit-high-hard", "gap": 70, "damage": 40, "fx": ["flash", "shake"], "zoom": 1.4 }, ... ] }
+    private static CinematicDefinition? ReadCinematic(JsonElement move, Dictionary<string, int> animationNumbers)
+    {
+        if (!move.TryGetProperty(FighterJson.Cinematic, out var c) || c.ValueKind != JsonValueKind.Object)
+            return null;
+
+        int Anim(JsonElement beat, string key)
+        {
+            var name = Json.Text(beat, key, "");
+            return name.Length == 0 ? -1 : NumberFor(name, animationNumbers, StandardNames.Animations, "anim");
+        }
+
+        var beats = Json.Array(c, FighterJson.Beats).Select(beat => new CinematicBeat(
+            Math.Max(1, (int)Json.Float(beat, FighterJson.Ticks, 10)),
+            Anim(beat, FighterJson.Attacker),
+            Anim(beat, FighterJson.Victim),
+            Json.Float(beat, FighterJson.Gap, 0),
+            Json.Float(beat, FighterJson.Lift, 0),
+            Json.Float(beat, FighterJson.AttackerLift, 0),
+            Math.Max(1, (int)Json.Float(beat, FighterJson.Glide, 4)),
+            (int)Json.Float(beat, FighterJson.Damage, 0),
+            Json.Array(beat, FighterJson.Fx).Select(f => (f.GetString() ?? "").ToLowerInvariant()).Where(f => f.Length > 0).ToList(),
+            Json.Float(beat, FighterJson.Zoom, 1))).ToList();
+        if (beats.Count == 0)
+            return null;
+
+        var launch = Json.Floats(c, FighterJson.Launch, 2, float.NaN);
+        return new CinematicDefinition(beats)
+        {
+            LaunchX = float.IsNaN(launch[0]) ? -10 : launch[0],
+            LaunchY = float.IsNaN(launch[1]) ? -12 : launch[1]
+        };
     }
 
     private static HitDefinition ReadHit(JsonElement hit)
@@ -437,6 +490,7 @@ public static class NativeCharacterLoader
             {
                 IsMeltdown = Json.Bool(special, FighterJson.Meltdown, false),
                 IsEnhanced = Json.Bool(special, FighterJson.Enhanced, false),
+                RequiredKi = (int)Json.Float(special, FighterJson.Ki, 0),
                 Note = Json.Text(special, FighterJson.Note, "")
             });
         }

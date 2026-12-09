@@ -167,6 +167,7 @@ all of them; anything missing falls back to `stand`.
 | Getting hit | `hit-high-light`, `hit-high-medium`, `hit-high-hard`, `hit-low-light`, `hit-low-medium`, `hit-low-hard`, `hit-crouch-light`, `hit-crouch-medium`, `hit-crouch-hard` |
 | Knockdowns | `fall`, `bounce`, `lie-down`, `get-up` |
 | Meltdowns | `dazed` (swaying on their feet, waiting to be finished off) |
+| Ki | `charge` (powering up while Forge + down is held - crouching if it's missing) |
 | Round | `intro`, `win`, `lose-time-over`, `taunt` |
 
 Any other name (`iron-breaker`, `execution-protocol`...) is yours to use for moves.
@@ -285,6 +286,68 @@ off the screen or runs out of `life`. Holding back blocks it like any attack.
 A projectile with `"velocity": [0, 0]` stays where it appears - a **trap**. Solder's Spark Mine sits on
 the floor in front of him (`"offset": [190, -10]`) for `"life": 300` ticks and trips whoever walks into
 it. Anyone near a trap, on either side, can hold back to block it.
+
+### Ki blasts and beams
+
+A projectile doesn't need an animation. Give it `energy` instead and the game draws it as a glow in that
+colour, with a `box` (in the fighter's pixels, round where it is, x forward) for what it hits:
+
+```jsonc
+"ki-beam": {
+  "animation": "ki-beam", "stance": "stand", "physics": "stand", "velocity": [0, 0], "superPause": 14,
+  "projectile": {
+    "frame": 3, "offset": [210, -300], "velocity": [24, 0], "life": 70,
+    "energy": { "colour": [90, 200, 255], "size": 50, "kind": "beam" },   // "orb" or "beam"
+    "box": [-70, -50, 70, 50],
+    "hits": 6, "every": 5,          // six hits, one every five ticks while it's touching them
+    "hit": { "damage": 36, "chip": 6, "guard": "MA", "pause": [3, 5], "strength": "hard", "knockdown": true }
+  }
+}
+```
+
+An `orb` is a ball that flies on its own. A `beam` stays joined to the hands that fired it, and everything
+from there to its head is solid, so anyone it passes through stays in it and keeps getting hit. Only the
+last of its `hits` knocks them down. When two projectiles meet, each loses one hit - two blasts cancel
+out, but a beam pushes straight through a blast and keeps going.
+
+Ki moves cost ki rather than Forge Meter: put `"ki": 1000` (one bar of the four) on the special.
+
+### Cinematics
+
+A Heartfire or a Meltdown can be a `cinematic`: once the Heartfire's first hit lands (or the Meltdown
+starts) the fight stops, the camera closes in, the HUD gets out of the way and the two fighters play out a
+script, beat by beat. Nobody can do anything until it's over. A Heartfire ends with the victim launched; a
+Meltdown ends with its `finish` effect.
+
+```jsonc
+"protocol-breach": {
+  ...
+  "cinematic": {
+    "launch": [-14, -15],
+    "beats": [
+      { "ticks": 29, "attacker": "heavy-punch", "victim": "hit-high-hard", "gap": 95, "damage": 26,
+        "fx": ["blackout", "flash", "zoom"], "zoom": 1.35 },
+      { "ticks": 14, "attacker": "jump-up", "victim": "fall", "gap": 60, "lift": 300, "attackerLift": 270,
+        "glide": 12, "fx": ["speedlines"] },
+      ...
+    ]
+  }
+}
+```
+
+| Beat key | What it does |
+| --- | --- |
+| `ticks` | How long the beat lasts. |
+| `attacker`, `victim` | Animations to play from the start (leave one out to carry on). The victim's should be standard names - `hit-high-hard`, `fall`, `bounce`, `thrown`, `dazed`. |
+| `gap` | How far apart they end up, in the attacker's pixels. The attacker gives ground rather than push the victim through a wall. |
+| `lift`, `attackerLift` | How high off the floor each one ends up. |
+| `glide` | Ticks to get into place (default 4). |
+| `damage` | Taken by the victim as the beat starts. Nothing can KO until the last beat. |
+| `fx` | What happens on screen: `flash`, `shake`, `impact` (an inverted frame), `xray` (the screen goes red and a bone cracks), `slam` (a shockwave on the floor), `energy` (an explosion of light), `blood`, `blackout` (the arena drops into darkness), `speedlines`, `zoom`. Purely for show. |
+| `zoom` | How close the camera gets (1 = normal). |
+
+`launch` is how the victim's sent flying at the end of a Heartfire, like a hit's velocity.
+`tools/add_ki_and_cinematics.py` builds both from a fighter's own moves.
 
 ### Throws
 

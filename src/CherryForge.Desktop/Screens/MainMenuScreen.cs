@@ -37,6 +37,9 @@ public sealed class MainMenuScreen : IScreen
     private int _selected;
     private long _tick;
     private int _nope; // a little shake when a greyed-out mode is picked
+    private int _slash; // a blade-swipe across the item you've just moved to
+    private int _lightning;
+    private readonly Random _random = new(613);
     private int _chapter;
     private readonly string _endingsCount; // "3 / 10", or "" without a Survival Circuit
     private readonly float[] _slide = new float[Items.Length]; // how far each item has slid out (0-1)
@@ -66,6 +69,12 @@ public sealed class MainMenuScreen : IScreen
         _tick++;
         if (_nope > 0)
             _nope--;
+        if (_slash > 0)
+            _slash--;
+        if (_lightning > 0)
+            _lightning--;
+        else if (_random.Next(600) == 0)
+            _lightning = 7;
         for (int i = 0; i < _slide.Length; i++)
             _slide[i] += ((i == _selected ? 1f : 0f) - _slide[i]) * 0.25f;
 
@@ -135,7 +144,8 @@ public sealed class MainMenuScreen : IScreen
     private void Move(int step)
     {
         _selected = (_selected + step + Items.Length) % Items.Length;
-        _assets.Sounds.Play("swing", 0.25f);
+        _slash = 12;
+        _assets.Sounds.Play("swing", 0.3f, (float)(_random.NextDouble() * 0.3 - 0.15));
     }
 
     // the menu's background: the Heart Chamber in 3D if it's there, the Forge Floor if not
@@ -165,6 +175,8 @@ public sealed class MainMenuScreen : IScreen
         batch.Begin(samplerState: world.SamplerFor(area));
         batch.Draw(world.Target, area, Color.White);
         batch.End();
+        // the same grade as the fights: crushed shadows, a bloody tint, grain
+        _assets.Grade.Draw(batch, world.Target, area, world.SamplerFor(area), _tick);
 
         var transform = _game.CanvasTransform();
         var comic = _assets.Comic;
@@ -176,16 +188,25 @@ public sealed class MainMenuScreen : IScreen
         comic.Begin(transform);
 
         // a dark slab down the left for the menu, cut on a slant like a comic panel, dotted towards its edge
-        var slab = new Color(14, 10, 14) * 0.9f;
-        comic.Quad(new(0, 0), new(640, 0), new(560, h), new(0, h), ComicUi.Ink);
+        float w = CherryForgeGame.CanvasWidth;
+        var slab = new Color(8, 5, 7) * 0.94f;
+        // the right of the screen sinks into black and blood-red at the edges
+        comic.Quad(new(w - 260, 0), new(w, 0), new(w, h), new(w - 160, h), Color.Black * 0.55f);
+        comic.Quad(new(0, 0), new(640, 0), new(560, h), new(0, h), new Color(90, 6, 10));
         comic.Quad(new(0, 0), new(628, 0), new(548, h), new(0, h), slab);
-        comic.Halftone(0, 0, 540, h, 14, 4.2f, 0, ForgeColours.Molten * 0.10f);
+        comic.Halftone(0, 0, 540, h, 14, 4.2f, 0, ForgeColours.Blood * 0.30f);
+        // claw marks gouged down the slab
+        for (int i = 0; i < 3; i++)
+        {
+            float x = 470 + i * 26;
+            comic.Quad(new(x, 300), new(x + 8, 300), new(x - 40, h - 70), new(x - 46, h - 70), ForgeColours.Gore);
+        }
 
         // the title: speed lines and a starburst behind the logo, then a slanted caption under it
         float spin = _tick * 0.002f;
-        comic.SpeedLines(new Vector2(92, 84), 60, 330, 36, spin, ForgeColours.Molten * 0.25f);
-        comic.Burst(new Vector2(92, 84), 46, 64, 12, -spin * 3, ForgeColours.Molten);
-        comic.Panel(150, 116, 238, 26, 8, new Color(240, 230, 210), border: 2, shadow: 4);
+        comic.SpeedLines(new Vector2(92, 84), 60, 330, 36, spin, ForgeColours.Blood * 0.5f);
+        comic.Burst(new Vector2(92, 84), 46, 64, 12, -spin * 3, ForgeColours.Blood);
+        comic.Panel(150, 116, 238, 26, 8, new Color(52, 10, 12), border: 2, shadow: 4);
 
         // the items: slanted panels; the chosen one slides out, burns molten and gets a burst at its end
         float shake = _nope > 0 ? MathF.Sin(_nope * 1.8f) * 6 : 0;
@@ -193,10 +214,21 @@ public sealed class MainMenuScreen : IScreen
         {
             var (x, y, width) = ItemBox(i, shake);
             bool selected = i == _selected;
-            var fill = selected ? ForgeColours.Molten : Greyed(Items[i]) ? new Color(28, 24, 28) : new Color(42, 38, 46);
+            float throb = 0.5f + 0.5f * MathF.Sin(_tick * 0.15f);
+            var fill = selected ? Color.Lerp(ForgeColours.Blood, new Color(170, 18, 24), throb)
+                : Greyed(Items[i]) ? new Color(18, 14, 16) : new Color(30, 24, 28);
             comic.Panel(x, y, width, 28, 9, fill, border: selected ? 3 : 2, shadow: selected ? 7 : 4);
             if (selected)
-                comic.Burst(new Vector2(x + width + 20, y + 14), 10, 18, 8, _tick * 0.05f, ForgeColours.Heat, border: 3);
+            {
+                comic.Burst(new Vector2(x + width + 20, y + 14), 10, 18, 8, _tick * 0.05f, ForgeColours.Molten, border: 3);
+                // the swipe: a bright cut racing across the panel when you land on it
+                if (_slash > 0)
+                {
+                    float t = 1f - _slash / 12f;
+                    float tip = x + width * Math.Min(1f, t * 1.6f);
+                    comic.Quad(new(x, y + 20), new(tip, y + 6), new(tip, y + 9), new(x, y + 24), new Color(255, 210, 190) * (1 - t));
+                }
+            }
         }
 
         // what the chosen item does, in a paper caption box beside it
@@ -205,17 +237,20 @@ public sealed class MainMenuScreen : IScreen
         {
             var (x, y, width) = ItemBox(_selected, shake);
             var size = small.Measure(chosen.Detail, 0.66f);
-            comic.Panel(x + width + 48, y + 1, size.X + 24, 26, 6, new Color(240, 230, 210), border: 2, shadow: 5);
+            comic.Panel(x + width + 48, y + 1, size.X + 24, 26, 6, new Color(52, 10, 12), border: 2, shadow: 5);
         }
 
         // footer
-        comic.Panel(32, h - 44, 830, 26, 6, new Color(20, 16, 20) * 0.95f, border: 2, shadow: 3);
+        comic.Panel(32, h - 44, 830, 26, 6, new Color(14, 8, 10) * 0.95f, border: 2, shadow: 3);
+        // lightning now and then, lighting the whole room up for a moment
+        if (_lightning > 0)
+            comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), new Color(190, 180, 255) * (0.10f * _lightning / 7f));
         comic.Flush();
 
         // ---- the words, on top of all that ----
         BrandLogo.Draw(batch, _assets.Primitives, new Vector2(92, 84), 46);
-        ComicText.ExtrudedLeft(batch, big, "CHERRYFORGE", new Vector2(168, 36), ForgeColours.Steel, ForgeColours.Molten, 0.82f, depth: 6, ink: 3);
-        small.DrawCentred(batch, "WEBCHERRY PRESENTS", new Vector2(273, 129), ComicUi.Ink, 0.62f);
+        ComicText.ExtrudedLeft(batch, big, "CHERRYFORGE", new Vector2(168, 36), ForgeColours.Steel, new Color(110, 6, 12), 0.82f, depth: 6, ink: 3);
+        small.DrawCentred(batch, "WEBCHERRY PRESENTS", new Vector2(273, 129), ForgeColours.Steel * 0.9f, 0.62f);
 
         for (int i = 0; i < Items.Length; i++)
         {
@@ -227,7 +262,7 @@ public sealed class MainMenuScreen : IScreen
             if (Greyed(item))
                 small.Draw(batch, label, at, ForgeColours.Steel * 0.28f, 0.9f);
             else if (selected)
-                ComicText.ExtrudedLeft(batch, small, label, at, Color.White, new Color(120, 30, 20), 0.92f, depth: 2, ink: 2);
+                ComicText.ExtrudedLeft(batch, small, label, at, new Color(245, 236, 220), new Color(40, 0, 4), 0.92f, depth: 2, ink: 2);
             else
                 ComicText.InkedLeft(batch, small, label, at, ForgeColours.Steel * 0.85f, 0.88f, ink: 1.5f);
         }
@@ -235,7 +270,7 @@ public sealed class MainMenuScreen : IScreen
         if (chosen.Detail.Length > 0)
         {
             var (x, y, width) = ItemBox(_selected, shake);
-            small.Draw(batch, chosen.Detail, new Vector2(x + width + 62, y + 6), ComicUi.Ink, 0.66f);
+            small.Draw(batch, chosen.Detail, new Vector2(x + width + 62, y + 6), ForgeColours.Steel, 0.66f);
         }
 
         small.Draw(batch, "Up/Down choose   Enter select   Left/Right change a setting or chapter   Esc quit   F11 fullscreen",
