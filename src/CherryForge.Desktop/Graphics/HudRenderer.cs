@@ -32,6 +32,11 @@ public sealed class HudRenderer
     private float _p1Trail = 1f;
     private float _p2Trail = 1f;
 
+    // a bar jolts when its fighter gets hit, harder the more it took
+    private readonly int[] _lastLife = { -1, -1, -1 };
+    private readonly float[] _jolt = new float[3];
+    private readonly Random _random = new(5);
+
     public HudRenderer(Primitives primitives, BitmapFont small, BitmapFont big, ComicUi comic)
     {
         _primitives = primitives;
@@ -45,6 +50,8 @@ public sealed class HudRenderer
     {
         UpdateTrail(match.P1, ref _p1Trail);
         UpdateTrail(match.P2, ref _p2Trail);
+        UpdateJolt(match.P1);
+        UpdateJolt(match.P2);
 
         _comic.Begin(transform);
         LifeBarShapes(match.P1, _p1Trail, leftSide: true, tick);
@@ -84,6 +91,21 @@ public sealed class HudRenderer
         trail = life >= trail ? life : Math.Max(life, trail - 0.006f);
     }
 
+    private void UpdateJolt(Fighter fighter)
+    {
+        int n = fighter.PlayerNumber;
+        if (_lastLife[n] >= 0 && fighter.Life < _lastLife[n])
+            _jolt[n] = Math.Min(10f, _jolt[n] + 2f + (_lastLife[n] - fighter.Life) / 12f);
+        _lastLife[n] = fighter.Life;
+        _jolt[n] *= 0.82f;
+    }
+
+    private Vector2 Jolt(Fighter fighter)
+    {
+        float j = _jolt[fighter.PlayerNumber];
+        return j < 0.2f ? Vector2.Zero : new Vector2((_random.NextSingle() - 0.5f) * j, (_random.NextSingle() - 0.5f) * j * 0.6f);
+    }
+
     // ---- life bars (they drain from the outside in, towards the timer) ----
 
     private static float BarLeft(bool leftSide) => leftSide ? CentreX - 60 - BarWidth : CentreX + 60;
@@ -94,15 +116,19 @@ public sealed class HudRenderer
     private void LifeBarShapes(Fighter fighter, float trail, bool leftSide, long tick)
     {
         float life = Math.Clamp(fighter.Life / (float)fighter.MaxLife, 0f, 1f);
-        float left = BarLeft(leftSide), slant = BarSlant(leftSide);
+        var jolt = Jolt(fighter);
+        float left = BarLeft(leftSide) + jolt.X, slant = BarSlant(leftSide);
+        float top = BarTop + jolt.Y;
 
-        _comic.Panel(left, BarTop, BarWidth, BarHeight, slant, new Color(14, 8, 10), border: 3, shadow: 6);
+        _comic.Panel(left, top, BarWidth, BarHeight, slant, new Color(14, 8, 10), border: 3, shadow: 6);
 
         // fill from the outside end: P1's from the right of their bar, P2's from the left
         (float From, float To) Span(float amount) => leftSide ? (1f - amount, 1f) : (0f, amount);
 
         var (tf, tt) = Span(trail);
-        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, tf, tt, new Color(230, 220, 205));
+        // what was just lost burns hot, then cools to bone as it drains away
+        float hurt = Math.Min(1f, _jolt[fighter.PlayerNumber] / 4f);
+        _comic.SlantedPart(left, top, BarWidth, BarHeight, slant, tf, tt, Color.Lerp(new Color(230, 220, 205), new Color(255, 120, 90), hurt));
 
         // full health burns molten; it darkens to dried blood as it drains, and throbs when it's nearly gone.
         // Overheated, the bar runs white-hot and flickers.
@@ -111,22 +137,22 @@ public sealed class HudRenderer
             ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, 0.5f + 0.5f * MathF.Sin(tick * 0.35f))
             : Color.Lerp(Color.Lerp(ForgeColours.Blood, ForgeColours.Molten, life), new Color(200, 20, 24), throb * 0.6f);
         var (lf, lt) = Span(life);
-        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, lf, lt, fill);
+        _comic.SlantedPart(left, top, BarWidth, BarHeight, slant, lf, lt, fill);
 
         // a hard highlight band along the top third, the way a comic would ink a shine
-        _comic.SlantedPart(left + slant * 0.66f, BarTop, BarWidth, BarHeight * 0.34f, slant * 0.34f, lf, lt, Color.White * 0.22f);
+        _comic.SlantedPart(left + slant * 0.66f, top, BarWidth, BarHeight * 0.34f, slant * 0.34f, lf, lt, Color.White * 0.22f);
 
         // scratches gouged across the whole bar, the same ones every fight
         for (int i = 0; i < 7; i++)
         {
             float at = 0.07f + i * 0.13f + (i % 3) * 0.02f;
-            _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant + 9, at, at + 0.004f, ComicUi.Ink * 0.55f);
+            _comic.SlantedPart(left, top, BarWidth, BarHeight, slant + 9, at, at + 0.004f, ComicUi.Ink * 0.55f);
         }
 
         // the name, in a paper caption under the bar
         var size = _small.Measure(NameOf(fighter), 0.8f);
         float x = leftSide ? left : left + BarWidth - size.X - 24;
-        _comic.Panel(x, BarTop + BarHeight + 10, size.X + 24, 24, slant * 0.5f, Paper, border: 2, shadow: 4);
+        _comic.Panel(x, top + BarHeight + 10, size.X + 24, 24, slant * 0.5f, Paper, border: 2, shadow: 4);
     }
 
     private void LifeBarWords(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)

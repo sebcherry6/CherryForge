@@ -63,13 +63,18 @@ public sealed class FilmGrade : IDisposable
         }
     }
 
-    // source = the part of the fight that's on screen (the cinematics zoom in), null for all of it
-    public void Draw(SpriteBatch batch, Texture2D fight, Rectangle area, SamplerState sampler, long tick, Rectangle? source = null)
+    // drawFight = how the fight was put on screen (the fight's camera zooms and tilts), so the contrast pass
+    // lines up with it; null for a plain stretch over the area
+    public void Draw(SpriteBatch batch, Texture2D fight, Rectangle area, SamplerState sampler, long tick, Action<Color>? drawFight = null)
     {
         if (ContrastAmount > 0)
         {
+            var amount = new Color(ContrastAmount, ContrastAmount, ContrastAmount);
             batch.Begin(blendState: Contrast, samplerState: sampler);
-            batch.Draw(fight, area, source, new Color(ContrastAmount, ContrastAmount, ContrastAmount));
+            if (drawFight != null)
+                drawFight(amount);
+            else
+                batch.Draw(fight, area, amount);
             batch.End();
         }
 

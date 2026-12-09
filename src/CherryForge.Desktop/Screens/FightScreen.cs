@@ -33,7 +33,6 @@ public sealed class FightScreen : IScreen
     private readonly HitSparks _sparks = new();
     private readonly FightFx _fx = new();
     private readonly HudRenderer _hud;
-    private readonly Random _shakeRandom = new(3);
 
     private long _tick;
     private int _shake;
@@ -214,15 +213,18 @@ public sealed class FightScreen : IScreen
                 break;
             case MatchEventKind.ProjectileClash:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
+                _fx.Clash(e.X, e.Y);
                 sounds.Play("block", 1f, -0.2f);
                 _shake = Math.Max(_shake, 4);
                 break;
             case MatchEventKind.Hit:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Light, HitDirection());
+                _fx.Hit(heavy: false, HitDirection());
                 sounds.Play("hit_light", 0.8f);
                 break;
             case MatchEventKind.HeavyHit:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
+                _fx.Hit(heavy: true, HitDirection());
                 sounds.Play("hit_heavy", 0.9f);
                 _shake = Math.Max(_shake, 6);
                 break;
@@ -232,6 +234,7 @@ public sealed class FightScreen : IScreen
                 break;
             case MatchEventKind.KnockOut:
                 _sparks.KnockOutBurst(e.X, e.Y);
+                _fx.KnockOut(_match.P1.IsKnockedOut ? _match.P1 : _match.P2);
                 sounds.Play("ko", 1f);
                 _shake = Math.Max(_shake, 14);
                 break;
@@ -253,6 +256,7 @@ public sealed class FightScreen : IScreen
                 break;
             case MatchEventKind.CinematicImpact:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
+                _fx.Hit(heavy: true, HitDirection());
                 sounds.Play("hit_heavy", 1f, -0.35f);
                 sounds.Play("ko", 0.5f, 0.3f);
                 _shake = Math.Max(_shake, 14);
@@ -421,6 +425,7 @@ public sealed class FightScreen : IScreen
         // blood on the floor goes under the fighters' feet, and a cinematic drops the arena into darkness
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         _sparks.DrawStains(batch, _assets.Primitives, stage, cameraX, cameraY);
+        _fx.DrawGrit(batch, _assets.Primitives, stage, cameraX, cameraY);
         _fx.DrawBackdrop(batch, _assets.Primitives, stage, cameraX, cameraY, _tick);
         batch.End();
 
@@ -443,6 +448,13 @@ public sealed class FightScreen : IScreen
             fighters.DrawShadow(batch, fighter, stage, cameraX, cameraY);
             batch.End();
         }
+
+        // afterimages trailing behind anyone moving fast
+        batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        foreach (var fighter in new[] { back, front })
+            if (VictimLook(fighter) != null)
+                _fx.DrawAfterimages(batch, fighters, fighter, stage, cameraX, cameraY);
+        batch.End();
         foreach (var fighter in new[] { back, front })
         {
             if (VictimLook(fighter) is not { } look)
@@ -461,14 +473,15 @@ public sealed class FightScreen : IScreen
             foreach (var projectile in _match.Projectiles)
             {
                 fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY);
-                _fx.DrawEnergy(batch, _assets.Primitives, projectile, OwnerOf(projectile), stage, cameraX, cameraY, _tick, glow: false);
+                _fx.DrawEnergy(batch, _assets.Primitives, projectile, stage, cameraX, cameraY, _tick, glow: false);
             }
             batch.End();
-            batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+            // wrap, so the beams' streaky middles can roll along
+            batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearWrap, transformMatrix: transform);
             foreach (var projectile in _match.Projectiles)
             {
                 fighters.DrawProjectile(batch, projectile, OwnerOf(projectile), stage, cameraX, cameraY, glow: true);
-                _fx.DrawEnergy(batch, _assets.Primitives, projectile, OwnerOf(projectile), stage, cameraX, cameraY, _tick, glow: true);
+                _fx.DrawEnergy(batch, _assets.Primitives, projectile, stage, cameraX, cameraY, _tick, glow: true);
             }
             batch.End();
         }
@@ -513,25 +526,19 @@ public sealed class FightScreen : IScreen
         device.SetRenderTarget(null);
         device.Clear(Color.Black);
 
-        // fit the fight to the window, shaking it on big hits
+        // onto the screen through the camera: leaning in, punching in on hits, tilting, shaking
         var blitSampler = world.SamplerFor(area);
-        if (_shake > 0)
-        {
-            float pixel = area.Width / (float)WorldView.Width;
-            area.Offset((int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2),
-                        (int)(_shakeRandom.Next(-1, 2) * pixel * Math.Min(_shake, 3) / 2));
-        }
-
-        // a cinematic closes the camera in on the two of them
-        var source = _fx.SourceRect(world.Target.Bounds, transform, stage, cameraX, cameraY);
-        var sampler = source == world.Target.Bounds ? blitSampler : SamplerState.LinearClamp;
+        var sampler = SamplerState.LinearClamp;
+        float shake = Math.Min(_shake, 6) * 0.5f;
         batch.Begin(samplerState: sampler);
-        batch.Draw(world.Target, area, source, Color.White);
+        _fx.Blit(batch, world.Target, area, transform, stage, cameraX, cameraY, shake, Color.White);
         batch.End();
+        _fx.DrawFringe(batch, world.Target, area, transform, stage, cameraX, cameraY, shake, sampler);
 
         // the grade: harder contrast, darker and a touch redder, with film grain over the top
-        _assets.Grade.Draw(batch, world.Target, area, sampler, _tick, source);
-        _fx.DrawScreen(batch, _assets.Primitives, area);
+        _assets.Grade.Draw(batch, world.Target, area, sampler, _tick,
+            drawFight: colour => _fx.Blit(batch, world.Target, area, transform, stage, cameraX, cameraY, shake, colour));
+        _fx.DrawScreen(batch, _assets.Primitives, area, _tick);
 
         batch.Begin(samplerState: blitSampler);
 
@@ -547,10 +554,12 @@ public sealed class FightScreen : IScreen
         _fx.DrawCanvas(batch, _assets.Comic, _assets.BigFont, _game.CanvasTransform(), _tick);
         if (_calloutTime > 0)
         {
+            // slams in big and settles, then fades
             float fade = Math.Min(1f, _calloutTime / 12f);
+            float pop = 1f + Math.Max(0, _calloutTime - 42) * 0.06f;
             var centre = new Vector2(CherryForgeGame.CanvasWidth / 2f, 190);
-            _assets.BigFont.DrawCentred(batch, _callout, centre + new Vector2(3, 3), ForgeColours.Molten * fade, 0.7f);
-            _assets.BigFont.DrawCentred(batch, _callout, centre, ForgeColours.Steel * fade, 0.7f);
+            ComicText.Extruded(batch, _assets.BigFont, _callout, centre, new Color(245, 236, 220) * fade, new Color(110, 6, 12) * fade,
+                0.7f * pop, depth: 6, ink: 3);
         }
         if (_labPanel != null && _dummy != null && _frames != null && !_paused)
             _labPanel.Draw(batch, _match, _dummy.Mode, _showDebug, _frames);

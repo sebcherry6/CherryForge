@@ -1895,7 +1895,7 @@
       "projectile": {
         "frame": 3,
         "offset": [200, -300],
-        "velocity": [17, 0],
+        "velocity": [21, 0],
         "life": 130,
         "energy": { "colour": [255, 150, 70], "size": 34, "kind": "orb" },
         "box": [-34, -34, 34, 34],
@@ -1916,7 +1916,7 @@
       "stance": "stand",
       "physics": "stand",
       "velocity": [0, 0],
-      "superPause": 14,
+      "superPause": 10,
       "projectile": {
         "frame": 3,
         "offset": [210, -300],

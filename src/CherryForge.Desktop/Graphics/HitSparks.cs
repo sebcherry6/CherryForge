@@ -86,6 +86,22 @@ public sealed class HitSparks
     {
         int rays = kind == SparkKind.Heavy ? 12 : 8;
         _sparks.Add(new Spark(x, y, kind, (float)(_random.NextDouble() * MathF.PI), rays));
+
+        // hot chips flying off the hit, mostly the way it was going
+        int chips = kind == SparkKind.Heavy ? 10 : kind == SparkKind.Light ? 4 : 6;
+        for (int i = 0; i < chips; i++)
+        {
+            float angle = (direction >= 0 ? 0f : MathF.PI) + (_random.NextSingle() - 0.5f) * (direction == 0 ? MathF.Tau : 2.2f);
+            float speed = 1.5f + _random.NextSingle() * (kind == SparkKind.Heavy ? 4f : 2.5f);
+            _embers.Add(new Ember
+            {
+                X = x, Y = y,
+                VelX = MathF.Cos(angle) * speed, VelY = MathF.Sin(angle) * speed - 0.8f,
+                Size = 0.5f + _random.NextSingle() * 0.9f,
+                Life = 14 + _random.Next(16),
+                Guard = kind == SparkKind.Guard
+            });
+        }
         if (Gore && kind != SparkKind.Guard)
             Bleed(x, y, direction, kind == SparkKind.Heavy ? 22 : 9, kind == SparkKind.Heavy ? 3.6f : 2.4f);
     }
@@ -208,7 +224,12 @@ public sealed class HitSparks
                 drop.Skid = Math.Clamp(drop.VelX * 0.5f, -3f, 3f);
                 drop.Size *= 1.4f + _random.NextSingle() * 1.2f;
                 drop.Spread = 0.6f;
-                drop.Seed = _random.Next(1000);
+                // the droplets thrown off the splat, worked out once rather than every frame
+                int satellites = 2 + _random.Next(4);
+                drop.Satellites = new Vector3[satellites];
+                for (int i = 0; i < satellites; i++)
+                    drop.Satellites[i] = new Vector3((_random.NextSingle() - 0.5f) * 6, (_random.NextSingle() - 0.5f) * 0.8f,
+                        0.25f + _random.NextSingle() * 0.4f);
             }
             else if (drop.Age > 120)
             {
@@ -245,13 +266,10 @@ public sealed class HitSparks
 
             // a splat: one flattened pool, smeared the way it was going, and a few droplets thrown off it
             Ellipse(batch, texture, origin, centre + new Vector2(drop.Skid, 0), size * 2.6f + Math.Abs(drop.Skid) * 1.5f, size * 0.55f, colour);
-            var rng = new Random(drop.Seed);
-            int satellites = 2 + rng.Next(4);
-            for (int i = 0; i < satellites; i++)
+            foreach (var satellite in drop.Satellites ?? Array.Empty<Vector3>())
             {
-                var offset = new Vector2((rng.NextSingle() - 0.5f) * size * 6, (rng.NextSingle() - 0.5f) * size * 0.8f);
-                float r = size * (0.25f + rng.NextSingle() * 0.4f);
-                Ellipse(batch, texture, origin, centre + offset, r * 2.2f, r * 0.5f, colour);
+                float r = size * satellite.Z;
+                Ellipse(batch, texture, origin, centre + new Vector2(satellite.X * size, satellite.Y * size), r * 2.2f, r * 0.5f, colour);
             }
             // fresh ones still catch the light
             if (dry < 0.5f)
@@ -301,9 +319,15 @@ public sealed class HitSparks
             var centre = new Vector2(stage.LocalWidth / 2f + ember.X - cameraX, stage.ZOffset + ember.Y - cameraY);
             // white-hot when fresh, cooling to orange then dark red. Shards are cooled metal, not fire
             var colour = ember.Shard ? Color.Lerp(ShardColour, ForgeColours.Molten, 1f - fade)
+                : ember.Guard ? Color.Lerp(Color.White, new Color(120, 170, 255), 1f - fade)
                 : fade > 0.7f ? ForgeColours.Heat : fade > 0.35f ? ForgeColours.Ember : ForgeColours.Molten;
             primitives.Dot(batch, centre, ember.Size * 3f, colour * (fade * 0.35f), soft: true);
-            primitives.Dot(batch, centre, ember.Size, colour * fade, soft: true);
+            // fast ones streak along the way they're going
+            var velocity = new Vector2(ember.VelX, ember.VelY);
+            if (!ember.Rising && velocity.LengthSquared() > 2f)
+                primitives.StreakLine(batch, centre - velocity * 1.6f, centre + velocity * 0.4f, colour * fade, ember.Size * 2.2f);
+            else
+                primitives.Dot(batch, centre, ember.Size, colour * fade, soft: true);
         }
 
         foreach (var spark in _sparks)
@@ -319,16 +343,22 @@ public sealed class HitSparks
                 _ => (ForgeColours.Ember, ForgeColours.Molten, 1f)
             };
 
-            primitives.Dot(batch, centre, (10f + t * 14f) * size, core * fade, soft: true);
-            primitives.Dot(batch, centre, (4f + t * 3f) * size, Color.White * fade, soft: true);
+            // a flash, a shock ring racing out, and tapered rays - long and short ones in turn
+            float pop = t < 0.15f ? t / 0.15f : 1f;
+            primitives.Dot(batch, centre, (14f + t * 18f) * size, core * (fade * 0.8f), soft: true);
+            primitives.Dot(batch, centre, (6f + t * 3f) * size * pop, Color.White * fade, soft: true);
+            primitives.RingAt(batch, centre, (4f + t * 26f) * size, rays * (fade * 0.9f));
+            if (spark.Kind == SparkKind.Heavy)
+                primitives.RingAt(batch, centre, (2f + t * 44f) * size, core * (fade * 0.5f), 0.35f);
 
-            float inner = (3f + t * 18f) * size;
-            float outer = inner + (12f * fade + 2f) * size;
+            float inner = (2f + t * 16f) * size;
             for (int i = 0; i < spark.Rays; i++)
             {
                 float angle = spark.Angle + i * MathF.Tau / spark.Rays;
+                float length = (i % 2 == 0 ? 22f : 11f) * fade * size + 3f;
                 var direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-                primitives.Line(batch, centre + direction * inner, centre + direction * outer, rays * fade, 1.5f);
+                primitives.StreakLine(batch, centre + direction * inner, centre + direction * (inner + length), rays * fade, 3f * size);
+                primitives.StreakLine(batch, centre + direction * inner, centre + direction * (inner + length * 0.6f), Color.White * (fade * 0.7f), 1.4f * size);
             }
         }
     }
@@ -359,13 +389,14 @@ public enum SparkKind { Light, Heavy, Guard }
 internal sealed class Drop
 {
     public float X, Y, VelX, VelY, Size, Spread, Skid;
-    public int Age, Life, LandedAt, Seed;
+    public int Age, Life, LandedAt;
     public bool Landed, Mist;
+    public Vector3[]? Satellites;   // the splat's droplets: x and y offset and size, all times its size
 }
 
 internal sealed class Ember
 {
     public float X, Y, VelX, VelY, Size;
     public int Age, Life;
-    public bool Rising, Shard;
+    public bool Rising, Shard, Guard;
 }
