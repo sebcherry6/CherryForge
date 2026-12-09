@@ -233,21 +233,25 @@ only the fighter's shape until you've earned them.
 
 ### Arenas
 
-Seven places to fight, each with its own weather:
+Seven places to fight, every one of them built in 3D - the scenery moves with real depth as the camera
+follows the fight, and things in it move on their own:
 
 | Arena | What it's like |
 | --- | --- |
-| **The Forge Floor** | The tournament's main stage, under the Heart in its cage. Embers rise off the molten channel |
-| **Cindrex Rooftop** | The helipad on top of Cindrex Tower, at night, in the rain, with Caldera lit up below |
-| **The Slag Pits** | The open mine at the bottom of the crater. Cranes pour slag, the ground glows through its cracks and ash never stops falling |
-| **Sub-Level Nine** | The lab under the tower: a row of crimson tanks, one of them smashed open. The lights flicker and torn cables spark |
-| **The Pit** | Grind's old fight club, a brick cellar with the crowd pressed against the fence. Smaller than the rest - the walls are closer |
-| **The Old Foundry** | The works Cindrex shut down. Cold dawn light through broken windows and dust turning in the beams |
-| **The Heart Chamber** | Deep under the Forge, where the Heart hangs in its cage over a channel of molten metal. Built in 3D: the pillars, catwalk and cage move with real depth as the camera follows the fight |
+| **The Forge Floor** | The tournament's main stage. Molten metal flows down the channel, drop presses hammer, buckets of scrap swing on their chains and the Heart turns in its cage at the back |
+| **Cindrex Rooftop** | The top of Cindrex Tower, at night, in the rain, with Caldera dropping away below. Fans spin, the radar turns and the warning lights blink |
+| **The Slag Pits** | The open mine at the bottom of the crater. The slag river flows, crane buckets swing over the glowing pools and ash never stops falling |
+| **Sub-Level Nine** | The lab under the tower: crimson tanks with things bubbling up through them, a centrifuge spinning and strip lights swaying and flickering on their chains |
+| **The Pit** | Grind's old fight club, a cellar with the crowd packed into the stands, rocking and baying, under two bare bulbs swinging on their flex. Smaller than the rest - the walls are closer |
+| **The Old Foundry** | The works Cindrex shut down. Cold dawn through the broken windows, dead furnaces still glowing faintly, chains and hooks moving in the draught |
+| **The Heart Chamber** | Deep under the Forge, where the Heart hangs in its cage over a channel of molten metal |
 
 Each arena lights the fighters in it. The Heart throws crimson down from above the Forge Floor, the
 slag river glows up from under the Slag Pits, dawn comes in from one side of the Old Foundry and the
 strip lights in Sub-Level Nine flicker over everyone. The same fighter looks different in every one.
+
+The whole fight is graded dark: harder shadows, a bloodier tint and film grain over the top. With gore on,
+hits draw blood that sprays off, falls and stains the floor for a while.
 
 Pick one before a Grudge Match. The Survival Circuit moves you through all of them: your rival
 fights you on their home ground, your shadow waits in the Slag Pits, and Crucible is always on the
@@ -537,9 +541,8 @@ torso, arms, hands, legs and feet, each drawn once. A script poses them into eve
 move, and any frame that needs more punch can be swapped for a hand-drawn one. See
 [docs/rig-format.md](docs/rig-format.md).
 
-**Arenas** are a folder of hand-drawn PNG layers plus an `arena.json` - see
-[docs/arena-format.md](docs/arena-format.md). An arena can also be built in 3D from boxes, cylinders and
-planes, and any picture can be an **image recipe** - a few lines of JSON the game turns into a texture the
+**Arenas** are an `arena.json` - either a folder of hand-drawn PNG layers, or a 3D set built from boxes,
+cylinders and planes that can spin, swing and bob - see [docs/arena-format.md](docs/arena-format.md). Any picture can be an **image recipe** - a few lines of JSON the game turns into a texture the
 first time it runs ([docs/recipe-format.md](docs/recipe-format.md)). **Story chapters** are written in
 `content/story/story.json` - see [docs/story-format.md](docs/story-format.md).
 

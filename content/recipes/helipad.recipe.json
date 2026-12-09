@@ -1,0 +1,10 @@
+{
+  // the tower's helipad: wet black tarmac, worn yellow lines
+  "size": [256, 256], "seed": 137, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 6, "octaves": 6, "from": [16, 16, 20], "to": [46, 46, 52] },
+    { "op": "lines", "spacing": 256, "width": 10, "offset": 120, "colour": [190, 150, 40, 200] },
+    { "op": "noise", "scale": 10, "octaves": 4, "from": [255, 255, 255, 0], "to": [0, 0, 0, 200], "blend": "multiply", "contrast": 2 },
+    { "op": "noise", "scale": 4, "octaves": 2, "from": [120, 140, 200, 0], "to": [120, 140, 200, 50], "blend": "add", "contrast": 3 }
+  ]
+}

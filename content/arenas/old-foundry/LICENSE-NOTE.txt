@@ -1,1 +1,1 @@
-The Old Foundry - original WebCherry arena, first pass painted by tools/make_old_foundry_arena.py.
+The Old Foundry - original WebCherry arena, built in 3D from shapes and recipes by tools/make_3d_arenas.py (no image files).

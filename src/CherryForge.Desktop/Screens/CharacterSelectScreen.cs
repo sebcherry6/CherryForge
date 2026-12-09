@@ -186,20 +186,24 @@ public sealed class CharacterSelectScreen : IScreen
         device.SetRenderTarget(null);
         device.Clear(Color.Black);
 
-        var primitives = _assets.Primitives;
         var small = _assets.SmallFont;
         var big = _assets.BigFont;
 
-        Begin(batch, SamplerState.LinearClamp);
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian);
-        // furnace light coming up from below
-        for (int i = 0; i < 12; i++)
-            primitives.Rect(batch, 0, CherryForgeGame.CanvasHeight - (i + 1) * 20, CherryForgeGame.CanvasWidth, 20,
-                ForgeColours.Molten * (0.11f - i * 0.009f));
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, 4, ForgeColours.Molten);
+        // the page underneath, comic style: dark, speed lines bursting out from the title, furnace-glow
+        // halftone coming up from below, and the title in a slanted caption
+        float w = CherryForgeGame.CanvasWidth, h = CherryForgeGame.CanvasHeight;
+        var comic = _assets.Comic;
+        comic.Begin(_game.CanvasTransform());
+        comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), ForgeColours.Obsidian);
+        comic.SpeedLines(new Vector2(w / 2, 70), 200, 1100, 56, _tick * 0.001f, ForgeColours.Molten * 0.12f);
+        comic.Halftone(0, h - 240, w, 240, 13, 4.5f, 0, ForgeColours.Molten * 0.10f);
+        comic.Panel(w / 2 - 330, 28, 660, 64, 14, new Color(42, 30, 34), border: 3, shadow: 7);
+        comic.Panel(w / 2 - 200, 96, 400, 24, 7, new Color(240, 230, 210), border: 2, shadow: 4);
+        comic.Flush();
 
-        big.DrawCentred(batch, "CHOOSE YOUR FIGHTER", new Vector2(CherryForgeGame.CanvasWidth / 2f, 62), ForgeColours.Steel, 0.55f);
-        small.DrawCentred(batch, ModeName(), new Vector2(CherryForgeGame.CanvasWidth / 2f, 104), ForgeColours.Ember * 0.85f, 0.75f);
+        Begin(batch, SamplerState.LinearClamp);
+        ComicText.Extruded(batch, big, "CHOOSE YOUR FIGHTER", new Vector2(w / 2, 60), ForgeColours.Steel, ForgeColours.Molten, 0.55f, depth: 5, ink: 3);
+        small.DrawCentred(batch, ModeName(), new Vector2(w / 2, 108), ComicUi.Ink, 0.72f);
 
         DrawGrid(batch);
         DrawSide(batch, 0);

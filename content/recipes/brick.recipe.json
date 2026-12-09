@@ -1,0 +1,11 @@
+{
+  // old brick, soot-black at the top, damp at the bottom
+  "size": [256, 256], "seed": 103, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 8, "octaves": 3, "from": [70, 30, 24], "to": [120, 56, 40] },
+    { "op": "cells", "scale": 8, "from": [255, 255, 255, 0], "to": [0, 0, 0, 70], "edge": [0, 0, 0, 0], "width": 0.01 },
+    { "op": "bricks", "size": [64, 32], "mortar": 4, "colour": [34, 30, 30] },
+    { "op": "noise", "scale": 4, "octaves": 4, "from": [10, 8, 8, 0], "to": [10, 8, 8, 170], "contrast": 1.8 },
+    { "op": "bevel", "amount": 1.2 }
+  ]
+}

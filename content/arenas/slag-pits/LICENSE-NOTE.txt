@@ -1,1 +1,1 @@
-The Slag Pits - original WebCherry arena, first pass painted by tools/make_slag_pits_arena.py.
+The Slag Pits - original WebCherry arena, built in 3D from shapes and recipes by tools/make_3d_arenas.py (no image files).

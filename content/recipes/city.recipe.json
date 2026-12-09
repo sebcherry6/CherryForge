@@ -1,0 +1,11 @@
+{
+  // a tower block at night: black concrete, rows of windows, most dark, some lit
+  "size": [256, 256], "seed": 131, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [10, 10, 14] },
+    { "op": "rect", "area": [6, 8, 18, 20], "repeat": [32, 32], "colour": [255, 196, 120] },
+    { "op": "noise", "scale": 16, "octaves": 1, "from": [0, 0, 0], "to": [255, 255, 255], "contrast": 6, "blend": "multiply" },
+    { "op": "rect", "area": [6, 8, 18, 4], "repeat": [32, 32], "colour": [0, 0, 0, 110] },
+    { "op": "noise", "scale": 3, "octaves": 3, "from": [40, 60, 120, 0], "to": [40, 60, 120, 60], "blend": "add" }
+  ]
+}

@@ -8,11 +8,11 @@
     "pelvis": { "file": "parts/pelvis.png", "pivot": [81.0, 28.0] },
     "head": { "file": "parts/head.png", "pivot": [91.0, 94.0] },
     "upper_arm": { "file": "parts/upper_arm.png", "pivot": [54.0, 50.0], "tip": [54.0, 314.0] },
-    "forearm": { "file": "parts/forearm.png", "pivot": [42.0, 42.0], "tip": [42.0, 298.0] },
+    "forearm": { "file": "parts/forearm.png", "pivot": [45.0, 42.0], "tip": [45.0, 298.0] },
     "hand": { "file": "parts/hand.png", "pivot": [61.0, 60.0] },
     "fist-impact": { "file": "parts/fist-impact.png", "pivot": [61.0, 172.0] },
     "thigh": { "file": "parts/thigh.png", "pivot": [62.0, 62.0], "tip": [62.0, 430.0] },
-    "shin": { "file": "parts/shin.png", "pivot": [48.0, 48.0], "tip": [48.0, 416.0] },
+    "shin": { "file": "parts/shin.png", "pivot": [68.0, 48.0], "tip": [68.0, 416.0] },
     "foot": { "file": "parts/foot.png", "pivot": [52.0, 48.0] },
     "foot-impact": { "file": "parts/foot-impact.png", "pivot": [52.0, 48.0] }
   },

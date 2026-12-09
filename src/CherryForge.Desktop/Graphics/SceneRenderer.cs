@@ -14,11 +14,21 @@ public sealed class SceneRenderer : IDisposable
     private readonly BasicEffect _effect;
     private readonly Dictionary<ArenaScene, Built> _built = new();
 
-    // the scene turned into vertex buffers, one per material; the gems are kept apart so they can spin
+    // The scene turned into vertex buffers: one per material for everything that stands still, and one per
+    // moving shape (so it can be swung, spun or bobbed with a matrix). Materials whose texture scrolls keep
+    // their vertices, and get their texture coordinates slid along every frame.
+    private sealed class Mesh
+    {
+        public required SceneMaterial Material;
+        public required VertexBuffer Buffer;
+        public required VertexPositionNormalTexture[] Vertices;
+        public SceneShape? Shape;                      // set for a moving shape
+        public VertexPositionNormalTexture[]? Scrolled; // reused every frame for scrolling materials
+    }
+
     private sealed class Built
     {
-        public readonly List<(SceneMaterial Material, VertexBuffer Buffer)> Static = new();
-        public readonly List<(SceneMaterial Material, SceneShape Shape, VertexBuffer Buffer)> Spinning = new();
+        public readonly List<Mesh> Meshes = new();
     }
 
     public SceneRenderer(GraphicsDevice device, SpriteTextureCache cache)
@@ -67,15 +77,41 @@ public sealed class SceneRenderer : IDisposable
         _effect.FogEnd = scene.FogEnd;
         Light(arena, tick);
 
-        foreach (var (material, buffer) in built.Static)
-            DrawBuffer(material, buffer, Matrix.Identity, tick);
-
-        // the Heart turns slowly where it hangs
-        float spin = tick * 0.012f;
-        foreach (var (material, shape, buffer) in built.Spinning)
-            DrawBuffer(material, buffer, Matrix.CreateRotationY(spin) * Matrix.CreateTranslation(shape.X, shape.Y, shape.Z), tick);
+        float seconds = tick / 60f;
+        foreach (var mesh in built.Meshes)
+        {
+            Scroll(mesh, seconds);
+            DrawBuffer(mesh.Material, mesh.Buffer, mesh.Shape == null ? Matrix.Identity : MotionOf(mesh.Shape, seconds), tick);
+        }
 
         _device.SetVertexBuffer(null);
+    }
+
+    // a moving shape's matrix: spun and swung round the point it hangs from, then raised or lowered
+    private static Matrix MotionOf(SceneShape shape, float seconds)
+    {
+        var (spin, swing, rise) = shape.Motion(seconds);
+        var pivot = new Vector3(shape.X, shape.Top, shape.Z);
+        return Matrix.CreateTranslation(-pivot)
+               * Matrix.CreateRotationY(MathHelper.ToRadians(spin))
+               * Matrix.CreateRotationZ(MathHelper.ToRadians(swing))
+               * Matrix.CreateTranslation(pivot + new Vector3(0, rise, 0));
+    }
+
+    // slides a scrolling material's texture along
+    private static void Scroll(Mesh mesh, float seconds)
+    {
+        var (u, v) = mesh.Material.Scroll;
+        if ((u == 0 && v == 0) || mesh.Buffer is not DynamicVertexBuffer dynamic)
+            return;
+        var shift = new Vector2(u * seconds % 1f, v * seconds % 1f);
+        var moved = mesh.Scrolled ??= new VertexPositionNormalTexture[mesh.Vertices.Length];
+        for (int i = 0; i < moved.Length; i++)
+        {
+            var vertex = mesh.Vertices[i];
+            moved[i] = new VertexPositionNormalTexture(vertex.Position, vertex.Normal, vertex.TextureCoordinate + shift);
+        }
+        dynamic.SetData(moved, 0, moved.Length, SetDataOptions.Discard);
     }
 
     private void DrawBuffer(SceneMaterial material, VertexBuffer buffer, Matrix world, long tick)
@@ -128,37 +164,47 @@ public sealed class SceneRenderer : IDisposable
     private Built Build(ArenaScene scene)
     {
         var built = new Built();
-        var byMaterial = new Dictionary<string, List<VertexPositionNormalTexture>>();
+        var still = new Dictionary<string, List<VertexPositionNormalTexture>>();
         foreach (var shape in scene.Shapes)
         {
             var material = scene.Materials[shape.Material];
-            if (shape.Kind == SceneShapeKind.Diamond)
+            var list = new List<VertexPositionNormalTexture>();
+            Shape(list, shape, material.Tile);
+            if (shape.Moves)
             {
-                var gem = new List<VertexPositionNormalTexture>();
-                Diamond(gem, shape);
-                built.Spinning.Add((material, shape, Buffer(gem)));
+                built.Meshes.Add(MeshOf(material, list, shape));
                 continue;
             }
-            if (!byMaterial.TryGetValue(material.Name, out var list))
-                byMaterial[material.Name] = list = new List<VertexPositionNormalTexture>();
-            switch (shape.Kind)
-            {
-                case SceneShapeKind.Box: Box(list, shape, material.Tile); break;
-                case SceneShapeKind.Cylinder: Cylinder(list, shape, material.Tile); break;
-                case SceneShapeKind.Plane: Plane(list, shape, material.Tile); break;
-            }
+            if (!still.TryGetValue(material.Name, out var all))
+                still[material.Name] = all = new List<VertexPositionNormalTexture>();
+            all.AddRange(list);
         }
-        foreach (var (name, list) in byMaterial)
+        foreach (var (name, list) in still)
             if (list.Count > 0)
-                built.Static.Add((scene.Materials[name], Buffer(list)));
+                built.Meshes.Add(MeshOf(scene.Materials[name], list, null));
         return built;
     }
 
-    private VertexBuffer Buffer(List<VertexPositionNormalTexture> vertices)
+    private static void Shape(List<VertexPositionNormalTexture> v, SceneShape shape, float tile)
     {
-        var buffer = new VertexBuffer(_device, VertexPositionNormalTexture.VertexDeclaration, vertices.Count, BufferUsage.WriteOnly);
-        buffer.SetData(vertices.ToArray());
-        return buffer;
+        switch (shape.Kind)
+        {
+            case SceneShapeKind.Box: Box(v, shape, tile); break;
+            case SceneShapeKind.Cylinder: Cylinder(v, shape, tile); break;
+            case SceneShapeKind.Plane: Plane(v, shape, tile); break;
+            case SceneShapeKind.Diamond: Diamond(v, shape); break;
+        }
+    }
+
+    private Mesh MeshOf(SceneMaterial material, List<VertexPositionNormalTexture> list, SceneShape? shape)
+    {
+        var vertices = list.ToArray();
+        bool scrolls = material.Scroll.U != 0 || material.Scroll.V != 0;
+        VertexBuffer buffer = scrolls
+            ? new DynamicVertexBuffer(_device, VertexPositionNormalTexture.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly)
+            : new VertexBuffer(_device, VertexPositionNormalTexture.VertexDeclaration, vertices.Length, BufferUsage.WriteOnly);
+        buffer.SetData(vertices);
+        return new Mesh { Material = material, Buffer = buffer, Vertices = vertices, Shape = shape };
     }
 
     // two triangles; uv = how the texture lies across it
@@ -238,16 +284,17 @@ public sealed class SceneRenderer : IDisposable
         }
     }
 
-    // an eight-sided gem round the origin (it's moved into place when drawn, so it can turn)
+    // an eight-sided gem round its middle
     private static void Diamond(List<VertexPositionNormalTexture> v, SceneShape s)
     {
         float r = s.SizeX, h = s.SizeY;
-        var top = new Vector3(0, h, 0);
-        var bottom = new Vector3(0, -h, 0);
+        var at = new Vector3(s.X, s.Y, s.Z);
+        var top = at + new Vector3(0, h, 0);
+        var bottom = at + new Vector3(0, -h, 0);
         var ring = Enumerable.Range(0, 4).Select(i =>
         {
             float a = MathHelper.ToRadians(s.Rotation) + i * MathF.PI / 2;
-            return new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r);
+            return at + new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r);
         }).ToArray();
 
         for (int i = 0; i < 4; i++)
@@ -257,7 +304,7 @@ public sealed class SceneRenderer : IDisposable
             foreach (var tip in new[] { top, bottom })
             {
                 var normal = Vector3.Normalize(Vector3.Cross(b - a, tip - a));
-                if (Vector3.Dot(normal, (a + b + tip) / 3) < 0)
+                if (Vector3.Dot(normal, (a + b + tip) / 3 - at) < 0)
                     normal = -normal;
                 v.Add(new(a, normal, new(0, 1)));
                 v.Add(new(b, normal, new(1, 1)));
@@ -269,12 +316,8 @@ public sealed class SceneRenderer : IDisposable
     public void Dispose()
     {
         foreach (var built in _built.Values)
-        {
-            foreach (var (_, buffer) in built.Static)
-                buffer.Dispose();
-            foreach (var (_, _, buffer) in built.Spinning)
-                buffer.Dispose();
-        }
+            foreach (var mesh in built.Meshes)
+                mesh.Buffer.Dispose();
         _effect.Dispose();
     }
 }

@@ -1,0 +1,4 @@
+{
+  "size": [64, 64], "seed": 191, "tile": true,
+  "steps": [ { "op": "noise", "scale": 4, "octaves": 3, "from": [200, 40, 10], "to": [255, 200, 90] } ]
+}

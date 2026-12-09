@@ -4,7 +4,8 @@ A fighter can be drawn two ways:
 
 - **Frame by frame** - a PNG for every frame, as [fighter-format.md](fighter-format.md) describes.
 - **From a rig** - each body part drawn once, then posed into every frame by a script. Every
-  fighter in the game is drawn this way for now, with placeholder parts.
+  fighter in the game is drawn this way for now, with placeholder parts painted in code by
+  `tools/make_rig_parts.py` (dark, hatched and grimy, with snarling faces and muscle shapes).
 
 A rig works with frame by frame, not instead of it. Any frame can still be replaced by a
 hand-drawn one, so the big moments (an impact, a Heartfire, a Meltdown) can be drawn properly while
@@ -14,6 +15,12 @@ In a fight the game draws a rigged fighter live: it poses their parts into each 
 them with the arena's lights (see `lights` in [arena-format.md](arena-format.md)). Each part is lit as if it
 were rounded, worked out from nothing but its outline, so a part you draw flat still picks up light along
 the edge facing the Heart or the furnace. The parts turn with the body and the light stays where it is.
+
+Live fighters also move between their frames. On the loose, looping moves - standing, walking, jumping,
+crouching, getting up, dashing, intros and wins - each pose slides into the next one instead of jumping to
+it, and standing, crouching and guarding fighters breathe: the chest rises and falls and the head and fists
+sway a little. Attacks and hits keep their hard snaps, so a punch still arrives all at once. None of this
+touches the fight: the frames, their timing and their boxes are exactly the same.
 
 `tools/bake_fighter.py` still paints the fighter's normal sprites from the rig too. Those are what the
 menus show, what the game falls back to (a frame drawn by hand, gore turned off, F4 in a fight), and the

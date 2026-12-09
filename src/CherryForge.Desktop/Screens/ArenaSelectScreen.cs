@@ -8,7 +8,7 @@ namespace CherryForge.Desktop.Screens;
 // Choose the arena, with a live preview panning across it, then fight.
 public sealed class ArenaSelectScreen : IScreen
 {
-    private static readonly Rectangle Preview = new(240, 150, 800, 450);
+    private static readonly Rectangle Preview = new(250, 160, 780, 439);
 
     private readonly CherryForgeGame _game;
     private readonly Assets _assets;
@@ -69,34 +69,56 @@ public sealed class ArenaSelectScreen : IScreen
         device.SetRenderTarget(null);
         device.Clear(Color.Black);
 
-        var primitives = _assets.Primitives;
         var small = _assets.SmallFont;
         var big = _assets.BigFont;
-        float centreX = CherryForgeGame.CanvasWidth / 2f;
+        var comic = _assets.Comic;
+        var transform = _game.CanvasTransform();
+        float w = CherryForgeGame.CanvasWidth, h = CherryForgeGame.CanvasHeight;
+        float centreX = w / 2f;
 
-        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian);
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, 4, ForgeColours.Molten);
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        comic.Begin(transform);
 
-        big.DrawCentred(batch, "CHOOSE THE ARENA", new Vector2(centreX, 62), ForgeColours.Steel, 0.55f);
-        small.DrawCentred(batch, $"{_setup.P1.Profile.ForgeName}   VS   {_setup.P2.Profile.ForgeName}",
-            new Vector2(centreX, 108), ForgeColours.Ember * 0.9f, 0.85f);
+        // a dark page with speed lines coming off the preview, then the preview in an inked, shadowed frame
+        comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), ForgeColours.Obsidian);
+        comic.SpeedLines(new Vector2(centreX, Preview.Center.Y), 380, 900, 48, _tick * 0.0015f, ForgeColours.Molten * 0.18f);
+        comic.Halftone(0, h - 170, w, 170, 14, 4f, 0, ForgeColours.Molten * 0.08f);
+        comic.Panel(Preview.X - 6, Preview.Y - 6, Preview.Width + 12, Preview.Height + 12, 0, ComicUi.Ink, border: 4, shadow: 12);
 
+        // the title caption, slanted, and the fighters' names in a paper box under it
+        comic.Panel(centreX - 300, 30, 600, 70, 14, new Color(42, 30, 34), border: 3, shadow: 7);
+        comic.Panel(centreX - 230, 108, 460, 28, 8, new Color(240, 230, 210), border: 2, shadow: 5);
+
+        // arrows either side, as starbursts that kick when you change arena
+        float kick = Math.Max(0, 1 - _tick / 12f);
+        comic.Burst(new Vector2(Preview.X - 52, Preview.Center.Y), 16, 26 + kick * 10, 8, _tick * 0.03f, ForgeColours.Molten, border: 3);
+        comic.Burst(new Vector2(Preview.Right + 52, Preview.Center.Y), 16, 26 + kick * 10, 8, -_tick * 0.03f, ForgeColours.Molten, border: 3);
+
+        // the arena's name on a molten slab across the bottom of the preview
+        var name = stage.DisplayName.ToUpperInvariant();
+        float nameWidth = small.Measure(name, 1.2f).X + 70;
+        comic.Panel(centreX - nameWidth / 2, Preview.Bottom - 22, nameWidth, 44, 12, ForgeColours.Molten, border: 3, shadow: 8);
+        comic.Panel(32, h - 44, w - 64, 26, 6, new Color(20, 16, 20) * 0.95f, border: 2, shadow: 3);
+        comic.Flush();
+
+        // ---- on top: the preview and the words ----
         batch.Draw(world.Target, Preview, Color.White);
-        primitives.Outline(batch, Preview.X - 2, Preview.Y - 2, Preview.Width + 4, Preview.Height + 4, ForgeColours.Molten, 2);
 
-        // arrows either side of the preview
-        small.DrawCentred(batch, "<", new Vector2(Preview.X - 50, Preview.Center.Y), ForgeColours.Steel * 0.6f, 2f);
-        small.DrawCentred(batch, ">", new Vector2(Preview.Right + 50, Preview.Center.Y), ForgeColours.Steel * 0.6f, 2f);
+        ComicText.Extruded(batch, big, "CHOOSE THE ARENA", new Vector2(centreX, 64), ForgeColours.Steel, ForgeColours.Molten, 0.55f, depth: 5, ink: 3);
+        small.DrawCentred(batch, $"{_setup.P1.Profile.ForgeName}   VS   {_setup.P2.Profile.ForgeName}",
+            new Vector2(centreX, 122), ComicUi.Ink, 0.8f);
 
-        small.DrawCentred(batch, stage.DisplayName.ToUpperInvariant(), new Vector2(centreX, Preview.Bottom + 30), ForgeColours.Steel, 1.2f);
+        small.DrawCentred(batch, "<", new Vector2(Preview.X - 52, Preview.Center.Y), ComicUi.Ink, 1.4f);
+        small.DrawCentred(batch, ">", new Vector2(Preview.Right + 52, Preview.Center.Y), ComicUi.Ink, 1.4f);
+
+        ComicText.Extruded(batch, small, name, new Vector2(centreX, Preview.Bottom), Color.White, new Color(120, 30, 20), 1.2f, depth: 3, ink: 2);
         var detail = arena.Native != null
             ? $"by {(stage.Author.Length > 0 ? stage.Author : "unknown")}   -   {_arena + 1} / {_assets.Arenas.Count}"
             : $"MUGEN test stage   -   {_arena + 1} / {_assets.Arenas.Count}";
-        small.DrawCentred(batch, detail, new Vector2(centreX, Preview.Bottom + 62), ForgeColours.Steel * 0.5f, 0.75f);
+        small.DrawCentred(batch, detail, new Vector2(centreX, Preview.Bottom + 52), ForgeColours.Steel * 0.55f, 0.75f);
 
         small.DrawCentred(batch, "Left/Right arena   Enter fight   Esc back to fighters",
-            new Vector2(centreX, CherryForgeGame.CanvasHeight - 30), ForgeColours.Steel * 0.45f, 0.72f);
+            new Vector2(centreX, h - 31), ForgeColours.Steel * 0.6f, 0.72f);
         batch.End();
     }
 }

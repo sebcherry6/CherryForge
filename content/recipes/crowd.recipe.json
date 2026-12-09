@@ -1,0 +1,11 @@
+{
+  // the crowd: heads and shoulders packed in the dark, faces lit by the bulbs
+  "size": [256, 128], "seed": 163, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [8, 6, 8] },
+    { "op": "ellipse", "area": [4, 30, 24, 28], "repeat": [28, 64], "colour": [70, 46, 36] },
+    { "op": "ellipse", "area": [18, 62, 26, 30], "repeat": [28, 64], "colour": [58, 38, 30] },
+    { "op": "rect", "area": [0, 52, 30, 14], "repeat": [28, 64], "colour": [18, 14, 16] },
+    { "op": "noise", "scale": 8, "octaves": 2, "from": [255, 255, 255], "to": [60, 60, 60], "blend": "multiply", "contrast": 2 }
+  ]
+}

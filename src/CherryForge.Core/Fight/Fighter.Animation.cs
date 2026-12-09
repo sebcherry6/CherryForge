@@ -19,6 +19,28 @@ public sealed partial class Fighter
 
     public AirFrame? CurrentFrame => Animation?.Frames[FrameIndex];
 
+    // For drawing only - nothing in the fight reads these, so they can't affect timing or rollback.
+    // How far through the current frame it is (0 = just started, nearly 1 = about to change),
+    // and the frame that comes next (null when the animation stops on this one).
+    public float FrameProgress => CurrentFrame is { Time: > 0 } frame ? Math.Clamp(_frameTick / (float)frame.Time, 0f, 1f) : 0f;
+
+    public AirFrame? NextFrame
+    {
+        get
+        {
+            if (Animation == null || CurrentFrame is not { Time: > 0 })
+                return null;
+            int next = FrameIndex + 1;
+            if (next >= Animation.Frames.Count)
+            {
+                if (!_loopAnimation)
+                    return null;
+                next = Animation.LoopStart;
+            }
+            return Animation.Frames[next];
+        }
+    }
+
     private bool HasAnim(int number) => Character.FindAnimation(number) != null;
 
     // loop = false holds the last frame when it ends instead of starting again,

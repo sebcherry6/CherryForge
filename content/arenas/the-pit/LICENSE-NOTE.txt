@@ -1,1 +1,1 @@
-The Pit - original WebCherry arena, first pass painted by tools/make_the_pit_arena.py.
+The Pit - original WebCherry arena, built in 3D from shapes and recipes by tools/make_3d_arenas.py (no image files).

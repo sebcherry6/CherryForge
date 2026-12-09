@@ -32,9 +32,9 @@ AA = 3         # drawn this much bigger, then shrunk, for smooth edges
 # shading and stays bright.
 INK = (12, 9, 12, 255)
 LIGHT = (0.62, -0.5, 0.6)          # where the painted light comes from: in front, a bit above, towards us
-SHADOW = (0.36, 0.34, 0.44)        # shadow colour = base x this (a little cold)
-SHADOW_BELOW = 0.42                # how much a pixel has to face away before it's in shadow
-HIGHLIGHT_ABOVE = 0.86             # ...and face the light before it's highlighted
+SHADOW = (0.24, 0.22, 0.30)        # shadow colour = base x this (deep and a little cold)
+SHADOW_BELOW = 0.48                # how much a pixel has to face away before it's in shadow
+HIGHLIGHT_ABOVE = 0.9              # ...and face the light before it's highlighted (a thin hard rim)
 
 
 class Part:
@@ -116,10 +116,20 @@ class Part:
         rgb[highlight] = rgb[highlight] * 1.16 + 22
 
         if hatch:
-            # diagonal hatching across the shadows, like an inked comic
+            # diagonal hatching across the shadows, like an inked comic, crossed where it's darkest
             yy, xx = np.mgrid[0:H, 0:W]
-            lines = ((xx + yy) % (7 * AA)) < max(1, int(0.9 * AA))
-            rgb[shadow & lines] *= 0.45
+            lines = ((xx + yy) % (5 * AA)) < max(1, int(0.9 * AA))
+            rgb[shadow & lines] *= 0.4
+            cross = ((xx - yy) % (5 * AA)) < max(1, int(0.8 * AA))
+            rgb[(lit < SHADOW_BELOW - 0.25) & cross] *= 0.5
+
+        # grime: blotchy dirt worked into everything, so nothing looks clean
+        rng = np.random.default_rng(W * 7919 + H)
+        blotches = Image.fromarray((rng.random((max(2, H // (24 * AA)), max(2, W // (24 * AA)))) * 255).astype(np.uint8), "L")
+        blotches = np.asarray(blotches.resize((W, H), Image.BICUBIC), np.float32) / 255
+        rgb *= (0.78 + 0.22 * blotches)[..., None]
+        specks = rng.random((H, W)) > 0.9985
+        rgb[specks] *= 0.35
 
         body = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), rgba[..., 3:]]).astype(np.uint8), "RGBA")
         body = Image.alpha_composite(body, self.glow_image)
@@ -142,6 +152,53 @@ class Part:
     def pivot(self, x=0.0, y=0.0):
         """A point in body units -> pixels in the finished (cropped) part. Call after finish()."""
         return [round((x - self.left) * PPU - self.crop[0], 1), round((y - self.top) * PPU - self.crop[1], 1)]
+
+
+def angry_face(p, r, skin, glow=None, stubble=None, scar=False, maw=None, rng=None, beard=None):
+    """A face that means it: brow crushed down into a V over a narrowed eye, a heavy jaw, a snarl showing
+    teeth, the lines of a face that's been hit a lot. r = head radius; the face looks right (+x)."""
+    dark = shade(skin, 0.62)
+    # heavier jaw and a ridge over the eye, so the outline itself looks hard
+    p.polygon([(r * 0.05, r * 0.5), (r * 0.92, r * 0.42), (r * 0.88, r * 0.84), (r * 0.38, r * 1.04), (-r * 0.2, r * 0.9)], beard or skin)
+    p.ellipse(r * 0.72, -r * 0.1, r * 0.3, r * 0.13, skin)
+    if stubble:
+        rng = rng or np.random.default_rng(int(r * 100))
+        for _ in range(int(r * 6)):
+            x, y = rng.uniform(r * 0.1, r * 0.9), rng.uniform(r * 0.5, r * 1.0)
+            p.ellipse(x, y, r * 0.025, r * 0.025, stubble)
+    # the brow: a thick ink wedge, low at the nose and high at the temple
+    p.polygon([(r * 0.28, -r * 0.4), (r * 1.0, -r * 0.1), (r * 1.0, r * 0.04), (r * 0.3, -r * 0.24)], INK)
+    p.ink([(r * 0.93, -r * 0.34), (r * 0.88, -r * 0.18)], r * 0.035)            # furrows between the brows
+    p.ink([(r * 1.0, -r * 0.3), (r * 0.97, -r * 0.14)], r * 0.03)
+    # the eye, narrowed to a slit
+    if glow:
+        p.polygon([(r * 0.42, r * 0.05), (r * 0.86, r * 0.08), (r * 0.62, r * 0.17)], glow, glow=True)
+    else:
+        p.polygon([(r * 0.42, r * 0.05), (r * 0.86, r * 0.08), (r * 0.62, r * 0.17)], (226, 218, 206, 255))
+        p.ellipse(r * 0.71, r * 0.1, r * 0.055, r * 0.05, INK)
+    p.ink([(r * 0.4, r * 0.04), (r * 0.88, r * 0.06)], r * 0.04)              # the upper lid
+    p.ink([(r * 0.5, r * 0.24), (r * 0.78, r * 0.22)], r * 0.025)             # a bag under it
+    # nose, cheekbone and the fold from nose to mouth
+    p.ink([(r * 1.04, r * 0.18), (r * 1.08, r * 0.36), (r * 0.9, r * 0.42)], r * 0.04)
+    p.ink([(r * 0.3, r * 0.3), (r * 0.62, r * 0.36)], r * 0.03)
+    p.ink([(r * 0.86, r * 0.42), (r * 0.6, r * 0.74)], r * 0.035)
+    # the snarl: lips pulled back over clenched teeth, the corner dragged down
+    p.polygon([(r * 0.62, r * 0.6), (r * 1.0, r * 0.55), (r * 0.98, r * 0.76), (r * 0.66, r * 0.8)], maw or (34, 10, 10, 255),
+              glow=maw is not None)
+    p.polygon([(r * 0.66, r * 0.61), (r * 0.98, r * 0.57), (r * 0.98, r * 0.64), (r * 0.67, r * 0.68)], (232, 224, 206, 255))
+    p.polygon([(r * 0.7, r * 0.72), (r * 0.96, r * 0.69), (r * 0.95, r * 0.74), (r * 0.7, r * 0.77)], (210, 200, 182, 255))
+    for x in (0.74, 0.82, 0.9):
+        p.ink([(r * x, r * 0.58), (r * x, r * 0.66)], r * 0.02)
+    p.ink([(r * 0.6, r * 0.6), (r * 1.0, r * 0.54)], r * 0.035)
+    p.ink([(r * 0.64, r * 0.82), (r * 0.98, r * 0.77)], r * 0.03)
+    p.ink([(r * 0.62, r * 0.6), (r * 0.58, r * 0.84)], r * 0.03)              # the dragged-down corner
+    p.ink([(r * 0.3, r * 0.88), (r * 0.7, r * 1.0)], r * 0.035)              # under the jaw
+    if scar:
+        p.line([(r * 0.48, -r * 0.5), (r * 0.86, r * 0.4)], (110, 34, 34, 255), r * 0.06)
+        for t in (0.25, 0.5, 0.75):
+            x, y = r * (0.48 + 0.38 * t), r * (-0.5 + 0.9 * t)
+            p.ink([(x - r * 0.07, y + r * 0.02), (x + r * 0.07, y - r * 0.02)], r * 0.02)
+    return dark
 
 
 def smooth(values):
@@ -196,11 +253,8 @@ def temper():
     p.polygon([(-26, -8), (-18, 12), (-26, 8)], HAIR)
     p.polygon([(-23, -14), (22, -14), (22, -8), (-23, -8)], BAND)             # the band
     p.polygon([(-26, -12), (-35, -2), (-31, 2), (-22, -8)], BAND)             # its knot, trailing behind
-    p.ink([(8, -3), (20, -4)], 1.6)                                           # brow
-    p.ellipse(15, 3, 3.0, 2.4, (236, 230, 220, 255))                          # eye
-    p.ellipse(16.5, 3.2, 1.5, 1.8, INK)
-    p.ink([(22, 7), (24, 11)], 0.8)                                           # nose
-    p.ink([(14, 16), (21, 15)], 0.9)                                          # mouth
+    angry_face(p, 24, SKIN, stubble=shade(SKIN, 0.55), scar=True)              # brow down, teeth showing
+    p.polygon([(-23, -14), (22, -14), (22, -8), (-23, -8)], BAND)             # the band, back over the brow
     p.ellipse(-4, 2, 5, 6.5, SKIN_DARK)                                       # ear
     p.ink([(-5, -1), (-2, 2), (-4, 6)], 0.7)
     parts["head"] = (p, (0, 0), None)
@@ -208,11 +262,17 @@ def temper():
     # arms: bare, with the vest's shoulder over the top of the upper arm
     p = Part()
     p.taper(0, 66, 26, 20, SKIN)
+    p.ellipse(2, 11, 17, 13, SKIN)                                            # shoulder
+    p.ellipse(8, 34, 10, 16, SKIN)                                            # bicep
+    p.ellipse(-7, 30, 9, 15, SKIN)                                            # tricep
+    p.ink([(1, 21), (13, 20)], 0.6)
     p.ellipse(0, -2, 16, 13, VEST)
     parts["upper_arm"] = (p, (0, 0), (0, 66))
 
     p = Part()
     p.taper(0, 64, 21, 17, SKIN)
+    p.ellipse(1, 18, 13, 14, SKIN)                                            # forearm muscle
+    p.ink([(7, 8), (4, 32)], 0.5)
     for y in range(36, 66, 6):                                                # wraps up the wrist
         p.line([(-10, y), (10, y + 3)], WRAP, 2.8)
     parts["forearm"] = (p, (0, 0), (0, 64))
@@ -280,7 +340,7 @@ class Look:
                  sleeves="none", sleeve_colour=None, hands="bare", hand_colour=None, legs="trousers",
                  leg_colour=None, feet="boots", boot_colour=(30, 30, 34, 255), boot_height=0.35,
                  belt=None, headgear=None, headgear_colour=None, beard=None, glow=None,
-                 veins=None, kneepads=None, weapon=None, heavy=False, seed=1):
+                 veins=None, kneepads=None, weapon=None, heavy=False, seed=1, stubble=True, scar=False):
         self.skin = skin
         self.hair = hair
         self.hair_style = hair_style            # short, buzz, long, ponytail, bald, mohawk
@@ -306,6 +366,8 @@ class Look:
         self.weapon = weapon                    # blade, wrench, baton
         self.heavy = heavy                      # a belly and a thicker neck
         self.seed = seed
+        self.stubble = stubble                  # a few days' growth on the jaw
+        self.scar = scar                        # a scar across the eye
 
 
 def veins(p, look, top, bottom, half_width, rng, count=3):
@@ -372,15 +434,11 @@ def head_part(body, look, rng):
         p.polygon([(r * 0.2, -r * 0.12), (r * 1.08, -r * 0.05), (r * 1.05, r * 0.25), (r * 0.2, r * 0.22)], colour, glow=True)
         return p
 
-    # the face, inked: a heavy brow, the eye, nose, mouth and an ear
-    p.ink([(eye[0] - r * 0.32, eye[1] - r * 0.2), (eye[0] + r * 0.28, eye[1] - r * 0.28)], r * 0.09)
-    if look.veins and look.top in ("rock", "bodysuit"):
-        p.ellipse(*eye, r * 0.14, r * 0.11, look.glow, glow=True)      # eyes that glow
-    else:
-        p.ellipse(*eye, r * 0.13, r * 0.1, (236, 230, 222, 255))
-        p.ellipse(eye[0] + r * 0.05, eye[1] + r * 0.01, r * 0.065, r * 0.08, INK)
-    p.ink([(r * 0.98, r * 0.2), (r * 1.02, r * 0.38), (r * 0.86, r * 0.42)], r * 0.035)
-    p.ink([(r * 0.55, r * 0.66), (r * 0.82, r * 0.62)], r * 0.04)
+    # the face: angry, hit too often and not finished yet
+    glowing = look.veins and look.top in ("rock", "bodysuit")
+    angry_face(p, r, look.skin, glow=look.glow if glowing else None,
+               stubble=shade(look.skin, 0.55) if look.stubble else None, scar=look.scar,
+               maw=look.glow if look.top == "rock" else None, rng=rng, beard=look.beard)
     if look.hair_style != "bald" or look.top == "rock":
         p.ellipse(-r * 0.12, r * 0.08, r * 0.2, r * 0.27, shade(look.skin, 0.85))
         p.ink([(-r * 0.15, -r * 0.05), (-r * 0.05, r * 0.08), (-r * 0.14, r * 0.22)], r * 0.03)
@@ -430,8 +488,16 @@ def torso_part(body, look, rng):
             p.line([(-waist * 0.9, L * y), (hip * 0.95, L * y)], shade(top, 0.7), 1.5)
         p.line([(belly * 0.7, L * 0.1), (belly * 0.75, L * 0.4)], look.glow, 2)
     if look.top in ("bare", "rock") or (look.top == "apron"):
-        p.line([(shoulder * 0.1, L * 0.22), (belly * 0.9, L * 0.25)], shade(look.skin, 0.75), 1.3)   # chest
-        p.line([(belly * 0.5, L * 0.45), (belly * 0.5, L * 0.85)], shade(look.skin, 0.8), 1.1)       # abs
+        # a chest that's been worked: the pec swelling out at the front, the line under it, the ribs and abs
+        p.ellipse(belly * 0.55, L * 0.16, W * 0.34, L * 0.16, look.skin if look.top != "apron" else look.skin)
+        p.ink([(shoulder * 0.05, L * 0.3), (belly * 0.7, L * 0.33), (belly * 1.0, L * 0.26)], 1.0)
+        for row in range(3):
+            y = L * (0.46 + row * 0.13)
+            p.ink([(belly * 0.35, y), (belly * 0.75, y - 1)], 0.7)
+        p.ink([(belly * 0.55, L * 0.4), (belly * 0.55, L * 0.86)], 0.7)
+        for k in range(3):                                                         # serratus, down the side
+            y = L * (0.32 + k * 0.08)
+            p.ink([(belly * 0.05, y), (belly * 0.22, y + 3)], 0.5)
     if not bare and look.top not in ("rock",):
         p.ink([(belly * 0.3, L * 0.62), (belly * 0.5, L * 0.7)], 0.7)          # creases where the cloth bunches
         p.ink([(-waist * 0.4, L * 0.35), (-waist * 0.1, L * 0.42)], 0.7)
@@ -466,6 +532,13 @@ def arm_parts(body, look, rng):
     wu, wf = body["width"]["upper"], body["width"]["fore"]
     upper = Part()
     upper.taper(0, ua, wu + 3, wu * 0.85, look.skin)
+    # muscle: the shoulder cap, the bicep swelling at the front, the tricep at the back - the outline
+    # bulges, so the cel shading picks the shapes up on its own
+    upper.ellipse(wu * 0.08, ua * 0.16, wu * 0.66, ua * 0.2, look.skin)
+    upper.ellipse(wu * 0.3, ua * 0.52, wu * 0.4, ua * 0.25, look.skin)
+    upper.ellipse(-wu * 0.28, ua * 0.45, wu * 0.36, ua * 0.24, look.skin)
+    upper.ink([(wu * 0.05, ua * 0.32), (wu * 0.5, ua * 0.3)], 0.6)              # where the shoulder meets the bicep
+    upper.ink([(-wu * 0.5, ua * 0.3), (-wu * 0.38, ua * 0.62)], 0.5)
     sleeve = {"long": ua + 4, "short": ua * 0.5}.get(look.sleeves)
     if look.top in ("armour",):
         upper.taper(0, ua + 4, wu + 5, wu * 0.95, look.sleeve_colour)
@@ -479,6 +552,8 @@ def arm_parts(body, look, rng):
 
     fore = Part()
     fore.taper(0, fa, wf + 2, wf * 0.85, look.skin)
+    fore.ellipse(wf * 0.05, fa * 0.28, wf * 0.64, fa * 0.22, look.skin)          # the forearm swelling under the elbow
+    fore.ink([(wf * 0.35, fa * 0.12), (wf * 0.2, fa * 0.5)], 0.5)
     if look.sleeves == "long" or look.top == "armour":
         fore.taper(0, fa * (0.95 if look.top == "armour" else 0.8), wf + 4, wf * 0.95, look.sleeve_colour)
     if look.hands == "wraps":
@@ -513,7 +588,13 @@ def leg_parts(body, look, rng):
     thigh = Part()
     shorts = look.legs in ("shorts", "long-shorts")
     rock = look.top == "rock"          # nothing to wear - the legs are the same slag as the rest
-    thigh.taper(0, th, wt + 4, wt * 0.85, look.skin if shorts or rock else look.leg_colour)
+    bare_thigh = shorts or rock
+    thigh.taper(0, th, wt + 4, wt * 0.85, look.skin if bare_thigh else look.leg_colour)
+    # the quad at the front of the thigh and the hamstring behind
+    thigh.ellipse(wt * 0.2, th * 0.55, wt * 0.42, th * 0.3, look.skin if bare_thigh else look.leg_colour)
+    thigh.ellipse(-wt * 0.22, th * 0.4, wt * 0.38, th * 0.28, look.skin if bare_thigh else look.leg_colour)
+    if bare_thigh:
+        thigh.ink([(wt * 0.1, th * 0.82), (wt * 0.42, th * 0.7)], 0.6)
     if look.top == "singlet":
         thigh.taper(0, th * 0.4, wt + 5, wt * 0.95, look.top_colour)
     elif look.top == "bodysuit":
@@ -531,7 +612,12 @@ def leg_parts(body, look, rng):
 
     shin = Part()
     bare_shin = shorts or rock or look.top == "singlet"
-    shin.taper(0, sh, ws + 2, ws * 0.9, look.skin if bare_shin else (look.top_colour if look.top == "bodysuit" else look.leg_colour))
+    shin_colour = look.skin if bare_shin else (look.top_colour if look.top == "bodysuit" else look.leg_colour)
+    shin.taper(0, sh, ws + 2, ws * 0.9, shin_colour)
+    shin.ellipse(-ws * 0.22, sh * 0.32, ws * 0.58, sh * 0.2, shin_colour)        # the calf
+    if bare_shin:
+        shin.ellipse(ws * 0.12, ws * 0.1, ws * 0.42, ws * 0.38, shin_colour)      # the kneecap
+        shin.ink([(-ws * 0.55, sh * 0.42), (-ws * 0.2, sh * 0.5)], 0.5)
     if look.kneepads:
         shin.taper(-ws * 0.1, sh * 0.55, ws + 5, ws * 0.95, look.kneepads)
     if look.feet != "bare":
@@ -610,25 +696,25 @@ def kit(fighter, look):
 
 LOOKS = {
     # rooftop courier, the grid wired into her nerves: navy jacket, cyan lines, goggles, running shoes
-    "arc": Look(skin=(116, 76, 54, 255), hair=(24, 18, 16, 255), hair_style="ponytail", top="jacket",
+    "arc": Look(stubble=False, skin=(116, 76, 54, 255), hair=(24, 18, 16, 255), hair_style="ponytail", top="jacket",
                 top_colour=(44, 58, 84, 255), trim=(110, 220, 255, 255), sleeves="long", hands="gloves",
                 hand_colour=(30, 32, 40, 255), leg_colour=(36, 44, 62, 255), feet="shoes",
                 boot_colour=(220, 226, 232, 255), boot_height=0.1, headgear="goggles",
                 veins=(110, 220, 255, 255), seed=2),
     # forty years on the furnaces: leather apron over bare arms, heavy gloves, amber goggles, grey beard
-    "kiln": Look(skin=(168, 112, 86, 255), hair=(150, 146, 140, 255), hair_style="bald", top="apron",
+    "kiln": Look(scar=True, skin=(168, 112, 86, 255), hair=(150, 146, 140, 255), hair_style="bald", top="apron",
                  top_colour=(96, 56, 36, 255), hands="gloves", hand_colour=(76, 72, 68, 255),
                  leg_colour=(70, 52, 42, 255), boot_colour=(36, 30, 28, 255), boot_height=0.42,
                  belt=(40, 30, 26, 255), headgear="goggles", headgear_colour=(255, 196, 96, 255),
                  beard=(170, 166, 160, 255), heavy=True, seed=3),
     # the last student of the sword school: dark violet gi, white trim, long ponytail, the blade
-    "hamon": Look(skin=(222, 186, 160, 255), hair=(20, 16, 22, 255), hair_style="ponytail", top="gi",
+    "hamon": Look(stubble=False, scar=True, skin=(222, 186, 160, 255), hair=(20, 16, 22, 255), hair_style="ponytail", top="gi",
                   top_colour=(70, 48, 76, 255), trim=(236, 232, 240, 255), sleeves="short",
                   leg_colour=(40, 30, 44, 255), boot_colour=(26, 22, 28, 255), boot_height=0.25,
                   belt=(236, 232, 240, 255), headgear="band", headgear_colour=(236, 232, 240, 255),
                   weapon="blade", seed=4),
     # nine years in the pits: bare chest, long boxing shorts, taped fists, high boxing boots
-    "grind": Look(skin=(150, 100, 74, 255), hair=(30, 22, 18, 255), hair_style="buzz", top="bare",
+    "grind": Look(scar=True, skin=(150, 100, 74, 255), hair=(30, 22, 18, 255), hair_style="buzz", top="bare",
                   hands="gloves", hand_colour=(222, 214, 200, 255), legs="long-shorts",
                   leg_colour=(114, 40, 34, 255), trim=(255, 154, 77, 255), boot_colour=(36, 30, 28, 255),
                   boot_height=0.45, belt=(255, 154, 77, 255), beard=(40, 30, 24, 255), seed=5),
@@ -644,12 +730,12 @@ LOOKS = {
                    legs="shorts", leg_colour=(46, 70, 82, 255), trim=(190, 240, 255, 255), feet="bare",
                    seed=7),
     # the cage league champion: rash guard, fight shorts, red open-finger gloves, bare feet
-    "alloy": Look(skin=(214, 170, 140, 255), hair=(120, 50, 30, 255), hair_style="ponytail", top="rashguard",
+    "alloy": Look(stubble=False, skin=(214, 170, 140, 255), hair=(120, 50, 30, 255), hair_style="ponytail", top="rashguard",
                   top_colour=(96, 78, 58, 255), trim=(255, 214, 120, 255), sleeves="short",
                   sleeve_colour=(96, 78, 58, 255), hands="gloves", hand_colour=(176, 56, 48, 255),
                   legs="shorts", leg_colour=(54, 44, 34, 255), feet="bare", seed=8),
     # Subject 00: a torn lab suit, skin gone grey, crimson running through all of it
-    "flux": Look(skin=(170, 160, 166, 255), hair=(232, 228, 232, 255), hair_style="buzz", top="bodysuit",
+    "flux": Look(stubble=False, skin=(170, 160, 166, 255), hair=(232, 228, 232, 255), hair_style="buzz", top="bodysuit",
                  top_colour=(40, 30, 36, 255), hands="bare", feet="bare",
                  veins=(227, 50, 85, 255), seed=9),
     # the foundry wrestling champion: singlet, tall wrestling boots, taped hands, beard
@@ -658,7 +744,7 @@ LOOKS = {
                   hand_colour=(40, 40, 44, 255), boot_colour=(30, 30, 32, 255), boot_height=0.55,
                   beard=(44, 32, 26, 255), heavy=True, seed=10),
     # what the Forge was built to make: cooled slag for skin, molten underneath
-    "crucible": Look(skin=(66, 48, 42, 255), top="rock", top_colour=(66, 48, 42, 255), hands="bare",
+    "crucible": Look(stubble=False, skin=(66, 48, 42, 255), top="rock", top_colour=(66, 48, 42, 255), hands="bare",
                      feet="bare", veins=(255, 150, 70, 255), glow=(255, 200, 120, 255), heavy=True, seed=11),
     # Commander Brask's troops: slate armour, red visor, the stun baton
     "cindrex-enforcer": Look(skin=(190, 150, 120, 255), top="armour", top_colour=(58, 64, 76, 255),

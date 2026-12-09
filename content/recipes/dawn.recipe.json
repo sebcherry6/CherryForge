@@ -1,0 +1,10 @@
+{
+  // broken factory windows with the dawn coming through: cold light, bars, missing panes
+  "size": [256, 256], "seed": 179, "tile": true,
+  "steps": [
+    { "op": "gradient", "from": [255, 214, 170], "to": [190, 150, 140] },
+    { "op": "noise", "scale": 4, "octaves": 1, "from": [255, 255, 255], "to": [120, 110, 120], "contrast": 5, "blend": "multiply" },
+    { "op": "lines", "spacing": 64, "width": 8, "colour": [20, 18, 22] },
+    { "op": "lines", "spacing": 42, "width": 6, "colour": [20, 18, 22], "direction": "vertical" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  // behind the fighters: dust hanging in the light
+  "size": [1704, 960], "seed": 227,
+  "steps": [
+    { "op": "gradient", "from": [255, 210, 160, 30], "to": [200, 150, 110, 50], "direction": "vertical" },
+    { "op": "noise", "scale": 4, "octaves": 4, "from": [255, 255, 255, 0], "to": [0, 0, 0, 180], "blend": "multiply" }
+  ]
+}

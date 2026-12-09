@@ -30,6 +30,7 @@ public sealed class Assets : IDisposable
     public required ArenaRenderer ArenaRenderer { get; init; }
     public required SceneRenderer SceneRenderer { get; init; }
     public required ComicUi Comic { get; init; }
+    public required FilmGrade Grade { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
 
     // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
@@ -100,6 +101,7 @@ public sealed class Assets : IDisposable
             ArenaRenderer = new ArenaRenderer(cache, primitives),
             SceneRenderer = new SceneRenderer(device, cache),
             Comic = new ComicUi(device),
+            Grade = new FilmGrade(device),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
             LabRoster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters, includeNpcs: true),
@@ -133,6 +135,7 @@ public sealed class Assets : IDisposable
         Sounds.Dispose();
         World.Dispose();
         SceneRenderer.Dispose();
+        Grade.Dispose();
         Comic.Dispose();
     }
 

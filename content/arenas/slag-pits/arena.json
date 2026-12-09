@@ -24,23 +24,10 @@
   "screenEdge": 60,
   "layers": [
     {
-      "image": "layers/sky.png",
-      "x": -1000.0,
+      "image": "../../recipes/haze-fire.recipe.json",
+      "x": -852,
       "y": 0,
-      "parallax": 0.06,
-      "scrollX": 0
-    },
-    {
-      "image": "layers/pit-walls.png",
-      "x": -1112.0,
-      "y": 0,
-      "parallax": 0.2
-    },
-    {
-      "image": "layers/pools-glow.png",
-      "x": -1112.0,
-      "y": 0,
-      "parallax": 0.2,
+      "parallax": 0,
       "blend": "add",
       "pulse": [
         0.5,
@@ -49,65 +36,8 @@
       ]
     },
     {
-      "image": "layers/cranes.png",
-      "x": -1312.0,
-      "y": 0,
-      "parallax": 0.45
-    },
-    {
-      "image": "layers/slag-glow.png",
-      "x": -1312.0,
-      "y": 0,
-      "parallax": 0.45,
-      "blend": "add",
-      "pulse": [
-        0.6,
-        1.0,
-        0.5
-      ]
-    },
-    {
-      "image": "layers/slag-river.png",
-      "x": 0,
-      "y": 724,
-      "parallax": 0.8,
-      "tile": true,
-      "scrollX": 0.35,
-      "pulse": [
-        0.85,
-        1.0,
-        0.25
-      ]
-    },
-    {
-      "image": "layers/ground.png",
-      "x": -1752.0,
-      "y": 0,
-      "parallax": 1.0
-    },
-    {
-      "image": "layers/cracks-glow.png",
-      "x": -1752.0,
-      "y": 0,
-      "parallax": 1.0,
-      "blend": "add",
-      "pulse": [
-        0.3,
-        0.9,
-        0.4
-      ]
-    },
-    {
-      "image": "layers/foreground.png",
-      "x": 0,
-      "y": 0,
-      "parallax": 1.35,
-      "tile": true,
-      "front": true
-    },
-    {
-      "image": "layers/vignette.png",
-      "x": -852.0,
+      "image": "../../recipes/vignette.recipe.json",
+      "x": -852,
       "y": 0,
       "parallax": 0,
       "front": true
@@ -189,5 +119,68 @@
       ],
       "strength": 0.15
     }
-  ]
+  ],
+  "scene": {
+    "cameraDistance": 1600,
+    "cameraLift": 300,
+    "background": [34, 16, 10],
+    "fog": [44, 22, 14],
+    "fogRange": [2600, 9500],
+    "materials": {
+      "slag": {"texture": "../../recipes/slag.recipe.json", "tile": 768},
+      "rock": {"texture": "../../recipes/slag.recipe.json", "tile": 1600, "tint": [130, 110, 100]},
+      "molten": {"texture": "../../recipes/molten.recipe.json", "tile": 900, "tint": [255, 190, 150], "emissive": [255, 150, 70], "pulse": 0.2, "scroll": [0.03, 0.01]},
+      "pool": {"texture": "../../recipes/molten.recipe.json", "tile": 600, "tint": [255, 190, 150], "emissive": [255, 130, 50], "pulse": 0.3, "scroll": [0.0, 0.02]},
+      "girder": {"texture": "../../recipes/girder.recipe.json", "tile": 256},
+      "rust": {"texture": "../../recipes/rust.recipe.json", "tile": 512},
+      "chain": {"texture": "../../recipes/girder.recipe.json", "tile": 64, "tint": [120, 110, 110]}
+    },
+    "shapes": [
+      {"plane": [0, 0, 0, 10000, 2200], "material": "slag"},
+      {"plane": [0, -30, -1450, 12000, 700], "material": "molten"},
+      {"box": [0, -60, -2300, 14000, 280, 1000], "material": "rock"},
+      {"plane": [0, 222, -2300, 14000, 1000], "material": "slag"},
+      {"box": [0, 0, -3600, 16000, 900, 1400], "material": "rock"},
+      {"box": [0, 0, -5600, 20000, 1000, 2200], "material": "rock"},
+      {"box": [-5200, 0, -4800, 3000, 1300, 1200], "material": "rock", "rotate": 8},
+      {"box": [4800, 0, -4900, 2600, 1200, 1200], "material": "rock", "rotate": -6},
+      {"plane": [-2600, 226, -2300, 900, 500], "material": "pool"},
+      {"plane": [600, 226, -2300, 900, 500], "material": "pool"},
+      {"plane": [3400, 226, -2300, 900, 500], "material": "pool"},
+      {"plane": [-4000, 904, -3600, 1400, 800], "material": "pool"},
+      {"plane": [1800, 904, -3600, 1400, 800], "material": "pool"},
+      {"box": [3878, 0, -750, 363, 167, 348], "material": "rock", "rotate": 17},
+      {"box": [3312, 0, -772, 184, 142, 180], "material": "rock", "rotate": 73},
+      {"box": [-3229, 0, -911, 278, 216, 303], "material": "rock", "rotate": 56},
+      {"box": [-1943, 0, -983, 223, 95, 262], "material": "rock", "rotate": 40},
+      {"box": [-3046, 0, -826, 290, 203, 261], "material": "rock", "rotate": 25},
+      {"box": [-3499, 0, -940, 220, 139, 175], "material": "rock", "rotate": 69},
+      {"box": [2059, 0, -948, 177, 93, 311], "material": "rock", "rotate": 19},
+      {"box": [-2928, 0, -707, 263, 102, 298], "material": "rock", "rotate": 70},
+      {"box": [2609, 0, -941, 164, 160, 363], "material": "rock", "rotate": 12},
+      {"box": [-1826, 0, -887, 287, 206, 201], "material": "rock", "rotate": 46},
+      {"box": [-2806, 0, -916, 263, 258, 160], "material": "rock", "rotate": 78},
+      {"box": [4195, 0, -1043, 209, 259, 292], "material": "rock", "rotate": 52},
+      {"box": [-4174, 0, -975, 227, 221, 232], "material": "rock", "rotate": 27},
+      {"box": [-1978, 0, -977, 326, 93, 241], "material": "rock", "rotate": 56},
+      {"box": [-2900, 220, -2400, 160, 1030, 160], "material": "girder"},
+      {"box": [-2400, 1250, -2400, 1400, 90, 90], "material": "girder"},
+      {"box": [-3100, 1050, -2400, 240, 240, 240], "material": "rust"},
+      {"cylinder": [-1900, 730, -2400, 10, 520], "material": "chain", "sides": 6, "swing": [5, 4.2], "phase": 0.0, "from": 1250},
+      {"box": [-1900, 430, -2400, 300, 300, 280], "material": "rust", "swing": [5, 4.2], "phase": 0.0, "from": 1250},
+      {"box": [3100, 220, -2400, 160, 1030, 160], "material": "girder"},
+      {"box": [2600, 1250, -2400, 1400, 90, 90], "material": "girder"},
+      {"box": [3300, 1050, -2400, 240, 240, 240], "material": "rust"},
+      {"cylinder": [2100, 730, -2400, 10, 520], "material": "chain", "sides": 6, "swing": [5, 5.2], "phase": 1.3, "from": 1250},
+      {"box": [2100, 430, -2400, 300, 300, 280], "material": "rust", "swing": [5, 5.2], "phase": 1.3, "from": 1250},
+      {"cylinder": [-3400, 0, -6200, 220, 1500], "material": "rust", "sides": 14},
+      {"cylinder": [-3400, 1500, -6200, 240, 60], "material": "pool", "sides": 14},
+      {"cylinder": [-1600, 0, -6200, 220, 1500], "material": "rust", "sides": 14},
+      {"cylinder": [-1600, 1500, -6200, 240, 60], "material": "pool", "sides": 14},
+      {"cylinder": [2000, 0, -6200, 220, 1500], "material": "rust", "sides": 14},
+      {"cylinder": [2000, 1500, -6200, 240, 60], "material": "pool", "sides": 14},
+      {"cylinder": [3800, 0, -6200, 220, 1500], "material": "rust", "sides": 14},
+      {"cylinder": [3800, 1500, -6200, 240, 60], "material": "pool", "sides": 14}
+    ]
+  }
 }

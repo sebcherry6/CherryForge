@@ -1,0 +1,13 @@
+{
+  // lab tiles that used to be white: cracked, stained, one in five missing
+  "size": [256, 256], "seed": 151, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [150, 156, 154] },
+    { "op": "noise", "scale": 8, "octaves": 1, "from": [255, 255, 255], "to": [120, 124, 120], "contrast": 4, "blend": "multiply" },
+    { "op": "lines", "spacing": 32, "width": 2, "colour": [40, 44, 44] },
+    { "op": "lines", "spacing": 32, "width": 2, "colour": [40, 44, 44], "direction": "vertical" },
+    { "op": "noise", "scale": 4, "octaves": 5, "from": [40, 20, 20, 0], "to": [60, 20, 20, 170], "contrast": 2.2 },
+    { "op": "cells", "scale": 4, "from": [0, 0, 0, 0], "to": [0, 0, 0, 0], "edge": [20, 20, 22, 220], "width": 0.025 },
+    { "op": "bevel", "amount": 0.8 }
+  ]
+}
