@@ -87,10 +87,22 @@ public sealed class PauseMenu
         }
     }
 
-    public void Draw(SpriteBatch batch)
+    // batch is already running with the canvas transform; the panels underneath need it finished first,
+    // so everything drawn so far (the HUD) stays under the menu
+    public void Draw(SpriteBatch batch, Matrix transform)
     {
-        var primitives = _assets.Primitives;
-        primitives.Rect(batch, 0, 0, CherryForgeGame.CanvasWidth, CherryForgeGame.CanvasHeight, ForgeColours.Obsidian * 0.82f);
+        batch.End();
+        var comic = _assets.Comic;
+        float w = CherryForgeGame.CanvasWidth, h = CherryForgeGame.CanvasHeight;
+        comic.Begin(transform);
+        comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), ForgeColours.Obsidian * 0.82f);
+        comic.Halftone(0, 0, w, h, 16, 3.5f, 0.3f, ForgeColours.Molten * 0.06f);
+        if (_showingMoves)
+            comic.Panel(PanelLeft - 30, 40, PanelRight - PanelLeft + 60, h - 90, 10, new Color(20, 16, 20) * 0.95f, border: 3, shadow: 8);
+        else
+            DrawMenuPanels(comic);
+        comic.Flush();
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
 
         if (_showingMoves)
             DrawMoveList(batch);
@@ -98,23 +110,40 @@ public sealed class PauseMenu
             DrawMenu(batch);
     }
 
+    private float ItemY(int i) => 300 + i * 52;
+
+    private void DrawMenuPanels(ComicUi comic)
+    {
+        float centre = CherryForgeGame.CanvasWidth / 2f;
+        comic.SpeedLines(new Vector2(centre, 200), 120, 700, 40, 0.2f, ForgeColours.Molten * 0.16f);
+        comic.Burst(new Vector2(centre, 200), 90, 130, 14, 0.1f, new Color(42, 30, 34), border: 4);
+        for (int i = 0; i < Items.Length; i++)
+        {
+            bool selected = i == _selected;
+            comic.Panel(centre - 170 + (selected ? 14 : 0), ItemY(i) - 8, 340, 40, 10,
+                selected ? ForgeColours.Molten : new Color(42, 38, 46), border: selected ? 3 : 2, shadow: selected ? 7 : 4);
+        }
+        comic.Panel(centre - 260, 548, 520, 26, 6, new Color(20, 16, 20) * 0.95f, border: 2, shadow: 3);
+    }
+
     private void DrawMenu(SpriteBatch batch)
     {
         float centre = CherryForgeGame.CanvasWidth / 2f;
-        _assets.BigFont.DrawCentred(batch, "PAUSED", new Vector2(centre, 200), ForgeColours.Steel, 0.9f);
+        ComicText.Extruded(batch, _assets.BigFont, "PAUSED", new Vector2(centre, 200), ForgeColours.Steel, ForgeColours.Molten, 0.9f, depth: 6, ink: 3);
 
         for (int i = 0; i < Items.Length; i++)
         {
             bool selected = i == _selected;
-            float y = 300 + i * 50;
             string label = i == 3 ? _quitLabel : Items[i];
+            var at = new Vector2(centre + (selected ? 14 : 0) + 5, ItemY(i) + 12);
             if (selected)
-                _assets.Primitives.Rect(batch, centre - 170, y - 6, 340, 40, ForgeColours.Molten * 0.25f);
-            _assets.SmallFont.DrawCentred(batch, label, new Vector2(centre, y), selected ? ForgeColours.Ember : ForgeColours.Steel, 1.1f);
+                ComicText.Extruded(batch, _assets.SmallFont, label, at, Color.White, new Color(120, 30, 20), 1.1f, depth: 2, ink: 2);
+            else
+                ComicText.Inked(batch, _assets.SmallFont, label, at, ForgeColours.Steel * 0.85f, 1.05f, ink: 1.5f);
         }
 
         _assets.SmallFont.DrawCentred(batch, "Up/Down choose   Enter select   P or Esc carry on",
-            new Vector2(centre, 560), ForgeColours.Steel * 0.5f, 0.75f);
+            new Vector2(centre, 561), ForgeColours.Steel * 0.6f, 0.75f);
     }
 
     private void DrawMoveList(SpriteBatch batch)

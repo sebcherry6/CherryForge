@@ -24,40 +24,10 @@
   "screenEdge": 60,
   "layers": [
     {
-      "image": "layers/back-wall.png",
-      "x": -1042.0,
+      "image": "../../recipes/haze-blood.recipe.json",
+      "x": -852,
       "y": 0,
-      "parallax": 0.15
-    },
-    {
-      "image": "layers/tanks.png",
-      "x": -1192.0,
-      "y": 0,
-      "parallax": 0.4
-    },
-    {
-      "image": "layers/tank-glow.png",
-      "x": -1192.0,
-      "y": 0,
-      "parallax": 0.4,
-      "blend": "add",
-      "pulse": [
-        0.5,
-        0.9,
-        0.2
-      ]
-    },
-    {
-      "image": "layers/lights.png",
-      "x": -1372.0,
-      "y": 0,
-      "parallax": 0.7
-    },
-    {
-      "image": "layers/lights-glow.png",
-      "x": -1372.0,
-      "y": 0,
-      "parallax": 0.7,
+      "parallax": 0,
       "blend": "add",
       "pulse": [
         0.55,
@@ -66,22 +36,8 @@
       ]
     },
     {
-      "image": "layers/floor.png",
-      "x": -1552.0,
-      "y": 0,
-      "parallax": 1.0
-    },
-    {
-      "image": "layers/foreground.png",
-      "x": 0,
-      "y": 0,
-      "parallax": 1.3,
-      "tile": true,
-      "front": true
-    },
-    {
-      "image": "layers/vignette.png",
-      "x": -852.0,
+      "image": "../../recipes/vignette.recipe.json",
+      "x": -852,
       "y": 0,
       "parallax": 0,
       "front": true
@@ -151,5 +107,59 @@
       "strength": 0.45,
       "flicker": 0.4
     }
-  ]
+  ],
+  "scene": {
+    "cameraDistance": 1600,
+    "cameraLift": 260,
+    "background": [6, 8, 10],
+    "fog": [10, 14, 18],
+    "fogRange": [2200, 7000],
+    "materials": {
+      "tile": {"texture": "../../recipes/labtile.recipe.json", "tile": 512},
+      "wall": {"texture": "../../recipes/labtile.recipe.json", "tile": 768, "tint": [130, 140, 140]},
+      "tank": {"texture": "../../recipes/tank.recipe.json", "tile": 700, "tint": [200, 120, 130], "emissive": [200, 30, 60], "pulse": 0.25, "scroll": [0.0, -0.12]},
+      "steel": {"texture": "../../recipes/girder.recipe.json", "tile": 256, "tint": [170, 180, 190]},
+      "rust": {"texture": "../../recipes/rust.recipe.json", "tile": 512, "tint": [140, 150, 160]},
+      "strip": {"texture": "../../recipes/striplight.recipe.json", "tile": 300, "tint": [220, 240, 255], "emissive": [220, 240, 255], "pulse": 0.7},
+      "chain": {"texture": "../../recipes/girder.recipe.json", "tile": 64}
+    },
+    "shapes": [
+      {"plane": [0, 0, -200, 7000, 3200], "material": "tile"},
+      {"box": [0, 0, -1900, 7000, 2800, 100], "material": "wall"},
+      {"box": [-3300, 0, -900, 100, 2800, 2000], "material": "wall"},
+      {"box": [3300, 0, -900, 100, 2800, 2000], "material": "wall"},
+      {"cylinder": [0, 940, -1790, 50, 7000], "material": "rust", "axis": "x", "sides": 10},
+      {"cylinder": [0, 1060, -1790, 30, 7000], "material": "steel", "axis": "x", "sides": 8},
+      {"box": [-2300, 0, -1450, 420, 120, 420], "material": "steel"},
+      {"cylinder": [-2300, 120, -1450, 170, 900], "material": "tank", "sides": 20},
+      {"cylinder": [-2300, 1020, -1450, 190, 80], "material": "steel", "sides": 20},
+      {"cylinder": [-2300, 1100, -1450, 30, 400], "material": "rust", "sides": 8},
+      {"box": [-1400, 0, -1450, 420, 120, 420], "material": "steel"},
+      {"cylinder": [-1400, 120, -1450, 170, 900], "material": "tank", "sides": 20},
+      {"cylinder": [-1400, 1020, -1450, 190, 80], "material": "steel", "sides": 20},
+      {"cylinder": [-1400, 1100, -1450, 30, 400], "material": "rust", "sides": 8},
+      {"box": [1400, 0, -1450, 420, 120, 420], "material": "steel"},
+      {"cylinder": [1400, 120, -1450, 170, 900], "material": "tank", "sides": 20},
+      {"cylinder": [1400, 1020, -1450, 190, 80], "material": "steel", "sides": 20},
+      {"cylinder": [1400, 1100, -1450, 30, 400], "material": "rust", "sides": 8},
+      {"box": [2300, 0, -1450, 420, 120, 420], "material": "steel"},
+      {"cylinder": [2300, 120, -1450, 170, 900], "material": "tank", "sides": 20},
+      {"cylinder": [2300, 1020, -1450, 190, 80], "material": "steel", "sides": 20},
+      {"cylinder": [2300, 1100, -1450, 30, 400], "material": "rust", "sides": 8},
+      {"cylinder": [0, 0, -1450, 160, 600], "material": "steel", "sides": 16},
+      {"box": [0, 600, -1450, 1000, 40, 70], "material": "steel", "spin": 150},
+      {"box": [0, 600, -1450, 70, 40, 1000], "material": "steel", "spin": 150},
+      {"cylinder": [-1800, 880, -900, 10, 1120], "material": "chain", "sides": 6, "swing": [3, 2.6], "phase": 0.0, "from": 2000},
+      {"box": [-1800, 840, -900, 520, 40, 70], "material": "strip", "swing": [3, 2.6], "phase": 0.0, "from": 2000},
+      {"cylinder": [-600, 880, -900, 10, 1120], "material": "chain", "sides": 6, "swing": [3, 3.0], "phase": 0.6, "from": 2000},
+      {"box": [-600, 840, -900, 520, 40, 70], "material": "strip", "swing": [3, 3.0], "phase": 0.6, "from": 2000},
+      {"cylinder": [600, 880, -900, 10, 1120], "material": "chain", "sides": 6, "swing": [3, 3.4000000000000004], "phase": 1.2, "from": 2000},
+      {"box": [600, 840, -900, 520, 40, 70], "material": "strip", "swing": [3, 3.4000000000000004], "phase": 1.2, "from": 2000},
+      {"cylinder": [1800, 880, -900, 10, 1120], "material": "chain", "sides": 6, "swing": [3, 3.8000000000000003], "phase": 1.7999999999999998, "from": 2000},
+      {"box": [1800, 840, -900, 520, 40, 70], "material": "strip", "swing": [3, 3.8000000000000003], "phase": 1.7999999999999998, "from": 2000},
+      {"box": [-900, 260, -1100, 600, 40, 260], "material": "steel"},
+      {"cylinder": [-1150, 0, -1100, 12, 260], "material": "steel", "sides": 6},
+      {"cylinder": [-650, 0, -1100, 12, 260], "material": "steel", "sides": 6}
+    ]
+  }
 }

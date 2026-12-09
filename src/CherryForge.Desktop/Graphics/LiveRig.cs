@@ -160,11 +160,12 @@ public sealed class RigComposer
     public RenderTarget2D CreateTarget() =>
         new(_device, Size, Size, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.DiscardContents);
 
-    public void Compose(SpriteBatch batch, RenderTarget2D target, LiveRig rig, string sprite, float fighterX, float fighterY,
+    // pose = the pose to draw (the sprite's own, or slid towards the next frame and breathing - see LiveMotion)
+    public void Compose(SpriteBatch batch, RenderTarget2D target, LiveRig rig, string sprite, RigPose pose, float fighterX, float fighterY,
         int facing, ArenaDefinition? arena, long tick)
     {
         var posed = rig.Poses.Sprites[sprite];
-        var parts = RigLayout.Layout(rig.Definition, rig.Poses.Body, posed.Pose, sprite, posed.Active, rig.Impacts.Contains(sprite));
+        var parts = RigLayout.Layout(rig.Definition, rig.Poses.Body, pose, sprite, posed.Active, rig.Impacts.Contains(sprite));
 
         var ambient = arena?.Ambient ?? ((byte)255, (byte)255, (byte)255);
         var lights = Lights(arena, fighterX, fighterY - ChestHeight, facing, tick);

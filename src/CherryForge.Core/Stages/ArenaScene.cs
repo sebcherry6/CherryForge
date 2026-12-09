@@ -5,9 +5,13 @@ namespace CherryForge.Core.Stages;
 
 // What a 3D shape is covered in. Texture is a PNG or a .recipe.json (full path, "" = plain colour);
 // Tile = how many stage units one copy of the texture covers; Emissive glows without any light on it;
-// Pulse makes the glow breathe (0 = steady, 1 = right down to nothing).
+// Pulse makes the glow breathe (0 = steady, 1 = right down to nothing); Scroll slides the texture along,
+// in copies of it per second (flowing lava, rain on glass, a scrolling sign).
 public sealed record SceneMaterial(string Name, string Texture, (float R, float G, float B) Tint,
-    (float R, float G, float B) Emissive, float Tile, float Pulse);
+    (float R, float G, float B) Emissive, float Tile, float Pulse)
+{
+    public (float U, float V) Scroll { get; init; }
+}
 
 public enum SceneShapeKind { Box, Cylinder, Plane, Diamond }
 
@@ -20,7 +24,43 @@ public enum SceneShapeKind { Box, Cylinder, Plane, Diamond }
 //   Diamond  - an eight-sided gem (the Heart); X, Y, Z = its middle, SizeX = how far each point reaches
 // Rotation turns it round the upright axis, in degrees.
 public sealed record SceneShape(SceneShapeKind Kind, float X, float Y, float Z, float SizeX, float SizeY, float SizeZ,
-    string Material, float Rotation = 0, int Sides = 12, char Axis = 'y');
+    string Material, float Rotation = 0, int Sides = 12, char Axis = 'y')
+{
+    // Moving parts:
+    //   Spin     - turns round the upright line through it, degrees a second (fans, radar, the Heart)
+    //   Swing    - rocks from its top like a pendulum, side to side: up to Swing degrees, one swing every SwingTime seconds
+    //   Bob      - rises and falls by Bob stage units every BobTime seconds (a crowd, something floating)
+    //   Phase    - seconds to start late by, so a row of the same thing doesn't move in step
+    //   HangFrom - the height it swings from, when that isn't its own top (a lamp on the end of a cable
+    //              swings from where the cable is fixed, so the two move together)
+    public float Spin { get; init; }
+    public float Swing { get; init; }
+    public float SwingTime { get; init; } = 3;
+    public float Bob { get; init; }
+    public float BobTime { get; init; } = 2;
+    public float Phase { get; init; }
+    public float? HangFrom { get; init; }
+
+    public bool Moves => Spin != 0 || Swing != 0 || Bob != 0;
+
+    // the top of the shape - what a swinging shape hangs from
+    public float Top => HangFrom ?? Kind switch
+    {
+        SceneShapeKind.Cylinder when Axis != 'y' => Y + SizeX,
+        SceneShapeKind.Diamond => Y + SizeY,
+        _ => Y + SizeY
+    };
+
+    // How the shape is moved at a moment in time, as (turn in degrees round the upright, swing in degrees,
+    // rise in stage units). Pure maths, so it's the same on every machine and easy to test.
+    public (float Spin, float Swing, float Rise) Motion(float seconds)
+    {
+        float t = seconds + Phase;
+        float swing = Swing == 0 ? 0 : Swing * MathF.Sin(t * MathF.Tau / Math.Max(0.1f, SwingTime));
+        float rise = Bob == 0 ? 0 : Bob * MathF.Sin(t * MathF.Tau / Math.Max(0.1f, BobTime));
+        return (Spin * t, swing, rise);
+    }
+}
 
 // An arena built in 3D: shapes with materials, seen through a perspective camera that follows the fight.
 // The camera is set up so the fight plane (z = 0) lines up exactly with a flat arena's floor and screen,
@@ -45,18 +85,33 @@ public sealed record ArenaScene(float CameraDistance, float CameraLift, (byte R,
                 var texture = Json.Text(m.Value, "texture", "");
                 var tint = Json.Floats(m.Value, "tint", 3, 255);
                 var emissive = Json.Floats(m.Value, "emissive", 3, 0);
+                var scroll = Json.Floats(m.Value, "scroll", 2, 0);
                 materials[m.Name] = new SceneMaterial(m.Name,
                     texture.Length > 0 ? Path.GetFullPath(Path.Combine(folder, texture)) : "",
                     (tint[0] / 255f, tint[1] / 255f, tint[2] / 255f),
                     (emissive[0] / 255f, emissive[1] / 255f, emissive[2] / 255f),
                     Math.Max(1, S(Json.Float(m.Value, "tile", 256))),
-                    Math.Clamp(Json.Float(m.Value, "pulse", 0), 0, 1));
+                    Math.Clamp(Json.Float(m.Value, "pulse", 0), 0, 1))
+                {
+                    Scroll = (scroll[0], scroll[1])
+                };
             }
         }
 
         var shapes = new List<SceneShape>();
         foreach (var shape in Json.Array(scene, "shapes"))
         {
+            var swing = Json.Floats(shape, "swing", 2, 0);
+            var bob = Json.Floats(shape, "bob", 2, 0);
+            SceneShape Moving(SceneShape s) => s with
+            {
+                // the Heart turns slowly unless it's told otherwise
+                Spin = shape.TryGetProperty("spin", out _) ? Json.Float(shape, "spin", 0) : s.Kind == SceneShapeKind.Diamond ? 40 : 0,
+                Swing = swing[0], SwingTime = swing[1] > 0 ? swing[1] : 3,
+                Bob = S(bob[0]), BobTime = bob[1] > 0 ? bob[1] : 2,
+                Phase = Json.Float(shape, "phase", 0),
+                HangFrom = shape.TryGetProperty("from", out _) ? S(Json.Float(shape, "from", 0)) : null
+            };
             var material = Json.Text(shape, "material", "");
             if (!materials.ContainsKey(material))
                 throw new InvalidDataException($"A shape uses the material \"{material}\", which the scene doesn't have.");
@@ -65,24 +120,24 @@ public sealed record ArenaScene(float CameraDistance, float CameraLift, (byte R,
             if (shape.TryGetProperty("box", out _))
             {
                 var b = Json.Floats(shape, "box", 6, 0);
-                shapes.Add(new SceneShape(SceneShapeKind.Box, S(b[0]), S(b[1]), S(b[2]), S(b[3]), S(b[4]), S(b[5]), material, rotation));
+                shapes.Add(Moving(new SceneShape(SceneShapeKind.Box, S(b[0]), S(b[1]), S(b[2]), S(b[3]), S(b[4]), S(b[5]), material, rotation)));
             }
             else if (shape.TryGetProperty("cylinder", out _))
             {
                 var c = Json.Floats(shape, "cylinder", 5, 0);
                 var axis = Json.Text(shape, "axis", "y").ToLowerInvariant();
-                shapes.Add(new SceneShape(SceneShapeKind.Cylinder, S(c[0]), S(c[1]), S(c[2]), S(c[3]), S(c[4]), S(c[3]), material,
-                    rotation, Math.Clamp((int)Json.Float(shape, "sides", 12), 3, 64), axis.Length > 0 && "xyz".Contains(axis[0]) ? axis[0] : 'y'));
+                shapes.Add(Moving(new SceneShape(SceneShapeKind.Cylinder, S(c[0]), S(c[1]), S(c[2]), S(c[3]), S(c[4]), S(c[3]), material,
+                    rotation, Math.Clamp((int)Json.Float(shape, "sides", 12), 3, 64), axis.Length > 0 && "xyz".Contains(axis[0]) ? axis[0] : 'y')));
             }
             else if (shape.TryGetProperty("plane", out _))
             {
                 var p = Json.Floats(shape, "plane", 5, 0);
-                shapes.Add(new SceneShape(SceneShapeKind.Plane, S(p[0]), S(p[1]), S(p[2]), S(p[3]), 0, S(p[4]), material, rotation));
+                shapes.Add(Moving(new SceneShape(SceneShapeKind.Plane, S(p[0]), S(p[1]), S(p[2]), S(p[3]), 0, S(p[4]), material, rotation)));
             }
             else if (shape.TryGetProperty("diamond", out _))
             {
                 var d = Json.Floats(shape, "diamond", 4, 0);
-                shapes.Add(new SceneShape(SceneShapeKind.Diamond, S(d[0]), S(d[1]), S(d[2]), S(d[3]), S(d[3]) * 1.5f, S(d[3]), material, rotation));
+                shapes.Add(Moving(new SceneShape(SceneShapeKind.Diamond, S(d[0]), S(d[1]), S(d[2]), S(d[3]), S(d[3]) * 1.5f, S(d[3]), material, rotation)));
             }
             else
             {

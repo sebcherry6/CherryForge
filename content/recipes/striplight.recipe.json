@@ -1,0 +1,8 @@
+{
+  // a fluorescent tube behind a cage
+  "size": [128, 32], "seed": 157, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [220, 240, 255] },
+    { "op": "lines", "spacing": 16, "width": 3, "colour": [40, 44, 50], "direction": "vertical" }
+  ]
+}

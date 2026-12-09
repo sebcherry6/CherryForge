@@ -1,0 +1,4 @@
+{
+  "size": [32, 32], "seed": 167, "tile": true,
+  "steps": [ { "op": "gradient", "from": [255, 250, 220], "to": [255, 170, 80], "direction": "radial", "radius": 0.7 } ]
+}

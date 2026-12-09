@@ -1,1 +1,1 @@
-Sub-Level Nine - original WebCherry arena, first pass painted by tools/make_sub_level_nine_arena.py.
+Sub-Level Nine - original WebCherry arena, built in 3D from shapes and recipes by tools/make_3d_arenas.py (no image files).

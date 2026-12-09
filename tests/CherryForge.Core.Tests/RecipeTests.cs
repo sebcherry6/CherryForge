@@ -6,11 +6,12 @@ namespace CherryForge.Core.Tests;
 // Image recipes (step 3) and the 3D Heart Chamber built from them (step 4).
 public class RecipeTests
 {
+    // every recipe in the game: the shared ones in content/recipes and any an arena keeps for itself
     public static IEnumerable<object[]> ContentRecipes =>
-        Directory.GetFiles(TestContent.PathTo("arenas"), "*" + Recipe.Extension, SearchOption.AllDirectories)
-            .Select(path => new object[] { Path.GetRelativePath(TestContent.PathTo("arenas"), path) });
+        Directory.GetFiles(TestContent.PathTo(), "*" + Recipe.Extension, SearchOption.AllDirectories)
+            .Select(path => new object[] { Path.GetRelativePath(TestContent.PathTo(), path) });
 
-    private static Recipe FromContent(string relative) => Recipe.Load(Path.Combine(TestContent.PathTo("arenas"), relative));
+    private static Recipe FromContent(string relative) => Recipe.Load(Path.Combine(TestContent.PathTo(), relative));
 
     private static byte[] Pixel(RecipeImage image, int x, int y)
     {
@@ -208,9 +209,34 @@ public class RecipeTests
         Assert.Contains("gold", error.Message);
     }
 
-    [Fact]
-    public void A_flat_arena_has_no_scene()
+    [Theory]
+    [MemberData(nameof(ArenaTests.Arenas), MemberType = typeof(ArenaTests))]
+    public void Every_arena_is_built_in_3d_from_recipes(string folder)
     {
-        Assert.Null(ArenaDefinition.Load(TestContent.PathTo("arenas", "forge-floor")).Scene);
+        var arena = ArenaDefinition.Load(TestContent.PathTo("arenas", folder));
+        var scene = arena.Scene;
+        Assert.NotNull(scene);
+        Assert.True(scene!.Shapes.Count >= 20, $"{folder} only has {scene.Shapes.Count} shapes");
+        Assert.All(scene.Shapes, s => Assert.True(scene.Materials.ContainsKey(s.Material), $"{folder}: {s.Material}"));
+        foreach (var material in scene.Materials.Values)
+        {
+            Assert.EndsWith(Recipe.Extension, material.Texture);
+            Assert.True(File.Exists(material.Texture), $"{folder}: {material.Texture} is missing");
+        }
+        foreach (var layer in arena.Layers)
+            Assert.EndsWith(Recipe.Extension, layer.Image);
+
+        // something glows, and something moves
+        Assert.Contains(scene.Materials.Values, m => m.Emissive.R > 0 || m.Emissive.G > 0 || m.Emissive.B > 0);
+        Assert.Contains(scene.Shapes, s => s.Moves);
+    }
+
+    [Fact]
+    public void An_arena_without_a_scene_is_flat()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "cherryforge-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, ArenaDefinition.FileName), """{ "size": [1704, 960] }""");
+        Assert.Null(ArenaDefinition.Load(folder).Scene);
     }
 }

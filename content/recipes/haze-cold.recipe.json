@@ -1,0 +1,8 @@
+{
+  // behind the fighters: cold mist low on the ground
+  "size": [1704, 960], "seed": 223,
+  "steps": [
+    { "op": "gradient", "from": [90, 120, 160, 0], "to": [90, 120, 170, 60], "direction": "vertical" },
+    { "op": "noise", "scale": 5, "octaves": 3, "stretch": [1, 0.4], "from": [255, 255, 255, 0], "to": [0, 0, 0, 170], "blend": "multiply" }
+  ]
+}

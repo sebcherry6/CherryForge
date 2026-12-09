@@ -1,0 +1,11 @@
+{
+  // cooled slag: black glassy rock, still glowing deep in the cracks
+  "size": [256, 256], "seed": 127, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 5, "octaves": 5, "from": [22, 18, 20], "to": [62, 50, 48] },
+    { "op": "cells", "scale": 6, "from": [0, 0, 0, 0], "to": [0, 0, 0, 90], "edge": [200, 70, 20], "width": 0.05 },
+    { "op": "warp", "scale": 4, "amount": 6 },
+    { "op": "glow", "threshold": 0.3, "radius": 3, "amount": 0.8 },
+    { "op": "bevel", "amount": 1.0 }
+  ]
+}

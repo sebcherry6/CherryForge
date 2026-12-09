@@ -150,6 +150,7 @@ public sealed class FightScreen : IScreen
             HandleEvent(matchEvent);
 
         BurnVictim();
+        _sparks.Gore = _assets.FighterRenderer.Gore;
         _sparks.Update();
         if (_shake > 0)
             _shake--;
@@ -437,6 +438,10 @@ public sealed class FightScreen : IScreen
 
         _assets.DrawArena(batch, _arena, 1, cameraX, cameraY, _tick, transform);
 
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        _sparks.DrawBlood(batch, _assets.Primitives, stage, cameraX, cameraY);
+        batch.End();
+
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         _sparks.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
         batch.End();
@@ -465,6 +470,12 @@ public sealed class FightScreen : IScreen
 
         batch.Begin(samplerState: blitSampler);
         batch.Draw(world.Target, area, Color.White);
+        batch.End();
+
+        // the grade: harder contrast, darker and a touch redder, with film grain over the top
+        _assets.Grade.Draw(batch, world.Target, area, blitSampler, _tick);
+
+        batch.Begin(samplerState: blitSampler);
 
         // gore off: the killing blow is hidden behind a white flash
         if (_match.FinishEffect is { Length: > 0 } && !_assets.FighterRenderer.Gore && _match.TicksSinceFinish < 12)
@@ -499,7 +510,7 @@ public sealed class FightScreen : IScreen
 
         if (_pause != null)
         {
-            _pause.Draw(batch);
+            _pause.Draw(batch, _game.CanvasTransform());
             return;
         }
 

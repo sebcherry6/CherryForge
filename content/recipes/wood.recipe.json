@@ -1,0 +1,8 @@
+{
+  "size": [128, 128], "seed": 181, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 4, "octaves": 4, "stretch": [0.15, 1], "from": [50, 32, 22], "to": [104, 70, 46] },
+    { "op": "lines", "spacing": 32, "width": 3, "colour": [24, 16, 12], "direction": "vertical" },
+    { "op": "bevel", "amount": 1.0 }
+  ]
+}

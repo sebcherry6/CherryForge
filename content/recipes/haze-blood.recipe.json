@@ -1,0 +1,8 @@
+{
+  // behind the fighters: a red murk, like the air itself is bruised
+  "size": [1704, 960], "seed": 229,
+  "steps": [
+    { "op": "gradient", "from": [200, 20, 30, 10], "to": [220, 30, 30, 70], "direction": "vertical" },
+    { "op": "noise", "scale": 5, "octaves": 3, "stretch": [1, 0.5], "from": [255, 255, 255, 0], "to": [0, 0, 0, 170], "blend": "multiply" }
+  ]
+}

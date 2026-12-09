@@ -1,0 +1,11 @@
+{
+  // poured concrete: grey, stained, cracked, scuffed black where the fights happen
+  "size": [256, 256], "seed": 101, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 4, "octaves": 6, "from": [52, 50, 52], "to": [104, 100, 98] },
+    { "op": "noise", "scale": 3, "octaves": 4, "from": [40, 22, 16, 0], "to": [40, 22, 16, 150], "contrast": 2.2 },
+    { "op": "cells", "scale": 3, "from": [0, 0, 0, 0], "to": [0, 0, 0, 0], "edge": [18, 16, 18, 200], "width": 0.03 },
+    { "op": "warp", "scale": 4, "amount": 4 },
+    { "op": "bevel", "amount": 0.8 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  // a Protocol tank: crimson fluid with something dark floating in it, bubbles rising
+  "size": [128, 256], "seed": 149, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 3, "octaves": 4, "stretch": [1, 2], "from": [90, 6, 24], "to": [255, 60, 90] },
+    { "op": "ellipse", "area": [40, 60, 48, 120], "colour": [20, 4, 10, 200] },
+    { "op": "ellipse", "area": [10, 20, 6, 6], "repeat": [32, 40], "colour": [255, 180, 200, 160] },
+    { "op": "lines", "spacing": 128, "width": 6, "colour": [20, 20, 24] },
+    { "op": "glow", "threshold": 0.5, "radius": 4, "amount": 0.6 }
+  ]
+}

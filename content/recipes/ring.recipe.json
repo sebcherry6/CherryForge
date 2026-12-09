@@ -1,0 +1,11 @@
+{
+  // the Pit's floor: stained concrete, a ring painted on it years ago
+  "size": [512, 512], "seed": 173, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 4, "octaves": 6, "from": [40, 34, 32], "to": [90, 80, 74] },
+    { "op": "ellipse", "area": [40, 40, 432, 432], "colour": [150, 30, 26, 160] },
+    { "op": "ellipse", "area": [56, 56, 400, 400], "colour": [60, 52, 48] },
+    { "op": "noise", "scale": 4, "octaves": 5, "from": [60, 52, 48, 0], "to": [30, 14, 12, 200], "contrast": 2 },
+    { "op": "noise", "scale": 12, "octaves": 3, "from": [255, 255, 255], "to": [90, 90, 90], "blend": "multiply", "contrast": 1.6 }
+  ]
+}

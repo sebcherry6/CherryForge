@@ -5,11 +5,19 @@ using Microsoft.Xna.Framework.Graphics;
 namespace CherryForge.Desktop.Graphics;
 
 // CherryForge's own hit effects (MUGEN's fightfx sprites belong to the MUGEN install).
-// A quick flash plus a burst of rays - molten orange for hits, white-blue for blocks.
+// A quick flash plus a burst of rays - molten orange for hits, white-blue for blocks - and, with gore on,
+// blood that sprays off the hit, falls and stains the floor for a while.
 public sealed class HitSparks
 {
     private readonly List<Spark> _sparks = new();
     private readonly List<Ember> _embers = new();
+    private readonly List<Drop> _drops = new();
+    private static readonly Color BloodDark = new(70, 4, 8);
+    private static readonly Color BloodWet = new(150, 10, 18);
+    private const int MaxStains = 160;
+
+    // GameSettings.Gore - the fight screen keeps this in step
+    public bool Gore { get; set; } = true;
     private static readonly Color ShardColour = new(150, 165, 185);
     private readonly Random _random = new(7);
 
@@ -77,6 +85,31 @@ public sealed class HitSparks
     {
         int rays = kind == SparkKind.Heavy ? 12 : 8;
         _sparks.Add(new Spark(x, y, kind, (float)(_random.NextDouble() * MathF.PI), rays));
+        if (Gore && kind != SparkKind.Guard)
+            Bleed(x, y, kind == SparkKind.Heavy ? 16 : 7);
+    }
+
+    // a spray of blood off a hit, mostly flung up and outwards
+    private void Bleed(float x, float y, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float angle = -MathF.PI / 2 + (_random.NextSingle() - 0.5f) * 2.8f;
+            float speed = 0.8f + _random.NextSingle() * 3.2f;
+            _drops.Add(new Drop
+            {
+                X = x + (_random.NextSingle() - 0.5f) * 6,
+                Y = y + (_random.NextSingle() - 0.5f) * 6,
+                VelX = MathF.Cos(angle) * speed,
+                VelY = MathF.Sin(angle) * speed,
+                Size = 0.6f + _random.NextSingle() * 1.3f,
+                Life = 300 + _random.Next(240)
+            });
+        }
+        // the floor only holds so much - the oldest stains go first
+        int stains = _drops.Count(d => d.Landed);
+        while (stains-- > MaxStains)
+            _drops.Remove(_drops.First(d => d.Landed));
     }
 
     public void Update()
@@ -95,12 +128,63 @@ public sealed class HitSparks
             ember.Age++;
         }
         _embers.RemoveAll(e => e.Age > e.Life);
+
+        foreach (var drop in _drops)
+        {
+            drop.Age++;
+            if (drop.Landed)
+                continue;
+            drop.X += drop.VelX;
+            drop.Y += drop.VelY;
+            drop.VelX *= 0.97f;
+            drop.VelY += 0.16f;
+            // y is up-negative with the floor at 0: a drop that reaches it splats and stays
+            if (drop.Y >= 0)
+            {
+                drop.Y = 0;
+                drop.Landed = true;
+                drop.Size *= 1.6f + _random.NextSingle();
+            }
+            else if (drop.Age > 90)
+            {
+                drop.Age = drop.Life + 1; // flew off somewhere
+            }
+        }
+        _drops.RemoveAll(d => d.Age > d.Life);
     }
 
     public void Clear()
     {
         _sparks.Clear();
         _embers.Clear();
+        _drops.Clear();
+    }
+
+    // blood is dark, so it can't go in the additive pass - this is drawn with normal blending, before it
+    public void DrawBlood(SpriteBatch batch, Primitives primitives, StageDefinition stage, float cameraX, float cameraY)
+    {
+        foreach (var drop in _drops)
+        {
+            var centre = new Vector2(stage.LocalWidth / 2f + drop.X - cameraX, stage.ZOffset + drop.Y - cameraY);
+            if (drop.Landed)
+            {
+                // a flat stain on the floor that dries darker and fades out at the end
+                float fade = Math.Clamp((drop.Life - drop.Age) / 60f, 0f, 1f);
+                var colour = Color.Lerp(BloodWet, BloodDark, Math.Min(1f, drop.Age / 120f)) * (0.85f * fade);
+                var texture = primitives.Circle;
+                batch.Draw(texture, centre, null, colour, 0f, new Vector2(texture.Width / 2f),
+                    new Vector2(drop.Size * 2.4f, drop.Size * 0.6f) / texture.Width * 2f, SpriteEffects.None, 0f);
+            }
+            else
+            {
+                // a falling drop, stretched along the way it's going
+                var velocity = new Vector2(drop.VelX, drop.VelY);
+                float length = Math.Max(1f, velocity.Length());
+                var texture = primitives.Circle;
+                batch.Draw(texture, centre, null, BloodWet, MathF.Atan2(drop.VelY, drop.VelX), new Vector2(texture.Width / 2f),
+                    new Vector2(drop.Size * (1f + length * 0.6f), drop.Size) / texture.Width * 2f, SpriteEffects.None, 0f);
+            }
+        }
     }
 
     // draw with additive blending so overlapping sparks glow
@@ -166,6 +250,13 @@ public sealed class HitSparks
 }
 
 public enum SparkKind { Light, Heavy, Guard }
+
+internal sealed class Drop
+{
+    public float X, Y, VelX, VelY, Size;
+    public int Age, Life;
+    public bool Landed;
+}
 
 internal sealed class Ember
 {

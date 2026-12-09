@@ -1,6 +1,8 @@
 # The arena.json format
 
-A CherryForge arena is a folder with an `arena.json` and its hand-drawn layers:
+A CherryForge arena is a folder with an `arena.json` and, for a flat arena, its hand-drawn layers.
+(The arenas that come with the game are all built in 3D instead - see [scene](#scene-3d-arenas) - but flat
+layered arenas still work, and are the easiest way to add your own.)
 
 ```
 content/arenas/forge-floor/
@@ -125,8 +127,8 @@ fighters are drawn exactly as painted.
 An arena can be built in 3D: boxes, cylinders, flat planes and gems, covered in materials and seen through
 a camera that follows the fight. The camera is set up so the fight itself lines up exactly with a flat
 arena - fighters stand on the 3D floor and nothing about the fight changes - while everything behind
-moves with real perspective as the camera pans. Flat layers and particles still work on top. The Heart
-Chamber is built this way.
+moves with real perspective as the camera pans. Flat layers and particles still work on top. Every arena
+that comes with the game is built this way.
 
 Positions and sizes are in drawing pixels, but in 3D: **x** from the middle of the stage, **y up from the
 floor**, **z towards the camera**. The fight happens at z = 0, so the scenery behind it has a negative z.
@@ -156,7 +158,34 @@ floor**, **z towards the camera**. The fight happens at z = 0, so the scenery be
 | `box` | `[x, y, z, width, height, depth]` - x, z are its middle, y its bottom. `rotate` turns it (degrees) |
 | `cylinder` | `[x, y, z, radius, length]` - standing up from y by default; `"axis": "x"` or `"z"` lays it down, centred on x, y, z. `sides` = how round |
 | `plane` | `[x, y, z, width, depth]` - flat and level at height y |
-| `diamond` | `[x, y, z, size]` - an eight-sided gem round its middle. It turns slowly |
+| `diamond` | `[x, y, z, size]` - an eight-sided gem round its middle. It turns slowly unless given a `spin` |
+
+### Moving parts
+
+Any shape can move. It's all worked out from the clock, so it never touches the fight itself.
+
+| Key | What it does |
+| --- | --- |
+| `spin` | Turns round the upright line through it, degrees a second (fans, a radar dish, the Heart) |
+| `swing` | `[degrees, seconds]` - rocks side to side from its top like a pendulum, one full swing every so many seconds |
+| `from` | The height it swings from, when that isn't its own top. Give a chain and the lamp on the end of it the same `from` and `swing` and they move together |
+| `bob` | `[pixels, seconds]` - rises and falls (a hammering press, the crowd) |
+| `phase` | Seconds to start late by, so a row of the same thing doesn't move in step |
+
+```jsonc
+{ "cylinder": [-250, 840, -500, 10, 1360], "material": "chain", "swing": [6, 2.4], "from": 2200 },
+{ "diamond": [-250, 810, -500, 26], "material": "bulb", "spin": 0, "swing": [6, 2.4], "from": 2200 },
+{ "box": [-2100, 700, -1900, 360, 300, 300], "material": "rust", "bob": [200, 1.4] }
+```
+
+A material can scroll its texture with `"scroll": [u, v]`, in copies of the texture per second - the
+molten channels and slag rivers flow this way, and the bubbles in the Sub-Level Nine tanks rise.
+
+### Keeping it in view
+
+The camera sits low and looks straight ahead, so less of the height shows the further back you go. At the
+usual `cameraDistance` of 1600, anything much above 1000 pixels at z = -1500 or 1300 pixels at z = -3000
+only shows when the fighters jump. Keep the interesting parts below that.
 
 | Material | |
 | --- | --- |
@@ -165,12 +194,15 @@ floor**, **z towards the camera**. The fight happens at z = 0, so the scenery be
 | `tint` | Multiplies the texture's colour |
 | `emissive` | Glows this colour with no light on it (molten metal, the Heart) |
 | `pulse` | The glow breathes: 0 is steady, 1 goes right down to nothing |
+| `scroll` | `[u, v]` - slides the texture along, in copies per second |
 
 The arena's `lights` and `ambient` light the 3D shapes as well as the fighters (the first three lights).
 
 ## Making an arena in code
 
-The six arenas were first painted in code by `tools/make_*_arena.py` (the Forge Floor by
-`tools/make_forge_floor.py`), using the shared kit in `tools/arena_paint.py`. Each layer is its own PNG,
-so any of them can be repainted by hand later - just don't run the script again afterwards, it rewrites
-the folder.
+Every arena is built in 3D now. The Heart Chamber was written by hand; the other six come from
+`tools/make_3d_arenas.py`, which writes each one's `scene`, haze and vignette into its `arena.json` and
+leaves everything else (name, order, walls, camera, embers, lights) alone. Their textures are shared
+recipes in `content/recipes/` - concrete, brick, rust, girder, molten, slag, the city at night, the crowd
+and so on - so the arenas carry no image files at all. Edit the script and run it again, or edit an
+`arena.json` by hand and don't run the script afterwards.

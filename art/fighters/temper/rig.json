@@ -8,7 +8,7 @@
     "pelvis": { "file": "parts/pelvis.png", "pivot": [92.0, 92.0] },
     "head": { "file": "parts/head.png", "pivot": [144.0, 116.0] },
     "upper_arm": { "file": "parts/upper_arm.png", "pivot": [68.0, 64.0], "tip": [68.0, 328.0] },
-    "forearm": { "file": "parts/forearm.png", "pivot": [46.0, 46.0], "tip": [46.0, 302.0] },
+    "forearm": { "file": "parts/forearm.png", "pivot": [52.0, 46.0], "tip": [52.0, 302.0] },
     "hand": { "file": "parts/hand.png", "pivot": [60.0, 56.0] },
     "fist-impact": { "file": "parts/fist-impact.png", "pivot": [64.0, 172.0] },
     "thigh": { "file": "parts/thigh.png", "pivot": [72.0, 72.0], "tip": [72.0, 416.0] },

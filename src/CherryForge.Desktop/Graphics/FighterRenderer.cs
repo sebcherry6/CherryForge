@@ -72,7 +72,8 @@ public sealed class FighterRenderer
             slot.Fighter = fighter;
         }
 
-        _composer.Compose(batch, slot.Target, rig, name, fighter.X.ToFloat(), fighter.Y.ToFloat(), fighter.Facing, arena, tick);
+        _composer.Compose(batch, slot.Target, rig, name, LivePose(fighter, rig, name, tick), fighter.X.ToFloat(), fighter.Y.ToFloat(),
+            fighter.Facing, arena, tick);
         slot.Sprite = name;
         slot.LastUsed = tick;
     }
@@ -192,6 +193,20 @@ public sealed class FighterRenderer
 
     private Vector2 ScreenPosition(Fighter fighter, StageDefinition stage, float cameraX, float cameraY) =>
         new(_world.Snap(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX), _world.Snap(stage.ZOffset + fighter.Y.ToFloat() - cameraY));
+
+    // the sprite's pose, slid part of the way to the next frame's on the loose moves, and breathing
+    private static RigPose LivePose(Fighter fighter, LiveRig rig, string sprite, long tick)
+    {
+        var pose = rig.Poses.Sprites[sprite].Pose;
+        if (LiveMotion.Smooths(sprite) && fighter.NextFrame is { } next
+            && fighter.Character.Sprites.Find(next.Group, next.Number) is ImageSprite nextImage)
+        {
+            var nextName = Path.GetFileNameWithoutExtension(nextImage.FilePath);
+            if (nextName != sprite && rig.Poses.Sprites.TryGetValue(nextName, out var nextPosed))
+                pose = LiveMotion.Lerp(pose, nextPosed.Pose, fighter.FrameProgress);
+        }
+        return LiveMotion.Breathe(pose, sprite, tick, fighter.PlayerNumber * 53);
+    }
 
     // the PNG sprite the fighter's on right now; clean = it's the gore-free version of the frame
     private bool TryGetImageSprite(Fighter fighter, out ImageSprite sprite, out bool clean)
