@@ -262,8 +262,9 @@ def main():
                     "still inside, he walked out through the fire on his own. He doesn't hurry and he doesn't stop, "
                     "and he's in the Forge to make Cindrex answer for every one of them."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Kiln greybox - placeholder frames made by tools/make_kiln_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Kiln - frames painted from their rig in art/fighters/kiln (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/kiln/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/kiln/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     frames, axis = firebrick_frames()
     add_effect_animation("kiln", "firebrick-flight", frames, axis)

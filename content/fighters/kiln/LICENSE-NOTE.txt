@@ -1,2 +1,3 @@
-Kiln greybox - placeholder frames made by tools/make_kiln_greybox.py.
-Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.
+Kiln - frames painted from their rig in art/fighters/kiln (tools/bake_fighter.py).
+Original WebCherry content. Redraw the parts in art/fighters/kiln/parts, or put a whole
+hand-drawn frame in art/fighters/kiln/frames under the sprite's name, then bake again.

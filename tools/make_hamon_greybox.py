@@ -225,8 +225,9 @@ def main():
                     "until she found out what the school's old forge was being used for. She has never missed a cut "
                     "she meant to make."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Hamon greybox - placeholder frames made by tools/make_hamon_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Hamon - frames painted from their rig in art/fighters/hamon (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/hamon/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/hamon/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     frames, axis = wind_cut_frames()
     add_effect_animation("hamon", "wind-cut-wave", frames, axis)

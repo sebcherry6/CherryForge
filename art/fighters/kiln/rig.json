@@ -1,0 +1,20 @@
+{
+  "note": "Which part goes on which bone. Pivot = the point on the joint, tip = the point on the next joint, in the part's own pixels. Parts are drawn hanging straight down, facing right.",
+  "pixelsPerUnit": 4,
+  "backShade": 0.62,
+  "parts": {
+    "torso": { "file": "parts/torso.png", "pivot": [211.0, 83.0], "tip": [211.0, 587.0] },
+    "pelvis": { "file": "parts/pelvis.png", "pivot": [162.0, 162.0] },
+    "head": { "file": "parts/head.png", "pivot": [106.0, 115.0] },
+    "upper_arm": { "file": "parts/upper_arm.png", "pivot": [85.0, 85.0], "tip": [85.0, 373.0] },
+    "forearm": { "file": "parts/forearm.png", "pivot": [73.0, 71.0], "tip": [73.0, 343.0] },
+    "hand": { "file": "parts/hand.png", "pivot": [94.0, 91.0] },
+    "fist-impact": { "file": "parts/fist-impact.png", "pivot": [94.0, 272.0] },
+    "thigh": { "file": "parts/thigh.png", "pivot": [99.0, 99.0], "tip": [99.0, 451.0] },
+    "shin": { "file": "parts/shin.png", "pivot": [77.0, 75.0], "tip": [77.0, 427.0] },
+    "foot": { "file": "parts/foot.png", "pivot": [83.0, 75.0] },
+    "foot-impact": { "file": "parts/foot-impact.png", "pivot": [83.0, 75.0] }
+  },
+  "impact": { "hand": "fist-impact", "foot": "foot-impact" },
+  "swaps": {}
+}

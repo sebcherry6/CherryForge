@@ -28,8 +28,8 @@ rooftop above it, the slag pits, the labs below, the fight clubs and the foundri
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
-> chapters of the story work. The fighters are being drawn now. Temper is the first to get a body:
-> placeholder painted parts, with the real artwork on the way. The other nine still fight as greyboxes.
+> chapters of the story work. Every fighter now has a body and their own outfit, built from
+> placeholder painted parts while the final artwork is drawn.
 
 <br>
 
@@ -299,7 +299,7 @@ artwork is finished. Inputs are for facing right.
 </details>
 
 <details>
-<summary><b>Grind's moves (greybox)</b></summary>
+<summary><b>Grind's moves</b></summary>
 
 <br>
 
@@ -322,7 +322,7 @@ overhand that has to be blocked standing. Inputs are for facing right.
 </details>
 
 <details>
-<summary><b>Arc's moves (greybox)</b></summary>
+<summary><b>Arc's moves</b></summary>
 
 <br>
 
@@ -346,7 +346,7 @@ keep moving. Inputs are for facing right.
 </details>
 
 <details>
-<summary><b>Kiln's moves (greybox)</b></summary>
+<summary><b>Kiln's moves</b></summary>
 
 <br>
 
@@ -371,7 +371,7 @@ Inputs are for facing right.
 </details>
 
 <details>
-<summary><b>Hamon's moves (greybox)</b></summary>
+<summary><b>Hamon's moves</b></summary>
 
 <br>
 
@@ -395,7 +395,7 @@ facing right.
 </details>
 
 <details>
-<summary><b>Solder's moves (greybox)</b></summary>
+<summary><b>Solder's moves</b></summary>
 
 <br>
 
@@ -416,7 +416,7 @@ from under you with his soldering lance. Keep him guessing where to stand. Input
 </details>
 
 <details>
-<summary><b>Quench's moves (greybox)</b></summary>
+<summary><b>Quench's moves</b></summary>
 
 <br>
 
@@ -437,7 +437,7 @@ the screen, and a counter that turns your attack into a spinning kick. Inputs ar
 </details>
 
 <details>
-<summary><b>Alloy's moves (greybox)</b></summary>
+<summary><b>Alloy's moves</b></summary>
 
 <br>
 
@@ -458,7 +458,7 @@ leaping punch over your guard, and leg kicks that make you crouch. Inputs are fo
 </details>
 
 <details>
-<summary><b>Flux's moves (greybox)</b></summary>
+<summary><b>Flux's moves</b></summary>
 
 <br>
 
@@ -481,7 +481,7 @@ should move. While they're vanished nothing can hit them. Inputs are for facing 
 </details>
 
 <details>
-<summary><b>Anvil's moves (greybox)</b></summary>
+<summary><b>Anvil's moves</b></summary>
 
 <br>
 

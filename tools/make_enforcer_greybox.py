@@ -127,8 +127,9 @@ def main():
              "bio": "Commander Brask's armoured security troops. They guard the Forge Trials, the labs and "
                     "anyone Cindrex wants kept quiet."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Cindrex Enforcer greybox - placeholder frames made by tools/make_enforcer_greybox.py.\n"
-        "Original WebCherry content.\n",
+        "Cindrex Enforcer - frames painted from their rig in art/fighters/cindrex-enforcer (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/cindrex-enforcer/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/cindrex-enforcer/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     frames, axis = stun_round_frames()
     add_effect_animation("cindrex-enforcer", "stun-round-bolt", frames, axis)

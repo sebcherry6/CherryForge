@@ -199,8 +199,9 @@ def main():
              "bio": "A Cindrex maintenance engineer who knows every wire in the Forge, because he laid most of them. "
                     "He's seen the logs of what happens to the winners. He doesn't fight fair - he fights prepared."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Solder greybox - placeholder frames made by tools/make_solder_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Solder - frames painted from their rig in art/fighters/solder (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/solder/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/solder/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     for name, (frames, axis) in (("tin-spit-blob", tin_spit_frames()), ("spark-mine-armed", spark_mine_frames())):
         add_effect_animation("solder", name, frames, axis)

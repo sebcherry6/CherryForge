@@ -6,8 +6,10 @@ tools/bake_fighter.py <id>.
 
     python tools/make_rig_parts.py temper
 
+    python tools/make_rig_parts.py            everyone
+
 This overwrites the parts and rig.json, so don't run it once you've started drawing your own.
-Only Temper has a placeholder set so far.
+Temper's parts are drawn by hand below; everyone else comes from one kit sized to their own body.
 """
 import os
 import sys
@@ -192,7 +194,391 @@ def temper():
     return parts, impact
 
 
-FIGHTERS = {"temper": temper}
+
+# ---- everyone else: one kit, dressed differently ------------------------------------------------
+# The rest of the roster is built from their own body (art/fighters/<id>/poses.json - the same bone
+# lengths and widths as their greybox) and a Look: skin, hair, what they wear and what glows.
+
+def shade(colour, amount):
+    """Lighter (amount > 1) or darker (< 1), keeping the alpha."""
+    r, g, b = (max(0, min(255, int(c * amount))) for c in colour[:3])
+    return (r, g, b, colour[3] if len(colour) > 3 else 255)
+
+
+class Look:
+    def __init__(self, skin, hair=None, hair_style="short", top="tank", top_colour=None, trim=None,
+                 sleeves="none", sleeve_colour=None, hands="bare", hand_colour=None, legs="trousers",
+                 leg_colour=None, feet="boots", boot_colour=(30, 30, 34, 255), boot_height=0.35,
+                 belt=None, headgear=None, headgear_colour=None, beard=None, glow=None,
+                 veins=None, kneepads=None, weapon=None, heavy=False, seed=1):
+        self.skin = skin
+        self.hair = hair
+        self.hair_style = hair_style            # short, buzz, long, ponytail, bald, mohawk
+        self.top = top                          # tank, gi, jacket, coveralls, apron, singlet, armour, bodysuit, bare, rashguard, rock
+        self.top_colour = top_colour or (60, 60, 66, 255)
+        self.trim = trim
+        self.sleeves = sleeves                  # none, short, long
+        self.sleeve_colour = sleeve_colour or self.top_colour
+        self.hands = hands                      # bare, wraps, gloves
+        self.hand_colour = hand_colour
+        self.legs = legs                        # trousers, shorts, long-shorts
+        self.leg_colour = leg_colour or (50, 52, 60, 255)
+        self.feet = feet                        # boots, bare, shoes
+        self.boot_colour = boot_colour
+        self.boot_height = boot_height          # how far up the shin the boot comes, 0-1
+        self.belt = belt
+        self.headgear = headgear                # band, goggles, visor, helmet, hood, None
+        self.headgear_colour = headgear_colour
+        self.beard = beard
+        self.glow = glow                        # impact colour (defaults to the greybox's visor)
+        self.veins = veins                      # colour of glowing lines over the skin and clothes
+        self.kneepads = kneepads
+        self.weapon = weapon                    # blade, wrench, baton
+        self.heavy = heavy                      # a belly and a thicker neck
+        self.seed = seed
+
+
+def veins(p, look, top, bottom, half_width, rng, count=3):
+    """Glowing lines running down a part - Arc's wiring, Flux's cracks, Crucible's molten seams."""
+    if not look.veins:
+        return
+    for _ in range(count):
+        x = rng.uniform(-half_width * 0.6, half_width * 0.6)
+        y = rng.uniform(top, top + (bottom - top) * 0.3)
+        points = [(x, y)]
+        while y < bottom:
+            y += rng.uniform(6, 14)
+            x = max(-half_width * 0.7, min(half_width * 0.7, x + rng.uniform(-4, 4)))
+            points.append((x, min(y, bottom)))
+        p.line(points, look.veins, 1.3)
+
+
+def head_part(body, look, rng):
+    r = body["head"]
+    neck = body["neck"] + r
+    p = Part()
+    neck_w = r * (1.1 if look.heavy else 0.8)
+    p.taper(r * 0.2, neck + 4, neck_w, neck_w * 1.1, shade(look.skin, 0.85))
+    p.ellipse(0, 0, r * 0.92, r, look.skin)
+    p.polygon([(r * 0.55, -r * 0.15), (r * 1.12, r * 0.25), (r * 0.6, r * 0.5)], look.skin)   # nose and jaw
+    p.polygon([(r * 0.1, r * 0.55), (r * 0.8, r * 0.45), (r * 0.55, r * 0.9), (-r * 0.1, r * 0.85)], look.skin)
+
+    if look.beard:
+        p.polygon([(-r * 0.3, r * 0.35), (r * 0.85, r * 0.45), (r * 0.7, r * 1.05), (0, r * 1.15), (-r * 0.45, r * 0.7)], look.beard)
+
+    hair = look.hair
+    if hair and look.hair_style != "bald":
+        style = look.hair_style
+        if style in ("short", "ponytail", "long"):
+            p.ellipse(-r * 0.15, -r * 0.45, r * 0.95, r * 0.62, hair)
+            p.polygon([(-r * 0.95, -r * 0.4), (-r * 0.55, r * 0.55), (-r * 0.95, r * 0.4)], hair)
+        if style == "buzz":
+            p.ellipse(-r * 0.1, -r * 0.5, r * 0.88, r * 0.52, hair)
+        if style == "mohawk":
+            p.polygon([(-r * 0.6, -r * 0.7), (r * 0.4, -r * 1.25), (r * 0.6, -r * 0.8), (-r * 0.4, -r * 0.5)], hair)
+        if style == "ponytail":
+            p.taper(-r * 0.3, r * 1.4, r * 0.45, r * 0.25, hair, x=-r * 1.05, lean=-r * 0.25)
+        if style == "long":
+            p.polygon([(-r * 0.95, -r * 0.3), (-r * 0.2, -r * 0.2), (-r * 0.3, r * 1.6), (-r * 1.1, r * 1.5)], hair)
+
+    eye = (r * 0.62, r * 0.1)
+    gear = look.headgear
+    colour = look.headgear_colour or look.glow
+    if gear == "helmet":
+        p.ellipse(-r * 0.05, -r * 0.15, r * 1.08, r * 1.0, colour)
+        p.polygon([(-r * 1.1, 0), (r * 0.9, 0), (r * 0.9, r * 0.7), (-r * 1.05, r * 0.95)], colour)
+        p.polygon([(r * 0.05, -r * 0.18), (r * 1.15, -r * 0.1), (r * 1.1, r * 0.22), (r * 0.05, r * 0.2)], look.glow)
+        return p
+    if gear == "hood":
+        p.polygon([(-r * 1.15, -r * 0.3), (-r * 0.4, -r * 1.15), (r * 0.6, -r * 1.05), (r * 0.95, -r * 0.4),
+                   (r * 0.35, -r * 0.55), (-r * 0.5, r * 0.3), (-r * 0.8, r * 1.6), (-r * 1.3, r * 1.4)], colour)
+    if gear == "band":
+        p.polygon([(-r * 0.92, -r * 0.55), (r * 0.9, -r * 0.55), (r * 0.9, -r * 0.32), (-r * 0.92, -r * 0.32)], colour)
+    if gear == "goggles":
+        # pushed up on the forehead
+        p.polygon([(-r * 0.92, -r * 0.62), (r * 0.9, -r * 0.62), (r * 0.9, -r * 0.42), (-r * 0.92, -r * 0.42)], (30, 28, 30, 255))
+        p.ellipse(r * 0.5, -r * 0.55, r * 0.34, r * 0.24, colour)
+    if gear == "visor":
+        p.polygon([(r * 0.2, -r * 0.12), (r * 1.08, -r * 0.05), (r * 1.05, r * 0.25), (r * 0.2, r * 0.22)], colour)
+        return p
+
+    p.line([(eye[0] - r * 0.25, eye[1] - r * 0.22), (eye[0] + r * 0.2, eye[1] - r * 0.26)], shade(look.skin, 0.45), r * 0.06)
+    if look.veins and look.top in ("rock", "bodysuit"):
+        p.ellipse(*eye, r * 0.13, r * 0.11, look.glow)      # eyes that glow
+    else:
+        p.ellipse(*eye, r * 0.1, r * 0.09, (30, 20, 18, 255))
+    return p
+
+
+def torso_part(body, look, rng):
+    L, W = body["torso"], body["width"]["torso"]
+    p = Part(bottom=170)
+    shoulder, waist, hip = W * 0.62, W * 0.46, W * 0.48
+    belly = W * (0.62 if look.heavy else 0.5)
+    outline = [(-shoulder * 0.9, -L * 0.12), (shoulder * 0.85, -L * 0.12), (shoulder, L * 0.06), (belly, L * 0.55),
+               (hip, L + 2), (-hip, L + 2), (-waist, L * 0.55), (-shoulder, L * 0.06)]
+    bare = look.top in ("bare", "apron", "singlet", "tank")
+    base = look.skin if bare else look.top_colour
+    p.polygon(outline, base)
+    p.ellipse(0, -L * 0.04, shoulder * 0.95, L * 0.12, base)
+
+    top, trim = look.top_colour, look.trim
+    if look.top == "tank":
+        p.polygon([(-waist * 0.95, L * 0.05), (-waist * 0.4, -L * 0.1), (waist * 0.2, -L * 0.1), (shoulder * 0.7, L * 0.12),
+                   (belly, L * 0.55), (hip, L + 2), (-hip, L + 2), (-waist, L * 0.55)], top)
+    if look.top == "singlet":
+        p.polygon([(-waist * 0.7, -L * 0.1), (-waist * 0.3, -L * 0.1), (shoulder * 0.3, L * 0.18), (shoulder * 0.45, L * 0.04),
+                   (shoulder * 0.7, L * 0.04), (belly, L * 0.55), (hip, L + 2), (-hip, L + 2), (-waist, L * 0.55)], top)
+        if trim:
+            p.line([(belly * 0.95, L * 0.5), (hip * 0.95, L)], trim, 2.4)
+    if look.top == "apron":
+        p.polygon([(-W * 0.1, L * 0.15), (belly * 0.95, L * 0.12), (belly * 1.02, L * 0.55), (hip * 1.05, L + 10), (-W * 0.15, L + 10)], top)
+        p.line([(-W * 0.1, L * 0.15), (-shoulder * 0.6, -L * 0.08)], shade(top, 0.7), 3)
+        p.line([(-W * 0.3, L * 0.5), (belly, L * 0.5)], shade(top, 0.7), 2.5)
+    if look.top == "gi":
+        p.polygon([(shoulder * 0.05, -L * 0.12), (shoulder * 0.6, -L * 0.12), (belly * 0.95, L * 0.45), (belly * 0.7, L * 0.5)], look.skin)
+        p.line([(shoulder * 0.05, -L * 0.12), (belly * 0.75, L * 0.5), (hip * 0.9, L)], trim or shade(top, 1.4), 3)
+    if look.top in ("jacket", "coveralls", "bodysuit", "rashguard"):
+        p.polygon([(shoulder * 0.2, -L * 0.13), (shoulder * 0.6, -L * 0.13), (shoulder * 0.55, -L * 0.02), (shoulder * 0.25, -L * 0.02)], look.skin)
+        if trim:
+            p.line([(shoulder * 0.62, -L * 0.05), (belly * 0.96, L * 0.55), (hip * 0.96, L)], trim, 2.2)
+    if look.top == "jacket":
+        p.polygon([(shoulder * 0.1, -L * 0.16), (shoulder * 0.75, -L * 0.14), (shoulder * 0.8, -L * 0.02), (shoulder * 0.05, -L * 0.04)], shade(top, 0.75))
+    if look.top == "coveralls":
+        p.polygon([(belly * 0.2, L * 0.2), (belly * 0.75, L * 0.2), (belly * 0.75, L * 0.38), (belly * 0.2, L * 0.38)], shade(top, 0.82))
+        p.line([(belly * 0.4, L * 0.2), (belly * 0.4, L * 0.38)], (200, 200, 200, 255), 1.2)  # a pen in the pocket
+    if look.top == "armour":
+        p.polygon([(-W * 0.2, L * 0.02), (belly * 0.95, L * 0.0), (belly, L * 0.45), (-W * 0.15, L * 0.5)], shade(top, 1.25))
+        for y in (0.58, 0.72, 0.86):
+            p.line([(-waist * 0.9, L * y), (hip * 0.95, L * y)], shade(top, 0.7), 1.5)
+        p.line([(belly * 0.7, L * 0.1), (belly * 0.75, L * 0.4)], look.glow, 2)
+    if look.top in ("bare", "rock") or (look.top == "apron"):
+        p.line([(shoulder * 0.1, L * 0.22), (belly * 0.9, L * 0.25)], shade(look.skin, 0.75), 1.3)   # chest
+        p.line([(belly * 0.5, L * 0.45), (belly * 0.5, L * 0.85)], shade(look.skin, 0.8), 1.1)       # abs
+    veins(p, look, -L * 0.05, L, W * 0.5, rng, count=5)
+    return p, (0, 0), (0, L)
+
+
+def pelvis_part(body, look):
+    W = body["width"]["torso"]
+    wt = body["width"]["thigh"]
+    p = Part()
+    width = max(W * 0.95, wt * 1.6)
+    colour = look.leg_colour
+    if look.top in ("singlet", "bodysuit", "coveralls", "rock"):
+        colour = look.top_colour if look.top != "rock" else shade(look.skin, 0.8)
+    depth = wt * 0.6
+    p.polygon([(-width / 2, -6), (width / 2, -6), (width * 0.47, depth), (-width * 0.47, depth)], colour)
+    p.ellipse(0, depth, width * 0.47, wt * 0.35, colour)
+    if look.top == "apron":
+        p.polygon([(-W * 0.15, -4), (width * 0.55, -4), (width * 0.55, wt * 1.4), (-W * 0.1, wt * 1.4)], look.top_colour)
+    if look.belt:
+        p.polygon([(-width * 0.5, -5), (width * 0.5, -5), (width * 0.5, 4), (-width * 0.5, 4)], look.belt)
+        p.polygon([(width * 0.3, -6), (width * 0.45, -6), (width * 0.45, 5), (width * 0.3, 5)], (180, 160, 120, 255))
+    if look.top == "coveralls":
+        # tool belt pouches
+        p.polygon([(-width * 0.45, 3), (-width * 0.1, 3), (-width * 0.12, 16), (-width * 0.42, 16)], (70, 56, 40, 255))
+    return p
+
+
+def arm_parts(body, look, rng):
+    ua, fa = body["upper_arm"], body["forearm"]
+    wu, wf = body["width"]["upper"], body["width"]["fore"]
+    upper = Part()
+    upper.taper(0, ua, wu + 3, wu * 0.85, look.skin)
+    sleeve = {"long": ua + 4, "short": ua * 0.5}.get(look.sleeves)
+    if look.top in ("armour",):
+        upper.taper(0, ua + 4, wu + 5, wu * 0.95, look.sleeve_colour)
+        upper.ellipse(0, -2, wu * 0.75, wu * 0.6, shade(look.top_colour, 1.2))
+    elif sleeve:
+        upper.taper(0, sleeve, wu + 5, wu * 0.95, look.sleeve_colour)
+    elif look.top in ("jacket", "coveralls", "gi", "bodysuit", "rashguard"):
+        upper.ellipse(0, -2, wu * 0.65, wu * 0.5, look.top_colour)
+    veins(upper, look, 0, ua, wu * 0.5, rng, 2)
+
+    fore = Part()
+    fore.taper(0, fa, wf + 2, wf * 0.85, look.skin)
+    if look.sleeves == "long" or look.top == "armour":
+        fore.taper(0, fa * (0.95 if look.top == "armour" else 0.8), wf + 4, wf * 0.95, look.sleeve_colour)
+    if look.hands == "wraps":
+        for y in np.arange(fa * 0.6, fa, 5.5):
+            fore.line([(-wf * 0.45, y), (wf * 0.45, y + 2.5)], look.hand_colour or (222, 214, 198, 255), 2.4)
+    if look.hands == "gloves":
+        fore.taper(fa * 0.75, fa, wf + 3, wf * 1.05, look.hand_colour)
+    veins(fore, look, 0, fa * 0.9, wf * 0.5, rng, 2)
+    return (upper, (0, 0), (0, ua)), (fore, (0, 0), (0, fa))
+
+
+def hand_part(body, look, glow=None):
+    f = body["width"]["fist"]
+    colour = glow or (look.hand_colour if look.hands in ("gloves", "wraps") else look.skin)
+    p = Part()
+    if glow:
+        p.polygon([(-f * 0.4, -f * 2.8), (f * 0.4, -f * 2.8), (f * 0.85, 0), (-f * 0.85, 0)], glow[:3] + (110,))
+    p.ellipse(0, f * 0.1, f * 0.95, f * 1.02, colour)
+    p.polygon([(-f * 0.85, f * 0.35), (f * 0.85, f * 0.35), (f * 0.72, f * 1.1), (-f * 0.72, f * 1.1)], colour)
+    for y in (-0.25, 0.3, 0.75):
+        p.line([(-f * 0.7, f * y), (f * 0.7, f * y + 1.2)], shade(colour, 0.8), 0.9)
+    return p
+
+
+def leg_parts(body, look, rng):
+    th, sh = body["thigh"], body["shin"]
+    wt, ws = body["width"]["thigh"], body["width"]["shin"]
+    thigh = Part()
+    shorts = look.legs in ("shorts", "long-shorts")
+    rock = look.top == "rock"          # nothing to wear - the legs are the same slag as the rest
+    thigh.taper(0, th, wt + 4, wt * 0.85, look.skin if shorts or rock else look.leg_colour)
+    if look.top == "singlet":
+        thigh.taper(0, th * 0.4, wt + 5, wt * 0.95, look.top_colour)
+    elif look.top == "bodysuit":
+        thigh.taper(0, th + 2, wt + 5, wt * 0.9, look.top_colour)
+    elif shorts and not rock:
+        thigh.taper(0, th * (0.75 if look.legs == "long-shorts" else 0.5), wt + 6, wt * 1.05, look.leg_colour)
+        if look.trim:
+            y = th * (0.75 if look.legs == "long-shorts" else 0.5)
+            thigh.line([(-wt * 0.5, y), (wt * 0.55, y - 1)], look.trim, 2)
+    elif not rock:
+        thigh.line([(wt * 0.3, th * 0.2), (wt * 0.35, th * 0.75)], shade(look.leg_colour, 0.8), 1.3)
+    veins(thigh, look, 0, th, wt * 0.5, rng, 2)
+
+    shin = Part()
+    bare_shin = shorts or rock or look.top == "singlet"
+    shin.taper(0, sh, ws + 2, ws * 0.9, look.skin if bare_shin else (look.top_colour if look.top == "bodysuit" else look.leg_colour))
+    if look.kneepads:
+        shin.taper(-ws * 0.1, sh * 0.55, ws + 5, ws * 0.95, look.kneepads)
+    if look.feet != "bare":
+        top = sh * (1 - look.boot_height)
+        shin.taper(top, sh + 2, ws + 3, ws * 1.05, look.boot_colour)
+        shin.line([(-ws * 0.5, top + 1), (ws * 0.5, top + 1)], shade(look.boot_colour, 1.8), 1.4)
+    veins(shin, look, 0, sh, ws * 0.5, rng, 2)
+    return (thigh, (0, 0), (0, th)), (shin, (0, 0), (0, sh))
+
+
+def foot_part(body, look, glow=None):
+    f = body["width"]["foot"]
+    p = Part()
+    colour = look.skin if look.feet == "bare" else look.boot_colour
+    toe = f * (2.2 if look.feet != "bare" else 2.0)
+    p.polygon([(-f * 0.85, -f * 0.9), (f * 0.7, -f * 0.9), (f * 1.0, 0), (toe, f * 0.25), (toe + f * 0.15, f * 0.95), (-f, f * 0.95)], colour)
+    if look.feet == "bare":
+        for x in (0.55, 0.75, 0.95):
+            p.line([(toe * x, f * 0.5), (toe * x + 1.5, f * 0.95)], shade(colour, 0.75), 0.8)
+    else:
+        p.polygon([(-f, f * 0.72), (toe + f * 0.15, f * 0.72), (toe + f * 0.15, f), (-f, f)], shade(colour, 0.55))
+    if glow:
+        p.polygon([(-f, f * 0.6), (toe + f * 0.4, f * 0.5), (toe + f * 0.4, f * 1.1), (-f, f * 1.1)], glow)
+    return p
+
+
+def weapon_part(body, look):
+    L = body["weapon"]
+    p = Part(top=-30, bottom=L + 40)
+    if look.weapon == "blade":
+        p.taper(-10, 16, 6, 6, (40, 30, 44, 255))                                        # the wrapped grip
+        for y in range(-8, 16, 4):
+            p.line([(-3, y), (3, y + 2)], (110, 90, 120, 255), 1)
+        p.polygon([(-9, 16), (9, 16), (9, 20), (-9, 20)], (190, 160, 90, 255))           # guard
+        p.polygon([(-3.2, 20), (3.2, 20), (2.6, L - 10), (0, L + 1), (-2.6, L - 14)], (214, 220, 230, 255))
+        p.line([(1.6, 22), (1.4, L - 12)], (250, 252, 255, 255), 1)                      # the edge catching light
+    if look.weapon == "wrench":
+        p.taper(-6, L - 12, 7, 8, (150, 150, 160, 255))
+        p.ellipse(0, L - 4, 11, 9, (160, 160, 170, 255))
+        p.polygon([(-4, L - 2), (4, L - 2), (4, L + 8), (-4, L + 8)], (0, 0, 0, 0))
+        p.draw.polygon([p.px(-4, L - 3), p.px(4, L - 3), p.px(4, L + 9), p.px(-4, L + 9)], fill=(0, 0, 0, 0))
+        p.taper(-6, 18, 9, 9, (60, 30, 28, 255))                                         # rubber grip
+    if look.weapon == "baton":
+        p.taper(-8, L, 7, 6, (34, 34, 38, 255))
+        p.taper(-8, 18, 9, 9, (20, 20, 22, 255))
+        p.taper(L - 8, L + 1, 7, 7, look.glow)                                            # the charged tip
+    return p, (0, 0), (0, L)
+
+
+def kit(fighter, look):
+    """Every part for one fighter, sized from their recorded body."""
+    from rig import load_poses
+    body_obj, _ = load_poses(fighter)
+    body = {k: getattr(body_obj, k) for k in ("thigh", "shin", "torso", "neck", "head", "upper_arm", "forearm", "width", "weapon")}
+    look.glow = look.glow or body_obj.visor
+    rng = np.random.default_rng(look.seed)
+
+    parts = {}
+    p, a, b = torso_part(body, look, rng)
+    parts["torso"] = (p, a, b)
+    parts["pelvis"] = (pelvis_part(body, look), (0, 0), None)
+    parts["head"] = (head_part(body, look, rng), (0, 0), None)
+    parts["upper_arm"], parts["forearm"] = arm_parts(body, look, rng)
+    parts["hand"] = (hand_part(body, look), (0, 0), None)
+    parts["fist-impact"] = (hand_part(body, look, glow=look.glow), (0, 0), None)
+    parts["thigh"], parts["shin"] = leg_parts(body, look, rng)
+    parts["foot"] = (foot_part(body, look), (0, 0), None)
+    parts["foot-impact"] = (foot_part(body, look, glow=look.glow), (0, 0), None)
+    if body["weapon"]:
+        parts["weapon"] = weapon_part(body, look)
+    return parts, {"hand": "fist-impact", "foot": "foot-impact"}
+
+
+LOOKS = {
+    # rooftop courier, the grid wired into her nerves: navy jacket, cyan lines, goggles, running shoes
+    "arc": Look(skin=(116, 76, 54, 255), hair=(24, 18, 16, 255), hair_style="ponytail", top="jacket",
+                top_colour=(44, 58, 84, 255), trim=(110, 220, 255, 255), sleeves="long", hands="gloves",
+                hand_colour=(30, 32, 40, 255), leg_colour=(36, 44, 62, 255), feet="shoes",
+                boot_colour=(220, 226, 232, 255), boot_height=0.1, headgear="goggles",
+                veins=(110, 220, 255, 255), seed=2),
+    # forty years on the furnaces: leather apron over bare arms, heavy gloves, amber goggles, grey beard
+    "kiln": Look(skin=(168, 112, 86, 255), hair=(150, 146, 140, 255), hair_style="bald", top="apron",
+                 top_colour=(96, 56, 36, 255), hands="gloves", hand_colour=(76, 72, 68, 255),
+                 leg_colour=(70, 52, 42, 255), boot_colour=(36, 30, 28, 255), boot_height=0.42,
+                 belt=(40, 30, 26, 255), headgear="goggles", headgear_colour=(255, 196, 96, 255),
+                 beard=(170, 166, 160, 255), heavy=True, seed=3),
+    # the last student of the sword school: dark violet gi, white trim, long ponytail, the blade
+    "hamon": Look(skin=(222, 186, 160, 255), hair=(20, 16, 22, 255), hair_style="ponytail", top="gi",
+                  top_colour=(70, 48, 76, 255), trim=(236, 232, 240, 255), sleeves="short",
+                  leg_colour=(40, 30, 44, 255), boot_colour=(26, 22, 28, 255), boot_height=0.25,
+                  belt=(236, 232, 240, 255), headgear="band", headgear_colour=(236, 232, 240, 255),
+                  weapon="blade", seed=4),
+    # nine years in the pits: bare chest, long boxing shorts, taped fists, high boxing boots
+    "grind": Look(skin=(150, 100, 74, 255), hair=(30, 22, 18, 255), hair_style="buzz", top="bare",
+                  hands="gloves", hand_colour=(222, 214, 200, 255), legs="long-shorts",
+                  leg_colour=(114, 40, 34, 255), trim=(255, 154, 77, 255), boot_colour=(36, 30, 28, 255),
+                  boot_height=0.45, belt=(255, 154, 77, 255), beard=(40, 30, 24, 255), seed=5),
+    # the maintenance engineer: olive coveralls, tool belt, green-lensed goggles, the big wrench
+    "solder": Look(skin=(206, 168, 140, 255), hair=(90, 60, 40, 255), hair_style="short", top="coveralls",
+                   top_colour=(72, 80, 62, 255), trim=(120, 255, 150, 255), sleeves="long", hands="gloves",
+                   hand_colour=(54, 56, 52, 255), legs="trousers", leg_colour=(72, 80, 62, 255),
+                   boot_colour=(40, 36, 30, 255), boot_height=0.38, headgear="goggles",
+                   headgear_colour=(120, 255, 150, 255), kneepads=(54, 56, 52, 255), weapon="wrench", seed=6),
+    # the kickboxer who never throws first: tank top, Thai shorts, wraps, bare feet
+    "quench": Look(skin=(196, 150, 118, 255), hair=(36, 30, 28, 255), hair_style="short", top="tank",
+                   top_colour=(46, 70, 82, 255), hands="wraps", hand_colour=(190, 240, 255, 255),
+                   legs="shorts", leg_colour=(46, 70, 82, 255), trim=(190, 240, 255, 255), feet="bare",
+                   seed=7),
+    # the cage league champion: rash guard, fight shorts, red open-finger gloves, bare feet
+    "alloy": Look(skin=(214, 170, 140, 255), hair=(120, 50, 30, 255), hair_style="ponytail", top="rashguard",
+                  top_colour=(96, 78, 58, 255), trim=(255, 214, 120, 255), sleeves="short",
+                  sleeve_colour=(96, 78, 58, 255), hands="gloves", hand_colour=(176, 56, 48, 255),
+                  legs="shorts", leg_colour=(54, 44, 34, 255), feet="bare", seed=8),
+    # Subject 00: a torn lab suit, skin gone grey, crimson running through all of it
+    "flux": Look(skin=(170, 160, 166, 255), hair=(232, 228, 232, 255), hair_style="buzz", top="bodysuit",
+                 top_colour=(40, 30, 36, 255), hands="bare", feet="bare",
+                 veins=(227, 50, 85, 255), seed=9),
+    # the foundry wrestling champion: singlet, tall wrestling boots, taped hands, beard
+    "anvil": Look(skin=(190, 140, 110, 255), hair=(44, 32, 26, 255), hair_style="short", top="singlet",
+                  top_colour=(72, 72, 78, 255), trim=(255, 154, 77, 255), hands="wraps",
+                  hand_colour=(40, 40, 44, 255), boot_colour=(30, 30, 32, 255), boot_height=0.55,
+                  beard=(44, 32, 26, 255), heavy=True, seed=10),
+    # what the Forge was built to make: cooled slag for skin, molten underneath
+    "crucible": Look(skin=(66, 48, 42, 255), top="rock", top_colour=(66, 48, 42, 255), hands="bare",
+                     feet="bare", veins=(255, 150, 70, 255), glow=(255, 200, 120, 255), heavy=True, seed=11),
+    # Commander Brask's troops: slate armour, red visor, the stun baton
+    "cindrex-enforcer": Look(skin=(190, 150, 120, 255), top="armour", top_colour=(58, 64, 76, 255),
+                             sleeve_colour=(58, 64, 76, 255), hands="gloves", hand_colour=(36, 40, 48, 255),
+                             leg_colour=(48, 54, 64, 255), boot_colour=(28, 30, 36, 255), boot_height=0.45,
+                             belt=(30, 32, 38, 255), headgear="helmet", headgear_colour=(58, 64, 76, 255),
+                             kneepads=(70, 78, 92, 255), weapon="baton", seed=12),
+}
+
+FIGHTERS = {"temper": temper, **{name: (lambda name=name: kit(name, LOOKS[name])) for name in LOOKS}}
 
 
 def write(fighter):

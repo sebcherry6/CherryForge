@@ -1,2 +1,3 @@
-Anvil greybox - placeholder frames made by tools/make_anvil_greybox.py.
-Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.
+Anvil - frames painted from their rig in art/fighters/anvil (tools/bake_fighter.py).
+Original WebCherry content. Redraw the parts in art/fighters/anvil/parts, or put a whole
+hand-drawn frame in art/fighters/anvil/frames under the sprite's name, then bake again.

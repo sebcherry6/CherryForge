@@ -182,8 +182,9 @@ def main():
              "bio": "What the Forge Protocol was built to make. Every fighter who lost in the Forge went into him. "
                     "He stands between the winner and the Heart, and nobody has ever got past."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Crucible greybox - placeholder frames made by tools/make_crucible_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Crucible - frames painted from their rig in art/fighters/crucible (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/crucible/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/crucible/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     frames, axis = molten_core_frames()
     add_effect_animation("crucible", "molten-core-flight", frames, axis)

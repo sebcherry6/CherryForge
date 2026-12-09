@@ -229,8 +229,9 @@ def main():
                     "caught her, the Forge Protocol wired her nerves into the grid. Now she's faster than anything "
                     "they own, and she's going back for the people still in the labs."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Arc greybox - placeholder frames made by tools/make_arc_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Arc - frames painted from their rig in art/fighters/arc (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/arc/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/arc/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 
