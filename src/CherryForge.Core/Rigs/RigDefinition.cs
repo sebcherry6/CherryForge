@@ -32,6 +32,9 @@ public sealed class RigDefinition
     public string Folder { get; }
     public double PixelsPerUnit { get; }
     public double BackShade { get; }
+
+    // 0 = light falls on the parts smoothly, otherwise in this many hard bands (cartoon style)
+    public int LightBands { get; init; }
     public IReadOnlyDictionary<string, RigPart> Parts { get; }
     public IReadOnlyDictionary<string, string> Impact { get; }
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Swaps { get; }
@@ -91,7 +94,11 @@ public sealed class RigDefinition
         return new RigDefinition(folder,
             root.TryGetProperty("pixelsPerUnit", out var ppu) ? ppu.GetDouble() : 4,
             root.TryGetProperty("backShade", out var back) ? back.GetDouble() : 0.62,
-            parts, impact, swaps);
+            parts, impact, swaps)
+        {
+            LightBands = root.TryGetProperty("lightBands", out var bands) && bands.ValueKind == JsonValueKind.Number
+                ? Math.Clamp(bands.GetInt32(), 0, 16) : 0
+        };
     }
 
     public string PathTo(RigPart part) => Path.Combine(Folder, part.File);

@@ -109,6 +109,25 @@ public class LiveRigTests
         }
     }
 
+    [Fact]
+    public void Nobody_lying_on_the_floor_has_a_limb_in_the_air()
+    {
+        // tools/greybox.py settles a flat body's arms and legs onto the floor - nothing sticks up
+        foreach (var folder in Directory.GetDirectories(ArtPath()).Where(f => File.Exists(Path.Combine(f, RigPoses.FileName))))
+        {
+            var poses = RigPoses.Load(folder);
+            foreach (var sprite in new[] { "lie-down-1", "get-up-1" })
+            {
+                if (!poses.Sprites.TryGetValue(sprite, out var posed))
+                    continue;
+                var joints = Skeleton.Of(posed.Pose, poses.Body);
+                double chest = Math.Max(joints["shoulder"].Y, joints["hip"].Y) + poses.Body.Width["torso"] / 2;
+                foreach (var end in new[] { "f_elbow", "f_fist", "b_elbow", "b_fist", "f_knee", "f_foot", "b_knee", "b_foot" })
+                    Assert.True(joints[end].Y <= chest + 1, $"{Path.GetFileName(folder)} {sprite}: {end} is up at {joints[end].Y:0.0}");
+            }
+        }
+    }
+
     // ---- light maps ----------------------------------------------------------------------------
 
     private static (byte[] Alpha, int Size) Disc(int size = 41)
@@ -137,6 +156,24 @@ public class LiveRigTests
             }
         }
         Assert.True(right > left * 4, $"right {right}, left {left}");
+    }
+
+    [Fact]
+    public void Cartoon_light_comes_in_hard_bands()
+    {
+        var (alpha, size) = Disc();
+        var allowed = new[] { 0, 85, 170, 255 };
+        foreach (var map in PartShading.Build(alpha, size, size, bands: 3))
+            for (int i = 0; i < map.Length; i++)
+                if (alpha[i] == 255)
+                    Assert.Contains((int)map[i], allowed);
+    }
+
+    [Fact]
+    public void Every_painted_rig_asks_for_cartoon_light()
+    {
+        foreach (var folder in Directory.GetDirectories(ArtPath()).Where(f => File.Exists(Path.Combine(f, RigDefinition.FileName))))
+            Assert.Equal(3, RigDefinition.Load(folder).LightBands);
     }
 
     [Fact]

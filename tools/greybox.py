@@ -139,7 +139,51 @@ def direction(angle_down):
     return (math.sin(r), -math.cos(r))
 
 
-def skeleton(p, body):
+# ---- lying on the floor ------------------------------------------------------------------------------
+
+FLAT = 85   # a torso leaning this far (degrees, either way) is lying on the floor, not falling
+
+
+def settle(p, body):
+    """Lets the limbs drop onto the floor when the body is lying flat, so nothing sticks up stiffly.
+    Each arm and leg keeps the side it was flung to (over the head, along the body) but swings down until
+    its joints rest on the floor - the elbow or knee at its own thickness, the hand or foot at its size.
+    Poses that aren't flat come back as they were."""
+    if abs(p.get("t", 0)) < FLAT:
+        return p
+
+    raw = skeleton(p, body, on_floor=False)
+    w = body.width
+    # the floor is wherever the torso and head touch it
+    floor = min(raw["hip"][1] - w["torso"] / 2, raw["shoulder"][1] - w["torso"] / 2, raw["head"][1] - body.head)
+
+    def drop(root, first, second, angle, bend, near, far, fallback, side=None):
+        # which side the limb was thrown to; straight up or down picks the fallback side
+        if side is None:
+            side_x = math.sin(math.radians(angle))
+            side = (1 if side_x > 0 else -1) if abs(side_x) > 0.05 else fallback
+        # first bone: down from the root until the middle joint rests on the floor
+        dy = (floor + near) - root[1]
+        a = side * math.degrees(math.acos(max(-1.0, min(1.0, -dy / first))))
+        joint_y = root[1] + first * -math.cos(math.radians(a))
+        # second bone: the same, carrying on the same way
+        dy2 = (floor + far) - joint_y
+        b = side * math.degrees(math.acos(max(-1.0, min(1.0, -dy2 / second))))
+        return a, b - a
+
+    settled = dict(p)
+    shoulder, hip = raw["shoulder"], raw["hip"]
+    # the near arm flops down along the body, so the two arms don't lie on top of each other
+    settled["fs"], settled["fe"] = drop(shoulder, body.upper_arm, body.forearm, p["fs"], p["fe"],
+                                        w["upper"] / 2, w["fist"], 1, side=1 if p["t"] < 0 else -1)
+    settled["bs"], settled["be"] = drop(shoulder, body.upper_arm, body.forearm, p["bs"], p["be"],
+                                        w["upper"] / 2, w["fist"], -1)
+    settled["fh"], settled["fk"] = drop(hip, body.thigh, body.shin, p["fh"], p["fk"], w["thigh"] / 2, w["foot"], 1)
+    settled["bh"], settled["bk"] = drop(hip, body.thigh, body.shin, p["bh"], p["bk"], w["thigh"] / 2, w["foot"], 1)
+    return settled
+
+
+def skeleton(p, body, on_floor=True):
     hip = (p["dx"], 0.0)
     tr = math.radians(p["t"])
     shoulder = (hip[0] + body.torso * math.sin(tr), hip[1] + body.torso * math.cos(tr))
@@ -163,6 +207,9 @@ def skeleton(p, body):
     if body.weapon:
         d = direction(p["fs"] + p["fe"])
         s["weapon"] = (s["f_fist"][0] + d[0] * body.weapon, s["f_fist"][1] + d[1] * body.weapon)
+
+    if not on_floor:
+        return s
 
     # put the lowest point of the body on the floor, so everything stands (or lies) on the axis
     w = body.width
@@ -570,6 +617,7 @@ def draw_animations(out, body, animations, replace_poses=False, moves=None):
         out_frames = []
         for i, (p, ticks, active) in enumerate(frames):
             sprite = f"{name}-{i + 1}"
+            p = settle(p, body)
             if rig:
                 image, s = rig.render(p, body, sprite, active, impact=bool(active) and name in attacking)
             else:
