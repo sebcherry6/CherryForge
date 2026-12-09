@@ -1,0 +1,12 @@
+{
+  // pillars and pipes: brushed, banded steel
+  "size": [256, 256], "seed": 31, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [70, 70, 76] },
+    { "op": "noise", "scale": 8, "octaves": 4, "stretch": [0.12, 1], "from": [44, 44, 50], "to": [110, 110, 118] },
+    { "op": "lines", "spacing": 64, "width": 6, "colour": [30, 28, 32] },
+    { "op": "lines", "spacing": 64, "width": 2, "offset": -2, "colour": [140, 136, 140] },
+    { "op": "noise", "scale": 5, "octaves": 4, "from": [90, 40, 20, 0], "to": [90, 40, 20, 110], "contrast": 2.5 },
+    { "op": "bevel", "amount": 0.8 }
+  ]
+}

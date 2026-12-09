@@ -54,7 +54,7 @@ public sealed class FightScreen : IScreen
         _arena = arena;
         _arenaIndex = arenaIndex;
         _setup = setup;
-        _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont);
+        _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont, _assets.Comic);
 
         var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
         var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
@@ -472,7 +472,7 @@ public sealed class FightScreen : IScreen
         batch.End();
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: _game.CanvasTransform());
-        _hud.Draw(batch, _match, _tick);
+        _hud.Draw(batch, _match, _tick, _game.CanvasTransform());
         if (_calloutTime > 0)
         {
             float fade = Math.Min(1f, _calloutTime / 12f);

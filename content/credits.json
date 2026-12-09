@@ -18,10 +18,12 @@
       "The Slag Pits",
       "Sub-Level Nine",
       "The Pit",
-      "The Old Foundry"
+      "The Old Foundry",
+      "The Heart Chamber"
     ] },
     { "heading": "ART AND SOUND", "lines": [
       "Fighters, arenas and story pictures painted in code",
+      "The Heart Chamber built in 3D from shapes and image recipes",
       "Sound effects synthesised for CherryForge"
     ] },
     { "heading": "BUILT WITH", "lines": [

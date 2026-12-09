@@ -45,6 +45,9 @@ public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaL
     public IReadOnlyList<ArenaLight> Lights { get; init; } = Array.Empty<ArenaLight>();
     public (byte R, byte G, byte B) Ambient { get; init; } = (255, 255, 255);
 
+    // built in 3D instead of (or as well as) flat layers - null for a flat arena
+    public ArenaScene? Scene { get; init; }
+
     public const string FileName = "arena.json";
 
     // the fight's screen in stage units - 16:9 at the classic 240 height
@@ -140,7 +143,9 @@ public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaL
         {
             Order = (int)Json.Float(root, "order", 100),
             Lights = lights,
-            Ambient = (Byte(ambient[0]), Byte(ambient[1]), Byte(ambient[2]))
+            Ambient = (Byte(ambient[0]), Byte(ambient[1]), Byte(ambient[2])),
+            Scene = root.TryGetProperty("scene", out var scene) && scene.ValueKind == JsonValueKind.Object
+                ? ArenaScene.Parse(scene, folder, scale) : null
         };
     }
 

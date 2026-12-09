@@ -1,0 +1,10 @@
+{
+  // the channel: a black crust floating on molten metal, glowing through every crack
+  "size": [256, 256], "seed": 53, "tile": true,
+  "steps": [
+    { "op": "noise", "scale": 4, "octaves": 5, "from": [220, 70, 10], "to": [255, 230, 140], "contrast": 1.4 },
+    { "op": "cells", "scale": 6, "from": [34, 14, 10, 240], "to": [70, 26, 14, 225], "edge": [255, 190, 80], "width": 0.22 },
+    { "op": "warp", "scale": 3, "amount": 10 },
+    { "op": "glow", "threshold": 0.45, "radius": 6, "amount": 1.3 }
+  ]
+}

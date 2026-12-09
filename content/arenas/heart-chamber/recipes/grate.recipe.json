@@ -1,0 +1,11 @@
+{
+  // the catwalk: a black steel grating
+  "size": [128, 128], "seed": 41, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [16, 14, 16] },
+    { "op": "lines", "spacing": 16, "width": 5, "colour": [70, 66, 68] },
+    { "op": "lines", "spacing": 32, "width": 5, "colour": [62, 58, 60], "direction": "vertical" },
+    { "op": "noise", "scale": 4, "octaves": 3, "from": [150, 150, 150], "to": [255, 255, 255], "blend": "multiply" },
+    { "op": "bevel", "amount": 1.2 }
+  ]
+}

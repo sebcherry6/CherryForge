@@ -27,7 +27,7 @@ public sealed class WorldView : IDisposable
     {
         _device = device;
         Scale = 3;
-        Target = new RenderTarget2D(device, Width * Scale, Height * Scale);
+        Target = CreateTarget();
     }
 
     // call before drawing each frame - remakes the target if the window changed size
@@ -39,7 +39,7 @@ public sealed class WorldView : IDisposable
 
         Target.Dispose();
         Scale = scale;
-        Target = new RenderTarget2D(_device, Width * Scale, Height * Scale);
+        Target = CreateTarget();
     }
 
     // rounds a stage position to the nearest pixel of the target, so sprites sit on whole pixels
@@ -49,6 +49,10 @@ public sealed class WorldView : IDisposable
     // sharp pixels when the target is blown up to the window, smooth when it's shrunk down
     public SamplerState SamplerFor(Rectangle area) =>
         area.Height >= Target.Height ? SamplerState.PointClamp : SamplerState.LinearClamp;
+
+    // with a depth buffer, for arenas built in 3D
+    private RenderTarget2D CreateTarget() =>
+        new(_device, Width * Scale, Height * Scale, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.DiscardContents);
 
     public void Dispose() => Target.Dispose();
 }
