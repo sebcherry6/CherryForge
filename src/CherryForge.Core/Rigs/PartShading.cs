@@ -17,7 +17,8 @@ public static class PartShading
     // Angle of map i, in the part's own pixels: 0 = from the right (+x), turning clockwise on screen (y down).
     public static double AngleOf(int index) => index * 2 * Math.PI / Directions;
 
-    public static byte[][] Build(byte[] alpha, int width, int height)
+    // bands = 0 for smooth light, or how many hard steps it comes in (3 suits the inked, cel-shaded parts)
+    public static byte[][] Build(byte[] alpha, int width, int height, int bands = 0)
     {
         var heights = Heights(alpha, width, height, out double thickness);
         var maps = new byte[Directions][];
@@ -56,7 +57,10 @@ public static class PartShading
                     var l = lights[d];
                     double lit = nx * l.X + ny * l.Y + nz * l.Z;
                     double amount = Math.Clamp((lit - flat) / (1 - flat), 0, 1);
-                    amount = Math.Pow(amount, 1.6) * alpha[i] / 255.0;
+                    amount = Math.Pow(amount, 1.6);
+                    if (bands > 0)
+                        amount = Math.Round(amount * bands) / bands;
+                    amount *= alpha[i] / 255.0;
                     maps[d][i] = (byte)Math.Round(amount * 255);
                 }
             }

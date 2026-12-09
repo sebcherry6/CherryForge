@@ -28,8 +28,8 @@ rooftop above it, the slag pits, the labs below, the fight clubs and the foundri
 
 > [!NOTE]
 > CherryForge is in early development. The engine, the fight system, the menus and the first two
-> chapters of the story work. Every fighter now has a body and their own outfit, built from
-> placeholder painted parts while the final artwork is drawn.
+> chapters of the story work. Every fighter now has a body and their own outfit in an inked, dark
+> cartoon style, built from placeholder parts while the final artwork is drawn.
 
 <br>
 

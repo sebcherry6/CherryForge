@@ -48,7 +48,7 @@ public sealed class LiveRig : IDisposable
             {
                 var texture = TextureLoader.LoadPng(device, definition.PathTo(part));
                 parts[part.Name] = texture;
-                lightMaps[part.Name] = BuildLightMaps(device, texture);
+                lightMaps[part.Name] = BuildLightMaps(device, texture, definition.LightBands);
             }
 
             var framesFolder = Path.Combine(rigFolder, "frames");
@@ -73,13 +73,13 @@ public sealed class LiveRig : IDisposable
     public Texture2D[] LightMaps(string name) => _lightMaps[name];
 
     // white, with how much light each pixel catches in its alpha - drawn additively in the light's colour
-    private static Texture2D[] BuildLightMaps(GraphicsDevice device, Texture2D part)
+    private static Texture2D[] BuildLightMaps(GraphicsDevice device, Texture2D part, int bands)
     {
         var pixels = new Color[part.Width * part.Height];
         part.GetData(pixels);
         var alpha = pixels.Select(p => p.A).ToArray();
 
-        return PartShading.Build(alpha, part.Width, part.Height).Select(map =>
+        return PartShading.Build(alpha, part.Width, part.Height, bands).Select(map =>
         {
             var texture = new Texture2D(device, part.Width, part.Height);
             texture.SetData(map.Select(a => new Color((byte)255, (byte)255, (byte)255, a)).ToArray());

@@ -1,7 +1,8 @@
 """
 Paints placeholder body parts for a fighter's rig and writes their rig.json, so the rig works end to
-end before the real parts are drawn. Every part is a flat-shaded shape with an outline - replace the
-PNGs in art/fighters/<id>/parts with your own drawings (same pivot points, or update rig.json) and run
+end before the real parts are drawn. The style is dark cartoon: flat colours, hard cel shading that
+follows each part's shape, hatched shadows and a thick ink outline. Replace the PNGs in
+art/fighters/<id>/parts with your own drawings (same pivot points, or update rig.json) and run
 tools/bake_fighter.py <id>.
 
     python tools/make_rig_parts.py temper
@@ -23,7 +24,17 @@ from rig import ART
 PPU = 4        # part pixels per body unit
 AA = 3         # drawn this much bigger, then shrunk, for smooth edges
 
-OUTLINE = (18, 14, 14, 255)
+
+
+# The look: dark cartoon. Flat colours, then hard-edged cel shading that follows each part's rounded shape
+# (a deep shadow on the side away from the light, a highlight on the side facing it), hatching in the
+# shadows and a thick ink outline. Anything drawn with glow=True (veins, lenses, hot fists) skips the
+# shading and stays bright.
+INK = (12, 9, 12, 255)
+LIGHT = (0.62, -0.5, 0.6)          # where the painted light comes from: in front, a bit above, towards us
+SHADOW = (0.36, 0.34, 0.44)        # shadow colour = base x this (a little cold)
+SHADOW_BELOW = 0.42                # how much a pixel has to face away before it's in shadow
+HIGHLIGHT_ABOVE = 0.86             # ...and face the light before it's highlighted
 
 
 class Part:
@@ -34,42 +45,89 @@ class Part:
         self.left, self.top = left, top
         self.crop = (0, 0)
         self.w, self.h = right - left, bottom - top
-        self.image = Image.new("RGBA", (int(self.w * PPU * AA), int(self.h * PPU * AA)), (0, 0, 0, 0))
+        size = (int(self.w * PPU * AA), int(self.h * PPU * AA))
+        self.image = Image.new("RGBA", size, (0, 0, 0, 0))
+        self.glow_image = Image.new("RGBA", size, (0, 0, 0, 0))
         self.draw = ImageDraw.Draw(self.image)
+        self.glow_draw = ImageDraw.Draw(self.glow_image)
 
     def px(self, x, y):
         return ((x - self.left) * PPU * AA, (y - self.top) * PPU * AA)
 
-    def polygon(self, points, colour):
-        self.draw.polygon([self.px(*p) for p in points], fill=colour)
+    def _target(self, glow):
+        return self.glow_draw if glow else self.draw
 
-    def ellipse(self, cx, cy, rx, ry, colour):
+    def polygon(self, points, colour, glow=False):
+        self._target(glow).polygon([self.px(*p) for p in points], fill=colour)
+
+    def ellipse(self, cx, cy, rx, ry, colour, glow=False):
         a, b = self.px(cx - rx, cy - ry), self.px(cx + rx, cy + ry)
-        self.draw.ellipse([a, b], fill=colour)
+        self._target(glow).ellipse([a, b], fill=colour)
 
-    def taper(self, top_y, bottom_y, top_w, bottom_w, colour, x=0.0, lean=0.0):
+    def taper(self, top_y, bottom_y, top_w, bottom_w, colour, x=0.0, lean=0.0, glow=False):
         """A limb segment: two round ends joined up, top_w wide at top_y and bottom_w at bottom_y."""
-        self.ellipse(x, top_y, top_w / 2, top_w / 2, colour)
-        self.ellipse(x + lean, bottom_y, bottom_w / 2, bottom_w / 2, colour)
+        self.ellipse(x, top_y, top_w / 2, top_w / 2, colour, glow)
+        self.ellipse(x + lean, bottom_y, bottom_w / 2, bottom_w / 2, colour, glow)
         self.polygon([(x - top_w / 2, top_y), (x + top_w / 2, top_y),
-                      (x + lean + bottom_w / 2, bottom_y), (x + lean - bottom_w / 2, bottom_y)], colour)
+                      (x + lean + bottom_w / 2, bottom_y), (x + lean - bottom_w / 2, bottom_y)], colour, glow)
 
-    def line(self, points, colour, width):
-        self.draw.line([self.px(*p) for p in points], fill=colour, width=int(width * PPU * AA))
+    def line(self, points, colour, width, glow=False):
+        self._target(glow).line([self.px(*p) for p in points], fill=colour, width=max(1, int(width * PPU * AA)))
 
-    def finish(self, light=0.18, shadow=0.34, outline=1.2):
-        """Light on the front edge (right), shadow on the back, a dark outline round it all."""
-        rgba = np.asarray(self.image, np.float32)
-        h, w = rgba.shape[:2]
-        across = np.linspace(-1, 1, w)[None, :, None]           # -1 = back edge, 1 = front edge
-        darker = np.clip(-across, 0, 1) * shadow
-        lighter = np.clip(across - 0.3, 0, 1) * light
-        rgb = rgba[..., :3] * (1 - darker) + 255 * lighter
+    def ink(self, points, width=0.9):
+        """A drawn ink line inside the part: folds, creases, seams."""
+        self.line(points, INK, width)
+
+    def finish(self, outline=2.0, hatch=True):
+        flat = self.image
+        W, H = flat.size
+        alpha = flat.getchannel("A")
+
+        # how far each pixel is from the outline, worked out at the finished size (quick), by shrinking
+        # the shape one pixel at a time and counting how long each pixel survives
+        small_size = (max(1, W // AA), max(1, H // AA))
+        mask = alpha.resize(small_size, Image.BILINEAR).point(lambda v: 255 if v >= 128 else 0)
+        distance = np.zeros((small_size[1], small_size[0]), np.float32)
+        for _ in range(600):
+            inside = np.asarray(mask) > 0
+            if not inside.any():
+                break
+            distance += inside
+            mask = mask.filter(ImageFilter.MinFilter(3))
+
+        # treat the part as a rounded tube: high in the middle, falling away to the edges
+        thick = max(1.0, float(distance.max()))
+        t = np.minimum(1, distance / thick)
+        height = smooth(smooth(np.sqrt(1 - (1 - t) ** 2)))
+        gy, gx = np.gradient(height)
+        steep = max(2.0, thick * 0.9)
+        nx, ny = -gx * steep, -gy * steep
+        n = np.sqrt(nx ** 2 + ny ** 2 + 1)
+        lx, ly, lz = LIGHT
+        ll = (lx ** 2 + ly ** 2 + lz ** 2) ** 0.5
+        lit_small = (nx * lx + ny * ly + 1 * lz) / n / ll
+        lit = np.asarray(Image.fromarray(lit_small.astype(np.float32), "F").resize((W, H), Image.BILINEAR))
+
+        rgba = np.asarray(flat, np.float32)
+        rgb = rgba[..., :3].copy()
+        shadow = lit < SHADOW_BELOW
+        rgb[shadow] *= np.array(SHADOW, np.float32)
+        highlight = lit > HIGHLIGHT_ABOVE
+        rgb[highlight] = rgb[highlight] * 1.16 + 22
+
+        if hatch:
+            # diagonal hatching across the shadows, like an inked comic
+            yy, xx = np.mgrid[0:H, 0:W]
+            lines = ((xx + yy) % (7 * AA)) < max(1, int(0.9 * AA))
+            rgb[shadow & lines] *= 0.45
+
         body = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), rgba[..., 3:]]).astype(np.uint8), "RGBA")
+        body = Image.alpha_composite(body, self.glow_image)
 
+        # the ink outline round everything
         grow = int(outline * PPU * AA) | 1
         ring = body.getchannel("A").filter(ImageFilter.MaxFilter(grow))
-        out = Image.new("RGBA", (w, h), OUTLINE)
+        out = Image.new("RGBA", (W, H), INK)
         out.putalpha(ring)
         out = Image.alpha_composite(out, body)
 
@@ -84,6 +142,13 @@ class Part:
     def pivot(self, x=0.0, y=0.0):
         """A point in body units -> pixels in the finished (cropped) part. Call after finish()."""
         return [round((x - self.left) * PPU - self.crop[0], 1), round((y - self.top) * PPU - self.crop[1], 1)]
+
+
+def smooth(values):
+    """A 3x3 average, to take the steps out of the distance."""
+    padded = np.pad(values, 1, mode="edge")
+    total = sum(padded[dy:dy + values.shape[0], dx:dx + values.shape[1]] for dy in range(3) for dx in range(3))
+    return total / 9
 
 
 # ---- Temper -----------------------------------------------------------------------------------
@@ -131,8 +196,13 @@ def temper():
     p.polygon([(-26, -8), (-18, 12), (-26, 8)], HAIR)
     p.polygon([(-23, -14), (22, -14), (22, -8), (-23, -8)], BAND)             # the band
     p.polygon([(-26, -12), (-35, -2), (-31, 2), (-22, -8)], BAND)             # its knot, trailing behind
-    p.line([(10, -2), (19, -3)], (40, 26, 22, 255), 1.2)                      # brow
-    p.ellipse(15, 3, 2.6, 2.2, (30, 20, 18, 255))                             # eye
+    p.ink([(8, -3), (20, -4)], 1.6)                                           # brow
+    p.ellipse(15, 3, 3.0, 2.4, (236, 230, 220, 255))                          # eye
+    p.ellipse(16.5, 3.2, 1.5, 1.8, INK)
+    p.ink([(22, 7), (24, 11)], 0.8)                                           # nose
+    p.ink([(14, 16), (21, 15)], 0.9)                                          # mouth
+    p.ellipse(-4, 2, 5, 6.5, SKIN_DARK)                                       # ear
+    p.ink([(-5, -1), (-2, 2), (-4, 6)], 0.7)
     parts["head"] = (p, (0, 0), None)
 
     # arms: bare, with the vest's shoulder over the top of the upper arm
@@ -152,16 +222,16 @@ def temper():
     p.ellipse(0, 2, 14, 15, WRAP)
     p.polygon([(-13, 6), (13, 6), (11, 16), (-11, 16)], WRAP)
     for y in (-4, 4, 11):
-        p.line([(-11, y), (11, y + 2)], (190, 180, 165, 255), 1.0)
+        p.ink([(-11, y), (11, y + 2)], 0.7)
     parts["hand"] = (p, (0, 0), None)
 
     # the impact fist: hot, with a smear trailing back up the arm
     p = Part()
-    p.polygon([(-8, -42), (8, -42), (13, 0), (-13, 0)], (255, 150, 80, 110))
-    p.ellipse(0, 2, 15, 16, GLOW)
-    p.polygon([(-14, 6), (14, 6), (12, 17), (-12, 17)], GLOW)
+    p.polygon([(-8, -42), (8, -42), (13, 0), (-13, 0)], (255, 150, 80, 110), glow=True)
+    p.ellipse(0, 2, 15, 16, GLOW, glow=True)
+    p.polygon([(-14, 6), (14, 6), (12, 17), (-12, 17)], GLOW, glow=True)
     for y in (-4, 4, 11):
-        p.line([(-11, y), (11, y + 2)], (255, 170, 90, 255), 1.2)
+        p.line([(-11, y), (11, y + 2)], (255, 170, 90, 255), 1.2, glow=True)
     parts["fist-impact"] = (p, (0, 0), None)
 
     # legs: trousers down to the boot
@@ -187,7 +257,7 @@ def temper():
     # the impact boot: the sole glowing hot
     p = Part()
     p.polygon([(-12, -12), (10, -12), (14, 0), (30, 4), (32, 13), (-14, 13)], BOOT)
-    p.polygon([(-14, 9), (34, 7), (34, 15), (-14, 15)], GLOW)
+    p.polygon([(-14, 9), (34, 7), (34, 15), (-14, 15)], GLOW, glow=True)
     parts["foot-impact"] = (p, (0, 0), None)
 
     impact = {"hand": "fist-impact", "foot": "foot-impact"}
@@ -250,7 +320,7 @@ def veins(p, look, top, bottom, half_width, rng, count=3):
             y += rng.uniform(6, 14)
             x = max(-half_width * 0.7, min(half_width * 0.7, x + rng.uniform(-4, 4)))
             points.append((x, min(y, bottom)))
-        p.line(points, look.veins, 1.3)
+        p.line(points, look.veins, 1.3, glow=True)
 
 
 def head_part(body, look, rng):
@@ -287,7 +357,7 @@ def head_part(body, look, rng):
     if gear == "helmet":
         p.ellipse(-r * 0.05, -r * 0.15, r * 1.08, r * 1.0, colour)
         p.polygon([(-r * 1.1, 0), (r * 0.9, 0), (r * 0.9, r * 0.7), (-r * 1.05, r * 0.95)], colour)
-        p.polygon([(r * 0.05, -r * 0.18), (r * 1.15, -r * 0.1), (r * 1.1, r * 0.22), (r * 0.05, r * 0.2)], look.glow)
+        p.polygon([(r * 0.05, -r * 0.18), (r * 1.15, -r * 0.1), (r * 1.1, r * 0.22), (r * 0.05, r * 0.2)], look.glow, glow=True)
         return p
     if gear == "hood":
         p.polygon([(-r * 1.15, -r * 0.3), (-r * 0.4, -r * 1.15), (r * 0.6, -r * 1.05), (r * 0.95, -r * 0.4),
@@ -297,16 +367,23 @@ def head_part(body, look, rng):
     if gear == "goggles":
         # pushed up on the forehead
         p.polygon([(-r * 0.92, -r * 0.62), (r * 0.9, -r * 0.62), (r * 0.9, -r * 0.42), (-r * 0.92, -r * 0.42)], (30, 28, 30, 255))
-        p.ellipse(r * 0.5, -r * 0.55, r * 0.34, r * 0.24, colour)
+        p.ellipse(r * 0.5, -r * 0.55, r * 0.34, r * 0.24, colour, glow=True)
     if gear == "visor":
-        p.polygon([(r * 0.2, -r * 0.12), (r * 1.08, -r * 0.05), (r * 1.05, r * 0.25), (r * 0.2, r * 0.22)], colour)
+        p.polygon([(r * 0.2, -r * 0.12), (r * 1.08, -r * 0.05), (r * 1.05, r * 0.25), (r * 0.2, r * 0.22)], colour, glow=True)
         return p
 
-    p.line([(eye[0] - r * 0.25, eye[1] - r * 0.22), (eye[0] + r * 0.2, eye[1] - r * 0.26)], shade(look.skin, 0.45), r * 0.06)
+    # the face, inked: a heavy brow, the eye, nose, mouth and an ear
+    p.ink([(eye[0] - r * 0.32, eye[1] - r * 0.2), (eye[0] + r * 0.28, eye[1] - r * 0.28)], r * 0.09)
     if look.veins and look.top in ("rock", "bodysuit"):
-        p.ellipse(*eye, r * 0.13, r * 0.11, look.glow)      # eyes that glow
+        p.ellipse(*eye, r * 0.14, r * 0.11, look.glow, glow=True)      # eyes that glow
     else:
-        p.ellipse(*eye, r * 0.1, r * 0.09, (30, 20, 18, 255))
+        p.ellipse(*eye, r * 0.13, r * 0.1, (236, 230, 222, 255))
+        p.ellipse(eye[0] + r * 0.05, eye[1] + r * 0.01, r * 0.065, r * 0.08, INK)
+    p.ink([(r * 0.98, r * 0.2), (r * 1.02, r * 0.38), (r * 0.86, r * 0.42)], r * 0.035)
+    p.ink([(r * 0.55, r * 0.66), (r * 0.82, r * 0.62)], r * 0.04)
+    if look.hair_style != "bald" or look.top == "rock":
+        p.ellipse(-r * 0.12, r * 0.08, r * 0.2, r * 0.27, shade(look.skin, 0.85))
+        p.ink([(-r * 0.15, -r * 0.05), (-r * 0.05, r * 0.08), (-r * 0.14, r * 0.22)], r * 0.03)
     return p
 
 
@@ -355,6 +432,9 @@ def torso_part(body, look, rng):
     if look.top in ("bare", "rock") or (look.top == "apron"):
         p.line([(shoulder * 0.1, L * 0.22), (belly * 0.9, L * 0.25)], shade(look.skin, 0.75), 1.3)   # chest
         p.line([(belly * 0.5, L * 0.45), (belly * 0.5, L * 0.85)], shade(look.skin, 0.8), 1.1)       # abs
+    if not bare and look.top not in ("rock",):
+        p.ink([(belly * 0.3, L * 0.62), (belly * 0.5, L * 0.7)], 0.7)          # creases where the cloth bunches
+        p.ink([(-waist * 0.4, L * 0.35), (-waist * 0.1, L * 0.42)], 0.7)
     veins(p, look, -L * 0.05, L, W * 0.5, rng, count=5)
     return p, (0, 0), (0, L)
 
@@ -394,6 +474,7 @@ def arm_parts(body, look, rng):
         upper.taper(0, sleeve, wu + 5, wu * 0.95, look.sleeve_colour)
     elif look.top in ("jacket", "coveralls", "gi", "bodysuit", "rashguard"):
         upper.ellipse(0, -2, wu * 0.65, wu * 0.5, look.top_colour)
+    upper.ink([(wu * 0.15, ua * 0.86), (wu * 0.42, ua * 0.95)], 0.7)          # the crease inside the elbow
     veins(upper, look, 0, ua, wu * 0.5, rng, 2)
 
     fore = Part()
@@ -405,6 +486,7 @@ def arm_parts(body, look, rng):
             fore.line([(-wf * 0.45, y), (wf * 0.45, y + 2.5)], look.hand_colour or (222, 214, 198, 255), 2.4)
     if look.hands == "gloves":
         fore.taper(fa * 0.75, fa, wf + 3, wf * 1.05, look.hand_colour)
+    fore.ink([(-wf * 0.3, fa * 0.25), (-wf * 0.1, fa * 0.45)], 0.6)            # a tendon line
     veins(fore, look, 0, fa * 0.9, wf * 0.5, rng, 2)
     return (upper, (0, 0), (0, ua)), (fore, (0, 0), (0, fa))
 
@@ -413,12 +495,15 @@ def hand_part(body, look, glow=None):
     f = body["width"]["fist"]
     colour = glow or (look.hand_colour if look.hands in ("gloves", "wraps") else look.skin)
     p = Part()
+    hot = bool(glow)
     if glow:
-        p.polygon([(-f * 0.4, -f * 2.8), (f * 0.4, -f * 2.8), (f * 0.85, 0), (-f * 0.85, 0)], glow[:3] + (110,))
-    p.ellipse(0, f * 0.1, f * 0.95, f * 1.02, colour)
-    p.polygon([(-f * 0.85, f * 0.35), (f * 0.85, f * 0.35), (f * 0.72, f * 1.1), (-f * 0.72, f * 1.1)], colour)
-    for y in (-0.25, 0.3, 0.75):
-        p.line([(-f * 0.7, f * y), (f * 0.7, f * y + 1.2)], shade(colour, 0.8), 0.9)
+        p.polygon([(-f * 0.4, -f * 2.8), (f * 0.4, -f * 2.8), (f * 0.85, 0), (-f * 0.85, 0)], glow[:3] + (110,), glow=True)
+    p.ellipse(0, f * 0.1, f * 0.95, f * 1.02, colour, glow=hot)
+    p.polygon([(-f * 0.85, f * 0.35), (f * 0.85, f * 0.35), (f * 0.72, f * 1.1), (-f * 0.72, f * 1.1)], colour, glow=hot)
+    # the knuckles and the thumb across the front
+    for y in (0.3, 0.62, 0.92):
+        p.line([(-f * 0.7, f * y), (f * 0.7, f * y + 0.8)], INK if not hot else shade(colour, 0.7), 0.8, glow=hot)
+    p.line([(f * 0.6, -f * 0.3), (f * 0.2, f * 0.2), (f * 0.75, f * 0.25)], INK if not hot else shade(colour, 0.7), 0.8, glow=hot)
     return p
 
 
@@ -440,6 +525,8 @@ def leg_parts(body, look, rng):
             thigh.line([(-wt * 0.5, y), (wt * 0.55, y - 1)], look.trim, 2)
     elif not rock:
         thigh.line([(wt * 0.3, th * 0.2), (wt * 0.35, th * 0.75)], shade(look.leg_colour, 0.8), 1.3)
+    for y in (0.35, 0.62):                                                     # cloth folds
+        thigh.ink([(-wt * 0.35, th * y), (-wt * 0.05, th * y + 3)], 0.6)
     veins(thigh, look, 0, th, wt * 0.5, rng, 2)
 
     shin = Part()
@@ -451,6 +538,7 @@ def leg_parts(body, look, rng):
         top = sh * (1 - look.boot_height)
         shin.taper(top, sh + 2, ws + 3, ws * 1.05, look.boot_colour)
         shin.line([(-ws * 0.5, top + 1), (ws * 0.5, top + 1)], shade(look.boot_colour, 1.8), 1.4)
+    shin.ink([(ws * 0.1, ws * 0.15), (ws * 0.4, ws * 0.3)], 0.6)                # the knee
     veins(shin, look, 0, sh, ws * 0.5, rng, 2)
     return (thigh, (0, 0), (0, th)), (shin, (0, 0), (0, sh))
 
@@ -467,7 +555,9 @@ def foot_part(body, look, glow=None):
     else:
         p.polygon([(-f, f * 0.72), (toe + f * 0.15, f * 0.72), (toe + f * 0.15, f), (-f, f)], shade(colour, 0.55))
     if glow:
-        p.polygon([(-f, f * 0.6), (toe + f * 0.4, f * 0.5), (toe + f * 0.4, f * 1.1), (-f, f * 1.1)], glow)
+        p.polygon([(-f, f * 0.6), (toe + f * 0.4, f * 0.5), (toe + f * 0.4, f * 1.1), (-f, f * 1.1)], glow, glow=True)
+    elif look.feet != "bare":
+        p.ink([(f * 0.2, -f * 0.6), (f * 1.0, f * 0.1)], 0.7)        # laces
     return p
 
 
@@ -490,7 +580,7 @@ def weapon_part(body, look):
     if look.weapon == "baton":
         p.taper(-8, L, 7, 6, (34, 34, 38, 255))
         p.taper(-8, 18, 9, 9, (20, 20, 22, 255))
-        p.taper(L - 8, L + 1, 7, 7, look.glow)                                            # the charged tip
+        p.taper(L - 8, L + 1, 7, 7, look.glow, glow=True)                                            # the charged tip
     return p, (0, 0), (0, L)
 
 
@@ -600,6 +690,7 @@ def write(fighter):
                 "in the part's own pixels. Parts are drawn hanging straight down, facing right.",
         "pixelsPerUnit": PPU,
         "backShade": 0.62,
+        "lightBands": 3,
         "parts": rig_parts,
         "impact": impact,
         "swaps": {},

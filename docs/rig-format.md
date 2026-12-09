@@ -83,9 +83,17 @@ watch on one wrist. `weapon` is only needed by fighters who hold something.
 | --- | --- |
 | `pixelsPerUnit` | How many part pixels make one unit of the body. A fighter is about 340 units tall, so 4 means a part drawn for a 1,360-pixel-tall fighter. |
 | `backShade` | How much the far-side limbs are darkened (1 = not at all). A part can opt out with `"shade": false`. |
+| `lightBands` | How the arena's light falls on the parts in a fight: `0` = smooth, or a number of hard steps. `3` matches the cel-shaded cartoon look. |
 | `parts` | Every part, by name. |
 | `impact` | On the frame an attack lands, the hand or foot doing it becomes this part. Use `hand` / `foot` for both sides, or `f_hand`, `b_foot` and so on for one. |
 | `swaps` | Changes for single frames, by sprite name: any slot to any part, or `""` to hide it. |
+
+## Lying on the floor
+
+When a fighter's body is lying flat (knocked down, getting up), the tools let their arms and legs drop
+onto the floor instead of holding the pose in the air: each limb keeps the side it was thrown to, the
+near arm flops down along the body, and every elbow, hand, knee and foot comes to rest at its own
+thickness above the floor. This happens to the poses themselves, so baked and live frames both get it.
 
 ## Hand-drawn frames
 
