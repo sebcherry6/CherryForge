@@ -78,7 +78,9 @@ class Canvas:
         layer[..., 3] = np.clip(np.asarray(mask, dtype=np.float32) / 255 * boost, 0, 1) * 255
         return self.save(layer, name), w
 
-    def write(self, name, layers, particles, order, note, start=(-280, 280), bounds=1560, screen_edge=60):
+    def write(self, name, layers, particles, order, note, start=(-280, 280), bounds=1560, screen_edge=60,
+              lights=(), ambient=(255, 255, 255)):
+        # lights and ambient light the fighters (see docs/arena-format.md)
         arena = {
             "format": "cherryforge-arena", "version": 1,
             "name": name, "author": "WebCherry", "order": order,
@@ -90,6 +92,8 @@ class Canvas:
             "screenEdge": screen_edge,
             "layers": layers,
             "embers": particles,
+            "ambient": list(ambient),
+            "lights": list(lights),
         }
         with open(os.path.join(self.out, "arena.json"), "w", encoding="utf-8") as f:
             json.dump(arena, f, indent=2)

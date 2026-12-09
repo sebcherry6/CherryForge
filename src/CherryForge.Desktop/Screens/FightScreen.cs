@@ -10,7 +10,8 @@ using Microsoft.Xna.Framework.Input;
 namespace CherryForge.Desktop.Screens;
 
 // The fight itself: reads input, ticks the Match, plays sounds and sparks, draws everything.
-//   F1 = collision boxes and state info, P = pause, F5 = restart, Esc = back to fighter select
+//   F1 = collision boxes and state info, F4 = live lit fighters or baked sprites, P = pause, F5 = restart,
+//   Esc = back to fighter select
 // In the Combat Lab (GameMode.Training) P2 is a dummy: F2 changes what it does, F3 keeps both meters full.
 public sealed class FightScreen : IScreen
 {
@@ -126,6 +127,9 @@ public sealed class FightScreen : IScreen
 
         if (input.Pressed(Keys.F1))
             _showDebug = !_showDebug;
+        // live rigs (lit by the arena) or the baked sprites - to compare the two
+        if (input.Pressed(Keys.F4))
+            _assets.FighterRenderer.LiveRigs = !_assets.FighterRenderer.LiveRigs;
         if (_dummy != null && input.Pressed(Keys.F2))
             _dummy.Mode = (DummyMode)(((int)_dummy.Mode + 1) % Enum.GetValues<DummyMode>().Length);
         if (_dummy != null && input.Pressed(Keys.F3))
@@ -366,6 +370,10 @@ public sealed class FightScreen : IScreen
         var transform = world.Transform;
         var fighters = _assets.FighterRenderer;
 
+        // fighters with a rig are posed and lit live first - each into its own target, so before the world's
+        fighters.Prepare(batch, _match.P1, _arena.Native, _tick);
+        fighters.Prepare(batch, _match.P2, _arena.Native, _tick);
+
         device.SetRenderTarget(world.Target);
         device.Clear(Color.Black);
 
@@ -502,8 +510,8 @@ public sealed class FightScreen : IScreen
         }
 
         string keys = _dummy != null
-            ? "F1 hitboxes   F2 dummy   F3 full meter   F5 reset   Esc pause and move list"
-            : "F1 hitboxes   F5 restart   Esc pause and move list";
+            ? "F1 hitboxes   F2 dummy   F3 full meter   F4 lighting   F5 reset   Esc pause and move list"
+            : "F1 hitboxes   F4 lighting   F5 restart   Esc pause and move list";
         small.DrawCentred(batch, keys, new Vector2(CherryForgeGame.CanvasWidth / 2f, bottom),
             ForgeColours.Steel * 0.35f, 0.7f);
     }

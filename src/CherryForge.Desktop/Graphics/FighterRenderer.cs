@@ -1,5 +1,6 @@
 using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
+using CherryForge.Core.Rigs;
 using CherryForge.Core.Stages;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,15 +10,71 @@ namespace CherryForge.Desktop.Graphics;
 // Draws fighters, their shadows and (for debugging) their collision boxes, in stage units.
 // HD fighters are drawn shrunk by their Scale, which the world target's own scale-up undoes,
 // so a 1280-wide fighter's frames reach the screen at full detail.
+//
+// A fighter with a rig (art/fighters/<id>) is drawn live: Prepare() poses their parts into a frame lit by
+// the arena, and everything below (shadow, glows, flipping, tints) uses that frame instead of the baked PNG.
 public sealed class FighterRenderer
 {
     private readonly SpriteTextureCache _cache;
     private readonly WorldView _world;
+    private readonly RigLibrary? _rigs;
+    private readonly RigComposer? _composer;
 
-    public FighterRenderer(SpriteTextureCache cache, WorldView world)
+    // a frame composed this draw, one per fighter on screen (reused from match to match)
+    private sealed class Composed
+    {
+        public Fighter? Fighter;
+        public RenderTarget2D Target = null!;
+        public string Sprite = "";
+        public long LastUsed;
+    }
+
+    private readonly List<Composed> _composed = new();
+    private const int MaxComposed = 4;
+
+    public FighterRenderer(SpriteTextureCache cache, WorldView world, RigLibrary? rigs = null, RigComposer? composer = null)
     {
         _cache = cache;
         _world = world;
+        _rigs = rigs;
+        _composer = composer;
+    }
+
+    // false = always use the baked sprites (F4 in a fight, to compare)
+    public bool LiveRigs { get; set; } = true;
+
+    // Poses a fighter's current frame from their rig, lit by the arena. Call before the world target is set -
+    // it draws into its own target. Does nothing for a fighter without a rig, or a frame the rig can't draw.
+    public void Prepare(SpriteBatch batch, Fighter fighter, ArenaDefinition? arena, long tick)
+    {
+        var slot = _composed.FirstOrDefault(c => ReferenceEquals(c.Fighter, fighter));
+        if (slot != null)
+            slot.Sprite = "";
+
+        if (!LiveRigs || _rigs == null || _composer == null || !TryGetImageSprite(fighter, out var sprite, out bool clean) || clean)
+            return;
+        var rig = _rigs.For(fighter.Character);
+        var name = Path.GetFileNameWithoutExtension(sprite.FilePath);
+        if (rig == null || !rig.CanDraw(name))
+            return;
+
+        if (slot == null)
+        {
+            if (_composed.Count < MaxComposed)
+            {
+                slot = new Composed { Target = _composer.CreateTarget() };
+                _composed.Add(slot);
+            }
+            else
+            {
+                slot = _composed.OrderBy(c => c.LastUsed).First();
+            }
+            slot.Fighter = fighter;
+        }
+
+        _composer.Compose(batch, slot.Target, rig, name, fighter.X.ToFloat(), fighter.Y.ToFloat(), fighter.Facing, arena, tick);
+        slot.Sprite = name;
+        slot.LastUsed = tick;
     }
 
     // false = draw each frame's clean version instead, where it has one (GameSettings.Gore)
@@ -136,6 +193,22 @@ public sealed class FighterRenderer
     private Vector2 ScreenPosition(Fighter fighter, StageDefinition stage, float cameraX, float cameraY) =>
         new(_world.Snap(stage.LocalWidth / 2f + fighter.X.ToFloat() - cameraX), _world.Snap(stage.ZOffset + fighter.Y.ToFloat() - cameraY));
 
+    // the PNG sprite the fighter's on right now; clean = it's the gore-free version of the frame
+    private bool TryGetImageSprite(Fighter fighter, out ImageSprite sprite, out bool clean)
+    {
+        sprite = null!;
+        clean = false;
+        var frame = fighter.CurrentFrame;
+        if (frame == null)
+            return false;
+        clean = !Gore && frame.CleanSprite >= 0;
+        var found = clean ? fighter.Character.Sprites.Find(0, frame.CleanSprite) : fighter.Character.Sprites.Find(frame.Group, frame.Number);
+        if (found is not ImageSprite image)
+            return false;
+        sprite = image;
+        return true;
+    }
+
     private bool TryGetSprite(Fighter fighter, out Texture2D texture, out Vector2 origin, out SpriteEffects effects, out Vector2 offset)
     {
         texture = null!;
@@ -150,7 +223,16 @@ public sealed class FighterRenderer
         if (frame == null || sprite == null)
             return false;
 
-        var found = _cache.Get(sprite, fighter.PaletteNumber);
+        // drawn live this frame? (same size and feet as the baked PNG, so the axis below still fits)
+        Texture2D? found = null;
+        if (LiveRigs && sprite is ImageSprite image)
+        {
+            var name = Path.GetFileNameWithoutExtension(image.FilePath);
+            var live = _composed.FirstOrDefault(c => ReferenceEquals(c.Fighter, fighter) && c.Sprite == name);
+            if (live != null)
+                found = live.Target;
+        }
+        found ??= _cache.Get(sprite, fighter.PaletteNumber);
         if (found == null)
             return false;
 

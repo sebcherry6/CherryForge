@@ -94,6 +94,32 @@ Areas that keep throwing up particles - embers by default, or the arena's weathe
 { "area": [-1800, -200, 1800, 800], "rate": 90, "kind": "rain" }
 ```
 
+## lights and ambient
+
+What lights the fighters. Every fighter drawn from a rig ([rig-format.md](rig-format.md)) is lit by these:
+the side of each arm, leg and head facing a light catches its colour, turning as the fighter moves.
+
+```jsonc
+"ambient": [210, 198, 198],                                              // the fighters' own colours are multiplied by this
+"lights": [
+  { "at": [0, 150], "colour": [255, 90, 110], "strength": 0.4 },          // the Heart, high above the middle
+  { "at": [0, 1100], "colour": [255, 120, 50], "strength": 0.45, "flicker": 0.15 },  // the molten channel, below
+  { "at": [-1200, 600], "colour": [255, 140, 60], "strength": 0.25, "radius": 2600 } // furnaces, fading with distance
+]
+```
+
+| Key | What it does |
+| --- | --- |
+| `at` | Where the light is, in drawing pixels like the layers (x from the middle, y from the top). Below the floor lights from underneath |
+| `colour` | Red, green, blue, 0-255 |
+| `strength` | How bright, about 0-1. Two or three lights adding up to around 1 looks right |
+| `radius` | Fades to nothing this far away. Leave it out for a light that doesn't fade |
+| `flicker` | 0 is steady, 1 flickers right down to nothing |
+
+`ambient` is how much of the fighters' own colour shows, red, green and blue, 0-255. A little under white
+makes the lights stand out, and tinting it sets the mood (the rooftop is a cold blue). Without any lights,
+fighters are drawn exactly as painted.
+
 ## Making an arena in code
 
 The six arenas were first painted in code by `tools/make_*_arena.py` (the Forge Floor by

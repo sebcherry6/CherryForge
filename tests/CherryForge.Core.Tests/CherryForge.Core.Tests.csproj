@@ -32,4 +32,9 @@
     <None Include="..\..\art\**\*" LinkBase="art" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- numbers worked out by the Python tools, for the C# to match (tools/export_rig_check.py) -->
+  <ItemGroup>
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

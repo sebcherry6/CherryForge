@@ -10,8 +10,15 @@ A rig works with frame by frame, not instead of it. Any frame can still be repla
 hand-drawn one, so the big moments (an impact, a Heartfire, a Meltdown) can be drawn properly while
 walking, crouching and blocking come from the rig.
 
-The game itself never sees the rig. `tools/bake_fighter.py` paints the fighter's normal sprites
-from it, so the frames, their timing and their hitboxes in `fighter.json` stay exactly the same.
+In a fight the game draws a rigged fighter live: it poses their parts into each frame itself and lights
+them with the arena's lights (see `lights` in [arena-format.md](arena-format.md)). Each part is lit as if it
+were rounded, worked out from nothing but its outline, so a part you draw flat still picks up light along
+the edge facing the Heart or the furnace. The parts turn with the body and the light stays where it is.
+
+`tools/bake_fighter.py` still paints the fighter's normal sprites from the rig too. Those are what the
+menus show, what the game falls back to (a frame drawn by hand, gore turned off, F4 in a fight), and the
+frames, their timing and hitboxes in `fighter.json` stay exactly the same either way. After changing a
+rig, bake again so the two match.
 
 ## The folder
 

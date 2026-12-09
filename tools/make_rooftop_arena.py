@@ -176,8 +176,11 @@ def main():
         {"area": [-1800, -200, 1800, 800], "rate": 90, "kind": "rain"},
         {"area": [-1800, -200, 1800, 900], "rate": 40, "kind": "rain", "front": True},
     ]
+    # what lights the fighters: the city glowing low behind, the red warning beacons, cold moonlight from above
+    lights = [{"at": [-1500, 700], "colour": [255, 150, 100], "strength": 0.3}, {"at": [1100, 250], "colour": [255, 50, 60], "strength": 0.4, "flicker": 0.6}, {"at": [600, -600], "colour": [150, 180, 255], "strength": 0.35}]
     C.write("Cindrex Rooftop", layers, particles, order=2,
-            note="Cindrex Rooftop - original WebCherry arena, first pass painted by tools/make_rooftop_arena.py.")
+            note="Cindrex Rooftop - original WebCherry arena, first pass painted by tools/make_rooftop_arena.py.",
+            lights=lights, ambient=(170, 178, 205))
 
 
 if __name__ == "__main__":

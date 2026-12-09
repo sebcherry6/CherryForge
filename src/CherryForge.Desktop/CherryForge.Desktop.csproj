@@ -25,6 +25,8 @@
   <!-- characters, stages, fonts and sounds get copied next to the exe -->
   <ItemGroup>
     <None Include="..\..\content\**\*" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the fighters' rigs (parts, poses and rig.json), so they can be drawn live - not the Krita files -->
+    <None Include="..\..\art\**\*.json;..\..\art\**\*.png" LinkBase="art" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

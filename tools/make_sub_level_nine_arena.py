@@ -173,8 +173,11 @@ def main():
         {"area": [-1400, 20, 1400, 300], "rate": 0.8, "kind": "sparks", "front": True},
         {"area": [-1400, 300, 1400, 800], "rate": 6, "kind": "dust"},
     ]
+    # what lights the fighters: the crimson tanks behind, the flickering strip lights overhead
+    lights = [{"at": [0, 450], "colour": [230, 50, 80], "strength": 0.4}, {"at": [0, -150], "colour": [200, 230, 255], "strength": 0.45, "flicker": 0.4}]
     C.write("Sub-Level Nine", layers, particles, order=4, bounds=1300,
-            note="Sub-Level Nine - original WebCherry arena, first pass painted by tools/make_sub_level_nine_arena.py.")
+            note="Sub-Level Nine - original WebCherry arena, first pass painted by tools/make_sub_level_nine_arena.py.",
+            lights=lights, ambient=(165, 182, 192))
 
 
 if __name__ == "__main__":
