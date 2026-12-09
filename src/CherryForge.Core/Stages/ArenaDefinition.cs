@@ -24,6 +24,14 @@ public sealed record EmberSource(float Left, float Top, float Right, float Botto
     public static readonly string[] Kinds = { "embers", "ash", "rain", "sparks", "dust" };
 }
 
+// A light in the arena that lights the fighters (the Heart, a furnace, the slag river below).
+//   X, Y      - where it is in stage units: x from the middle of the stage, y from the floor (negative = up)
+//   R, G, B   - its colour, 0-255
+//   Strength  - how bright, roughly 0-1
+//   Radius    - fades to nothing this far away, in stage units (0 = doesn't fade, like the sun)
+//   Flicker   - 0 = steady, 1 = flickers right down to nothing
+public sealed record ArenaLight(float X, float Y, byte R, byte G, byte B, float Strength, float Radius, float Flicker);
+
 // A CherryForge arena: a folder with arena.json and hand-drawn PNG layers.
 // Drawn for a 16:9 screen; everything in arena.json is in the arena's own drawing pixels
 // ("size": [1704, 960] is 4x the 426x240 screen the fight runs in) and Scale turns it into stage units.
@@ -32,6 +40,10 @@ public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaL
 {
     // where it comes on the arena select (lowest first; ties go by folder name). The Forge Floor is 1.
     public int Order { get; init; } = 100;
+
+    // the lights that light the fighters, and how much of the fighters' own colour shows without them (0-255 each)
+    public IReadOnlyList<ArenaLight> Lights { get; init; } = Array.Empty<ArenaLight>();
+    public (byte R, byte G, byte B) Ambient { get; init; } = (255, 255, 255);
 
     public const string FileName = "arena.json";
 
@@ -111,6 +123,36 @@ public sealed record ArenaDefinition(StageDefinition Stage, IReadOnlyList<ArenaL
                 EmberSource.Kinds.Contains(kind) ? kind : "embers");
         }).ToList();
 
-        return new ArenaDefinition(stage, layers, embers, scale) { Order = (int)Json.Float(root, "order", 100) };
+        // "lights": [ { "at": [x, y], "colour": [r, g, b], "strength": 0.6, "radius": 1600, "flicker": 0.2 } ]
+        // in drawing pixels like everything else here, turned into stage units
+        float zOffset = stage.ZOffset;
+        var lights = Json.Array(root, "lights").Select(light =>
+        {
+            var at = Json.Floats(light, "at", 2, 0);
+            var colour = Json.Floats(light, "colour", 3, 255);
+            return new ArenaLight(S(at[0]), S(at[1]) - zOffset, Byte(colour[0]), Byte(colour[1]), Byte(colour[2]),
+                Math.Max(0, Json.Float(light, "strength", 0.5f)), Math.Max(0, S(Json.Float(light, "radius", 0))),
+                Math.Clamp(Json.Float(light, "flicker", 0), 0, 1));
+        }).ToList();
+        var ambient = Json.Floats(root, "ambient", 3, 255);
+
+        return new ArenaDefinition(stage, layers, embers, scale)
+        {
+            Order = (int)Json.Float(root, "order", 100),
+            Lights = lights,
+            Ambient = (Byte(ambient[0]), Byte(ambient[1]), Byte(ambient[2]))
+        };
+    }
+
+    private static byte Byte(float value) => (byte)Math.Clamp((int)MathF.Round(value), 0, 255);
+
+    // Strength of a light at a tick, with its flicker - deterministic, so a replay looks the same.
+    public static float Brightness(ArenaLight light, long tick, int index = 0)
+    {
+        if (light.Flicker <= 0)
+            return light.Strength;
+        // two sine waves at awkward speeds read as an uneven flicker rather than a pulse
+        float wave = 0.5f + 0.25f * MathF.Sin(tick * 0.21f + index * 1.7f) + 0.25f * MathF.Sin(tick * 0.537f + index * 0.9f);
+        return light.Strength * (1 - light.Flicker * wave);
     }
 }

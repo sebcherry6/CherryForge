@@ -194,7 +194,9 @@ class Rig:
 
         return canvas.resize((SIZE, SIZE), Image.LANCZOS), s
 
-    def place(self, canvas, image, part, bone):
+    def placement(self, part, bone):
+        """Where a part goes: (its pivot's spot on the 2x canvas, angle in radians, scale). The game does the
+        same sums (CherryForge.Core.Rigs.RigLayout) at 1x, so the numbers here are what its tests check against."""
         start, direction, end = bone
         pivot = part["pivot"]
         a = to_image(start)
@@ -212,6 +214,28 @@ class Rig:
             # straight down in the picture follows the bone
             angle = math.atan2(-dx, dy)
             scale = SUPER / self.ppu
+        return a, angle, scale
+
+    def layout(self, p, body, sprite=None, active=None, impact=False):
+        """Every part this frame draws, back to front, at 1x: [{slot, part, x, y, angle, scale, back}]."""
+        placed = bones(skeleton(p, body))
+        hitting = IMPACT_SLOTS.get(active) if impact else None
+        out = []
+        for slot in ORDER:
+            if slot not in placed:
+                continue
+            name = self.part_for(slot, sprite, hitting)
+            if not name:
+                continue
+            part = self.parts[name]
+            a, angle, scale = self.placement(part, placed[slot])
+            out.append({"slot": slot, "part": name, "x": a[0] / SUPER, "y": a[1] / SUPER, "angle": angle,
+                        "scale": scale / SUPER, "back": slot.startswith("b_") and part.get("shade", True)})
+        return out
+
+    def place(self, canvas, image, part, bone):
+        pivot = part["pivot"]
+        a, angle, scale = self.placement(part, bone)
 
         cos, sin = math.cos(angle), math.sin(angle)
 

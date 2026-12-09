@@ -1,0 +1,2108 @@
+{
+ "temper": {
+  "stand-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     183.393044
+    ],
+    "shoulder": [
+     11.498131,
+     292.790452
+    ],
+    "head": [
+     17.923114,
+     329.228339
+    ],
+    "f_elbow": [
+     53.922113,
+     242.231519
+    ],
+    "f_fist": [
+     95.06052,
+     291.258363
+    ],
+    "b_elbow": [
+     39.390936,
+     232.974138
+    ],
+    "b_fist": [
+     84.64577,
+     278.228972
+    ],
+    "f_knee": [
+     20.805283,
+     99.947611
+    ],
+    "f_foot": [
+     23.80664,
+     14.0
+    ],
+    "b_knee": [
+     -23.704813,
+     100.724538
+    ],
+    "b_foot": [
+     -58.684164,
+     22.159628
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 311.498131,
+     "y": 267.209548,
+     "angle": -0.43633231,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 339.390936,
+     "y": 327.025862,
+     "angle": -2.35619449,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 384.64577,
+     "y": 281.771028,
+     "angle": -2.35619449,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 376.606956,
+     "angle": 0.27925268,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 276.295187,
+     "y": 459.275462,
+     "angle": 0.41887902,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 241.315836,
+     "y": 537.840372,
+     "angle": 0.41887902,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 311.498131,
+     "y": 267.209548,
+     "angle": 0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 376.606956,
+     "angle": 0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 317.923114,
+     "y": 230.771661,
+     "angle": 0.17453293,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 376.606956,
+     "angle": -0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 320.805283,
+     "y": 460.052389,
+     "angle": -0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 323.80664,
+     "y": 546.0,
+     "angle": -0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 311.498131,
+     "y": 267.209548,
+     "angle": -0.6981317,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 353.922113,
+     "y": 317.768481,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 395.06052,
+     "y": 268.741637,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "high-kick-2": {
+   "impact": true,
+   "joints": {
+    "hip": [
+     0,
+     183.283748
+    ],
+    "shoulder": [
+     -55.0,
+     278.546542
+    ],
+    "head": [
+     -67.654745,
+     313.315169
+    ],
+    "f_elbow": [
+     -22.0,
+     221.388865
+    ],
+    "f_fist": [
+     27.026844,
+     262.527272
+    ],
+    "b_elbow": [
+     -77.573329,
+     216.526829
+    ],
+    "b_fist": [
+     -36.434922,
+     167.499985
+    ],
+    "f_knee": [
+     -11.968887,
+     98.120694
+    ],
+    "f_foot": [
+     -29.849292,
+     14.0
+    ],
+    "b_knee": [
+     67.768925,
+     236.230634
+    ],
+    "b_foot": [
+     140.701061,
+     281.803691
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 245.0,
+     "y": 281.453458,
+     "angle": 0.34906585,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 222.426671,
+     "y": 343.473171,
+     "angle": -0.6981317,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 263.565078,
+     "y": 392.500015,
+     "angle": -0.6981317,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 376.716252,
+     "angle": -2.23402144,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 367.768925,
+     "y": 323.769366,
+     "angle": -2.12930169,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot-impact",
+     "x": 440.701061,
+     "y": 278.196309,
+     "angle": -2.12930169,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 245.0,
+     "y": 281.453458,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 376.716252,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 232.345255,
+     "y": 246.684831,
+     "angle": -0.34906585,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 376.716252,
+     "angle": 0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 288.031113,
+     "y": 461.879306,
+     "angle": 0.20943951,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 270.150708,
+     "y": 546.0,
+     "angle": 0.20943951,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 245.0,
+     "y": 281.453458,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 278.0,
+     "y": 338.611135,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 327.026844,
+     "y": 297.472728,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "lie-down-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     34.9328
+    ],
+    "shoulder": [
+     -110.0,
+     34.9328
+    ],
+    "head": [
+     -146.90987,
+     37.51379
+    ],
+    "f_elbow": [
+     -174.997312,
+     46.39358
+    ],
+    "f_fist": [
+     -238.997312,
+     46.39358
+    ],
+    "b_elbow": [
+     -143.0,
+     92.090477
+    ],
+    "b_fist": [
+     -184.138407,
+     141.117321
+    ],
+    "f_knee": [
+     85.947611,
+     37.934157
+    ],
+    "f_foot": [
+     171.895222,
+     34.9328
+    ],
+    "b_knee": [
+     85.790508,
+     28.933743
+    ],
+    "b_foot": [
+     170.483975,
+     14.0
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 190.0,
+     "y": 525.0672,
+     "angle": -3.66519143,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 157.0,
+     "y": 467.909523,
+     "angle": -3.83972435,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 115.861593,
+     "y": 418.882679,
+     "angle": 2.44346095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 525.0672,
+     "angle": -1.50098316,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 385.790508,
+     "y": 531.066257,
+     "angle": -1.3962634,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 470.483975,
+     "y": 546.0,
+     "angle": -1.3962634,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 190.0,
+     "y": 525.0672,
+     "angle": -1.57079633,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 525.0672,
+     "angle": -1.57079633,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 153.09013,
+     "y": 522.48621,
+     "angle": -1.50098316,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 525.0672,
+     "angle": -1.60570291,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 385.947611,
+     "y": 522.065843,
+     "angle": -1.53588974,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 471.895222,
+     "y": 525.0672,
+     "angle": -1.53588974,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 190.0,
+     "y": 525.0672,
+     "angle": -4.53785606,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 125.002688,
+     "y": 513.60642,
+     "angle": 1.57079633,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 61.002688,
+     "y": 513.60642,
+     "angle": 1.57079633,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "jump-forward-2": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     72.684164
+    ],
+    "shoulder": [
+     58.291119,
+     165.969454
+    ],
+    "head": [
+     72.151563,
+     200.275257
+    ],
+    "f_elbow": [
+     115.448796,
+     132.969454
+    ],
+    "f_fist": [
+     126.562279,
+     195.997151
+    ],
+    "b_elbow": [
+     100.715101,
+     115.410521
+    ],
+    "b_fist": [
+     122.60439,
+     175.550849
+    ],
+    "f_knee": [
+     83.445432,
+     93.489447
+    ],
+    "f_foot": [
+     32.895901,
+     23.913985
+    ],
+    "b_knee": [
+     82.668506,
+     48.979351
+    ],
+    "b_foot": [
+     4.103596,
+     14.0
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 358.291119,
+     "y": 394.030546,
+     "angle": -0.6981317,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 400.715101,
+     "y": 444.589479,
+     "angle": -2.7925268,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 422.60439,
+     "y": 384.449151,
+     "angle": -2.7925268,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 487.315836,
+     "angle": -1.29154365,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 382.668506,
+     "y": 511.020649,
+     "angle": 1.15191731,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 304.103596,
+     "y": 546.0,
+     "angle": 1.15191731,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 358.291119,
+     "y": 394.030546,
+     "angle": 0.55850536,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 487.315836,
+     "angle": 0.55850536,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 372.151563,
+     "y": 359.724743,
+     "angle": 0.38397244,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 487.315836,
+     "angle": -1.81514242,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 383.445432,
+     "y": 466.510553,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 332.895901,
+     "y": 536.086015,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 358.291119,
+     "y": 394.030546,
+     "angle": -1.04719755,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 415.448796,
+     "y": 427.030546,
+     "angle": -2.96705973,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 426.562279,
+     "y": 364.002849,
+     "angle": -2.96705973,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "jab-2": {
+   "impact": true,
+   "joints": {
+    "hip": [
+     0,
+     180.342448
+    ],
+    "shoulder": [
+     22.870286,
+     287.938684
+    ],
+    "head": [
+     33.068868,
+     323.505367
+    ],
+    "f_elbow": [
+     88.870286,
+     287.938684
+    ],
+    "f_fist": [
+     152.870286,
+     287.938684
+    ],
+    "b_elbow": [
+     55.870286,
+     230.781008
+    ],
+    "b_fist": [
+     97.008693,
+     279.807852
+    ],
+    "f_knee": [
+     29.413732,
+     99.528883
+    ],
+    "f_foot": [
+     38.40318,
+     14.0
+    ],
+    "b_knee": [
+     -32.216167,
+     100.604637
+    ],
+    "b_foot": [
+     -72.590721,
+     24.671144
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 322.870286,
+     "y": 272.061316,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 355.870286,
+     "y": 329.218992,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 397.008693,
+     "y": 280.192148,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 379.657552,
+     "angle": 0.38397244,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 267.783833,
+     "y": 459.395363,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 227.409279,
+     "y": 535.328856,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 322.870286,
+     "y": 272.061316,
+     "angle": 0.20943951,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 379.657552,
+     "angle": 0.20943951,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 333.068868,
+     "y": 236.494633,
+     "angle": 0.27925268,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 379.657552,
+     "angle": -0.34906585,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 329.413732,
+     "y": 460.471117,
+     "angle": -0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 338.40318,
+     "y": 546.0,
+     "angle": -0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 322.870286,
+     "y": 272.061316,
+     "angle": -1.57079633,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 388.870286,
+     "y": 272.061316,
+     "angle": -1.57079633,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "fist-impact",
+     "x": 452.870286,
+     "y": 272.061316,
+     "angle": -1.57079633,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  }
+ },
+ "hamon": {
+  "stand-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     182.538572
+    ],
+    "shoulder": [
+     11.080017,
+     287.957893
+    ],
+    "head": [
+     15.951076,
+     322.617275
+    ],
+    "f_elbow": [
+     68.602836,
+     259.902139
+    ],
+    "f_fist": [
+     128.761171,
+     274.901297
+    ],
+    "b_elbow": [
+     43.080017,
+     232.532267
+    ],
+    "b_fist": [
+     90.574773,
+     272.385099
+    ],
+    "f_knee": [
+     32.96538,
+     100.946393
+    ],
+    "f_foot": [
+     36.036536,
+     13.0
+    ],
+    "b_knee": [
+     -35.792825,
+     102.146572
+    ],
+    "b_foot": [
+     -87.517927,
+     30.953076
+    ],
+    "weapon": [
+     252.959024,
+     305.8673
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 311.080017,
+     "y": 272.042107,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 343.080017,
+     "y": 327.467733,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 390.574773,
+     "y": 287.614901,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 377.461428,
+     "angle": 0.41887902,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 264.207175,
+     "y": 457.853428,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 212.482073,
+     "y": 529.046924,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 311.080017,
+     "y": 272.042107,
+     "angle": 0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 377.461428,
+     "angle": 0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 315.951076,
+     "y": 237.382725,
+     "angle": 0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 377.461428,
+     "angle": -0.38397244,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 332.96538,
+     "y": 459.053607,
+     "angle": -0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 336.036536,
+     "y": 547.0,
+     "angle": -0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 311.080017,
+     "y": 272.042107,
+     "angle": -1.11701072,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 368.602836,
+     "y": 300.097861,
+     "angle": -1.81514242,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "weapon",
+     "part": "weapon",
+     "x": 428.761171,
+     "y": 285.098703,
+     "angle": -1.81514242,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 428.761171,
+     "y": 285.098703,
+     "angle": -1.81514242,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "air-cut-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     73.048912
+    ],
+    "shoulder": [
+     7.394186,
+     178.790701
+    ],
+    "head": [
+     3.73569,
+     213.598968
+    ],
+    "f_elbow": [
+     18.50767,
+     241.818397
+    ],
+    "f_fist": [
+     7.741483,
+     302.876478
+    ],
+    "b_elbow": [
+     48.532593,
+     129.763857
+    ],
+    "b_fist": [
+     69.737842,
+     188.024799
+    ],
+    "f_knee": [
+     85.386024,
+     94.338039
+    ],
+    "f_foot": [
+     33.660922,
+     23.144543
+    ],
+    "b_knee": [
+     84.591029,
+     48.792825
+    ],
+    "b_foot": [
+     4.199029,
+     13.0
+    ],
+    "weapon": [
+     -14.485484,
+     428.93187
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 307.394186,
+     "y": 381.209299,
+     "angle": -0.6981317,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 348.532593,
+     "y": 430.236143,
+     "angle": -2.7925268,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 369.737842,
+     "y": 371.975201,
+     "angle": -2.7925268,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 486.951088,
+     "angle": -1.29154365,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 384.591029,
+     "y": 511.207175,
+     "angle": 1.15191731,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 304.199029,
+     "y": 547.0,
+     "angle": 1.15191731,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 307.394186,
+     "y": 381.209299,
+     "angle": 0.06981317,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 486.951088,
+     "angle": 0.06981317,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 303.73569,
+     "y": 346.401032,
+     "angle": -0.10471976,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 486.951088,
+     "angle": -1.81514242,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 385.386024,
+     "y": 465.661961,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 333.660922,
+     "y": 536.855457,
+     "angle": 0.62831853,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 307.394186,
+     "y": 381.209299,
+     "angle": -2.96705973,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 318.50767,
+     "y": 318.181603,
+     "angle": -3.31612558,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "weapon",
+     "part": "weapon",
+     "x": 307.741483,
+     "y": 257.123522,
+     "angle": -3.31612558,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 307.741483,
+     "y": 257.123522,
+     "angle": 2.96705973,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "crouch-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     82.844946
+    ],
+    "shoulder": [
+     53.0,
+     174.643639
+    ],
+    "head": [
+     63.815595,
+     207.930617
+    ],
+    "f_elbow": [
+     107.275078,
+     140.728806
+    ],
+    "f_fist": [
+     141.945038,
+     192.129136
+    ],
+    "b_elbow": [
+     95.824359,
+     127.08237
+    ],
+    "b_fist": [
+     133.99537,
+     175.939037
+    ],
+    "f_knee": [
+     86.663082,
+     98.125986
+    ],
+    "f_foot": [
+     45.349585,
+     20.426598
+    ],
+    "b_knee": [
+     54.17821,
+     13.5
+    ],
+    "b_foot": [
+     -33.607427,
+     19.63857
+    ],
+    "weapon": [
+     213.52173,
+     298.245945
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 353.0,
+     "y": 385.356361,
+     "angle": -0.73303829,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 395.824359,
+     "y": 432.91763,
+     "angle": -2.47836754,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 433.99537,
+     "y": 384.060963,
+     "angle": -2.47836754,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 477.155054,
+     "angle": -0.66322512,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 354.17821,
+     "y": 546.5,
+     "angle": -4.64257581,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 266.392573,
+     "y": 540.36143,
+     "angle": 1.6406095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 353.0,
+     "y": 385.356361,
+     "angle": 0.52359878,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 477.155054,
+     "angle": 0.52359878,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 363.815595,
+     "y": 352.069383,
+     "angle": 0.31415927,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 477.155054,
+     "angle": -1.74532925,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 386.663082,
+     "y": 461.874014,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 345.349585,
+     "y": 539.573402,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 353.0,
+     "y": 385.356361,
+     "angle": -1.01229097,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 407.275078,
+     "y": 419.271194,
+     "angle": -2.54818071,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "weapon",
+     "part": "weapon",
+     "x": 441.945038,
+     "y": 367.870864,
+     "angle": -2.54818071,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 441.945038,
+     "y": 367.870864,
+     "angle": -2.54818071,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  }
+ },
+ "kiln": {
+  "stand-1": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     192.591029
+    ],
+    "shoulder": [
+     17.535811,
+     317.364806
+    ],
+    "head": [
+     26.244999,
+     352.295452
+    ],
+    "f_elbow": [
+     59.856349,
+     259.115582
+    ],
+    "f_fist": [
+     118.746076,
+     293.115582
+    ],
+    "b_elbow": [
+     51.337763,
+     253.792579
+    ],
+    "b_fist": [
+     110.227491,
+     287.792579
+    ],
+    "f_knee": [
+     24.256087,
+     108.0
+    ],
+    "f_foot": [
+     24.256087,
+     20.0
+    ],
+    "b_knee": [
+     -27.193496,
+     108.898056
+    ],
+    "b_foot": [
+     -68.506993,
+     31.198668
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 317.535811,
+     "y": 242.635194,
+     "angle": -0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 351.337763,
+     "y": 306.207421,
+     "angle": -2.0943951,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 410.227491,
+     "y": 272.207421,
+     "angle": -2.0943951,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 367.408971,
+     "angle": 0.31415927,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 272.806504,
+     "y": 451.101944,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 231.493007,
+     "y": 528.801332,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 317.535811,
+     "y": 242.635194,
+     "angle": 0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 367.408971,
+     "angle": 0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 326.244999,
+     "y": 207.704548,
+     "angle": 0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 367.408971,
+     "angle": -0.27925268,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 324.256087,
+     "y": 452.0,
+     "angle": 0.0,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 324.256087,
+     "y": 540.0,
+     "angle": -0.0,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 317.535811,
+     "y": 242.635194,
+     "angle": -0.62831853,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 359.856349,
+     "y": 300.884418,
+     "angle": -2.0943951,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 418.746076,
+     "y": 266.884418,
+     "angle": -2.0943951,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  },
+  "win-4": {
+   "impact": false,
+   "joints": {
+    "hip": [
+     0,
+     188.078975
+    ],
+    "shoulder": [
+     4.397337,
+     314.002219
+    ],
+    "head": [
+     14.320281,
+     348.60764
+    ],
+    "f_elbow": [
+     19.366978,
+     384.428846
+    ],
+    "f_fist": [
+     26.474914,
+     452.056335
+    ],
+    "b_elbow": [
+     29.022787,
+     246.34435
+    ],
+    "b_fist": [
+     81.113809,
+     290.053908
+    ],
+    "f_knee": [
+     30.097773,
+     105.386024
+    ],
+    "f_foot": [
+     51.386899,
+     20.0
+    ],
+    "b_knee": [
+     -30.097773,
+     105.386024
+    ],
+    "b_foot": [
+     -68.674434,
+     26.292148
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 304.397337,
+     "y": 245.997781,
+     "angle": -0.34906585,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 329.022787,
+     "y": 313.65565,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 381.113809,
+     "y": 269.946092,
+     "angle": -2.26892803,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 371.921025,
+     "angle": 0.34906585,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 269.902227,
+     "y": 454.613976,
+     "angle": 0.45378561,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 231.325566,
+     "y": 533.707852,
+     "angle": 0.45378561,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 304.397337,
+     "y": 245.997781,
+     "angle": 0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 371.921025,
+     "angle": 0.03490659,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 314.320281,
+     "y": 211.39236,
+     "angle": 0.27925268,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 371.921025,
+     "angle": -0.34906585,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 330.097773,
+     "y": 454.613976,
+     "angle": -0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 351.386899,
+     "y": 540.0,
+     "angle": -0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 304.397337,
+     "y": 245.997781,
+     "angle": -2.93215314,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 319.366978,
+     "y": 175.571154,
+     "angle": -3.0368729,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "hand",
+     "x": 326.474914,
+     "y": 107.943665,
+     "angle": -3.0368729,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  }
+ },
+ "cindrex-enforcer": {
+  "baton-jab-2": {
+   "impact": true,
+   "joints": {
+    "hip": [
+     0,
+     180.900865
+    ],
+    "shoulder": [
+     25.643721,
+     283.752212
+    ],
+    "head": [
+     37.07735,
+     318.941303
+    ],
+    "f_elbow": [
+     89.48782,
+     279.287798
+    ],
+    "f_fist": [
+     150.545901,
+     268.521611
+    ],
+    "b_elbow": [
+     57.643721,
+     228.326587
+    ],
+    "b_fist": [
+     97.496553,
+     275.821342
+    ],
+    "f_knee": [
+     32.216167,
+     101.163054
+    ],
+    "f_foot": [
+     44.185054,
+     16.0
+    ],
+    "b_knee": [
+     -32.216167,
+     101.163054
+    ],
+    "b_foot": [
+     -72.590721,
+     25.229561
+    ],
+    "weapon": [
+     223.421675,
+     255.671646
+    ]
+   },
+   "parts": [
+    {
+     "slot": "b_upper_arm",
+     "part": "upper_arm",
+     "x": 325.643721,
+     "y": 276.247788,
+     "angle": -0.52359878,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_forearm",
+     "part": "forearm",
+     "x": 357.643721,
+     "y": 331.673413,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_hand",
+     "part": "hand",
+     "x": 397.496553,
+     "y": 284.178658,
+     "angle": -2.44346095,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 379.099135,
+     "angle": 0.38397244,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_shin",
+     "part": "shin",
+     "x": 267.783833,
+     "y": 458.836946,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "b_foot",
+     "part": "foot",
+     "x": 227.409279,
+     "y": 534.770439,
+     "angle": 0.48869219,
+     "scale": 0.25,
+     "back": true
+    },
+    {
+     "slot": "torso",
+     "part": "torso",
+     "x": 325.643721,
+     "y": 276.247788,
+     "angle": 0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "pelvis",
+     "part": "pelvis",
+     "x": 300.0,
+     "y": 379.099135,
+     "angle": 0.2443461,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "head",
+     "part": "head",
+     "x": 337.07735,
+     "y": 241.058697,
+     "angle": 0.31415927,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_thigh",
+     "part": "thigh",
+     "x": 300.0,
+     "y": 379.099135,
+     "angle": -0.38397244,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_shin",
+     "part": "shin",
+     "x": 332.216167,
+     "y": 458.836946,
+     "angle": -0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_foot",
+     "part": "foot",
+     "x": 344.185054,
+     "y": 544.0,
+     "angle": -0.13962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_upper_arm",
+     "part": "upper_arm",
+     "x": 325.643721,
+     "y": 276.247788,
+     "angle": -1.50098316,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_forearm",
+     "part": "forearm",
+     "x": 389.48782,
+     "y": 280.712202,
+     "angle": -1.3962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "weapon",
+     "part": "weapon",
+     "x": 450.545901,
+     "y": 291.478389,
+     "angle": -1.3962634,
+     "scale": 0.25,
+     "back": false
+    },
+    {
+     "slot": "f_hand",
+     "part": "fist-impact",
+     "x": 450.545901,
+     "y": 291.478389,
+     "angle": -1.3962634,
+     "scale": 0.25,
+     "back": false
+    }
+   ]
+  }
+ }
+}

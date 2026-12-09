@@ -35,6 +35,11 @@ public sealed class ContentLibrary
 
     public string CreditsFile => Path.Combine(Root, "credits.json");
 
+    public string FightersFolder => Path.Combine(Root, "fighters");
+
+    // art/fighters, copied next to content/ by the build: the fighters' rigs, drawn live in a fight
+    public string RigsFolder => Path.Combine(Path.GetDirectoryName(Root) ?? Root, "art", "fighters");
+
     // CherryForge arenas: content/arenas/<name>/arena.json, in name order
     public IReadOnlyList<string> ArenaPaths() =>
         FolderFiles("arenas", folder => Path.Combine(folder, "arena.json")).ToList();

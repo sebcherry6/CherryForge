@@ -372,6 +372,9 @@ def main():
             {"area": [-1700, 740, 1700, 800], "rate": 26},
             {"area": [-1700, 900, 1700, 960], "rate": 5, "front": True},
         ],
+        # what lights the fighters: the Heart above, the molten channel below, the furnaces off to the left
+        "ambient": [210, 198, 198],
+        "lights": [{"at": [0, 150], "colour": [255, 90, 110], "strength": 0.4}, {"at": [0, 1100], "colour": [255, 120, 50], "strength": 0.45, "flicker": 0.15}, {"at": [-1200, 600], "colour": [255, 140, 60], "strength": 0.25, "radius": 2600}],
     }
     with open(os.path.join(OUT, "arena.json"), "w", encoding="utf-8") as f:
         json.dump(arena, f, indent=2)

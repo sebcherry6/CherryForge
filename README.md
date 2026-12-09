@@ -102,6 +102,7 @@ throw, but you can break it like one.
 | **Esc** or **P** | Pause: resume, **move list**, restart or quit |
 | **F5** | Restart the match |
 | **F1** | Show hitboxes |
+| **F4** | Arena lighting on the fighters on or off |
 
 ### The Forge Meter
 
@@ -243,6 +244,10 @@ Six places to fight, each with its own weather:
 | **The Pit** | Grind's old fight club, a brick cellar with the crowd pressed against the fence. Smaller than the rest - the walls are closer |
 | **The Old Foundry** | The works Cindrex shut down. Cold dawn light through broken windows and dust turning in the beams |
 
+Each arena lights the fighters in it. The Heart throws crimson down from above the Forge Floor, the
+slag river glows up from under the Slag Pits, dawn comes in from one side of the Old Foundry and the
+strip lights in Sub-Level Nine flicker over everyone. The same fighter looks different in every one.
+
 Pick one before a Grudge Match. The Survival Circuit moves you through all of them: your rival
 fights you on their home ground, your shadow waits in the Slag Pits, and Crucible is always on the
 Forge Floor.
@@ -258,6 +263,7 @@ lose, and health refills a moment after each combo. Hitboxes are on from the sta
 | **F2** | What the dummy does: stand, crouch, jump, block everything (and break every throw), or fight back |
 | **F3** | Keep both Forge Meters full |
 | **F1** | Hitboxes on or off |
+| **F4** | Arena lighting on the fighters on or off |
 | **F5** | Reset positions (your settings stay) |
 
 The panel on the left shows the frame data of the last move you threw, in frames (60 a second):

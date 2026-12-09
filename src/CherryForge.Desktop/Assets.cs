@@ -91,7 +91,7 @@ public sealed class Assets : IDisposable
             Sounds = SoundBank.Load(content.SoundFolder),
             World = world,
             StageRenderer = new StageRenderer(cache),
-            FighterRenderer = new FighterRenderer(cache, world),
+            FighterRenderer = new FighterRenderer(cache, world, new RigLibrary(device, content.RigsFolder, content.FightersFolder), new RigComposer(device)),
             ArenaRenderer = new ArenaRenderer(cache, primitives),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),

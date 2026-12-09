@@ -182,8 +182,11 @@ def main():
         {"area": [-1800, -100, 1800, 900], "rate": 10, "kind": "ash", "front": True},
         {"area": [-1700, 720, 1700, 800], "rate": 18},
     ]
+    # what lights the fighters: the slag river glowing up from below, the cracks in the ground, a hazy orange sky
+    lights = [{"at": [0, 1150], "colour": [255, 110, 40], "strength": 0.55, "flicker": 0.12}, {"at": [-300, 900], "colour": [255, 140, 60], "strength": 0.2, "radius": 1400}, {"at": [-800, -200], "colour": [255, 170, 120], "strength": 0.15}]
     C.write("The Slag Pits", layers, particles, order=3,
-            note="The Slag Pits - original WebCherry arena, first pass painted by tools/make_slag_pits_arena.py.")
+            note="The Slag Pits - original WebCherry arena, first pass painted by tools/make_slag_pits_arena.py.",
+            lights=lights, ambient=(205, 180, 170))
 
 
 if __name__ == "__main__":

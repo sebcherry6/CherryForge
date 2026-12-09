@@ -163,8 +163,11 @@ def main():
         {"area": [-1200, 100, 1200, 780], "rate": 10, "kind": "dust"},
         {"area": [-1200, 100, 1200, 900], "rate": 3, "kind": "dust", "front": True},
     ]
+    # what lights the fighters: two bare bulbs over the ring
+    lights = [{"at": [-250, 150], "colour": [255, 205, 140], "strength": 0.45, "flicker": 0.08}, {"at": [500, 150], "colour": [255, 205, 140], "strength": 0.3, "flicker": 0.1}]
     C.write("The Pit", layers, particles, order=5, bounds=1150, start=(-260, 260),
-            note="The Pit - original WebCherry arena, first pass painted by tools/make_the_pit_arena.py.")
+            note="The Pit - original WebCherry arena, first pass painted by tools/make_the_pit_arena.py.",
+            lights=lights, ambient=(185, 165, 145))
 
 
 if __name__ == "__main__":

@@ -158,8 +158,11 @@ def main():
         {"area": [-1600, 150, 1600, 800], "rate": 14, "kind": "dust"},
         {"area": [-1600, 150, 1600, 900], "rate": 4, "kind": "dust", "front": True},
     ]
+    # what lights the fighters: dawn through the windows up on the left, a cold fill from the right
+    lights = [{"at": [-1400, -100], "colour": [255, 190, 140], "strength": 0.6}, {"at": [1200, 500], "colour": [120, 150, 210], "strength": 0.25}]
     C.write("The Old Foundry", layers, particles, order=6, bounds=1450,
-            note="The Old Foundry - original WebCherry arena, first pass painted by tools/make_old_foundry_arena.py.")
+            note="The Old Foundry - original WebCherry arena, first pass painted by tools/make_old_foundry_arena.py.",
+            lights=lights, ambient=(170, 170, 185))
 
 
 if __name__ == "__main__":
