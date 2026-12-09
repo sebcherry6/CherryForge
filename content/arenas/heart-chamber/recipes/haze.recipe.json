@@ -1,0 +1,8 @@
+{
+  // behind the fighters: warm haze rising off the channel
+  "size": [1704, 960], "seed": 5,
+  "steps": [
+    { "op": "gradient", "from": [255, 120, 50, 0], "to": [255, 110, 40, 70], "direction": "vertical" },
+    { "op": "noise", "scale": 6, "octaves": 3, "stretch": [1, 0.5], "from": [255, 255, 255, 0], "to": [0, 0, 0, 160], "blend": "multiply" }
+  ]
+}

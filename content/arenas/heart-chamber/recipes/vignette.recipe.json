@@ -1,0 +1,7 @@
+{
+  // drawn over everything: the corners sink into smoky dark
+  "size": [1704, 960], "seed": 3,
+  "steps": [
+    { "op": "vignette", "amount": 0.9, "colour": [8, 4, 6] }
+  ]
+}

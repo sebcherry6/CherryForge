@@ -233,7 +233,7 @@ only the fighter's shape until you've earned them.
 
 ### Arenas
 
-Six places to fight, each with its own weather:
+Seven places to fight, each with its own weather:
 
 | Arena | What it's like |
 | --- | --- |
@@ -243,6 +243,7 @@ Six places to fight, each with its own weather:
 | **Sub-Level Nine** | The lab under the tower: a row of crimson tanks, one of them smashed open. The lights flicker and torn cables spark |
 | **The Pit** | Grind's old fight club, a brick cellar with the crowd pressed against the fence. Smaller than the rest - the walls are closer |
 | **The Old Foundry** | The works Cindrex shut down. Cold dawn light through broken windows and dust turning in the beams |
+| **The Heart Chamber** | Deep under the Forge, where the Heart hangs in its cage over a channel of molten metal. Built in 3D: the pillars, catwalk and cage move with real depth as the camera follows the fight |
 
 Each arena lights the fighters in it. The Heart throws crimson down from above the Forge Floor, the
 slag river glows up from under the Slag Pits, dawn comes in from one side of the Old Foundry and the
@@ -537,7 +538,9 @@ move, and any frame that needs more punch can be swapped for a hand-drawn one. S
 [docs/rig-format.md](docs/rig-format.md).
 
 **Arenas** are a folder of hand-drawn PNG layers plus an `arena.json` - see
-[docs/arena-format.md](docs/arena-format.md). **Story chapters** are written in
+[docs/arena-format.md](docs/arena-format.md). An arena can also be built in 3D from boxes, cylinders and
+planes, and any picture can be an **image recipe** - a few lines of JSON the game turns into a texture the
+first time it runs ([docs/recipe-format.md](docs/recipe-format.md)). **Story chapters** are written in
 `content/story/story.json` - see [docs/story-format.md](docs/story-format.md).
 
 <br>

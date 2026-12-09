@@ -4,18 +4,23 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace CherryForge.Desktop.Graphics;
 
-// Lifebars, timer, round wins, power bars and the big ROUND / FIGHT / K.O. banners,
-// drawn on the 1280x720 canvas in the forge colours.
+// Lifebars, timer, round wins, power bars and the big ROUND / FIGHT / K.O. banners, drawn on the 1280x720
+// canvas comic-book style: slanted panels with ink borders and hard shadows, starbursts behind the timer and
+// the calls, extruded lettering. The shapes go in first (ComicUi draws them under the batch), then the words.
 public sealed class HudRenderer
 {
     private const float BarWidth = 480;
     private const float BarHeight = 22;
     private const float BarTop = 34;
+    private const float Slant = 12;
     private const float CentreX = CherryForgeGame.CanvasWidth / 2f;
+
+    private static readonly Color Paper = new(240, 230, 210);
 
     private readonly Primitives _primitives;
     private readonly BitmapFont _small;
     private readonly BitmapFont _big;
+    private readonly ComicUi _comic;
 
     // what to say under "P1 WINS THE MATCH", and a title over the fight (story fights)
     public string MatchOverHint { get; set; } = "Press Enter to choose your fighters again";
@@ -25,203 +30,272 @@ public sealed class HudRenderer
     private float _p1Trail = 1f;
     private float _p2Trail = 1f;
 
-    public HudRenderer(Primitives primitives, BitmapFont small, BitmapFont big)
+    public HudRenderer(Primitives primitives, BitmapFont small, BitmapFont big, ComicUi comic)
     {
         _primitives = primitives;
         _small = small;
         _big = big;
+        _comic = comic;
     }
 
-    public void Draw(SpriteBatch batch, Match match, long tick)
+    // transform = the canvas transform the batch was begun with
+    public void Draw(SpriteBatch batch, Match match, long tick, Matrix transform)
     {
-        DrawLifeBar(batch, match.P1, ref _p1Trail, leftSide: true, tick);
-        DrawLifeBar(batch, match.P2, ref _p2Trail, leftSide: false, tick);
-        DrawTimer(batch, match, tick);
-        DrawRoundWins(batch, match);
-        DrawPowerBar(batch, match.P1, leftSide: true, tick);
-        DrawPowerBar(batch, match.P2, leftSide: false, tick);
-        DrawBanner(batch, match);
+        UpdateTrail(match.P1, ref _p1Trail);
+        UpdateTrail(match.P2, ref _p2Trail);
 
+        _comic.Begin(transform);
+        LifeBarShapes(match.P1, _p1Trail, leftSide: true, tick);
+        LifeBarShapes(match.P2, _p2Trail, leftSide: false, tick);
+        TimerShapes(match, tick);
+        PowerBarShapes(match.P1, leftSide: true, tick);
+        PowerBarShapes(match.P2, leftSide: false, tick);
+        var banner = BannerText(match);
+        if (banner != null)
+            BannerShapes(match, banner, tick);
         if (Title.Length > 0)
-            _small.DrawCentred(batch, Title, new Vector2(CentreX, BarTop + BarHeight + 52), ForgeColours.Ember * 0.9f, 0.8f);
+        {
+            var size = _small.Measure(Title, 0.8f);
+            _comic.Panel(CentreX - size.X / 2 - 16, BarTop + BarHeight + 40, size.X + 32, 26, 6, Paper, border: 2, shadow: 4);
+        }
+        _comic.Flush();
+
+        LifeBarWords(batch, match.P1, leftSide: true, tick);
+        LifeBarWords(batch, match.P2, leftSide: false, tick);
+        TimerWords(batch, match, tick);
+        DrawRoundWins(batch, match);
+        PowerBarWords(batch, match.P1, leftSide: true, tick);
+        PowerBarWords(batch, match.P2, leftSide: false, tick);
+        if (banner != null)
+            BannerWords(batch, match, banner);
+        if (Title.Length > 0)
+            _small.DrawCentred(batch, Title, new Vector2(CentreX, BarTop + BarHeight + 53), ComicUi.Ink, 0.8f);
     }
 
-    // bars drain from the outside in, towards the timer
-    private void DrawLifeBar(SpriteBatch batch, Fighter fighter, ref float trail, bool leftSide, long tick)
+    private static void UpdateTrail(Fighter fighter, ref float trail)
     {
         float life = Math.Clamp(fighter.Life / (float)fighter.MaxLife, 0f, 1f);
         trail = life >= trail ? life : Math.Max(life, trail - 0.006f);
+    }
 
-        float innerEdge = leftSide ? CentreX - 60 : CentreX + 60;
-        float left = leftSide ? innerEdge - BarWidth : innerEdge;
+    // ---- life bars (they drain from the outside in, towards the timer) ----
 
-        _primitives.Rect(batch, left - 3, BarTop - 3, BarWidth + 6, BarHeight + 6, ForgeColours.Obsidian * 0.92f);
-        _primitives.Outline(batch, left - 3, BarTop - 3, BarWidth + 6, BarHeight + 6, ForgeColours.Steel * 0.25f);
+    private static float BarLeft(bool leftSide) => leftSide ? CentreX - 60 - BarWidth : CentreX + 60;
 
-        DrawFill(batch, left, trail, leftSide, ForgeColours.Steel * 0.85f);
+    // P1's bar leans one way and P2's the other, so the two frame the timer
+    private static float BarSlant(bool leftSide) => leftSide ? Slant : -Slant;
+
+    private void LifeBarShapes(Fighter fighter, float trail, bool leftSide, long tick)
+    {
+        float life = Math.Clamp(fighter.Life / (float)fighter.MaxLife, 0f, 1f);
+        float left = BarLeft(leftSide), slant = BarSlant(leftSide);
+
+        _comic.Panel(left, BarTop, BarWidth, BarHeight, slant, new Color(18, 14, 18), border: 3, shadow: 6);
+
+        // fill from the outside end: P1's from the right of their bar, P2's from the left
+        (float From, float To) Span(float amount) => leftSide ? (1f - amount, 1f) : (0f, amount);
+
+        var (tf, tt) = Span(trail);
+        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, tf, tt, ForgeColours.Steel * 0.85f);
 
         // overheated: the bar runs white-hot and flickers
         var fill = fighter.Overheated
             ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, 0.5f + 0.5f * MathF.Sin(tick * 0.35f))
             : ForgeColours.Molten;
-        DrawFill(batch, left, life, leftSide, fill);
+        var (lf, lt) = Span(life);
+        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, lf, lt, fill);
 
-        // thin highlight along the top of the bar
-        DrawFill(batch, left, life, leftSide, Color.White * 0.18f, heightFraction: 0.3f);
+        // a hard highlight band along the top third, the way a comic would ink a shine
+        _comic.SlantedPart(left + slant * 0.66f, BarTop, BarWidth, BarHeight * 0.34f, slant * 0.34f, lf, lt, Color.White * 0.28f);
 
-        string label = $"P{fighter.PlayerNumber}  {fighter.Character.DisplayName.ToUpperInvariant()}";
-        var labelPosition = new Vector2(leftSide ? left : left + BarWidth, BarTop + BarHeight + 8);
-        if (leftSide)
-            _small.Draw(batch, label, labelPosition, ForgeColours.Steel);
-        else
-            _small.DrawRightAligned(batch, label, labelPosition, ForgeColours.Steel);
+        // the name, in a paper caption under the bar
+        var size = _small.Measure(NameOf(fighter), 0.8f);
+        float x = leftSide ? left : left + BarWidth - size.X - 24;
+        _comic.Panel(x, BarTop + BarHeight + 10, size.X + 24, 24, slant * 0.5f, Paper, border: 2, shadow: 4);
+    }
+
+    private void LifeBarWords(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)
+    {
+        float left = BarLeft(leftSide);
+        var name = NameOf(fighter);
+        var size = _small.Measure(name, 0.8f);
+        float x = leftSide ? left + 12 : left + BarWidth - size.X - 12;
+        _small.Draw(batch, name, new Vector2(x, BarTop + BarHeight + 13), ComicUi.Ink, 0.8f);
 
         if (fighter.Overheated)
         {
-            var hot = new Vector2(leftSide ? left + BarWidth : left, BarTop + BarHeight + 8);
-            var colour = ForgeColours.Ember * (0.75f + 0.25f * MathF.Sin(tick * 0.35f));
-            if (leftSide)
-                _small.DrawRightAligned(batch, "OVERHEAT", hot, colour);
-            else
-                _small.Draw(batch, "OVERHEAT", hot, colour);
+            var colour = Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, 0.5f + 0.5f * MathF.Sin(tick * 0.35f));
+            var hot = new Vector2(leftSide ? left + BarWidth - 70 : left + 70, BarTop + BarHeight + 24);
+            ComicText.Inked(batch, _small, "OVERHEAT", hot, colour, 0.8f, 2);
         }
     }
 
-    private void DrawFill(SpriteBatch batch, float left, float fraction, bool fromRight, Color colour, float heightFraction = 1f)
+    private static string NameOf(Fighter fighter) => $"P{fighter.PlayerNumber}  {fighter.Character.DisplayName.ToUpperInvariant()}";
+
+    // ---- the timer, in a starburst ----
+
+    private void TimerShapes(Match match, long tick)
     {
-        float width = BarWidth * fraction;
-        float x = fromRight ? left + BarWidth - width : left;
-        _primitives.Rect(batch, x, BarTop, width, BarHeight * heightFraction, colour);
+        bool hurry = !match.Rules.Training && match.TimeLeft <= 10 && match.Phase == MatchPhase.Fighting;
+        float pop = hurry && (tick / 15) % 2 == 0 ? 6 : 0;
+        _comic.Burst(new Vector2(CentreX, BarTop + 14), 40 + pop, 54 + pop, 10, tick * 0.004f, hurry ? ForgeColours.Ember : ForgeColours.Molten);
+        _comic.Dot(new Vector2(CentreX, BarTop + 14), 36, ComicUi.Ink, 24);
+        _comic.Dot(new Vector2(CentreX, BarTop + 14), 33, new Color(20, 16, 20), 24);
     }
 
-    private void DrawTimer(SpriteBatch batch, Match match, long tick)
+    private void TimerWords(SpriteBatch batch, Match match, long tick)
     {
-        const float size = 76;
-        float left = CentreX - size / 2;
-
-        _primitives.Rect(batch, left, BarTop - 14, size, 62, ForgeColours.Obsidian * 0.95f);
-        _primitives.Outline(batch, left, BarTop - 14, size, 62, ForgeColours.Molten, 2);
-
+        var centre = new Vector2(CentreX, BarTop + 14);
         // no clock in the Combat Lab
         if (match.Rules.Training)
         {
-            _big.DrawCentred(batch, "--", new Vector2(CentreX, BarTop + 17), ForgeColours.Steel * 0.6f, 0.62f);
+            ComicText.Extruded(batch, _big, "--", centre, ForgeColours.Steel * 0.7f, ForgeColours.Molten, 0.55f, depth: 3, ink: 2);
             return;
         }
-
         bool hurry = match.TimeLeft <= 10 && match.Phase == MatchPhase.Fighting && (tick / 15) % 2 == 0;
-        _big.DrawCentred(batch, match.TimeLeft.ToString("00"), new Vector2(CentreX, BarTop + 17),
-            hurry ? ForgeColours.Ember : ForgeColours.Steel, 0.62f);
+        ComicText.Extruded(batch, _big, match.TimeLeft.ToString("00"), centre,
+            hurry ? ForgeColours.Heat : ForgeColours.Steel, hurry ? ForgeColours.Ember : ForgeColours.Molten, 0.58f, depth: 3, ink: 2);
     }
 
-    // a little cherry for each round won
+    // a little cherry for each round won, inked
     private void DrawRoundWins(SpriteBatch batch, Match match)
     {
         for (int i = 0; i < match.Rules.RoundsToWin; i++)
         {
-            var p1Dot = new Vector2(CentreX - 70 - i * 20, BarTop + BarHeight + 18);
-            var p2Dot = new Vector2(CentreX + 70 + i * 20, BarTop + BarHeight + 18);
-            DrawWinDot(batch, p1Dot, match.P1Wins > i);
-            DrawWinDot(batch, p2Dot, match.P2Wins > i);
+            DrawWinDot(batch, new Vector2(CentreX - 84 - i * 22, BarTop + BarHeight + 22), match.P1Wins > i);
+            DrawWinDot(batch, new Vector2(CentreX + 84 + i * 22, BarTop + BarHeight + 22), match.P2Wins > i);
         }
     }
 
     private void DrawWinDot(SpriteBatch batch, Vector2 centre, bool won)
     {
+        _primitives.Dot(batch, centre, 9, ComicUi.Ink);
         if (won)
         {
-            _primitives.Dot(batch, centre, 14, ForgeColours.Molten * 0.5f, soft: true);
+            _primitives.Dot(batch, centre, 16, ForgeColours.Molten * 0.4f, soft: true);
             _primitives.Dot(batch, centre, 7, ForgeColours.Molten);
+            _primitives.Dot(batch, centre + new Vector2(-2, -2), 2, Color.White * 0.8f);
         }
         else
         {
-            _primitives.Dot(batch, centre, 7, ForgeColours.Steel * 0.18f);
+            _primitives.Dot(batch, centre, 7, new Color(50, 44, 50));
         }
     }
 
-    private void DrawPowerBar(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)
-    {
-        const float width = 260;
-        const float height = 10;
-        const float top = 682;
-        float left = leftSide ? 40 : CherryForgeGame.CanvasWidth - 40 - width;
-        float fraction = fighter.MaxPower > 0 ? fighter.Power / (float)fighter.MaxPower : 0;
+    // ---- the Forge Meter ----
 
-        _primitives.Rect(batch, left - 2, top - 2, width + 4, height + 4, ForgeColours.Obsidian * 0.92f);
-        float filled = width * fraction;
-        _primitives.Rect(batch, leftSide ? left : left + width - filled, top, filled, height, ForgeColours.Ember);
+    private const float PowerWidth = 260, PowerHeight = 12, PowerTop = 680;
+
+    private static float PowerLeft(bool leftSide) => leftSide ? 40 : CherryForgeGame.CanvasWidth - 40 - PowerWidth;
+
+    private void PowerBarShapes(Fighter fighter, bool leftSide, long tick)
+    {
+        float left = PowerLeft(leftSide), slant = BarSlant(leftSide) * 0.6f;
+        float fraction = fighter.MaxPower > 0 ? fighter.Power / (float)fighter.MaxPower : 0;
+        var ready = fighter.ControlEnabled ? fighter.ReadyForgeMove : null;
+        float pulse = 0.5f + 0.5f * MathF.Sin(tick * 0.2f);
+
+        // ready: the meter's ink burns molten, like an X-ray bar lighting up
+        var ink = ready != null ? Color.Lerp(ForgeColours.Molten, ForgeColours.Heat, pulse) : ComicUi.Ink;
+        _comic.Panel(left, PowerTop, PowerWidth, PowerHeight, slant, new Color(18, 14, 18), border: ready != null ? 4 : 3, shadow: 4, ink: ink);
+        var (from, to) = leftSide ? (0f, fraction) : (1 - fraction, 1f);
+        _comic.SlantedPart(left, PowerTop, PowerWidth, PowerHeight, slant, from, to, ForgeColours.Ember);
 
         // a divider between each bar
         for (int level = 1000; level < fighter.MaxPower; level += 1000)
         {
-            float x = left + width * level / fighter.MaxPower;
-            _primitives.Rect(batch, x, top, 1, height, ForgeColours.Obsidian);
+            float at = level / (float)fighter.MaxPower;
+            _comic.SlantedPart(left, PowerTop, PowerWidth, PowerHeight, slant, at - 0.004f, at + 0.004f, ComicUi.Ink);
         }
+    }
 
-        // When the Forge button has something to fire, the meter burns and says what it is -
-        // like an X-ray bar lighting up. Otherwise it just shows how many bars are full.
+    private void PowerBarWords(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)
+    {
+        float left = PowerLeft(leftSide);
         var ready = fighter.ControlEnabled ? fighter.ReadyForgeMove : null;
         float pulse = 0.5f + 0.5f * MathF.Sin(tick * 0.2f);
-        if (ready != null)
-        {
-            _primitives.Outline(batch, left - 4, top - 4, width + 8, height + 8, ForgeColours.Molten * (0.5f + 0.5f * pulse), 2);
-            _primitives.Dot(batch, new Vector2(left + width / 2, top + height / 2), width * 0.55f, ForgeColours.Molten * (0.12f * pulse), soft: true);
-        }
-
         string label = ready != null
             ? $"FORGE {fighter.Power / 1000}   {ready.CommandName.ToUpperInvariant()} READY"
             : $"FORGE {fighter.Power / 1000}";
-        var colour = ready != null ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, pulse) : ForgeColours.Steel * 0.8f;
-        var labelPosition = new Vector2(leftSide ? left : left + width, top - 22);
-        if (leftSide)
-            _small.Draw(batch, label, labelPosition, colour, 0.8f);
-        else
-            _small.DrawRightAligned(batch, label, labelPosition, colour, 0.8f);
+        var colour = ready != null ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, pulse) : ForgeColours.Steel * 0.9f;
+        var size = _small.Measure(label, 0.8f);
+        var topLeft = new Vector2(leftSide ? left : left + PowerWidth - size.X, PowerTop - 26);
+        ComicText.InkedLeft(batch, _small, label, topLeft, colour, 0.8f, 2);
     }
 
-    private void DrawBanner(SpriteBatch batch, Match match)
+    // ---- ROUND 1 / FIGHT! / K.O. ----
+
+    private static string? BannerText(Match match) => match.Phase switch
     {
-        string? text = match.Phase switch
-        {
-            MatchPhase.RoundCall => IsFinalRound(match) ? "FINAL ROUND" : $"ROUND {match.RoundNumber}",
-            MatchPhase.FightCall => "FIGHT!",
-            MatchPhase.RoundOver when match.PhaseTime < 90 => match.RoundEndedOnTime ? "TIME OVER" : "K.O.",
-            MatchPhase.RoundOver => match.RoundWasDraw ? "DRAW" : $"P{match.RoundWinner?.PlayerNumber} WINS",
-            MatchPhase.MatchOver => match.MatchWinner == null ? "DRAW GAME" : $"P{match.MatchWinner.PlayerNumber} WINS THE MATCH",
-            MatchPhase.Meltdown when match.StrikeWhileHot => "STRIKE WHILE IT'S HOT",
-            MatchPhase.Meltdown when match.FinishEffect is { Length: > 0 } && match.TicksSinceFinish > 50 => "MELTDOWN",
-            _ => null
-        };
+        MatchPhase.RoundCall => IsFinalRound(match) ? "FINAL ROUND" : $"ROUND {match.RoundNumber}",
+        MatchPhase.FightCall => "FIGHT!",
+        MatchPhase.RoundOver when match.PhaseTime < 90 => match.RoundEndedOnTime ? "TIME OVER" : "K.O.",
+        MatchPhase.RoundOver => match.RoundWasDraw ? "DRAW" : $"P{match.RoundWinner?.PlayerNumber} WINS",
+        MatchPhase.MatchOver => match.MatchWinner == null ? "DRAW GAME" : $"P{match.MatchWinner.PlayerNumber} WINS THE MATCH",
+        MatchPhase.Meltdown when match.StrikeWhileHot => "STRIKE WHILE IT'S HOT",
+        MatchPhase.Meltdown when match.FinishEffect is { Length: > 0 } && match.TicksSinceFinish > 50 => "MELTDOWN",
+        _ => null
+    };
 
-        if (text == null)
-            return;
-
-        // pops in slightly bigger, then settles
-        float scale = 1f + Math.Max(0, 8 - match.PhaseTime) * 0.05f;
+    private float BannerScale(Match match, string text)
+    {
+        // pops in big, then settles
+        float scale = 1f + Math.Max(0, 8 - match.PhaseTime) * 0.06f;
         if (match.Phase == MatchPhase.MatchOver)
             scale *= 0.85f;
         if (text.Length > 14)
             scale *= 0.7f;
         if (match.Phase == MatchPhase.Meltdown && match.FinishEffect != null)
             scale = 1f + Math.Max(0, 58 - match.TicksSinceFinish) * 0.05f;
+        return scale;
+    }
 
-        var centre = new Vector2(CentreX, 300);
+    private static readonly Vector2 BannerCentre = new(CentreX, 300);
+
+    private void BannerShapes(Match match, string text, long tick)
+    {
+        float scale = BannerScale(match, text);
         var size = _big.Measure(text, scale);
+        bool shout = text is "FIGHT!" or "K.O." or "MELTDOWN";
 
-        _primitives.Rect(batch, 0, centre.Y - size.Y / 2 - 12, CherryForgeGame.CanvasWidth, size.Y + 24, ForgeColours.Obsidian * 0.55f);
-        _big.DrawCentred(batch, text, centre + new Vector2(4, 4), ForgeColours.Molten, scale);
-        _big.DrawCentred(batch, text, centre, ForgeColours.Steel, scale);
+        // speed lines out of the middle of the screen, then a burst (short shouts) or a long slanted caption
+        _comic.SpeedLines(BannerCentre, size.X * 0.4f, 900, 48, tick * 0.003f, ForgeColours.Molten * 0.28f, 0.012f);
+        if (shout)
+        {
+            float r = Math.Max(size.X, size.Y * 2) * 0.62f;
+            _comic.Burst(BannerCentre, r, r * 1.35f, 14, tick * 0.01f, ForgeColours.Molten, border: 6);
+        }
+        else
+        {
+            _comic.Panel(BannerCentre.X - size.X / 2 - 50, BannerCentre.Y - size.Y / 2 - 12, size.X + 100, size.Y + 24, 18,
+                new Color(20, 16, 20) * 0.95f, border: 4, shadow: 8);
+        }
 
         // the Meltdown window counts down under the words, burning away from both ends
         if (match.StrikeWhileHot)
         {
             float left = match.MeltdownTimeLeft / (float)Match.MeltdownWindow;
             float barWidth = 420 * left;
-            _primitives.Rect(batch, CentreX - barWidth / 2, centre.Y + size.Y / 2 + 18, barWidth, 6, ForgeColours.Molten);
+            _comic.Panel(CentreX - barWidth / 2, BannerCentre.Y + size.Y / 2 + 30, barWidth, 10, 6, ForgeColours.Heat, border: 3, shadow: 4);
         }
 
         if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
-            _small.DrawCentred(batch, MatchOverHint, centre + new Vector2(0, size.Y / 2 + 34), ForgeColours.Steel * 0.75f);
+        {
+            var hint = _small.Measure(MatchOverHint, 1f);
+            _comic.Panel(CentreX - hint.X / 2 - 18, BannerCentre.Y + size.Y / 2 + 34, hint.X + 36, 30, 8, Paper, border: 2, shadow: 5);
+        }
+    }
+
+    private void BannerWords(SpriteBatch batch, Match match, string text)
+    {
+        float scale = BannerScale(match, text);
+        var size = _big.Measure(text, scale);
+        bool shout = text is "FIGHT!" or "K.O." or "MELTDOWN";
+        ComicText.Extruded(batch, _big, text, BannerCentre, shout ? Color.White : ForgeColours.Steel,
+            shout ? new Color(120, 24, 16) : ForgeColours.Molten, scale, depth: 8, ink: 4);
+
+        if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
+            _small.DrawCentred(batch, MatchOverHint, BannerCentre + new Vector2(0, size.Y / 2 + 49), ComicUi.Ink);
     }
 
     private static bool IsFinalRound(Match match) =>

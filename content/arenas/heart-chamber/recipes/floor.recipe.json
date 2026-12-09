@@ -1,0 +1,15 @@
+{
+  // the chamber floor: heavy riveted plates, scuffed and greasy
+  "size": [256, 256], "seed": 11, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [54, 50, 52] },
+    { "op": "noise", "scale": 4, "octaves": 5, "from": [30, 26, 28], "to": [86, 80, 78], "blend": "normal", "opacity": 0.8 },
+    { "op": "noise", "scale": 16, "octaves": 3, "from": [120, 120, 120], "to": [255, 255, 255], "blend": "multiply", "contrast": 1.6 },
+    { "op": "lines", "spacing": 128, "width": 3, "colour": [14, 12, 14] },
+    { "op": "lines", "spacing": 128, "width": 3, "colour": [14, 12, 14], "direction": "vertical" },
+    { "op": "lines", "spacing": 128, "width": 1, "offset": -3, "colour": [110, 100, 96, 120] },
+    { "op": "ellipse", "area": [10, 10, 7, 7], "repeat": [64, 64], "colour": [96, 90, 88] },
+    { "op": "bevel", "amount": 1.4 },
+    { "op": "noise", "scale": 6, "octaves": 4, "from": [120, 60, 30, 0], "to": [120, 60, 30, 90], "contrast": 2.2 }
+  ]
+}

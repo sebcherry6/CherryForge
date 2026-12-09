@@ -1,0 +1,175 @@
+{
+  "format": "cherryforge-arena",
+  "version": 1,
+  "name": "The Heart Chamber",
+  "author": "WebCherry",
+  "order": 7,
+  "size": [
+    1704,
+    960
+  ],
+  "floor": 880,
+  "start": [
+    -280,
+    280
+  ],
+  "bounds": [
+    -1560,
+    1560
+  ],
+  "camera": [
+    -800,
+    800
+  ],
+  "screenEdge": 60,
+  "layers": [
+    {
+      "image": "recipes/haze.recipe.json",
+      "x": -852,
+      "y": 0,
+      "parallax": 0,
+      "blend": "add"
+    },
+    {
+      "image": "recipes/vignette.recipe.json",
+      "x": -852,
+      "y": 0,
+      "parallax": 0,
+      "front": true
+    }
+  ],
+  "embers": [
+    {
+      "area": [
+        -2000,
+        700,
+        2000,
+        860
+      ],
+      "rate": 28
+    },
+    {
+      "area": [
+        -2000,
+        900,
+        2000,
+        960
+      ],
+      "rate": 4,
+      "front": true
+    }
+  ],
+  "ambient": [
+    190,
+    180,
+    185
+  ],
+  "lights": [
+    {
+      "at": [
+        0,
+        -360
+      ],
+      "colour": [
+        255,
+        80,
+        110
+      ],
+      "strength": 0.45,
+      "flicker": 0.2
+    },
+    {
+      "at": [
+        0,
+        960
+      ],
+      "colour": [
+        255,
+        130,
+        50
+      ],
+      "strength": 0.5,
+      "flicker": 0.12
+    },
+    {
+      "at": [
+        1600,
+        200
+      ],
+      "colour": [
+        130,
+        150,
+        200
+      ],
+      "strength": 0.2
+    }
+  ],
+  "scene": {
+    "cameraDistance": 1600,
+    "cameraLift": 280,
+    "background": [20, 8, 8],
+    "fog": [38, 14, 12],
+    "fogRange": [3200, 9600],
+    "materials": {
+      "floor": {"texture": "recipes/floor.recipe.json", "tile": 512},
+      "wall": {"texture": "recipes/wall.recipe.json", "tile": 1024},
+      "steel": {"texture": "recipes/steel.recipe.json", "tile": 512},
+      "grate": {"texture": "recipes/grate.recipe.json", "tile": 256},
+      "molten": {"texture": "recipes/molten.recipe.json", "tile": 768, "tint": [255, 200, 160], "emissive": [255, 170, 90], "pulse": 0.15},
+      "heart": {"texture": "recipes/heart.recipe.json", "tile": 360, "tint": [120, 40, 60], "emissive": [255, 90, 120], "pulse": 0.3},
+      "furnace": {"texture": "recipes/furnace.recipe.json", "tile": 300, "tint": [160, 80, 50], "emissive": [255, 150, 70], "pulse": 0.2}
+    },
+    "shapes": [
+      {"plane": [0, 0, 140, 8000, 1720], "material": "floor"},
+      {"plane": [0, -8, -880, 8000, 320], "material": "molten"},
+      {"plane": [0, 0, -2220, 8000, 2360], "material": "floor"},
+      {"box": [0, 0, -720, 8000, 16, 28], "material": "steel"},
+      {"box": [0, 0, -1040, 8000, 16, 28], "material": "steel"},
+      {"box": [0, 0, -3400, 9600, 2600, 160], "material": "wall"},
+      {"box": [-3400, 0, -2500, 1000, 1300, 900], "material": "wall"},
+      {"box": [-3400, 220, -2040, 620, 520, 24], "material": "furnace"},
+      {"box": [3400, 0, -2500, 1000, 1300, 900], "material": "wall"},
+      {"box": [3400, 220, -2040, 620, 520, 24], "material": "furnace"},
+      {"cylinder": [-2880, 0, -1680, 104, 2080], "material": "steel", "sides": 16},
+      {"cylinder": [-1320, 0, -1680, 104, 2080], "material": "steel", "sides": 16},
+      {"cylinder": [1320, 0, -1680, 104, 2080], "material": "steel", "sides": 16},
+      {"cylinder": [2880, 0, -1680, 104, 2080], "material": "steel", "sides": 16},
+      {"box": [0, 960, -1520, 8000, 32, 280], "material": "grate"},
+      {"box": [0, 1080, -1400, 8000, 12, 12], "material": "steel"},
+      {"cylinder": [-3600, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-3200, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-2800, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-2400, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-2000, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-1600, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-1200, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-800, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [-400, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [0, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [400, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [800, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [1200, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [1600, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [2000, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [2400, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [2800, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [3200, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"cylinder": [3600, 992, -1400, 8, 92], "material": "steel", "sides": 6},
+      {"diamond": [0, 880, -2280, 170], "material": "heart"},
+      {"cylinder": [320, 440, -2280, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [226, 440, -2054, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [0, 440, -1960, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [-226, 440, -2054, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [-320, 440, -2280, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [-226, 440, -2506, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [0, 440, -2600, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [226, 440, -2506, 12, 880], "material": "steel", "sides": 6},
+      {"cylinder": [0, 416, -2280, 360, 24], "material": "steel", "sides": 24},
+      {"cylinder": [0, 1320, -2280, 360, 24], "material": "steel", "sides": 24},
+      {"cylinder": [-200, 1344, -2280, 10, 1400], "material": "steel", "sides": 6},
+      {"cylinder": [200, 1344, -2280, 10, 1400], "material": "steel", "sides": 6},
+      {"cylinder": [0, 1800, -3280, 40, 9600], "material": "steel", "axis": "x", "sides": 12},
+      {"cylinder": [0, 1960, -3270, 28, 9600], "material": "steel", "axis": "x", "sides": 10}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  // the back wall: tall soot-black panels with rust weeping down the seams
+  "size": [256, 256], "seed": 23, "tile": true,
+  "steps": [
+    { "op": "fill", "colour": [40, 34, 34] },
+    { "op": "noise", "scale": 3, "octaves": 5, "from": [24, 20, 22], "to": [66, 56, 52] },
+    { "op": "noise", "scale": 8, "octaves": 4, "stretch": [1, 0.15], "from": [110, 48, 24, 0], "to": [140, 60, 28, 160], "contrast": 2.4 },
+    { "op": "lines", "spacing": 128, "width": 4, "colour": [10, 8, 10], "direction": "vertical" },
+    { "op": "lines", "spacing": 256, "width": 4, "offset": 200, "colour": [10, 8, 10] },
+    { "op": "rect", "area": [6, 12, 4, 4], "repeat": [128, 32], "colour": [90, 80, 74] },
+    { "op": "bevel", "amount": 1.0 }
+  ]
+}

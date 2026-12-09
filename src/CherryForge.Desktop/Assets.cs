@@ -28,6 +28,8 @@ public sealed class Assets : IDisposable
     public required StageRenderer StageRenderer { get; init; }
     public required FighterRenderer FighterRenderer { get; init; }
     public required ArenaRenderer ArenaRenderer { get; init; }
+    public required SceneRenderer SceneRenderer { get; init; }
+    public required ComicUi Comic { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
 
     // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
@@ -65,8 +67,11 @@ public sealed class Assets : IDisposable
 
         // our arenas first, then the MUGEN stages. Those were made for a 320-wide screen, so they're
         // told the screen is 426 wide - their backgrounds centre on it, and the fighters can use all of it
+        // recipes are run (or loaded from the cache) here, so the first launch takes a moment longer
+        var recipes = new RecipeCache();
         var arenas = content.ArenaPaths()
             .Select(ArenaDefinition.Load)
+            .Select(native => WithRecipes(native, recipes))
             .OrderBy(native => native.Order)
             .Select(native => new Arena(Path.GetFileName(Path.GetDirectoryName(native.Stage.DefPath)!), native.Stage, Native: native))
             .Concat(content.StagePaths()
@@ -93,6 +98,8 @@ public sealed class Assets : IDisposable
             StageRenderer = new StageRenderer(cache),
             FighterRenderer = new FighterRenderer(cache, world, new RigLibrary(device, content.RigsFolder, content.FightersFolder), new RigComposer(device)),
             ArenaRenderer = new ArenaRenderer(cache, primitives),
+            SceneRenderer = new SceneRenderer(device, cache),
+            Comic = new ComicUi(device),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
             LabRoster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters, includeNpcs: true),
@@ -107,6 +114,10 @@ public sealed class Assets : IDisposable
     // layer 0 = behind the fighters, 1 = in front, whichever kind of arena it is
     public void DrawArena(SpriteBatch batch, Arena arena, int layer, float cameraX, float cameraY, long tick, Matrix transform)
     {
+        // an arena built in 3D draws its scene first, behind its own flat layers
+        if (layer == 0 && arena.Native?.Scene != null)
+            SceneRenderer.Draw(arena.Native, cameraX, cameraY, tick);
+
         if (arena.Native != null)
             ArenaRenderer.Draw(batch, arena.Native, front: layer == 1, cameraX, cameraY, tick, transform);
         else if (arena.Sprites != null)
@@ -121,5 +132,21 @@ public sealed class Assets : IDisposable
         BigFont.Dispose();
         Sounds.Dispose();
         World.Dispose();
+        SceneRenderer.Dispose();
+        Comic.Dispose();
+    }
+
+    // an arena's .recipe.json layers and scene textures, swapped for their cached PNGs
+    private static ArenaDefinition WithRecipes(ArenaDefinition arena, RecipeCache recipes)
+    {
+        var layers = arena.Layers.Select(layer => layer with { Image = recipes.Resolve(layer.Image) }).ToList();
+        var scene = arena.Scene;
+        if (scene != null)
+        {
+            var materials = scene.Materials.ToDictionary(m => m.Key, m => m.Value with { Texture = recipes.Resolve(m.Value.Texture) },
+                StringComparer.OrdinalIgnoreCase);
+            scene = scene with { Materials = materials };
+        }
+        return arena with { Layers = layers, Scene = scene };
     }
 }

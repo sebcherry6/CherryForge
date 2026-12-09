@@ -120,6 +120,54 @@ the side of each arm, leg and head facing a light catches its colour, turning as
 makes the lights stand out, and tinting it sets the mood (the rooftop is a cold blue). Without any lights,
 fighters are drawn exactly as painted.
 
+## scene (3D arenas)
+
+An arena can be built in 3D: boxes, cylinders, flat planes and gems, covered in materials and seen through
+a camera that follows the fight. The camera is set up so the fight itself lines up exactly with a flat
+arena - fighters stand on the 3D floor and nothing about the fight changes - while everything behind
+moves with real perspective as the camera pans. Flat layers and particles still work on top. The Heart
+Chamber is built this way.
+
+Positions and sizes are in drawing pixels, but in 3D: **x** from the middle of the stage, **y up from the
+floor**, **z towards the camera**. The fight happens at z = 0, so the scenery behind it has a negative z.
+
+```jsonc
+"scene": {
+  "cameraDistance": 1600,          // how far back the camera is - closer means stronger perspective
+  "cameraLift": 280,               // how far above the fight it sits, looking down onto the floor
+  "background": [20, 8, 8],        // behind everything
+  "fog": [38, 14, 12], "fogRange": [3200, 9600],
+  "materials": {
+    "floor": { "texture": "recipes/floor.recipe.json", "tile": 512 },
+    "molten": { "texture": "recipes/molten.recipe.json", "tile": 768, "emissive": [255, 170, 90], "pulse": 0.15 }
+  },
+  "shapes": [
+    { "plane": [0, 0, 140, 8000, 1720], "material": "floor" },
+    { "box": [0, 0, -3400, 9600, 2600, 160], "material": "wall" },
+    { "cylinder": [-1320, 0, -1680, 104, 2080], "material": "steel", "sides": 16 },
+    { "cylinder": [0, 1800, -3280, 40, 9600], "material": "steel", "axis": "x" },
+    { "diamond": [0, 880, -2280, 170], "material": "heart" }
+  ]
+}
+```
+
+| Shape | Numbers |
+| --- | --- |
+| `box` | `[x, y, z, width, height, depth]` - x, z are its middle, y its bottom. `rotate` turns it (degrees) |
+| `cylinder` | `[x, y, z, radius, length]` - standing up from y by default; `"axis": "x"` or `"z"` lays it down, centred on x, y, z. `sides` = how round |
+| `plane` | `[x, y, z, width, depth]` - flat and level at height y |
+| `diamond` | `[x, y, z, size]` - an eight-sided gem round its middle. It turns slowly |
+
+| Material | |
+| --- | --- |
+| `texture` | A PNG or a `.recipe.json` ([recipe-format.md](recipe-format.md)) |
+| `tile` | How many drawing pixels one copy of the texture covers before it repeats |
+| `tint` | Multiplies the texture's colour |
+| `emissive` | Glows this colour with no light on it (molten metal, the Heart) |
+| `pulse` | The glow breathes: 0 is steady, 1 goes right down to nothing |
+
+The arena's `lights` and `ambient` light the 3D shapes as well as the fighters (the first three lights).
+
 ## Making an arena in code
 
 The six arenas were first painted in code by `tools/make_*_arena.py` (the Forge Floor by
