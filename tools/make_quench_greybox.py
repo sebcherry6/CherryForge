@@ -156,8 +156,9 @@ def main():
                     "didn't, and his trainer disappeared the next morning. He's in the Forge to find out where they "
                     "took him."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Quench greybox - placeholder frames made by tools/make_quench_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Quench - frames painted from their rig in art/fighters/quench (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/quench/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/quench/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 

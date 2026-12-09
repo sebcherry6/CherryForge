@@ -1,2 +1,3 @@
-Quench greybox - placeholder frames made by tools/make_quench_greybox.py.
-Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.
+Quench - frames painted from their rig in art/fighters/quench (tools/bake_fighter.py).
+Original WebCherry content. Redraw the parts in art/fighters/quench/parts, or put a whole
+hand-drawn frame in art/fighters/quench/frames under the sprite's name, then bake again.

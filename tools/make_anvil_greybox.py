@@ -149,8 +149,9 @@ def main():
                     "closed it and kept the trophies. He's in the Forge for the wish, and he hasn't told anyone what "
                     "he's going to use it for."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Anvil greybox - placeholder frames made by tools/make_anvil_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Anvil - frames painted from their rig in art/fighters/anvil (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/anvil/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/anvil/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 

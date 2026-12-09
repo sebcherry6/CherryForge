@@ -99,10 +99,24 @@ public class RigTests
 
     // ---- rig.json ------------------------------------------------------------------------------
 
-    [Fact]
-    public void Temper_has_a_rig()
+    [Theory]
+    [MemberData(nameof(Fighters))]
+    public void Every_fighter_has_a_rig(string id)
     {
-        Assert.Contains(Rigs, r => (string)r[0] == "temper");
+        // nobody's a greybox any more - a fighter without parts would bake back to the mannequin
+        Assert.True(File.Exists(ArtPath(id, "rig.json")), $"{id} has no art/fighters/{id}/rig.json");
+    }
+
+    [Theory]
+    [MemberData(nameof(Rigs))]
+    public void Every_rig_has_impact_versions_of_the_hands_and_feet(string id)
+    {
+        var rig = Read(ArtPath(id, "rig.json"));
+        Assert.True(rig.TryGetProperty("impact", out var impact), $"{id}'s rig has no impact parts");
+        Assert.True(impact.TryGetProperty("hand", out _) || (impact.TryGetProperty("f_hand", out _) && impact.TryGetProperty("b_hand", out _)),
+            $"{id}: no impact part for the hands");
+        Assert.True(impact.TryGetProperty("foot", out _) || (impact.TryGetProperty("f_foot", out _) && impact.TryGetProperty("b_foot", out _)),
+            $"{id}: no impact part for the feet");
     }
 
     [Theory]

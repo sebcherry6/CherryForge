@@ -152,8 +152,9 @@ def main():
                     "told to sign or retire. She tore up both contracts, and now she's in the Forge to win the wish "
                     "and buy the league back."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Alloy greybox - placeholder frames made by tools/make_alloy_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Alloy - frames painted from their rig in art/fighters/alloy (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/alloy/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/alloy/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 

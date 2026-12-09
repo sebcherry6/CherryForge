@@ -185,8 +185,9 @@ def main():
                     "table. They didn't. Whatever walked out of sub-level nine doesn't remember a name - only the "
                     "Forge, and the way back to the Heart."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Flux greybox - placeholder frames made by tools/make_flux_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Flux - frames painted from their rig in art/fighters/flux (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/flux/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/flux/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
     frames, axis = heart_shard_frames()
     add_effect_animation("flux", "heart-shard-flight", frames, axis)

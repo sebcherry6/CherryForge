@@ -219,8 +219,9 @@ def main():
                     "everything: his title, his money, his name. He's in the Forge to prove he's still the best "
                     "fighter alive."}},
         BODY, ANIMATIONS, STATS, MOVES, SPECIALS,
-        "Grind greybox - placeholder frames made by tools/make_grind_greybox.py.\n"
-        "Original WebCherry content. Replace each PNG with the hand-drawn frame of the same name.\n",
+        "Grind - frames painted from their rig in art/fighters/grind (tools/bake_fighter.py).\n"
+        "Original WebCherry content. Redraw the parts in art/fighters/grind/parts, or put a whole\n"
+        "hand-drawn frame in art/fighters/grind/frames under the sprite's name, then bake again.\n",
         combos=COMBOS)
 
 

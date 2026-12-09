@@ -1,2 +1,3 @@
-Cindrex Enforcer greybox - placeholder frames made by tools/make_enforcer_greybox.py.
-Original WebCherry content.
+Cindrex Enforcer - frames painted from their rig in art/fighters/cindrex-enforcer (tools/bake_fighter.py).
+Original WebCherry content. Redraw the parts in art/fighters/cindrex-enforcer/parts, or put a whole
+hand-drawn frame in art/fighters/cindrex-enforcer/frames under the sprite's name, then bake again.

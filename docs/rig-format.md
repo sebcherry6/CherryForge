@@ -3,8 +3,8 @@
 A fighter can be drawn two ways:
 
 - **Frame by frame** - a PNG for every frame, as [fighter-format.md](fighter-format.md) describes.
-- **From a rig** - each body part drawn once, then posed into every frame by a script. Temper is
-  drawn this way.
+- **From a rig** - each body part drawn once, then posed into every frame by a script. Every
+  fighter in the game is drawn this way for now, with placeholder parts.
 
 A rig works with frame by frame, not instead of it. Any frame can still be replaced by a
 hand-drawn one, so the big moments (an impact, a Heartfire, a Meltdown) can be drawn properly while
