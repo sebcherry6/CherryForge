@@ -274,7 +274,9 @@ Each arena lights the fighters in it. The Heart throws crimson down from above t
 slag river glows up from under the Slag Pits, dawn comes in from one side of the Old Foundry and the
 strip lights in Sub-Level Nine flicker over everyone. The same fighter looks different in every one.
 
-The whole fight is graded dark: harder shadows, a bloodier tint and film grain over the top. With gore on,
+The whole fight is graded dark: harder shadows, a bloodier tint and film grain over the top. The camera
+fights too: it leans in when the fighters close up, punches in and tilts on the big hits, rumbles while
+someone powers up, and closes in on the loser at a KO. With gore on,
 hits draw blood that sprays off, falls and stains the floor for a while.
 
 Pick one before a Grudge Match. The Survival Circuit moves you through all of them: your rival

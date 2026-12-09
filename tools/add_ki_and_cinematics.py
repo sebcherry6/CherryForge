@@ -61,7 +61,7 @@ def ki_moves(colour):
         "ki-blast": {
             "animation": "ki-blast", "stance": "stand", "physics": "stand", "velocity": [0, 0],
             "projectile": {
-                "frame": 3, "offset": [200, -300], "velocity": [17, 0], "life": 130,
+                "frame": 3, "offset": [200, -300], "velocity": [21, 0], "life": 110,
                 "energy": {"colour": colour, "size": 34, "kind": "orb"},
                 "box": [-34, -34, 34, 34],
                 "hit": {"damage": 70, "chip": 10, "guard": "MA", "pause": [6, 10], "strength": "hard",
@@ -69,7 +69,7 @@ def ki_moves(colour):
             }
         },
         "ki-beam": {
-            "animation": "ki-beam", "stance": "stand", "physics": "stand", "velocity": [0, 0], "superPause": 14,
+            "animation": "ki-beam", "stance": "stand", "physics": "stand", "velocity": [0, 0], "superPause": 10,
             "projectile": {
                 "frame": 3, "offset": [210, -300], "velocity": [24, 0], "life": 70,
                 "energy": {"colour": colour, "size": 50, "kind": "beam"},
