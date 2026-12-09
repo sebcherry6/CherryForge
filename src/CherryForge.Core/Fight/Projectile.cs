@@ -21,6 +21,15 @@ public sealed class Projectile
     public int TimeLeft { get; private set; }
     public bool Spent { get; private set; }
 
+    // a beam's hits: how many it has left, and ticks until the next one can land
+    public int HitsLeft { get; private set; }
+    public int Cooldown { get; private set; }
+
+    // where it was fired from - a beam is drawn all the way back to here
+    public Fix StartX { get; }
+    public Fix StartY { get; }
+    public int Age { get; private set; }
+
     public AirAction? Animation { get; private set; }
     public int FrameIndex { get; private set; }
     private int _frameTick;
@@ -28,8 +37,14 @@ public sealed class Projectile
     public AirFrame? CurrentFrame => Animation?.Frames[FrameIndex];
 
     internal Projectile(int owner, ProjectileDefinition definition, AirAction? animation,
-        Fix x, Fix y, Fix velX, Fix velY, int facing, Fix scale, int timeLeft, int frameIndex = 0, int frameTick = 0, bool spent = false)
+        Fix x, Fix y, Fix velX, Fix velY, int facing, Fix scale, int timeLeft, int frameIndex = 0, int frameTick = 0, bool spent = false,
+        int? hitsLeft = null, int cooldown = 0, Fix? startX = null, Fix? startY = null, int age = 0)
     {
+        HitsLeft = hitsLeft ?? definition.Hits;
+        Cooldown = cooldown;
+        StartX = startX ?? x;
+        StartY = startY ?? y;
+        Age = age;
         Owner = owner;
         Definition = definition;
         Animation = animation;
@@ -64,6 +79,9 @@ public sealed class Projectile
 
         X += VelX;
         Y += VelY;
+        Age++;
+        if (Cooldown > 0)
+            Cooldown--;
         if (--TimeLeft <= 0)
             Spent = true;
         AdvanceAnimation();
@@ -71,9 +89,37 @@ public sealed class Projectile
 
     internal void Spend() => Spent = true;
 
+    public bool CanHitNow => !Spent && Cooldown == 0;
+    public bool IsLastHit => HitsLeft <= 1;
+
+    // one of its hits landed (or met something): a beam carries on until it's used them all up
+    internal void UseHit()
+    {
+        HitsLeft--;
+        Cooldown = Definition.Every;
+        if (HitsLeft <= 0)
+            Spent = true;
+    }
+
     // boxes from the current frame of its animation, in stage coordinates
     public IEnumerable<BoxF> AttackBoxes()
     {
+        // pure energy: one box of its own
+        if (Definition.Box is { } own)
+        {
+            Fix l = Fix.FromFloat(own[0]) * Scale, t = Fix.FromFloat(own[1]) * Scale,
+                r = Fix.FromFloat(own[2]) * Scale, b = Fix.FromFloat(own[3]) * Scale;
+            // a beam is solid all the way back to the hands that fired it: anyone it's passed through
+            // stays in it, and keeps getting hit while it lasts
+            if (Definition.Energy is { IsBeam: true })
+            {
+                yield return Facing > 0 ? new BoxF(StartX, Y + t, X + r, Y + b) : new BoxF(X - r, Y + t, StartX, Y + b);
+                yield break;
+            }
+            yield return Facing > 0 ? new BoxF(X + l, Y + t, X + r, Y + b) : new BoxF(X - r, Y + t, X - l, Y + b);
+            yield break;
+        }
+
         if (CurrentFrame is not { } frame)
             yield break;
 
@@ -99,11 +145,19 @@ public sealed class Projectile
     }
 
     internal ProjectileSnapshot Save() =>
-        new(Owner, Definition, X, Y, VelX, VelY, Facing, Scale, TimeLeft, FrameIndex, _frameTick, Spent);
+        new(Owner, Definition, X, Y, VelX, VelY, Facing, Scale, TimeLeft, FrameIndex, _frameTick, Spent)
+        {
+            HitsLeft = HitsLeft,
+            Cooldown = Cooldown,
+            StartX = StartX,
+            StartY = StartY,
+            Age = Age
+        };
 
     internal static Projectile Restore(ProjectileSnapshot s, Fighter owner) =>
         new(s.Owner, s.Definition, owner.Character.FindAnimation(s.Definition.Animation),
-            s.X, s.Y, s.VelX, s.VelY, s.Facing, s.Scale, s.TimeLeft, s.FrameIndex, s.FrameTick, s.Spent);
+            s.X, s.Y, s.VelX, s.VelY, s.Facing, s.Scale, s.TimeLeft, s.FrameIndex, s.FrameTick, s.Spent,
+            s.HitsLeft, s.Cooldown, s.StartX, s.StartY, s.Age);
 
     internal void AddTo(ref StateHash hash)
     {
@@ -117,8 +171,18 @@ public sealed class Projectile
         hash.Add(FrameIndex);
         hash.Add(_frameTick);
         hash.Add(Spent);
+        hash.Add(HitsLeft);
+        hash.Add(Cooldown);
+        hash.Add(Age);
     }
 }
 
 public sealed record ProjectileSnapshot(int Owner, ProjectileDefinition Definition, Fix X, Fix Y, Fix VelX, Fix VelY,
-    int Facing, Fix Scale, int TimeLeft, int FrameIndex, int FrameTick, bool Spent);
+    int Facing, Fix Scale, int TimeLeft, int FrameIndex, int FrameTick, bool Spent)
+{
+    public int HitsLeft { get; init; } = 1;
+    public int Cooldown { get; init; }
+    public Fix StartX { get; init; }
+    public Fix StartY { get; init; }
+    public int Age { get; init; }
+}

@@ -79,6 +79,24 @@ public static class FighterJson
     public const string Steps = "steps";
     public const string Frame = "frame";
     public const string Move = "move";
+    public const string Ki = "ki";
+    public const string Energy = "energy";
+    public const string Colour = "colour";
+    public const string Size = "size";
+    public const string Kind = "kind";
+    public const string Box = "box";
+    public const string Every = "every";
+    public const string Cinematic = "cinematic";
+    public const string Beats = "beats";
+    public const string Launch = "launch";
+    public const string Attacker = "attacker";
+    public const string Victim = "victim";
+    public const string Gap = "gap";
+    public const string Lift = "lift";
+    public const string AttackerLift = "attackerLift";
+    public const string Glide = "glide";
+    public const string Fx = "fx";
+    public const string Zoom = "zoom";
 
     // hits
     public const string Damage = "damage";

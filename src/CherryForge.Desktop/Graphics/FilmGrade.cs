@@ -63,12 +63,13 @@ public sealed class FilmGrade : IDisposable
         }
     }
 
-    public void Draw(SpriteBatch batch, Texture2D fight, Rectangle area, SamplerState sampler, long tick)
+    // source = the part of the fight that's on screen (the cinematics zoom in), null for all of it
+    public void Draw(SpriteBatch batch, Texture2D fight, Rectangle area, SamplerState sampler, long tick, Rectangle? source = null)
     {
         if (ContrastAmount > 0)
         {
             batch.Begin(blendState: Contrast, samplerState: sampler);
-            batch.Draw(fight, area, new Color(ContrastAmount, ContrastAmount, ContrastAmount));
+            batch.Draw(fight, area, source, new Color(ContrastAmount, ContrastAmount, ContrastAmount));
             batch.End();
         }
 
@@ -83,9 +84,9 @@ public sealed class FilmGrade : IDisposable
         if (tick % 2 == 0)
             _offset = new Point(_random.Next(GrainSize), _random.Next(GrainSize));
         int scale = Math.Max(1, area.Height / 360);
-        var source = new Rectangle(_offset.X, _offset.Y, area.Width / scale, area.Height / scale);
+        var grain = new Rectangle(_offset.X, _offset.Y, area.Width / scale, area.Height / scale);
         batch.Begin(blendState: BlendState.AlphaBlend, samplerState: SamplerState.PointWrap);
-        batch.Draw(_grain[frame], area, source, Color.White * GrainAmount);
+        batch.Draw(_grain[frame], area, grain, Color.White * GrainAmount);
         batch.End();
     }
 

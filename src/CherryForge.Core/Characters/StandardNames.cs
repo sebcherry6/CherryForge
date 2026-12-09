@@ -35,6 +35,7 @@ public static class StandardNames
         ["win"] = 181,
         ["intro"] = 190,
         ["taunt"] = 195,
+        ["charge"] = 197,   // powering up: holding Forge + down
         ["hit-high-light"] = 5000,
         ["hit-high-medium"] = 5001,
         ["hit-high-hard"] = 5002,

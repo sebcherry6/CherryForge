@@ -72,6 +72,10 @@ public sealed partial class Match
         victim.TakeThrow(thrower, grab);
         EndThrow();
         _events.Add(new MatchEvent(MatchEventKind.HeavyHit, victim.X.ToFloat(), (victim.Y - 60).ToFloat()));
+
+        // a Heartfire that's a grab (Anvil's Final Weld) turns into its sequence once the throw lands
+        if (thrower.ActiveState is { Cinematic: not null } move && Phase is MatchPhase.FightCall or MatchPhase.Fighting)
+            StartCinematic(thrower, move);
     }
 
     // right in front of the thrower, touching

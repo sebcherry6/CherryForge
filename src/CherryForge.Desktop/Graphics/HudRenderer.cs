@@ -15,7 +15,9 @@ public sealed class HudRenderer
     private const float Slant = 12;
     private const float CentreX = CherryForgeGame.CanvasWidth / 2f;
 
-    private static readonly Color Paper = new(240, 230, 210);
+    // captions: dried blood with bone lettering, rather than comic-book paper
+    private static readonly Color Paper = new(52, 10, 12);
+    private static readonly Color Lettering = new(226, 214, 196);
 
     private readonly Primitives _primitives;
     private readonly BitmapFont _small;
@@ -50,6 +52,8 @@ public sealed class HudRenderer
         TimerShapes(match, tick);
         PowerBarShapes(match.P1, leftSide: true, tick);
         PowerBarShapes(match.P2, leftSide: false, tick);
+        KiBarShapes(match.P1, leftSide: true, tick);
+        KiBarShapes(match.P2, leftSide: false, tick);
         var banner = BannerText(match);
         if (banner != null)
             BannerShapes(match, banner, tick);
@@ -66,10 +70,12 @@ public sealed class HudRenderer
         DrawRoundWins(batch, match);
         PowerBarWords(batch, match.P1, leftSide: true, tick);
         PowerBarWords(batch, match.P2, leftSide: false, tick);
+        KiBarWords(batch, match.P1, leftSide: true, tick);
+        KiBarWords(batch, match.P2, leftSide: false, tick);
         if (banner != null)
             BannerWords(batch, match, banner);
         if (Title.Length > 0)
-            _small.DrawCentred(batch, Title, new Vector2(CentreX, BarTop + BarHeight + 53), ComicUi.Ink, 0.8f);
+            _small.DrawCentred(batch, Title, new Vector2(CentreX, BarTop + BarHeight + 53), Lettering, 0.8f);
     }
 
     private static void UpdateTrail(Fighter fighter, ref float trail)
@@ -90,23 +96,32 @@ public sealed class HudRenderer
         float life = Math.Clamp(fighter.Life / (float)fighter.MaxLife, 0f, 1f);
         float left = BarLeft(leftSide), slant = BarSlant(leftSide);
 
-        _comic.Panel(left, BarTop, BarWidth, BarHeight, slant, new Color(18, 14, 18), border: 3, shadow: 6);
+        _comic.Panel(left, BarTop, BarWidth, BarHeight, slant, new Color(14, 8, 10), border: 3, shadow: 6);
 
         // fill from the outside end: P1's from the right of their bar, P2's from the left
         (float From, float To) Span(float amount) => leftSide ? (1f - amount, 1f) : (0f, amount);
 
         var (tf, tt) = Span(trail);
-        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, tf, tt, ForgeColours.Steel * 0.85f);
+        _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, tf, tt, new Color(230, 220, 205));
 
-        // overheated: the bar runs white-hot and flickers
+        // full health burns molten; it darkens to dried blood as it drains, and throbs when it's nearly gone.
+        // Overheated, the bar runs white-hot and flickers.
+        float throb = life < 0.25f ? 0.5f + 0.5f * MathF.Sin(tick * 0.3f) : 0f;
         var fill = fighter.Overheated
             ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, 0.5f + 0.5f * MathF.Sin(tick * 0.35f))
-            : ForgeColours.Molten;
+            : Color.Lerp(Color.Lerp(ForgeColours.Blood, ForgeColours.Molten, life), new Color(200, 20, 24), throb * 0.6f);
         var (lf, lt) = Span(life);
         _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant, lf, lt, fill);
 
         // a hard highlight band along the top third, the way a comic would ink a shine
-        _comic.SlantedPart(left + slant * 0.66f, BarTop, BarWidth, BarHeight * 0.34f, slant * 0.34f, lf, lt, Color.White * 0.28f);
+        _comic.SlantedPart(left + slant * 0.66f, BarTop, BarWidth, BarHeight * 0.34f, slant * 0.34f, lf, lt, Color.White * 0.22f);
+
+        // scratches gouged across the whole bar, the same ones every fight
+        for (int i = 0; i < 7; i++)
+        {
+            float at = 0.07f + i * 0.13f + (i % 3) * 0.02f;
+            _comic.SlantedPart(left, BarTop, BarWidth, BarHeight, slant + 9, at, at + 0.004f, ComicUi.Ink * 0.55f);
+        }
 
         // the name, in a paper caption under the bar
         var size = _small.Measure(NameOf(fighter), 0.8f);
@@ -120,7 +135,7 @@ public sealed class HudRenderer
         var name = NameOf(fighter);
         var size = _small.Measure(name, 0.8f);
         float x = leftSide ? left + 12 : left + BarWidth - size.X - 12;
-        _small.Draw(batch, name, new Vector2(x, BarTop + BarHeight + 13), ComicUi.Ink, 0.8f);
+        _small.Draw(batch, name, new Vector2(x, BarTop + BarHeight + 13), Lettering, 0.8f);
 
         if (fighter.Overheated)
         {
@@ -138,7 +153,7 @@ public sealed class HudRenderer
     {
         bool hurry = !match.Rules.Training && match.TimeLeft <= 10 && match.Phase == MatchPhase.Fighting;
         float pop = hurry && (tick / 15) % 2 == 0 ? 6 : 0;
-        _comic.Burst(new Vector2(CentreX, BarTop + 14), 40 + pop, 54 + pop, 10, tick * 0.004f, hurry ? ForgeColours.Ember : ForgeColours.Molten);
+        _comic.Burst(new Vector2(CentreX, BarTop + 14), 40 + pop, 54 + pop, 10, tick * 0.004f, hurry ? ForgeColours.Molten : ForgeColours.Blood);
         _comic.Dot(new Vector2(CentreX, BarTop + 14), 36, ComicUi.Ink, 24);
         _comic.Dot(new Vector2(CentreX, BarTop + 14), 33, new Color(20, 16, 20), 24);
     }
@@ -172,8 +187,8 @@ public sealed class HudRenderer
         _primitives.Dot(batch, centre, 9, ComicUi.Ink);
         if (won)
         {
-            _primitives.Dot(batch, centre, 16, ForgeColours.Molten * 0.4f, soft: true);
-            _primitives.Dot(batch, centre, 7, ForgeColours.Molten);
+            _primitives.Dot(batch, centre, 16, ForgeColours.Blood * 0.6f, soft: true);
+            _primitives.Dot(batch, centre, 7, new Color(190, 16, 22));
             _primitives.Dot(batch, centre + new Vector2(-2, -2), 2, Color.White * 0.8f);
         }
         else
@@ -199,7 +214,7 @@ public sealed class HudRenderer
         var ink = ready != null ? Color.Lerp(ForgeColours.Molten, ForgeColours.Heat, pulse) : ComicUi.Ink;
         _comic.Panel(left, PowerTop, PowerWidth, PowerHeight, slant, new Color(18, 14, 18), border: ready != null ? 4 : 3, shadow: 4, ink: ink);
         var (from, to) = leftSide ? (0f, fraction) : (1 - fraction, 1f);
-        _comic.SlantedPart(left, PowerTop, PowerWidth, PowerHeight, slant, from, to, ForgeColours.Ember);
+        _comic.SlantedPart(left, PowerTop, PowerWidth, PowerHeight, slant, from, to, Color.Lerp(ForgeColours.Molten, ForgeColours.Ember, fraction));
 
         // a divider between each bar
         for (int level = 1000; level < fighter.MaxPower; level += 1000)
@@ -221,6 +236,43 @@ public sealed class HudRenderer
         var size = _small.Measure(label, 0.8f);
         var topLeft = new Vector2(leftSide ? left : left + PowerWidth - size.X, PowerTop - 26);
         ComicText.InkedLeft(batch, _small, label, topLeft, colour, 0.8f, 2);
+    }
+
+    // ---- the ki bar, under the Forge Meter, in the fighter's ki colour ----
+
+    private const float KiWidth = 220, KiHeight = 8, KiTop = 700;
+
+    private static float KiLeft(bool leftSide) => leftSide ? 40 : CherryForgeGame.CanvasWidth - 40 - KiWidth;
+
+    // set by the fight screen: each fighter's ki colour
+    public Func<Fighter, Color> KiColour { get; set; } = _ => new Color(120, 200, 255);
+
+    private void KiBarShapes(Fighter fighter, bool leftSide, long tick)
+    {
+        float left = KiLeft(leftSide), slant = BarSlant(leftSide) * 0.4f;
+        float fraction = fighter.Ki / (float)Fighter.MaxKi;
+        var colour = KiColour(fighter);
+        bool charging = fighter.IsCharging;
+        float pulse = 0.5f + 0.5f * MathF.Sin(tick * 0.5f);
+
+        _comic.Panel(left, KiTop, KiWidth, KiHeight, slant, new Color(10, 8, 12), border: charging ? 3 : 2, shadow: 3,
+            ink: charging ? Color.Lerp(colour, Color.White, pulse) : ComicUi.Ink);
+        var (from, to) = leftSide ? (0f, fraction) : (1 - fraction, 1f);
+        _comic.SlantedPart(left, KiTop, KiWidth, KiHeight, slant, from, to, charging ? Color.Lerp(colour, Color.White, pulse * 0.5f) : colour);
+        for (int level = Fighter.KiPerBar; level < Fighter.MaxKi; level += Fighter.KiPerBar)
+        {
+            float at = level / (float)Fighter.MaxKi;
+            _comic.SlantedPart(left, KiTop, KiWidth, KiHeight, slant, at - 0.005f, at + 0.005f, ComicUi.Ink);
+        }
+    }
+
+    private void KiBarWords(SpriteBatch batch, Fighter fighter, bool leftSide, long tick)
+    {
+        float left = KiLeft(leftSide);
+        string label = fighter.IsCharging ? $"KI {fighter.Ki / Fighter.KiPerBar}  POWERING UP" : $"KI {fighter.Ki / Fighter.KiPerBar}";
+        var size = _small.Measure(label, 0.62f);
+        var at = new Vector2(leftSide ? left + KiWidth + 12 : left - 12 - size.X, KiTop - 5);
+        ComicText.InkedLeft(batch, _small, label, at, Color.Lerp(KiColour(fighter), ForgeColours.Steel, 0.4f), 0.62f, 1.5f);
     }
 
     // ---- ROUND 1 / FIGHT! / K.O. ----
@@ -259,11 +311,11 @@ public sealed class HudRenderer
         bool shout = text is "FIGHT!" or "K.O." or "MELTDOWN";
 
         // speed lines out of the middle of the screen, then a burst (short shouts) or a long slanted caption
-        _comic.SpeedLines(BannerCentre, size.X * 0.4f, 900, 48, tick * 0.003f, ForgeColours.Molten * 0.28f, 0.012f);
+        _comic.SpeedLines(BannerCentre, size.X * 0.4f, 900, 48, tick * 0.003f, ForgeColours.Blood * 0.45f, 0.012f);
         if (shout)
         {
             float r = Math.Max(size.X, size.Y * 2) * 0.62f;
-            _comic.Burst(BannerCentre, r, r * 1.35f, 14, tick * 0.01f, ForgeColours.Molten, border: 6);
+            _comic.Burst(BannerCentre, r, r * 1.35f, 14, tick * 0.01f, ForgeColours.Blood, border: 6);
         }
         else
         {
@@ -291,11 +343,11 @@ public sealed class HudRenderer
         float scale = BannerScale(match, text);
         var size = _big.Measure(text, scale);
         bool shout = text is "FIGHT!" or "K.O." or "MELTDOWN";
-        ComicText.Extruded(batch, _big, text, BannerCentre, shout ? Color.White : ForgeColours.Steel,
-            shout ? new Color(120, 24, 16) : ForgeColours.Molten, scale, depth: 8, ink: 4);
+        ComicText.Extruded(batch, _big, text, BannerCentre, shout ? new Color(245, 236, 220) : ForgeColours.Steel,
+            shout ? new Color(60, 4, 8) : ForgeColours.Blood, scale, depth: 8, ink: 4);
 
         if (match.Phase == MatchPhase.MatchOver && match.PhaseTime > 60)
-            _small.DrawCentred(batch, MatchOverHint, BannerCentre + new Vector2(0, size.Y / 2 + 49), ComicUi.Ink);
+            _small.DrawCentred(batch, MatchOverHint, BannerCentre + new Vector2(0, size.Y / 2 + 49), Lettering);
     }
 
     private static bool IsFinalRound(Match match) =>

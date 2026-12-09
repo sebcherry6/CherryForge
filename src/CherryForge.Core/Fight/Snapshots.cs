@@ -22,6 +22,8 @@ public sealed record CommandSnapshot(
 
 public sealed record FighterSnapshot
 {
+    public int Ki { get; init; } = Fighter.StartingKi;
+
     public required Fix X { get; init; }
     public required Fix Y { get; init; }
     public required Fix VelX { get; init; }
@@ -66,6 +68,13 @@ public sealed record FighterSnapshot
 
 public sealed record MatchSnapshot
 {
+    public int CinematicOwner { get; init; }
+    public int CinematicMove { get; init; }
+    public int CinematicBeat { get; init; }
+    public int CinematicTick { get; init; }
+    public Fix AttackerTargetX { get; init; }
+    public Fix VictimTargetX { get; init; }
+
     public required MatchPhase Phase { get; init; }
     public required int PhaseTime { get; init; }
     public required int RoundNumber { get; init; }

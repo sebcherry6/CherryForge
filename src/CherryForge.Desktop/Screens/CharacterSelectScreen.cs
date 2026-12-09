@@ -31,6 +31,10 @@ public sealed class CharacterSelectScreen : IScreen
     private readonly RosterEntry?[] _chosen = new RosterEntry?[2];
     private readonly int[] _locked = new int[2]; // "COMING SOON" flash per side
     private long _tick;
+
+    // per side: a slash and a splash of blood when a fighter's picked, a jolt when the cursor moves
+    private readonly int[] _picked = new int[2];
+    private readonly int[] _moved = new int[2];
     private int _readyTime;
 
     public CharacterSelectScreen(CherryForgeGame game, GameMode mode, MatchSetup? last)
@@ -80,6 +84,10 @@ public sealed class CharacterSelectScreen : IScreen
         {
             if (_locked[i] > 0)
                 _locked[i]--;
+            if (_picked[i] > 0)
+                _picked[i]--;
+            if (_moved[i] > 0)
+                _moved[i]--;
         }
 
         if (_mode == GameMode.Survival && _chosen[0] != null)
@@ -159,7 +167,8 @@ public sealed class CharacterSelectScreen : IScreen
         if (cursor != _cursor[side])
         {
             _cursor[side] = cursor;
-            _assets.Sounds.Play("swing", 0.2f);
+            _moved[side] = 8;
+            _assets.Sounds.Play("swing", 0.25f, side == 0 ? -0.1f : 0.1f);
         }
 
         if (menu.Confirm)
@@ -173,7 +182,9 @@ public sealed class CharacterSelectScreen : IScreen
             else
             {
                 _chosen[side] = entry;
-                _assets.Sounds.Play("hit_heavy", 0.7f);
+                _picked[side] = 30;
+                _assets.Sounds.Play("hit_heavy", 0.9f, -0.3f);
+                _assets.Sounds.Play("ko", 0.35f, 0.2f);
             }
         }
     }
@@ -195,15 +206,35 @@ public sealed class CharacterSelectScreen : IScreen
         var comic = _assets.Comic;
         comic.Begin(_game.CanvasTransform());
         comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), ForgeColours.Obsidian);
-        comic.SpeedLines(new Vector2(w / 2, 70), 200, 1100, 56, _tick * 0.001f, ForgeColours.Molten * 0.12f);
-        comic.Halftone(0, h - 240, w, 240, 13, 4.5f, 0, ForgeColours.Molten * 0.10f);
-        comic.Panel(w / 2 - 330, 28, 660, 64, 14, new Color(42, 30, 34), border: 3, shadow: 7);
-        comic.Panel(w / 2 - 200, 96, 400, 24, 7, new Color(240, 230, 210), border: 2, shadow: 4);
+        comic.SpeedLines(new Vector2(w / 2, 70), 200, 1100, 56, _tick * 0.001f, ForgeColours.Blood * 0.35f);
+        comic.Halftone(0, h - 240, w, 240, 13, 4.5f, 0, ForgeColours.Blood * 0.35f);
+        // behind each side's fighter: a dark splatter of a burst, and a slash when they're picked
+        for (int side = 0; side < 2; side++)
+        {
+            if (!SideShown(side))
+                continue;
+            var centre = new Vector2(side == 0 ? 190 : w - 190, h - 250);
+            float kick = _picked[side] / 30f;
+            comic.Burst(centre, 120 + kick * 40, 190 + kick * 60, 13, _tick * 0.002f * (side == 0 ? 1 : -1),
+                side == 0 ? new Color(70, 6, 10) : new Color(14, 26, 54), border: 4);
+            if (_picked[side] > 0 || _chosen[side] != null)
+            {
+                float t = _picked[side] > 0 ? 1f - _picked[side] / 30f : 1f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var a = centre + new Vector2(-150 + i * 30, -170);
+                    var b = Vector2.Lerp(a, centre + new Vector2(120 + i * 30, 170), Math.Min(1f, t * 2.5f));
+                    comic.Quad(a, a + new Vector2(10, 0), b + new Vector2(10, 0), b, new Color(190, 16, 22) * 0.85f);
+                }
+            }
+        }
+        comic.Panel(w / 2 - 330, 28, 660, 64, 14, new Color(30, 10, 12), border: 3, shadow: 7);
+        comic.Panel(w / 2 - 200, 96, 400, 24, 7, new Color(70, 8, 12), border: 2, shadow: 4);
         comic.Flush();
 
         Begin(batch, SamplerState.LinearClamp);
-        ComicText.Extruded(batch, big, "CHOOSE YOUR FIGHTER", new Vector2(w / 2, 60), ForgeColours.Steel, ForgeColours.Molten, 0.55f, depth: 5, ink: 3);
-        small.DrawCentred(batch, ModeName(), new Vector2(w / 2, 108), ComicUi.Ink, 0.72f);
+        ComicText.Extruded(batch, big, "CHOOSE YOUR FIGHTER", new Vector2(w / 2, 60), ForgeColours.Steel, new Color(110, 6, 12), 0.55f, depth: 5, ink: 3);
+        small.DrawCentred(batch, ModeName(), new Vector2(w / 2, 108), ForgeColours.Steel, 0.72f);
 
         DrawGrid(batch);
         DrawSide(batch, 0);
@@ -247,14 +278,24 @@ public sealed class CharacterSelectScreen : IScreen
         {
             var entry = _roster[i];
             var card = CardRect(i);
-            primitives.Rect(batch, card.X, card.Y, card.Width, card.Height, entry.IsLocked ? new Color(20, 20, 22) : new Color(34, 31, 32));
+            bool hovered = (_cursor[0] == i) || (SideShown(1) && _cursor[1] == i);
+            // the card you're on jolts when you land on it
+            int jolt = hovered ? Math.Max(_moved[0] * (_cursor[0] == i ? 1 : 0), _moved[1] * (_cursor[1] == i ? 1 : 0)) : 0;
+            card.Offset(0, -(hovered ? 4 : 0) - jolt / 2);
+            primitives.Rect(batch, card.X, card.Y, card.Width, card.Height,
+                entry.IsLocked ? new Color(12, 10, 12) : hovered ? new Color(48, 14, 16) : new Color(22, 18, 20));
+            // a red glow coming up from the bottom of the one you're on
+            if (hovered && !entry.IsLocked)
+                primitives.Dot(batch, new Vector2(card.Center.X, card.Bottom), card.Width * 0.7f, new Color(200, 20, 20) * 0.25f, soft: true);
 
             if (entry.Character is { } character)
             {
                 // the fighter standing in the card, feet near the bottom
                 batch.End();
                 Begin(batch, FighterPortrait.SamplerFor(character));
-                _assets.Portraits.Draw(batch, character, 1, new Vector2(card.Center.X, card.Bottom - 24), 1.2f, _tick, false, Color.White);
+                // everyone you're not looking at stands back in the gloom
+                _assets.Portraits.Draw(batch, character, 1, new Vector2(card.Center.X, card.Bottom - 24), 1.2f, _tick, false,
+                    hovered ? Color.White : new Color(110, 100, 100));
                 batch.End();
                 Begin(batch, SamplerState.LinearClamp);
             }
@@ -275,6 +316,7 @@ public sealed class CharacterSelectScreen : IScreen
             if (!SideShown(side))
                 continue;
             var card = CardRect(_cursor[side]);
+            card.Offset(0, -4 - _moved[side] / 2);
             int inset = side == 1 && _cursor[0] == _cursor[1] ? 5 : 0;
             var colour = side == 0 ? ForgeColours.Molten : P2Colour;
             bool chosen = _chosen[side] != null;
@@ -369,7 +411,11 @@ public sealed class CharacterSelectScreen : IScreen
         }
 
         if (_chosen[side] != null)
-            Text(big, "READY", CherryForgeGame.CanvasHeight - 120, colour, 0.5f);
+        {
+            float pop = 1f + _picked[side] * 0.02f;
+            var at = new Vector2(centreX, CherryForgeGame.CanvasHeight - 104);
+            ComicText.Extruded(batch, big, "READY", at, new Color(245, 236, 220), left ? new Color(110, 6, 12) : new Color(20, 40, 90), 0.5f * pop, depth: 5, ink: 3);
+        }
         else if (_locked[side] > 0)
             Text(small, "COMING SOON", CherryForgeGame.CanvasHeight - 110, ForgeColours.Ember, 0.9f);
     }

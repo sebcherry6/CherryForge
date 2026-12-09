@@ -272,7 +272,20 @@
     { "name": "air-medium-kick-3", "file": "sprites/air-medium-kick-3.png", "axis": [300, 560] },
     { "name": "air-heavy-kick-1", "file": "sprites/air-heavy-kick-1.png", "axis": [300, 560] },
     { "name": "air-heavy-kick-2", "file": "sprites/air-heavy-kick-2.png", "axis": [300, 560] },
-    { "name": "air-heavy-kick-3", "file": "sprites/air-heavy-kick-3.png", "axis": [300, 560] }
+    { "name": "air-heavy-kick-3", "file": "sprites/air-heavy-kick-3.png", "axis": [300, 560] },
+    { "name": "charge-1", "file": "sprites/charge-1.png", "axis": [300, 560] },
+    { "name": "charge-2", "file": "sprites/charge-2.png", "axis": [300, 560] },
+    { "name": "charge-3", "file": "sprites/charge-3.png", "axis": [300, 560] },
+    { "name": "ki-blast-1", "file": "sprites/ki-blast-1.png", "axis": [300, 560] },
+    { "name": "ki-blast-2", "file": "sprites/ki-blast-2.png", "axis": [300, 560] },
+    { "name": "ki-blast-3", "file": "sprites/ki-blast-3.png", "axis": [300, 560] },
+    { "name": "ki-blast-4", "file": "sprites/ki-blast-4.png", "axis": [300, 560] },
+    { "name": "ki-blast-5", "file": "sprites/ki-blast-5.png", "axis": [300, 560] },
+    { "name": "ki-beam-1", "file": "sprites/ki-beam-1.png", "axis": [300, 560] },
+    { "name": "ki-beam-2", "file": "sprites/ki-beam-2.png", "axis": [300, 560] },
+    { "name": "ki-beam-3", "file": "sprites/ki-beam-3.png", "axis": [300, 560] },
+    { "name": "ki-beam-4", "file": "sprites/ki-beam-4.png", "axis": [300, 560] },
+    { "name": "ki-beam-5", "file": "sprites/ki-beam-5.png", "axis": [300, 560] }
   ],
   "animations": {
     "stand": {
@@ -1017,6 +1030,34 @@
         },
         { "sprite": "air-heavy-kick-3", "ticks": -1, "hurt": [[-24, -335, 38, -95], [-80, -133, 95, -7]] }
       ]
+    },
+    "charge": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "charge-1", "ticks": 5, "hurt": [[-55, -354, 24, -120], [-71, -158, 93, -7]] },
+        { "sprite": "charge-2", "ticks": 5, "hurt": [[-49, -345, 24, -111], [-71, -149, 96, -7]] },
+        { "sprite": "charge-3", "ticks": 4, "hurt": [[-52, -350, 24, -116], [-71, -154, 95, -7]] }
+      ]
+    },
+    "ki-blast": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "ki-blast-1", "ticks": 4, "hurt": [[-47, -408, 24, -169], [-93, -207, 49, -7]] },
+        { "sprite": "ki-blast-2", "ticks": 8, "hurt": [[-62, -395, 24, -159], [-136, -197, 70, -7]] },
+        { "sprite": "ki-blast-3", "ticks": 4, "hurt": [[-24, -370, 84, -142], [-140, -180, 116, -7]] },
+        { "sprite": "ki-blast-4", "ticks": 12, "hurt": [[-24, -370, 93, -145], [-140, -183, 107, -7]] },
+        { "sprite": "ki-blast-5", "ticks": 6, "hurt": [[-24, -401, 69, -167], [-82, -205, 63, -7]] }
+      ]
+    },
+    "ki-beam": {
+      "loopStart": 0,
+      "frames": [
+        { "sprite": "ki-beam-1", "ticks": 4, "hurt": [[-47, -408, 24, -169], [-93, -207, 49, -7]] },
+        { "sprite": "ki-beam-2", "ticks": 22, "hurt": [[-62, -395, 24, -159], [-136, -197, 70, -7]] },
+        { "sprite": "ki-beam-3", "ticks": 4, "hurt": [[-24, -370, 84, -142], [-140, -180, 116, -7]] },
+        { "sprite": "ki-beam-4", "ticks": 44, "hurt": [[-24, -370, 93, -145], [-140, -183, 107, -7]] },
+        { "sprite": "ki-beam-5", "ticks": 10, "hurt": [[-24, -401, 69, -167], [-82, -205, 63, -7]] }
+      ]
     }
   },
   "moves": {
@@ -1133,6 +1174,112 @@
         "velocity": [-18, -34],
         "behind": false,
         "escape": false
+      },
+      "cinematic": {
+        "launch": [-14, -15],
+        "beats": [
+          {
+            "ticks": 35,
+            "attacker": "heavy-punch",
+            "victim": "hit-high-hard",
+            "gap": 95,
+            "damage": 27,
+            "fx": ["blackout", "flash", "zoom"],
+            "zoom": 1.35
+          },
+          {
+            "ticks": 16,
+            "attacker": "light-punch",
+            "victim": "hit-high-light",
+            "gap": 85,
+            "damage": 12,
+            "fx": ["shake"],
+            "zoom": 1.4
+          },
+          {
+            "ticks": 24,
+            "attacker": "medium-punch",
+            "victim": "hit-high-medium",
+            "gap": 85,
+            "damage": 15,
+            "fx": ["shake", "blood"],
+            "zoom": 1.4
+          },
+          {
+            "ticks": 21,
+            "attacker": "crouch-kick",
+            "victim": "hit-low-hard",
+            "gap": 90,
+            "damage": 18,
+            "fx": ["shake", "blood"],
+            "zoom": 1.4
+          },
+          {
+            "ticks": 58,
+            "attacker": "strike-the-anvil",
+            "victim": "hit-high-hard",
+            "gap": 100,
+            "damage": 42,
+            "fx": ["flash", "speedlines", "blood"],
+            "zoom": 1.5
+          },
+          {
+            "ticks": 33,
+            "attacker": "rising-punch",
+            "victim": "fall",
+            "gap": 75,
+            "lift": 60,
+            "glide": 6,
+            "damage": 18,
+            "fx": ["shake", "blood"],
+            "zoom": 1.35
+          },
+          {
+            "ticks": 14,
+            "attacker": "jump-up",
+            "victim": "fall",
+            "gap": 60,
+            "lift": 300,
+            "attackerLift": 270,
+            "glide": 12,
+            "fx": ["speedlines"],
+            "zoom": 1.25
+          },
+          {
+            "ticks": 15,
+            "attacker": "air-heavy-kick",
+            "victim": "fall",
+            "gap": 70,
+            "lift": 310,
+            "attackerLift": 290,
+            "glide": 3,
+            "damage": 36,
+            "fx": ["impact", "flash", "blood"],
+            "zoom": 1.45
+          },
+          {
+            "ticks": 28,
+            "attacker": "air-heavy-punch",
+            "victim": "bounce",
+            "gap": 70,
+            "attackerLift": 110,
+            "glide": 5,
+            "damage": 48,
+            "fx": ["slam", "impact", "xray", "blood"],
+            "zoom": 1.65
+          },
+          {
+            "ticks": 46,
+            "attacker": "ki-blast",
+            "victim": "fall",
+            "gap": 140,
+            "lift": 20,
+            "glide": 8,
+            "damage": 84,
+            "fx": ["energy", "flash", "impact", "blackout"],
+            "zoom": 1.25
+          }
+        ]
       }
     },
     "cast-iron": {
@@ -1140,7 +1287,69 @@
       "stance": "stand",
       "physics": "stand",
       "velocity": [0, 0],
-      "finish": { "frame": 3, "effect": "shatter", "range": 170 }
+      "finish": { "frame": 3, "effect": "shatter", "range": 170 },
+      "cinematic": {
+        "beats": [
+          {
+            "ticks": 20,
+            "attacker": "taunt",
+            "victim": "dazed",
+            "gap": 110,
+            "fx": ["blackout", "zoom"],
+            "zoom": 1.5
+          },
+          {
+            "ticks": 35,
+            "attacker": "heavy-punch",
+            "victim": "hit-high-hard",
+            "gap": 90,
+            "fx": ["xray", "impact", "blood"],
+            "zoom": 1.75
+          },
+          {
+            "ticks": 33,
+            "attacker": "rising-punch",
+            "victim": "hit-crouch-hard",
+            "gap": 80,
+            "fx": ["shake", "blood"],
+            "zoom": 1.5
+          },
+          {
+            "ticks": 26,
+            "attacker": "medium-kick",
+            "victim": "hit-high-hard",
+            "gap": 80,
+            "fx": ["xray", "impact", "blood"],
+            "zoom": 1.8
+          },
+          {
+            "ticks": 44,
+            "attacker": "throw",
+            "victim": "thrown",
+            "gap": 70,
+            "lift": 40,
+            "glide": 8,
+            "fx": ["slam", "shake", "blood"],
+            "zoom": 1.4
+          },
+          {
+            "ticks": 58,
+            "attacker": "strike-the-anvil",
+            "victim": "hit-high-hard",
+            "gap": 100,
+            "fx": ["flash", "speedlines", "blood"],
+            "zoom": 1.55
+          },
+          {
+            "ticks": 48,
+            "attacker": "cast-iron",
+            "victim": "dazed",
+            "gap": 170,
+            "fx": ["energy", "flash", "impact", "blackout"],
+            "zoom": 1.6
+          }
+        ]
+      }
     },
     "throw": {
       "animation": "throw",
@@ -1538,9 +1747,75 @@
         }
       ],
       "superPause": 8
+    },
+    "ki-blast": {
+      "animation": "ki-blast",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "projectile": {
+        "frame": 3,
+        "offset": [200, -300],
+        "velocity": [17, 0],
+        "life": 130,
+        "energy": { "colour": [255, 190, 60], "size": 34, "kind": "orb" },
+        "box": [-34, -34, 34, 34],
+        "hit": {
+          "damage": 70,
+          "chip": 10,
+          "guard": "MA",
+          "pause": [6, 10],
+          "strength": "hard",
+          "hitTime": 18,
+          "groundVelocity": [-9, 0],
+          "airVelocity": [-5, -7]
+        }
+      }
+    },
+    "ki-beam": {
+      "animation": "ki-beam",
+      "stance": "stand",
+      "physics": "stand",
+      "velocity": [0, 0],
+      "superPause": 14,
+      "projectile": {
+        "frame": 3,
+        "offset": [210, -300],
+        "velocity": [24, 0],
+        "life": 70,
+        "energy": { "colour": [255, 190, 60], "size": 50, "kind": "beam" },
+        "box": [-70, -50, 70, 50],
+        "hits": 6,
+        "every": 5,
+        "hit": {
+          "damage": 36,
+          "chip": 6,
+          "guard": "MA",
+          "pause": [3, 5],
+          "strength": "hard",
+          "hitTime": 14,
+          "groundVelocity": [-5, 0],
+          "airVelocity": [-8, -9],
+          "knockdown": true
+        }
+      }
     }
   },
   "specials": [
+    {
+      "name": "Ki Beam",
+      "move": "ki-beam",
+      "ki": 3000,
+      "note": "A beam that keeps hitting - three bars of ki",
+      "inputs": [{ "command": "D, B, F, forge", "time": 25 }]
+    },
+    {
+      "name": "Ki Blast",
+      "move": "ki-blast",
+      "ki": 1000,
+      "note": "A ball of ki - one bar",
+      "inputs": [{ "command": "D, F, forge", "time": 20 }]
+    },
     {
       "name": "Final Weld",
       "move": "final-weld",
