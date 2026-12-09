@@ -210,7 +210,7 @@ public class RecipeTests
     }
 
     [Theory]
-    [MemberData(nameof(ArenaTests.Arenas), MemberType = typeof(ArenaTests))]
+    [MemberData(nameof(AllArenasTests.Arenas), MemberType = typeof(AllArenasTests))]
     public void Every_arena_is_built_in_3d_from_recipes(string folder)
     {
         var arena = ArenaDefinition.Load(TestContent.PathTo("arenas", folder));
