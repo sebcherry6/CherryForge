@@ -9,10 +9,12 @@ using System.Threading.Tasks;
 using CherryForge.Net;
 using Epic.OnlineServices;
 using Epic.OnlineServices.Connect;
+using Epic.OnlineServices.Leaderboards;
 using Epic.OnlineServices.Lobby;
 using Epic.OnlineServices.Logging;
 using Epic.OnlineServices.P2P;
 using Epic.OnlineServices.Platform;
+using Epic.OnlineServices.Stats;
 
 namespace CherryForge.Eos;
 
@@ -24,13 +26,16 @@ namespace CherryForge.Eos;
 //   Rooms     EOS lobbies (2 members for a duel, up to 8 for a tournament, in our own bucket) with
 //             attributes: CODE (the 4 letters), PUBLIC (shows in the open rooms list), NAME (the host),
 //             TOURNAMENT and VERSION (so mismatched games don't meet).
+//   Rankings  the Stats service keeps WINS and LOSSES (summed) and RATING (the latest), and the RATING
+//             leaderboard ranks everyone by it. All three stats and the leaderboard are set up in the
+//             Developer Portal (Game Services).
 //   Messages  P2P packets between every pair of members. Epic tries a direct connection and relays through
 //             its own servers when routers get in the way, so nobody forwards ports and IPs stay hidden.
 //
 // Everything Epic does happens inside Tick, on the game's thread, and the SDK mustn't be touched from any
 // other thread. So the public methods queue their work for the next Update, and the callbacks finish it
 // there too.
-internal sealed class EosRoomService : IRoomService
+internal sealed class EosRoomService : IRoomService, IRankings
 {
     private const string Bucket = "cherryforge:1";
     private const long Version = 2;
@@ -39,6 +44,13 @@ internal sealed class EosRoomService : IRoomService
     private const string NameKey = "NAME";
     private const string VersionKey = "VERSION";
     private const string TournamentKey = "TOURNAMENT";
+    private const string RankedKey = "RANKED";
+
+    private const string WinsStat = "WINS";
+    private const string LossesStat = "LOSSES";
+    private const string RatingStat = "RATING";
+    private const string LeaderboardId = "RATING";
+    private const int LeaderboardShown = 20;
 
     private static readonly SocketId Socket = new() { SocketName = "CherryForge" };
 
@@ -46,6 +58,8 @@ internal sealed class EosRoomService : IRoomService
     private readonly ConnectInterface _connect;
     private readonly LobbyInterface _lobbies;
     private readonly P2PInterface _p2p;
+    private readonly StatsInterface _stats;
+    private readonly LeaderboardsInterface _leaderboards;
     private readonly ConcurrentQueue<Action> _queue = new();
     private readonly byte[] _buffer = new byte[P2PInterface.MAX_PACKET_SIZE];
 
@@ -62,6 +76,8 @@ internal sealed class EosRoomService : IRoomService
         _connect = platform.GetConnectInterface();
         _lobbies = platform.GetLobbyInterface();
         _p2p = platform.GetP2PInterface();
+        _stats = platform.GetStatsInterface();
+        _leaderboards = platform.GetLeaderboardsInterface();
     }
 
     public string Name => "EPIC ONLINE (CROSSPLAY)";
@@ -229,6 +245,7 @@ internal sealed class EosRoomService : IRoomService
             Add(modification, CodeKey, code);
             Add(modification, PublicKey, (bool?)options.Public);
             Add(modification, TournamentKey, (bool?)options.Tournament);
+            Add(modification, RankedKey, (bool?)options.Ranked);
             Add(modification, NameKey, Short(name, 16));
             Add(modification, VersionKey, (long?)Version);
             var update = new UpdateLobbyOptions { LobbyModificationHandle = modification };
@@ -266,7 +283,8 @@ internal sealed class EosRoomService : IRoomService
             details.CopyInfo(ref infoOptions, out var info);
             if (info is { AvailableSlots: 0 })
                 throw new RoomException("That room's full");
-            var options = new RoomOptions(Flag(details, PublicKey), Flag(details, TournamentKey), (int)(info?.MaxMembers ?? 2));
+            var options = new RoomOptions(Flag(details, PublicKey), Flag(details, TournamentKey), (int)(info?.MaxMembers ?? 2),
+                Flag(details, RankedKey));
 
             var ownerOptions = new LobbyDetailsGetLobbyOwnerOptions();
             var owner = details.GetLobbyOwner(ref ownerOptions);
@@ -305,10 +323,81 @@ internal sealed class EosRoomService : IRoomService
             var code = Text(details, CodeKey);
             if (code != null)
                 rooms.Add(new RoomInfo(code, Text(details, NameKey), (int)details.GetMemberCount(ref count),
-                    (int)(info?.MaxMembers ?? 2), Flag(details, TournamentKey)));
+                    (int)(info?.MaxMembers ?? 2), Flag(details, TournamentKey), Flag(details, RankedKey)));
         }
         Release(found);
         return rooms;
+    }
+
+    // ---- rankings ------------------------------------------------------------------------------------
+
+    public IRankings Rankings => this;
+
+    public Task<PlayerRecord?> MineAsync(string name, CancellationToken token) => OnGameThread(() => Mine(name), token);
+
+    public Task<IReadOnlyList<LeaderboardEntry>> TopAsync(string name, CancellationToken token) => OnGameThread(() => Top(name), token);
+
+    public void Record(bool won, int? rating) => _queue.Enqueue(() => Ingest(won, rating));
+
+    private async Task<PlayerRecord?> Mine(string name)
+    {
+        var me = await SignIn(name);
+        var query = new QueryStatsOptions
+        {
+            LocalUserId = me,
+            TargetUserId = me,
+            StatNames = new Utf8String[] { WinsStat, LossesStat, RatingStat }
+        };
+        var done = await Call<OnQueryStatsCompleteCallbackInfo>(finish =>
+            _stats.QueryStats(ref query, null, (ref OnQueryStatsCompleteCallbackInfo info) => finish(info, info.ResultCode)));
+        if (done.ResultCode != Result.Success)
+            return null;
+
+        int Read(string stat)
+        {
+            var copy = new CopyStatByNameOptions { TargetUserId = me, Name = stat };
+            return _stats.CopyStatByName(ref copy, out var value) == Result.Success && value.HasValue ? value.Value.Value : -1;
+        }
+        int wins = Read(WinsStat), losses = Read(LossesStat), rating = Read(RatingStat);
+        if (wins < 0 && losses < 0 && rating < 0)
+            return null; // never fought online
+        return new PlayerRecord(Math.Max(0, wins), Math.Max(0, losses), rating > 0 ? rating : CherryForge.Net.Rating.Start);
+    }
+
+    private async Task<IReadOnlyList<LeaderboardEntry>> Top(string name)
+    {
+        var me = await SignIn(name);
+        var query = new QueryLeaderboardRanksOptions { LeaderboardId = LeaderboardId, LocalUserId = me };
+        var done = await Call<OnQueryLeaderboardRanksCompleteCallbackInfo>(finish =>
+            _leaderboards.QueryLeaderboardRanks(ref query, null, (ref OnQueryLeaderboardRanksCompleteCallbackInfo info) => finish(info, info.ResultCode)));
+        var entries = new List<LeaderboardEntry>();
+        if (done.ResultCode == Result.NotFound)
+            return entries;
+        if (done.ResultCode != Result.Success)
+            throw new RoomException($"Epic couldn't fetch the leaderboard ({done.ResultCode})");
+
+        var countOptions = new GetLeaderboardRecordCountOptions();
+        uint count = Math.Min(_leaderboards.GetLeaderboardRecordCount(ref countOptions), LeaderboardShown);
+        for (uint i = 0; i < count; i++)
+        {
+            var copy = new CopyLeaderboardRecordByIndexOptions { LeaderboardRecordIndex = i };
+            if (_leaderboards.CopyLeaderboardRecordByIndex(ref copy, out var found) != Result.Success || found is not { } entry)
+                continue;
+            string shown = entry.UserDisplayName?.ToString() is { Length: > 0 } display ? display : "Player";
+            entries.Add(new LeaderboardEntry((int)entry.Rank, shown, entry.Score, entry.UserId == me));
+        }
+        return entries;
+    }
+
+    private void Ingest(bool won, int? rating)
+    {
+        if (_me == null || _disposed)
+            return;
+        var data = new List<IngestData> { new() { StatName = won ? WinsStat : LossesStat, IngestAmount = 1 } };
+        if (rating is { } latest)
+            data.Add(new IngestData { StatName = RatingStat, IngestAmount = latest });
+        var ingest = new IngestStatOptions { LocalUserId = _me, TargetUserId = _me, Stats = data.ToArray() };
+        _stats.IngestStat(ref ingest, null, (ref IngestStatCompleteCallbackInfo info) => { });
     }
 
     // ---- signing in ---------------------------------------------------------------------------------

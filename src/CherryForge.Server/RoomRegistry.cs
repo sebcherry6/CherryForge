@@ -20,13 +20,13 @@ public sealed class RoomRegistry
 
     public int Count => _rooms.Count;
 
-    public Room Create(string? name, bool isPublic, int seats = 2, bool tournament = false)
+    public Room Create(string? name, bool isPublic, int seats = 2, bool tournament = false, bool ranked = false)
     {
         seats = Math.Clamp(seats, 2, MostSeats);
         while (true)
         {
             var code = string.Concat(Enumerable.Range(0, 4).Select(_ => Letters[RandomNumberGenerator.GetInt32(Letters.Length)]));
-            var room = new Room(code, Clean(name), isPublic, seats, tournament, _time.GetUtcNow());
+            var room = new Room(code, Clean(name), isPublic, seats, tournament, _time.GetUtcNow()) { Ranked = ranked && !tournament };
             if (_rooms.TryAdd(code, room))
                 return room;
         }
@@ -86,6 +86,7 @@ public sealed class Room
     public string? Name { get; }
     public bool IsPublic { get; }
     public bool Tournament { get; }
+    public bool Ranked { get; init; }
     public DateTimeOffset Created { get; }
     public DateTimeOffset LastActive { get; internal set; }
     public int SeatCount => _seats.Length;

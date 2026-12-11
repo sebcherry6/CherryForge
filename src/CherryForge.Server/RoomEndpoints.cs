@@ -6,7 +6,7 @@ namespace CherryForge.Server;
 
 // The whole API:
 //   GET  /health                  - "ok", for whatever's hosting it
-//   POST /rooms                   - { name, public, seats, tournament } -> { code, name, players, seats, tournament }
+//   POST /rooms                   - { name, public, seats, tournament, ranked } -> the room, as listed below
 //   GET  /rooms                   - the public rooms with the host in and a seat free
 //   GET  /rooms/{code}/ws?role=host|guest&name=...  - the WebSocket for a room
 //
@@ -29,7 +29,7 @@ public static class RoomEndpoints
 
         app.MapPost("/rooms", (CreateRoomRequest? request, RoomRegistry rooms) =>
         {
-            var room = rooms.Create(request?.Name, request?.Public ?? true, request?.Seats ?? 2, request?.Tournament ?? false);
+            var room = rooms.Create(request?.Name, request?.Public ?? true, request?.Seats ?? 2, request?.Tournament ?? false, request?.Ranked ?? false);
             return Results.Ok(Describe(room));
         });
 
@@ -102,7 +102,7 @@ public static class RoomEndpoints
     }
 
     private static RoomResponse Describe(Room room) =>
-        new(room.Code, room.Name ?? room.HostName, room.Players, room.SeatCount, room.Tournament);
+        new(room.Code, room.Name ?? room.HostName, room.Players, room.SeatCount, room.Tournament, room.Ranked);
 
     // everything from this socket goes on to whoever it's for, until it closes
     private static async Task Relay(Room room, WebSocket socket, int seat, RoomRegistry rooms)
@@ -216,5 +216,5 @@ public static class RoomEndpoints
     }
 }
 
-public sealed record CreateRoomRequest(string? Name, bool Public = true, int Seats = 2, bool Tournament = false);
-public sealed record RoomResponse(string Code, string? Name, int Players, int Seats, bool Tournament);
+public sealed record CreateRoomRequest(string? Name, bool Public = true, int Seats = 2, bool Tournament = false, bool Ranked = false);
+public sealed record RoomResponse(string Code, string? Name, int Players, int Seats, bool Tournament, bool Ranked);

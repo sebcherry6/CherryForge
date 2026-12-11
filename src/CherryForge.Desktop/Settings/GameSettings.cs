@@ -28,6 +28,12 @@ public sealed class GameSettings
     public string LiveFireServer { get; set; } = "http://localhost:5180";
     public string PlayerName { get; set; } = "Fighter";
 
+    // your online record (Epic keeps the real one; this is the copy on this PC, and the only one with a
+    // room server)
+    public int OnlineWins { get; set; }
+    public int OnlineLosses { get; set; }
+    public int OnlineRating { get; set; } = CherryForge.Net.Rating.Start;
+
     // Simple inputs: Forge + a direction does the specials, for each player
     public bool P1SimpleInputs { get; set; }
     public bool P2SimpleInputs { get; set; }

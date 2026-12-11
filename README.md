@@ -312,16 +312,26 @@ Below that is the combo counter: hits and total damage.
 
 Fight people on other computers. Pick **LIVE FIRE** on the main menu:
 
+- **Quick Match** - finds you a ranked opponent straight away, or waits in a room until someone
+  turns up.
 - **Host a duel** - a room for two. You get a four-letter code to give your opponent.
 - **Host a tournament** - a room for up to eight players, with a bracket.
 - **Rooms are** - public rooms show up in everyone's **Open rooms** list; private ones can only be
   joined with the code.
 - **Join with a code** - type the four letters your friend gave you.
 - **Open rooms** - join any public duel or tournament that has space.
+- **Rankings** - your online record and the leaderboard.
 
 In a duel, pick your fighters (the host is player 1 and also picks the arena), press **Enter** to
 lock in, and the fight starts when you're both ready. After the fight you're back in the room for a
 rematch. During a fight, press **Esc** twice to leave.
+
+#### Rankings
+
+Every online fight adds a win or a loss to your record - duels and tournament fights alike. Quick
+Match fights are ranked: they move your rating (everyone starts at 1000). Beating someone rated
+above you is worth more than beating someone below you. Leaving a fight early counts as a loss. The
+leaderboard ranks everyone by rating.
 
 #### Tournaments
 

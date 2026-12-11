@@ -154,8 +154,8 @@ public static class Packets
 // Everything said in a room. Kind says which fields mean anything:
 //   hello  - Name, Version: sent to everyone on arriving; everyone answers with a pick (and the host with
 //            the room)
-//   pick   - Name, Fighter, Simple, Ready, InFight: your fighter, whether you're locked in (duels), and
-//            whether you're off fighting or watching
+//   pick   - Name, Fighter, Simple, Ready, InFight, Rating: your fighter, whether you're locked in (duels),
+//            whether you're off fighting or watching, and your rating (for ranked duels)
 //   room   - from the host: Tournament, Arena (duels), and for a tournament Format, Phase, Players (the
 //            seeding) and Steps (every result and forfeit so far - each screen rebuilds the bracket from them)
 //   start  - from the host to everyone: Fight (a number for this fight), Tournament and Match (the bracket
@@ -171,6 +171,7 @@ public sealed record LobbyMessage(string Kind)
     public bool Simple { get; init; }
     public bool Ready { get; init; }
     public bool InFight { get; init; }
+    public int Rating { get; init; }
     public int Arena { get; init; }
     public bool Tournament { get; init; }
     public int Format { get; init; }
