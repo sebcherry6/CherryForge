@@ -3,8 +3,8 @@ namespace CherryForge.Net;
 // Where Live Fire rooms come from: Epic Online Services (online, crossplay between stores) or the
 // CherryForge room server (your own network, or testing). The screens only ever talk to this.
 //
-// The host of a room is P1 and whoever joins is P2. Each method can be called from any thread; what
-// comes back is a link the game uses once a tick from its own thread.
+// Each method can be called from any thread; the room that comes back is used once a tick from the game's
+// own thread.
 public interface IRoomService : IDisposable
 {
     // shown on the Live Fire menu
@@ -13,20 +13,29 @@ public interface IRoomService : IDisposable
     // once a tick, on the game's thread - Epic needs ticking to get anything done
     void Update();
 
-    // makes a room and waits in it. Public rooms show in everyone's open rooms list; private ones
-    // can only be joined with the code.
-    Task<RoomConnection> HostAsync(string name, bool isPublic, CancellationToken token);
+    // makes a room and waits in it as its host. Public rooms show in everyone's open rooms list; private
+    // ones can only be joined with the code.
+    Task<RoomConnection> HostAsync(string name, RoomOptions options, CancellationToken token);
 
     // joins the room with this code. Throws RoomException with a reason a player can read.
     Task<RoomConnection> JoinAsync(string code, string name, CancellationToken token);
 
-    // public rooms still waiting for a second player
+    // public rooms with space in them
     Task<IReadOnlyList<RoomInfo>> ListAsync(CancellationToken token);
 }
 
-public sealed record RoomConnection(string Code, INetLink Link, bool Host);
+// a duel is 2 players; a tournament up to 8
+public sealed record RoomOptions(bool Public, bool Tournament, int MaxPlayers)
+{
+    public const int MostPlayers = 8;
 
-public sealed record RoomInfo(string Code, string? Name, int Players);
+    public static RoomOptions Duel(bool isPublic) => new(isPublic, false, 2);
+    public static RoomOptions Bracket(bool isPublic, int players = MostPlayers) => new(isPublic, true, Math.Clamp(players, 2, MostPlayers));
+}
+
+public sealed record RoomConnection(string Code, INetRoom Room, RoomOptions Options);
+
+public sealed record RoomInfo(string Code, string? Name, int Players, int MaxPlayers, bool Tournament);
 
 // something went wrong in a way worth telling the player ("there's no room with that code")
 public sealed class RoomException(string message) : Exception(message);

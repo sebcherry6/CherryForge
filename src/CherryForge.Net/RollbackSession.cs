@@ -38,9 +38,13 @@ public sealed class RollbackSession
     private int _firstWrong = int.MaxValue;   // the earliest frame that ran on a wrong guess
     private int _theirAck = -1;               // the newest of our frames they've got
     private int _lastChecksumSent = -1;
+    private readonly int _fight;
 
-    public RollbackSession(Match match, INetLink link, int localPlayer)
+    // fight = this fight's number in the room, if it has one: then only a message saying the other player's
+    // left this fight ends it (a late message from the room before it started doesn't)
+    public RollbackSession(Match match, INetLink link, int localPlayer, int fight = 0)
     {
+        _fight = fight;
         if (localPlayer is not (1 or 2))
             throw new ArgumentOutOfRangeException(nameof(localPlayer));
         _match = match;
@@ -77,9 +81,9 @@ public sealed class RollbackSession
     public int FramesAhead => Frame - 1 - LastRemoteFrame;
     public bool Desynced { get; private set; }
 
-    // lobby messages that turned up mid-fight. Any at all means the other player has left the fight.
+    // lobby messages that turned up mid-fight: the other player saying they've left this fight (or the room)
     public List<LobbyMessage> LobbyMessages { get; } = new();
-    public bool PeerLeftFight => LobbyMessages.Count > 0;
+    public bool PeerLeftFight => LobbyMessages.Any(m => m.Kind == "leave" || _fight == 0 || m.Fight == _fight);
     public int DesyncFrame { get; private set; } = -1;
 
     // Called once a tick with what the local player is pressing. Returns false if it had to wait for the
@@ -107,6 +111,19 @@ public sealed class RollbackSession
         Frame++;
         SendChecksums();
         return true;
+    }
+
+    // both players' inputs for a frame that's final (up to FinalFrame, and not too long ago) - what replays
+    // record and spectators are sent
+    public (InputButtons P1, InputButtons P2) FinalInputs(int frame)
+    {
+        // (remote inputs up to half a window ahead are kept, so older slots may already be reused)
+        if (frame > FinalFrame || frame < 0 || frame <= Frame - Window / 2)
+            throw new ArgumentOutOfRangeException(nameof(frame), $"frame {frame} isn't final and kept");
+        int slot = frame % Window;
+        var local = _local[slot];
+        var remote = _remote[slot];
+        return LocalPlayer == 1 ? (local, remote) : (remote, local);
     }
 
     // the checksum of the fight after a frame, if it's still kept (for the tests)

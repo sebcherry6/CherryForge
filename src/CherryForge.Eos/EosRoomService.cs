@@ -21,10 +21,11 @@ namespace CherryForge.Eos;
 //   Sign-in   anonymous: a Device ID made on first run and kept by Epic, so nobody needs an Epic account.
 //             Epic gives back a ProductUserId, the same kind whichever store the game came from - that's
 //             what makes it crossplay.
-//   Rooms     EOS lobbies (2 members, in our own bucket) with attributes: CODE (the 4 letters), PUBLIC
-//             (shows in the open rooms list), NAME (the host) and VERSION (so mismatched games don't meet).
-//   Fights    P2P packets between the two players. Epic tries a direct connection and relays through its
-//             own servers when routers get in the way, so nobody forwards ports and IPs stay hidden.
+//   Rooms     EOS lobbies (2 members for a duel, up to 8 for a tournament, in our own bucket) with
+//             attributes: CODE (the 4 letters), PUBLIC (shows in the open rooms list), NAME (the host),
+//             TOURNAMENT and VERSION (so mismatched games don't meet).
+//   Messages  P2P packets between every pair of members. Epic tries a direct connection and relays through
+//             its own servers when routers get in the way, so nobody forwards ports and IPs stay hidden.
 //
 // Everything Epic does happens inside Tick, on the game's thread, and the SDK mustn't be touched from any
 // other thread. So the public methods queue their work for the next Update, and the callbacks finish it
@@ -32,11 +33,12 @@ namespace CherryForge.Eos;
 internal sealed class EosRoomService : IRoomService
 {
     private const string Bucket = "cherryforge:1";
-    private const long Version = 1;
+    private const long Version = 2;
     private const string CodeKey = "CODE";
     private const string PublicKey = "PUBLIC";
     private const string NameKey = "NAME";
     private const string VersionKey = "VERSION";
+    private const string TournamentKey = "TOURNAMENT";
 
     private static readonly SocketId Socket = new() { SocketName = "CherryForge" };
 
@@ -51,7 +53,7 @@ internal sealed class EosRoomService : IRoomService
     private Task<ProductUserId>? _signingIn;
     private string _name = "Fighter";
     private bool _listening;
-    private EosLink? _room;
+    private EosRoom? _room;
     private bool _disposed;
 
     private EosRoomService(PlatformInterface platform)
@@ -137,7 +139,8 @@ internal sealed class EosRoomService : IRoomService
             var result = _p2p.ReceivePacket(ref options, ref from, ref socket, out _, new ArraySegment<byte>(_buffer), out uint length);
             if (result != Result.Success)
                 break;
-            _room?.Deliver(from, _buffer.AsSpan(0, (int)length).ToArray());
+            if (_room != null && _room.Contains(from))
+                _room.Receive(from, _buffer.AsSpan(0, (int)length).ToArray());
         }
     }
 
@@ -169,8 +172,8 @@ internal sealed class EosRoomService : IRoomService
 
     // ---- the IRoomService side ----------------------------------------------------------------------
 
-    public Task<RoomConnection> HostAsync(string name, bool isPublic, CancellationToken token) =>
-        OnGameThread(() => Host(name, isPublic), token, Abandon);
+    public Task<RoomConnection> HostAsync(string name, RoomOptions options, CancellationToken token) =>
+        OnGameThread(() => Host(name, options), token, Abandon);
 
     public Task<RoomConnection> JoinAsync(string code, string name, CancellationToken token) =>
         OnGameThread(() => Join(RoomCodes.Clean(code), name), token, Abandon);
@@ -178,9 +181,9 @@ internal sealed class EosRoomService : IRoomService
     public Task<IReadOnlyList<RoomInfo>> ListAsync(CancellationToken token) =>
         OnGameThread(List, token);
 
-    private static void Abandon(RoomConnection connection) => (connection.Link as IDisposable)?.Dispose();
+    private static void Abandon(RoomConnection connection) => connection.Room.Dispose();
 
-    private async Task<RoomConnection> Host(string name, bool isPublic)
+    private async Task<RoomConnection> Host(string name, RoomOptions options)
     {
         var me = await SignIn(name);
         Leave(_room);
@@ -199,7 +202,7 @@ internal sealed class EosRoomService : IRoomService
         var create = new CreateLobbyOptions
         {
             LocalUserId = me,
-            MaxLobbyMembers = 2,
+            MaxLobbyMembers = (uint)options.MaxPlayers,
             PermissionLevel = LobbyPermissionLevel.Publicadvertised,
             PresenceEnabled = false,
             AllowInvites = false,
@@ -224,7 +227,8 @@ internal sealed class EosRoomService : IRoomService
         try
         {
             Add(modification, CodeKey, code);
-            Add(modification, PublicKey, (bool?)isPublic);
+            Add(modification, PublicKey, (bool?)options.Public);
+            Add(modification, TournamentKey, (bool?)options.Tournament);
             Add(modification, NameKey, Short(name, 16));
             Add(modification, VersionKey, (long?)Version);
             var update = new UpdateLobbyOptions { LobbyModificationHandle = modification };
@@ -241,8 +245,8 @@ internal sealed class EosRoomService : IRoomService
             modification.Release();
         }
 
-        _room = new EosLink(this, lobbyId, host: true, peer: null, peerName: null);
-        return new RoomConnection(code, _room, Host: true);
+        _room = new EosRoom(this, lobbyId, me, me, host: true);
+        return new RoomConnection(code, _room, options);
     }
 
     private async Task<RoomConnection> Join(string code, string name)
@@ -258,24 +262,26 @@ internal sealed class EosRoomService : IRoomService
         {
             if (Number(details, VersionKey) != Version)
                 throw new RoomException("That room's on a different version of CherryForge");
-            var count = new LobbyDetailsGetMemberCountOptions();
-            if (details.GetMemberCount(ref count) >= 2)
-                throw new RoomException("That room's already got two fighters in it");
+            var infoOptions = new LobbyDetailsCopyInfoOptions();
+            details.CopyInfo(ref infoOptions, out var info);
+            if (info is { AvailableSlots: 0 })
+                throw new RoomException("That room's full");
+            var options = new RoomOptions(Flag(details, PublicKey), Flag(details, TournamentKey), (int)(info?.MaxMembers ?? 2));
 
             var ownerOptions = new LobbyDetailsGetLobbyOwnerOptions();
             var owner = details.GetLobbyOwner(ref ownerOptions);
-            string? hostName = Text(details, NameKey);
 
             var join = new JoinLobbyOptions { LobbyDetailsHandle = details, LocalUserId = me, PresenceEnabled = false };
             var joined = await Call<JoinLobbyCallbackInfo>(done =>
                 _lobbies.JoinLobby(ref join, null, (ref JoinLobbyCallbackInfo info) => done(info, info.ResultCode)));
             if (joined.ResultCode == Result.LobbyTooManyPlayers)
-                throw new RoomException("That room's already got two fighters in it");
+                throw new RoomException("That room's full");
             if (joined.ResultCode != Result.Success)
                 throw new RoomException($"Couldn't get into that room ({joined.ResultCode})");
 
-            _room = new EosLink(this, joined.LobbyId, host: false, peer: owner, peerName: hostName);
-            return new RoomConnection(code, _room, Host: false);
+            _room = new EosRoom(this, joined.LobbyId, me, owner, host: false);
+            AddMembersAlreadyIn(_room);
+            return new RoomConnection(code, _room, options);
         }
         finally
         {
@@ -294,9 +300,12 @@ internal sealed class EosRoomService : IRoomService
         foreach (var details in found)
         {
             var count = new LobbyDetailsGetMemberCountOptions();
+            var infoOptions = new LobbyDetailsCopyInfoOptions();
+            details.CopyInfo(ref infoOptions, out var info);
             var code = Text(details, CodeKey);
             if (code != null)
-                rooms.Add(new RoomInfo(code, Text(details, NameKey), (int)details.GetMemberCount(ref count)));
+                rooms.Add(new RoomInfo(code, Text(details, NameKey), (int)details.GetMemberCount(ref count),
+                    (int)(info?.MaxMembers ?? 2), Flag(details, TournamentKey)));
         }
         Release(found);
         return rooms;
@@ -377,8 +386,8 @@ internal sealed class EosRoomService : IRoomService
         var requests = new AddNotifyPeerConnectionRequestOptions { LocalUserId = me, SocketId = Socket };
         _p2p.AddNotifyPeerConnectionRequest(ref requests, null, (ref OnIncomingConnectionRequestInfo info) =>
         {
-            // only the player in our room
-            if (_room?.Peer != null && info.RemoteUserId == _room.Peer)
+            // only people in our room
+            if (_room != null && _room.Contains(info.RemoteUserId))
                 Accept(info.RemoteUserId);
         });
 
@@ -401,7 +410,7 @@ internal sealed class EosRoomService : IRoomService
         if (room == null || lobbyId != room.LobbyId)
             return;
 
-        if (who == _me)
+        if (who == room.Me)
         {
             if (status is LobbyMemberStatus.Kicked or LobbyMemberStatus.Closed)
                 room.Close("The room closed");
@@ -410,20 +419,51 @@ internal sealed class EosRoomService : IRoomService
 
         switch (status)
         {
-            case LobbyMemberStatus.Joined when room.Host && room.Peer == null:
-                room.PeerArrived(who);
+            case LobbyMemberStatus.Joined:
+                room.MemberJoined(who, null);
                 Accept(who); // so their packets come straight in, whoever connects first
                 break;
-            case LobbyMemberStatus.Left or LobbyMemberStatus.Disconnected or LobbyMemberStatus.Kicked when who == room.Peer:
+            case LobbyMemberStatus.Left or LobbyMemberStatus.Disconnected or LobbyMemberStatus.Kicked:
                 CloseConnection(who);
-                if (room.Host)
-                    room.PeerLeft(); // the room stays open for someone else
+                // the host going ends the room (host migration's off); anyone else just goes
+                if (who == room.Owner)
+                    room.Close("The host closed the room");
                 else
-                    room.Close("The host left");
+                    room.MemberLeft(who);
                 break;
             case LobbyMemberStatus.Closed:
                 room.Close("The room closed");
                 break;
+        }
+    }
+
+    // after joining: everyone who was already there
+    private void AddMembersAlreadyIn(EosRoom room)
+    {
+        var copy = new CopyLobbyDetailsHandleOptions { LobbyId = room.LobbyId, LocalUserId = room.Me };
+        if (_lobbies.CopyLobbyDetailsHandle(ref copy, out var details) != Result.Success || details == null)
+        {
+            room.MemberJoined(room.Owner, null);
+            return;
+        }
+        try
+        {
+            var countOptions = new LobbyDetailsGetMemberCountOptions();
+            uint count = details.GetMemberCount(ref countOptions);
+            for (uint i = 0; i < count; i++)
+            {
+                var at = new LobbyDetailsGetMemberByIndexOptions { MemberIndex = i };
+                var member = details.GetMemberByIndex(ref at);
+                if (member != null && member != room.Me)
+                {
+                    room.MemberJoined(member, null);
+                    Accept(member);
+                }
+            }
+        }
+        finally
+        {
+            details.Release();
         }
     }
 
@@ -442,8 +482,11 @@ internal sealed class EosRoomService : IRoomService
             Data = new ArraySegment<byte>(message),
             // queued until the connection's up, so the first hello isn't lost
             AllowDelayedDelivery = true,
-            // the fight resends everything itself; lobby messages (picks, ready, start) have to arrive
-            Reliability = message[0] == Packets.LobbyKind ? PacketReliability.ReliableOrdered : PacketReliability.UnreliableUnordered
+            // the fight resends its inputs and checksums itself; everything else (the lobby, the spectators'
+            // feed) has to arrive, in order
+            Reliability = message[0] is Packets.InputsKind or Packets.ChecksumKind
+                ? PacketReliability.UnreliableUnordered
+                : PacketReliability.ReliableOrdered
         };
         _p2p.SendPacket(ref send);
     }
@@ -456,29 +499,30 @@ internal sealed class EosRoomService : IRoomService
         _p2p.CloseConnection(ref close);
     }
 
-    // leaving the room: the host closes it, a guest just goes
-    internal void Leave(EosLink? link)
+    // leaving the room: the host closes it, anyone else just goes
+    internal void Leave(EosRoom? room)
     {
-        if (link == null)
+        if (room == null)
             return;
-        link.Close(null);
-        if (_room == link)
+        var users = new List<ProductUserId>(room.Users);
+        room.Close(null);
+        if (_room == room)
             _room = null;
         if (_me == null || _disposed)
             return;
-        if (link.Peer != null)
-            CloseConnection(link.Peer);
-        if (link.Host)
-            Destroy(_me, link.LobbyId);
+        foreach (var user in users)
+            CloseConnection(user);
+        if (room.Host)
+            Destroy(_me, room.LobbyId);
         else
         {
-            var leave = new LeaveLobbyOptions { LocalUserId = _me, LobbyId = link.LobbyId };
+            var leave = new LeaveLobbyOptions { LocalUserId = _me, LobbyId = room.LobbyId };
             _lobbies.LeaveLobby(ref leave, null, (ref LeaveLobbyCallbackInfo info) => { });
         }
     }
 
-    // from the game's thread (the link's Dispose) or ours - either way it's queued for the next Update
-    internal void LeaveLater(EosLink link) => _queue.Enqueue(() => Leave(link));
+    // from the room's Dispose - queued for the next Update
+    internal void LeaveLater(EosRoom room) => _queue.Enqueue(() => Leave(room));
 
     private void Destroy(ProductUserId me, string lobbyId)
     {
@@ -562,6 +606,14 @@ internal sealed class EosRoomService : IRoomService
         if (details.CopyAttributeByKey(ref copy, out var attribute) != Result.Success)
             return null;
         return attribute?.Data?.Value.AsUtf8?.ToString();
+    }
+
+    private static bool Flag(LobbyDetails details, string key)
+    {
+        var copy = new LobbyDetailsCopyAttributeByKeyOptions { AttrKey = key };
+        if (details.CopyAttributeByKey(ref copy, out var attribute) != Result.Success)
+            return false;
+        return attribute?.Data?.Value.AsBool ?? false;
     }
 
     private static long? Number(LobbyDetails details, string key)

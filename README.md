@@ -310,17 +310,32 @@ Below that is the combo counter: hits and total damage.
 
 ### Live Fire (online)
 
-Fight someone on another computer. Pick **LIVE FIRE** on the main menu:
+Fight people on other computers. Pick **LIVE FIRE** on the main menu:
 
-- **Host a public room** - you get a four-letter code, and the room shows up in everyone's
-  **Open rooms** list until someone joins.
-- **Host a private room** - the same, but the room is never listed. Send your friend the code.
+- **Host a duel** - a room for two. You get a four-letter code to give your opponent.
+- **Host a tournament** - a room for up to eight players, with a bracket.
+- **Rooms are** - public rooms show up in everyone's **Open rooms** list; private ones can only be
+  joined with the code.
 - **Join with a code** - type the four letters your friend gave you.
-- **Open rooms** - join any public room that's waiting for an opponent.
+- **Open rooms** - join any public duel or tournament that has space.
 
-Once you're both in, pick your fighters (the host is player 1 and also picks the arena), press
-**Enter** to lock in, and the fight starts when you're both ready. After the fight you're back in
-the room for a rematch. During a fight, press **Esc** twice to leave.
+In a duel, pick your fighters (the host is player 1 and also picks the arena), press **Enter** to
+lock in, and the fight starts when you're both ready. After the fight you're back in the room for a
+rematch. During a fight, press **Esc** twice to leave.
+
+#### Tournaments
+
+Everyone in a tournament room picks the fighter they want with **Left/Right** - you can change it
+between fights. When everyone's in, the host picks the format and starts it:
+
+- **Double elimination** - you're only out after losing twice. Lose once and you drop into the
+  losers' bracket; its winner meets the winners' bracket champion in the grand final. If the player
+  from the losers' bracket wins that, there's one more fight to decide it.
+- **Single elimination** - lose once and you're out.
+
+The seeding is shuffled, and with an odd number of players the top seeds get a bye. Each fight is
+called in turn - everyone not in it watches it live. Leaving a fight early, or leaving the room,
+counts as a loss. At the end the champion is crowned and the host can start another one.
 
 Fights use rollback netcode, so they stay smooth with a bit of lag: the game guesses what your opponent
 pressed and quietly corrects itself when their real input arrives. If the connection gets too slow, the
@@ -334,6 +349,13 @@ computers can't connect directly, Epic passes the fight through its own servers.
 
 **Your name** on the Live Fire menu sets what other players see. Both players need the same
 version of the game.
+
+### Replays
+
+Every finished fight is saved (outside the story and the Combat Lab), including online fights and
+tournament matches. Pick **REPLAYS** on the main menu to watch one again: **Space** pauses, **Right**
+steps a frame while paused, and holding **Right** plays it four times as fast. **Delete** removes a
+replay. The newest fifty are kept.
 
 #### Playing on your own network
 
