@@ -1,4 +1,9 @@
-These atlases were baked from Inter (Inter Bold and Inter Display Bold), part of the
-WebCherry brand fonts. Inter is licensed under the SIL Open Font License 1.1.
+These atlases were baked with tools/make_fonts.py from three fonts, all licensed under the
+SIL Open Font License 1.1:
+
+- Inter (Inter Bold and Inter Display Bold) - the WebCherry brand font, used on the studio card.
+  Its arrows and symbols also fill in the ones the other two fonts don't have.
+- Barlow Condensed Bold, by Jeremy Tribby - menus, the HUD and all the smaller text.
+- Metal Mania, by Open Window - the big titles and callouts.
 
 Each font is a PNG (white glyphs on transparent) plus a .txt with the glyph positions.

@@ -21,8 +21,12 @@ public sealed class Assets : IDisposable
     public required ContentLibrary Content { get; init; }
     public required Primitives Primitives { get; init; }
     public required SpriteTextureCache Sprites { get; init; }
+    // Barlow Condensed for everything small, Metal Mania for the big loud stuff, and Inter - the WebCherry
+    // brand font - for the studio's own name
     public required BitmapFont SmallFont { get; init; }
     public required BitmapFont BigFont { get; init; }
+    public required BitmapFont BrandFont { get; init; }
+    public required BitmapFont BrandSmallFont { get; init; }
     public required SoundBank Sounds { get; init; }
     public required WorldView World { get; init; }
     public required StageRenderer StageRenderer { get; init; }
@@ -92,8 +96,10 @@ public sealed class Assets : IDisposable
             Content = content,
             Primitives = primitives,
             Sprites = cache,
-            SmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
-            BigFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
+            SmallFont = BitmapFont.Load(device, content.FontPath("barlow-condensed-bold-22")),
+            BigFont = BitmapFont.Load(device, content.FontPath("metal-mania-64")),
+            BrandFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
+            BrandSmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
             Sounds = SoundBank.Load(content.SoundFolder),
             World = world,
             StageRenderer = new StageRenderer(cache),
@@ -132,6 +138,8 @@ public sealed class Assets : IDisposable
         Sprites.Dispose();
         SmallFont.Dispose();
         BigFont.Dispose();
+        BrandFont.Dispose();
+        BrandSmallFont.Dispose();
         Sounds.Dispose();
         World.Dispose();
         SceneRenderer.Dispose();

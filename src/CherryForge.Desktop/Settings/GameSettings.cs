@@ -22,6 +22,10 @@ public sealed class GameSettings
     // how good the CPU is, everywhere the CPU fights (Grudge Match, Watch and the story)
     public CpuLevel Difficulty { get; set; } = CpuLevel.Normal;
 
+    // Live Fire: the room server to use, and the name the other player sees
+    public string LiveFireServer { get; set; } = "http://localhost:5180";
+    public string PlayerName { get; set; } = "Fighter";
+
     // Simple inputs: Forge + a direction does the specials, for each player
     public bool P1SimpleInputs { get; set; }
     public bool P2SimpleInputs { get; set; }

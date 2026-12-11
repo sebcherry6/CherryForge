@@ -28,7 +28,11 @@ public sealed class IntroScreen : IScreen
     private readonly CherryForgeGame _game;
     private readonly Assets _assets;
     private readonly List<Mote> _motes = new();
-    private readonly List<Drip> _drips = new();
+    private readonly List<Drop> _drops = new();
+    private readonly List<Vector3> _splats = new();   // x, y, size of drops that have hit the floor
+    private readonly BloodTitle _blood;
+    private const float TitleScale = 1.05f;
+    private const int BloodTime = 200;                // ticks for the blood to finish running down
     private readonly Random _random = new(2096);
     private int _tick;
     private int _slash;        // ticks left on a slash across the title
@@ -39,6 +43,7 @@ public sealed class IntroScreen : IScreen
     {
         _game = game;
         _assets = game.Assets;
+        _blood = new BloodTitle(game.GraphicsDevice, _assets.BigFont, Title, TitleScale);
     }
 
     public void Update(InputState input)
@@ -84,7 +89,7 @@ public sealed class IntroScreen : IScreen
                 _assets.Sounds.Play("hit_heavy", 0.25f, -0.9f);
             }
             UpdateMotes();
-            UpdateDrips();
+            UpdateDrops();
         }
 
         if (_slash > 0) _slash--;
@@ -141,34 +146,40 @@ public sealed class IntroScreen : IScreen
         }
     }
 
-    // blood running off the bottom of the letters, drop by drop
-    private void UpdateDrips()
+    // once a drip has reached its end, drops gather on it and fall, and splash on the floor
+    private void UpdateDrops()
     {
-        int time = _tick - StudioEnd;
-        if (time > SlamTime && _random.Next(9) == 0 && _drips.Count < 26)
+        float grown = BloodGrown();
+        var centre = TitleCentre;
+        foreach (var (tip, arrives, width) in _blood.Drips)
         {
-            float width = _assets.BigFont.Measure(Title, 1.05f).X;
-            _drips.Add(new Drip
-            {
-                X = CherryForgeGame.CanvasWidth / 2f - width / 2 + 20 + _random.NextSingle() * (width - 40),
-                Length = 0,
-                Speed = 0.15f + _random.NextSingle() * 0.5f,
-                Max = 20 + _random.NextSingle() * 110,
-                Width = 2 + _random.NextSingle() * 4
-            });
+            if (grown < arrives || _random.Next(90) != 0)
+                continue;
+            var at = _blood.TipOnCanvas(tip, centre);
+            _drops.Add(new Drop { X = at.X, Y = at.Y, Size = width * 0.55f, Speed = 0.5f });
         }
 
-        for (int i = 0; i < _drips.Count; i++)
+        float floor = CherryForgeGame.CanvasHeight - 70;
+        for (int i = _drops.Count - 1; i >= 0; i--)
         {
-            var drip = _drips[i];
-            if (drip.Length < drip.Max)
-                drip.Length += drip.Speed;
-            else
-                drip.Fall += 3.5f; // it lets go and drops
-            _drips[i] = drip;
+            var drop = _drops[i];
+            drop.Speed += 0.35f;
+            drop.Y += drop.Speed;
+            if (drop.Y >= floor + _random.Next(20))
+            {
+                _splats.Add(new Vector3(drop.X, drop.Y, drop.Size));
+                if (_splats.Count > 60)
+                    _splats.RemoveAt(0);
+                _drops.RemoveAt(i);
+                continue;
+            }
+            _drops[i] = drop;
         }
-        _drips.RemoveAll(d => d.Fall > CherryForgeGame.CanvasHeight);
     }
+
+    private static readonly Vector2 TitleCentre = new(CherryForgeGame.CanvasWidth / 2f, 290);
+
+    private float BloodGrown() => Math.Clamp((_tick - StudioEnd - SlamTime - 6) / (float)BloodTime, 0f, 1f);
 
     public void Draw(SpriteBatch batch)
     {
@@ -210,8 +221,8 @@ public sealed class IntroScreen : IScreen
 
         float letters = Math.Clamp((_tick - 20) / 20f, 0f, 1f);
         bool flicker = _tick < 60 && _random.Next(5) == 0;
-        _assets.BigFont.DrawCentred(batch, "WEBCHERRY", new Vector2(centreX, 410), Bone * (flicker ? 0.3f : letters), 0.6f);
-        _assets.SmallFont.DrawCentred(batch, "presents", new Vector2(centreX, 460), Bone * (0.5f * letters));
+        _assets.BrandFont.DrawCentred(batch, "WEBCHERRY", new Vector2(centreX, 410), Bone * (flicker ? 0.3f : letters), 0.6f);
+        _assets.BrandSmallFont.DrawCentred(batch, "presents", new Vector2(centreX, 460), Bone * (0.5f * letters));
         batch.End();
 
         // a slash rips across and takes it all away
@@ -250,7 +261,7 @@ public sealed class IntroScreen : IScreen
         float centreX = w / 2f;
         var shake = _shake > 0 ? new Vector2(_random.Next(-_shake, _shake + 1), _random.Next(-_shake, _shake + 1)) * 0.5f : Vector2.Zero;
         var canvas = Matrix.CreateTranslation(shake.X, shake.Y, 0) * _game.CanvasTransform();
-        var titleCentre = new Vector2(centreX, 290);
+        var titleCentre = TitleCentre;
 
         // ---- shapes: the dark, the claw marks, the cracks, the slash ----
         comic.Begin(canvas);
@@ -317,25 +328,29 @@ public sealed class IntroScreen : IScreen
             }
         }
 
+        // pools where the drops have landed, under everything else
+        foreach (var splat in _splats)
+        {
+            var at = new Vector2(splat.X, splat.Y);
+            batch.Draw(primitives.Circle, at, null, new Color(70, 2, 8), 0f, new Vector2(primitives.Circle.Width / 2f),
+                new Vector2(splat.Z * 3.2f, splat.Z * 0.8f) / primitives.Circle.Width * 2f, SpriteEffects.None, 0f);
+        }
+
         // the title starts huge and lands at full size
         float landing = Math.Min(time / (float)SlamTime, 1f);
-        float scale = 1.05f + (1f - landing) * 0.9f;
+        float scale = TitleScale + (1f - landing) * 0.9f;
         ComicText.Extruded(batch, big, Title, titleCentre, Bone, new Color(110, 6, 12), scale, depth: 9, ink: 4);
+        batch.End();
 
-        // blood running off the letters
-        float bottom = titleCentre.Y + big.Measure(Title, 1.05f).Y * 0.42f;
-        foreach (var drip in _drips)
+        // the blood poured over it, then the drops falling off it
+        _blood.Draw(_game.GraphicsDevice, batch, canvas, titleCentre, BloodGrown());
+        batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: canvas);
+        foreach (var drop in _drops)
         {
-            var colour = new Color(130, 6, 14);
-            if (drip.Fall <= 0)
-            {
-                primitives.Rect(batch, drip.X - drip.Width / 2, bottom, drip.Width, drip.Length, colour);
-                primitives.Dot(batch, new Vector2(drip.X, bottom + drip.Length), drip.Width * 0.9f, colour);
-            }
-            else
-            {
-                primitives.Dot(batch, new Vector2(drip.X, bottom + drip.Max + drip.Fall), drip.Width * 0.8f, colour);
-            }
+            var at = new Vector2(drop.X, drop.Y);
+            float stretch = 1f + drop.Speed * 0.12f;
+            batch.Draw(primitives.Circle, at, null, new Color(140, 6, 14), 0f, new Vector2(primitives.Circle.Width / 2f),
+                new Vector2(drop.Size, drop.Size * stretch) / primitives.Circle.Width * 2f, SpriteEffects.None, 0f);
         }
 
         float taglineAlpha = Math.Clamp((time - 50) / 40f, 0f, 1f);
@@ -367,8 +382,8 @@ public sealed class IntroScreen : IScreen
         public bool Ash, Smoke;
     }
 
-    private struct Drip
+    private struct Drop
     {
-        public float X, Length, Speed, Max, Width, Fall;
+        public float X, Y, Size, Speed;
     }
 }

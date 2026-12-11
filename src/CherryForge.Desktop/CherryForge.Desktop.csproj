@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CherryForge.Core\CherryForge.Core.csproj" />
+    <ProjectReference Include="..\CherryForge.Net\CherryForge.Net.csproj" />
   </ItemGroup>
 
   <ItemGroup>

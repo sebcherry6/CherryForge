@@ -40,6 +40,7 @@ public sealed class CherryForgeGame : Game
         };
 
         IsMouseVisible = true;
+        Window.TextInput += (_, e) => _input.AddTyped(e.Character);
         IsFixedTimeStep = true;
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60.0);
         Window.Title = "CherryForge";

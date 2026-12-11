@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CherryForge.Core\CherryForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\CherryForge.Net\CherryForge.Net.csproj" />
   </ItemGroup>
 
   <!-- the tests read the real fighters, arenas and stages from the repo's content folder -->

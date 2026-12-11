@@ -14,12 +14,25 @@ public sealed class InputState
 
     public KeyboardState Keyboard => _keys;
 
+    // the characters typed since last tick (the window's text input, so it follows the keyboard layout),
+    // for the few places that take typing: a room code, a server address, your name
+    private readonly System.Text.StringBuilder _typing = new();
+    public string Typed { get; private set; } = "";
+
+    public void AddTyped(char c)
+    {
+        if (c >= ' ' && c < 127)
+            _typing.Append(c);
+    }
+
     public GamePadState Pad(int index) => _pads[index];
 
     public void Update()
     {
         _previousKeys = _keys;
         _keys = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+        Typed = _typing.ToString();
+        _typing.Clear();
 
         for (int i = 0; i < PadCount; i++)
         {

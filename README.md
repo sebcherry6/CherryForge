@@ -308,6 +308,36 @@ The panel on the left shows the frame data of the last move you threw, in frames
 
 Below that is the combo counter: hits and total damage.
 
+### Live Fire (online)
+
+Fight someone on another computer. Pick **LIVE FIRE** on the main menu:
+
+- **Host a public room** - you get a four-letter code, and the room shows up in everyone's
+  **Open rooms** list until someone joins.
+- **Host a private room** - the same, but the room is never listed. Send your friend the code.
+- **Join with a code** - type the four letters your friend gave you.
+- **Open rooms** - join any public room that's waiting for an opponent.
+
+Once you're both in, pick your fighters (the host is player 1 and also picks the arena), press
+**Enter** to lock in, and the fight starts when you're both ready. After the fight you're back in
+the room for a rematch. During a fight, press **Esc** twice to leave.
+
+Fights use rollback netcode, so they stay smooth with a bit of lag: the game guesses what your opponent
+pressed and quietly corrects itself when their real input arrives. If the connection gets too slow, the
+game waits for them for a moment rather than drifting apart. **F1** during an online fight shows the
+connection numbers.
+
+Online play needs a CherryForge room server. **Your name** and **Server** on the Live Fire menu set
+what other players see and which server you use. To run a server yourself:
+
+```
+dotnet run --project src/CherryForge.Server
+```
+
+It listens on port 5180. Players on the same network use `http://<your computer's address>:5180`;
+for players elsewhere, the port has to be forwarded on your router or the server hosted online.
+Both players need the same version of the game.
+
 ### Settings
 
 On the menu, **G** switches gore on or off. With gore off, the most graphic Meltdown frames are
