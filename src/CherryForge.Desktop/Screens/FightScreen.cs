@@ -3,6 +3,7 @@ using CherryForge.Core.Fight;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
 using CherryForge.Desktop.Story;
+using CherryForge.Net;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -45,9 +46,17 @@ public sealed class FightScreen : IScreen
     private bool _paused => _pause != null;
     private bool _showDebug;
 
+    // Live Fire: the rollback session running the fight with the other player, and the lobby to go back to
+    private readonly OnlineFight? _online;
+    private readonly RollbackSession? _net;
+    private int _leaveArmed;          // Esc once arms leaving, Esc again leaves
+    private string _netProblem = "";
+
     // story = null for a Grudge Match; set when the fight is part of The Protocol
-    public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex, StoryFight? story = null)
+    public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex, StoryFight? story = null,
+        OnlineFight? online = null)
     {
+        _online = online;
         _story = story;
         _game = game;
         _assets = game.Assets;
@@ -66,6 +75,16 @@ public sealed class FightScreen : IScreen
         var settings = game.Settings;
         p1.SimpleInputs = setup.Mode != GameMode.Watch && settings.P1SimpleInputs;
         p2.SimpleInputs = setup.Mode == GameMode.VsHuman && settings.P2SimpleInputs;
+
+        // online, both machines have to agree on everything the fight uses - including each side's simple inputs
+        if (online != null)
+        {
+            p1.SimpleInputs = online.P1Simple;
+            p2.SimpleInputs = online.P2Simple;
+            _net = new RollbackSession(_match, online.Link, online.LocalPlayer);
+            _hud.Title = $"{online.P1Name}  VS  {online.P2Name}";
+            _hud.MatchOverHint = "Press Enter for a rematch";
+        }
 
         var level = settings.Difficulty;
         if (setup.Mode == GameMode.Watch)
@@ -95,6 +114,12 @@ public sealed class FightScreen : IScreen
 
     public void Update(InputState input)
     {
+        if (_net != null)
+        {
+            UpdateOnline(input);
+            return;
+        }
+
         if (_pause != null)
         {
             switch (_pause.Update(input))
@@ -169,6 +194,83 @@ public sealed class FightScreen : IScreen
                 _story.Finished(_match);
             }
         }
+    }
+
+    // A Live Fire tick: no pausing (the other player's still going), Esc twice to leave, and the fight runs
+    // through the rollback session - which might run it several frames at once, or not at all while it
+    // waits for the other side
+    private void UpdateOnline(InputState input)
+    {
+        var online = _online!;
+        if (_leaveArmed > 0)
+            _leaveArmed--;
+        if (input.Pressed(Keys.Escape) || input.Pressed(0, Buttons.Back))
+        {
+            if (_leaveArmed > 0)
+            {
+                BackToLobby();
+                return;
+            }
+            _leaveArmed = 120;
+        }
+        if (input.Pressed(Keys.F1))
+            _showDebug = !_showDebug;
+
+        if (!online.Link.Connected || !online.Link.PeerPresent || _net!.PeerLeftFight)
+        {
+            _netProblem = !online.Link.Connected ? "LOST THE CONNECTION"
+                : online.Link.PeerPresent && _match.Phase != MatchPhase.MatchOver ? "YOUR OPPONENT QUIT THE FIGHT"
+                : online.Link.PeerPresent ? "" : "YOUR OPPONENT LEFT";
+            if (++_tick % 180 == 0 || input.Confirm)
+                BackToLobby();
+            return;
+        }
+
+        _tick++;
+        var local = PlayerControls.Read(input.Keyboard, input.Pad(0), KeyboardLayout.PlayerOne);
+        if (!_net.Advance(local.Held))
+            return; // waiting for them
+
+        foreach (var matchEvent in _match.Events)
+            HandleEvent(matchEvent);
+
+        BurnVictim();
+        _sparks.Gore = _assets.FighterRenderer.Gore;
+        _sparks.Update();
+        _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
+        if (_shake > 0)
+            _shake--;
+        if (_calloutTime > 0)
+            _calloutTime--;
+
+        if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 480))
+            BackToLobby();
+    }
+
+    private void BackToLobby()
+    {
+        var online = _online!;
+        online.Lobby.FightOver(_net!.LobbyMessages);
+        _game.ShowScreen(online.Lobby);
+    }
+
+    // the online readout: a warning if something's wrong, and with F1 the netcode's numbers
+    private void DrawNetStatus(SpriteBatch batch)
+    {
+        var net = _net!;
+        var small = _assets.SmallFont;
+        var at = new Vector2(CherryForgeGame.CanvasWidth / 2f, 132);
+        if (_netProblem.Length > 0)
+            ComicText.Extruded(batch, _assets.BigFont, _netProblem, new Vector2(at.X, 300), Color.White, new Color(110, 6, 12), 0.6f, depth: 5, ink: 3);
+        else if (net.Desynced)
+            ComicText.Inked(batch, small, $"OUT OF SYNC AT FRAME {net.DesyncFrame}", at, new Color(255, 120, 110), 0.9f);
+        else if (net.FramesAhead > RollbackSession.MaxPrediction - 2)
+            ComicText.Inked(batch, small, "WAITING FOR YOUR OPPONENT", at, ForgeColours.Steel, 0.9f);
+        if (_leaveArmed > 0)
+            ComicText.Inked(batch, small, "PRESS ESC AGAIN TO LEAVE", at + new Vector2(0, 26), new Color(255, 120, 110), 0.9f);
+        if (_showDebug)
+            small.DrawCentred(batch, $"frame {net.Frame}   ahead {net.FramesAhead}   rolled back {net.RolledBackFrames}   waited {net.StalledTicks}",
+                at + new Vector2(0, 52), ForgeColours.Steel * 0.7f, 0.75f);
     }
 
     private void Restart()
@@ -563,6 +665,8 @@ public sealed class FightScreen : IScreen
             ComicText.Extruded(batch, _assets.BigFont, _callout, centre, new Color(245, 236, 220) * fade, new Color(110, 6, 12) * fade,
                 0.7f * pop, depth: 6, ink: 3);
         }
+        if (_net != null)
+            DrawNetStatus(batch);
         if (_labPanel != null && _dummy != null && _frames != null && !_paused)
             _labPanel.Draw(batch, _match, _dummy.Mode, _showDebug, _frames);
         DrawFooter(batch);

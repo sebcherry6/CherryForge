@@ -11,7 +11,7 @@ namespace CherryForge.Desktop.Screens;
 // Modes that aren't built yet are listed (so you can see what's coming) but greyed out.
 public sealed class MainMenuScreen : IScreen
 {
-    private enum ItemKind { Mode, Story, Endings, ComingSoon, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
+    private enum ItemKind { Mode, Story, Endings, ComingSoon, LiveFire, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
 
     private sealed record Item(string Label, string Detail, ItemKind Kind, GameMode Mode = GameMode.VsCpu);
 
@@ -24,7 +24,7 @@ public sealed class MainMenuScreen : IScreen
         new("SURVIVAL CIRCUIT", "Arcade ladder - eight fights, your rival, your shadow and Crucible", ItemKind.Mode, GameMode.Survival),
         new("ENDINGS", "Every Survival Circuit ending you've unlocked, and the credits", ItemKind.Endings),
         new("COMBAT LAB", "Training - frame data, hitboxes and a dummy", ItemKind.Mode, GameMode.Training),
-        new("LIVE FIRE", "Online - coming soon", ItemKind.ComingSoon),
+        new("LIVE FIRE", "Online - host a room or join one with a code", ItemKind.LiveFire),
         new("DIFFICULTY", "How hard the CPU fights - everywhere, the story included", ItemKind.Difficulty),
         new("P1 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P1Inputs),
         new("P2 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P2Inputs),
@@ -109,6 +109,10 @@ public sealed class MainMenuScreen : IScreen
                 case ItemKind.Mode:
                     _assets.Sounds.Play("hit_heavy", 0.6f);
                     _game.ShowCharacterSelect(item.Mode);
+                    return;
+                case ItemKind.LiveFire:
+                    _assets.Sounds.Play("hit_heavy", 0.6f);
+                    _game.ShowScreen(new LiveFireScreen(_game));
                     return;
                 case ItemKind.Endings when _assets.Survival != null:
                     _assets.Sounds.Play("hit_heavy", 0.6f);

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The Live Fire room server: hands out room codes and passes messages between the two fighters
+       in each room. It never runs the fight itself - the games do that, with rollback. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CherryForge.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CherryForge.Server.Tests" />
+  </ItemGroup>
+
+</Project>

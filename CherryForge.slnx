@@ -4,8 +4,11 @@
     <Project Path="src/CherryForge.Core/CherryForge.Core.csproj" />
     <Project Path="src/CherryForge.Viewer/CherryForge.Viewer.csproj" />
     <Project Path="src/CherryForge.Editor/CherryForge.Editor.csproj" />
+    <Project Path="src/CherryForge.Net/CherryForge.Net.csproj" />
+    <Project Path="src/CherryForge.Server/CherryForge.Server.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CherryForge.Core.Tests/CherryForge.Core.Tests.csproj" />
+    <Project Path="tests/CherryForge.Server.Tests/CherryForge.Server.Tests.csproj" />
   </Folder>
 </Solution>

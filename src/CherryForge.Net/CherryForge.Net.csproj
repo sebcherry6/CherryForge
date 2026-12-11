@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Live Fire: rollback netcode, the links it talks over and the room server's client side.
+       Nothing in here draws anything, so the tests can run two whole online fights in memory. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CherryForge.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CherryForge.Core\CherryForge.Core.csproj" />
+  </ItemGroup>
+
+</Project>
