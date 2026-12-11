@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 namespace CherryForge.Net;
 
 // Talks to the room server over HTTP: make a room, list the open ones, and work out the address to connect
-// a WebSocketLink to. The host of a room is P1, whoever joins is P2.
+// a RoomSocket to.
 public sealed class RoomClient : IDisposable
 {
     private readonly HttpClient _http;
@@ -16,16 +16,20 @@ public sealed class RoomClient : IDisposable
 
     public Uri Server { get; }
 
-    public async Task<string> CreateRoomAsync(string name, bool isPublic, CancellationToken token)
+    public async Task<string> CreateRoomAsync(string name, RoomOptions options, CancellationToken token)
     {
-        var response = await _http.PostAsJsonAsync("rooms", new CreateRoom(name, isPublic), token).ConfigureAwait(false);
+        var request = new CreateRoom(name, options.Public, options.MaxPlayers, options.Tournament);
+        var response = await _http.PostAsJsonAsync("rooms", request, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        var room = await response.Content.ReadFromJsonAsync<RoomInfo>(token).ConfigureAwait(false);
-        return room?.Code ?? throw new InvalidOperationException("The server didn't give a room code");
+        var room = await response.Content.ReadFromJsonAsync<ServerRoom>(token).ConfigureAwait(false);
+        return room?.Code ?? throw new RoomException("The room server didn't give a room code");
     }
 
-    public async Task<IReadOnlyList<RoomInfo>> ListRoomsAsync(CancellationToken token) =>
-        await _http.GetFromJsonAsync<List<RoomInfo>>("rooms", token).ConfigureAwait(false) ?? new List<RoomInfo>();
+    public async Task<IReadOnlyList<RoomInfo>> ListRoomsAsync(CancellationToken token)
+    {
+        var rooms = await _http.GetFromJsonAsync<List<ServerRoom>>("rooms", token).ConfigureAwait(false) ?? new();
+        return rooms.Select(r => new RoomInfo(r.Code, r.Name, r.Players, r.Seats, r.Tournament)).ToList();
+    }
 
     // ws:// (or wss:// for an https server) .../rooms/CODE/ws?role=host&name=...
     public Uri SocketFor(string code, bool host, string name)
@@ -40,5 +44,6 @@ public sealed class RoomClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    private sealed record CreateRoom(string Name, bool Public);
+    private sealed record CreateRoom(string Name, bool Public, int Seats, bool Tournament);
+    private sealed record ServerRoom(string Code, string? Name, int Players, int Seats, bool Tournament);
 }

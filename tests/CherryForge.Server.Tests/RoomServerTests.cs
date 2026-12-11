@@ -15,11 +15,11 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
 
     public RoomServerTests(WebApplicationFactory<Program> factory) => _factory = factory;
 
-    private sealed record Room(string Code, string? Name, int Players);
+    private sealed record Room(string Code, string? Name, int Players, int Seats, bool Tournament);
 
-    private async Task<string> NewRoom(string name = "Seb", bool isPublic = true)
+    private async Task<string> NewRoom(string name = "Seb", bool isPublic = true, int seats = 2, bool tournament = false)
     {
-        var response = await _factory.CreateClient().PostAsJsonAsync("/rooms", new { name, @public = isPublic });
+        var response = await _factory.CreateClient().PostAsJsonAsync("/rooms", new { name, @public = isPublic, seats, tournament });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<Room>())!.Code;
     }
@@ -39,12 +39,33 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
         return (result.MessageType, buffer[..result.Count]);
     }
 
-    private static async Task<string?> ServerSays(WebSocket socket)
+    private static async Task<JsonElement> ServerSays(WebSocket socket)
     {
         var (type, data) = await Receive(socket);
         Assert.Equal(WebSocketMessageType.Text, type);
-        using var json = JsonDocument.Parse(data);
-        return json.RootElement.GetProperty("type").GetString();
+        return JsonDocument.Parse(data).RootElement.Clone();
+    }
+
+    private static async Task<string?> ServerSaysType(WebSocket socket) =>
+        (await ServerSays(socket)).GetProperty("type").GetString();
+
+    private static Task Send(WebSocket socket, params byte[] data) =>
+        socket.SendAsync(data, WebSocketMessageType.Binary, true, CancellationToken.None);
+
+    // a host plus guests, all in and told about each other
+    private async Task<List<WebSocket>> Fill(string code, int players)
+    {
+        var sockets = new List<WebSocket> { await Connect(code, host: true, "Host") };
+        Assert.Equal("welcome", await ServerSaysType(sockets[0]));
+        for (int i = 1; i < players; i++)
+        {
+            var socket = await Connect(code, host: false, $"P{i}");
+            Assert.Equal("welcome", await ServerSaysType(socket));
+            foreach (var earlier in sockets)
+                Assert.Equal("joined", await ServerSaysType(earlier));
+            sockets.Add(socket);
+        }
+        return sockets;
     }
 
     [Fact]
@@ -61,18 +82,18 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task A_public_room_shows_up_while_someone_is_waiting_in_it()
+    public async Task A_public_room_shows_up_while_it_has_a_free_seat()
     {
         var code = await NewRoom("Waiting");
         var http = _factory.CreateClient();
         Assert.DoesNotContain((await http.GetFromJsonAsync<List<Room>>("/rooms"))!, r => r.Code == code);
 
-        using var host = await Connect(code, host: true, "Seb");
-        await Task.Delay(100);
+        var sockets = await Fill(code, 1);
         Assert.Contains((await http.GetFromJsonAsync<List<Room>>("/rooms"))!, r => r.Code == code);
 
-        using var guest = await Connect(code, host: false, "Kai");
-        await ServerSays(host);
+        sockets.Add(await Connect(code, host: false, "Kai"));
+        await ServerSays(sockets[1]);
+        await ServerSays(sockets[0]);
         Assert.DoesNotContain((await http.GetFromJsonAsync<List<Room>>("/rooms"))!, r => r.Code == code);
     }
 
@@ -80,57 +101,112 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task A_private_room_never_shows_up()
     {
         var code = await NewRoom("Secret", isPublic: false);
-        using var host = await Connect(code, host: true, "Seb");
-        await Task.Delay(100);
+        await Fill(code, 1);
         Assert.DoesNotContain((await _factory.CreateClient().GetFromJsonAsync<List<Room>>("/rooms"))!, r => r.Code == code);
     }
 
     [Fact]
-    public async Task Messages_go_from_one_player_to_the_other_both_ways()
+    public async Task A_tournament_room_lists_how_big_it_is()
     {
-        var code = await NewRoom();
-        using var host = await Connect(code, host: true, "Seb");
-        using var guest = await Connect(code, host: false, "Kai");
-        Assert.Equal("peer-joined", await ServerSays(guest));
-        Assert.Equal("peer-joined", await ServerSays(host));
-
-        await host.SendAsync(new byte[] { 1, 2, 3 }, WebSocketMessageType.Binary, true, CancellationToken.None);
-        var (type, data) = await Receive(guest);
-        Assert.Equal(WebSocketMessageType.Binary, type);
-        Assert.Equal(new byte[] { 1, 2, 3 }, data);
-
-        await guest.SendAsync(new byte[] { 9 }, WebSocketMessageType.Binary, true, CancellationToken.None);
-        Assert.Equal(new byte[] { 9 }, (await Receive(host)).Data);
+        var code = await NewRoom("Cup", seats: 8, tournament: true);
+        await Fill(code, 3);
+        var room = (await _factory.CreateClient().GetFromJsonAsync<List<Room>>("/rooms"))!.Single(r => r.Code == code);
+        Assert.Equal((3, 8, true), (room.Players, room.Seats, room.Tournament));
     }
 
     [Fact]
-    public async Task When_one_leaves_the_other_is_told()
+    public async Task Joining_says_your_seat_and_whos_already_there()
     {
-        var code = await NewRoom();
-        using var host = await Connect(code, host: true, "Seb");
-        using var guest = await Connect(code, host: false, "Kai");
-        await ServerSays(guest);
-        await ServerSays(host);
+        var code = await NewRoom(seats: 4);
+        var host = await Connect(code, host: true, "Seb");
+        Assert.Equal(0, (await ServerSays(host)).GetProperty("seat").GetInt32());
 
-        await guest.CloseAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None);
-        Assert.Equal("peer-left", await ServerSays(host));
+        var guest = await Connect(code, host: false, "Kai");
+        var welcome = await ServerSays(guest);
+        Assert.Equal(1, welcome.GetProperty("seat").GetInt32());
+        var member = welcome.GetProperty("members").EnumerateArray().Single();
+        Assert.Equal(("Seb", 0), (member.GetProperty("name").GetString(), member.GetProperty("seat").GetInt32()));
+
+        var joined = await ServerSays(host);
+        Assert.Equal(("joined", "Kai"), (joined.GetProperty("type").GetString(), joined.GetProperty("name").GetString()));
+    }
+
+    [Fact]
+    public async Task A_message_goes_to_the_seat_its_for_and_says_who_sent_it()
+    {
+        var code = await NewRoom(seats: 3);
+        var sockets = await Fill(code, 3);
+
+        await Send(sockets[2], 1, 7, 8); // seat 2 to seat 1
+        var (type, data) = await Receive(sockets[1]);
+        Assert.Equal(WebSocketMessageType.Binary, type);
+        Assert.Equal(new byte[] { 2, 7, 8 }, data);
+
+        await Send(sockets[1], 0, 9); // seat 1 to the host
+        Assert.Equal(new byte[] { 1, 9 }, (await Receive(sockets[0])).Data);
+    }
+
+    [Fact]
+    public async Task A_message_to_everyone_reaches_everyone_else()
+    {
+        var code = await NewRoom(seats: 4);
+        var sockets = await Fill(code, 4);
+
+        await Send(sockets[1], 255, 42);
+        foreach (int seat in new[] { 0, 2, 3 })
+            Assert.Equal(new byte[] { 1, 42 }, (await Receive(sockets[seat])).Data);
+    }
+
+    [Fact]
+    public async Task When_a_guest_leaves_everyone_is_told()
+    {
+        var code = await NewRoom(seats: 3);
+        var sockets = await Fill(code, 3);
+
+        await sockets[1].CloseAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None);
+        foreach (int seat in new[] { 0, 2 })
+        {
+            var left = await ServerSays(sockets[seat]);
+            Assert.Equal(("left", 1), (left.GetProperty("type").GetString(), left.GetProperty("seat").GetInt32()));
+        }
+    }
+
+    [Fact]
+    public async Task When_the_host_leaves_the_room_closes()
+    {
+        var code = await NewRoom(seats: 3);
+        var sockets = await Fill(code, 3);
+
+        await sockets[0].CloseAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None);
+        Assert.Equal("closed", await ServerSaysType(sockets[1]));
+        Assert.Equal("closed", await ServerSaysType(sockets[2]));
+
+        var late = await Connect(code, host: false, "Late");
+        Assert.Equal("no-room", await ServerSaysType(late));
     }
 
     [Fact]
     public async Task A_code_that_doesnt_exist_is_turned_away()
     {
         using var socket = await Connect("ZZZZ", host: false, "Kai");
-        Assert.Equal("no-room", await ServerSays(socket));
+        Assert.Equal("no-room", await ServerSaysType(socket));
     }
 
     [Fact]
-    public async Task A_third_player_is_turned_away()
+    public async Task Nobody_gets_in_before_the_host()
     {
         var code = await NewRoom();
-        using var host = await Connect(code, host: true, "Seb");
-        using var guest = await Connect(code, host: false, "Kai");
+        using var early = await Connect(code, host: false, "Kai");
+        Assert.Equal("no-room", await ServerSaysType(early));
+    }
+
+    [Fact]
+    public async Task Someone_past_the_last_seat_is_turned_away()
+    {
+        var code = await NewRoom();
+        await Fill(code, 2);
         using var third = await Connect(code, host: false, "Rae");
-        Assert.Equal("room-full", await ServerSays(third));
+        Assert.Equal("room-full", await ServerSaysType(third));
     }
 
     [Fact]

@@ -13,6 +13,9 @@ namespace CherryForge.Desktop.Screens;
 // The fight itself: reads input, ticks the Match, plays sounds and sparks, draws everything.
 //   F1 = collision boxes and state info, F4 = live lit fighters or baked sprites, P = pause, F5 = restart,
 //   Esc = back to fighter select
+// The same screen plays a Live Fire fight (through RollbackSession), watches someone else's (through
+// SpectatorSession) and plays back a saved replay. Finished fights outside the story and the Combat Lab
+// are saved as replays.
 // In the Combat Lab (GameMode.Training) P2 is a dummy: F2 changes what it does, F3 keeps both meters full.
 public sealed class FightScreen : IScreen
 {
@@ -52,11 +55,27 @@ public sealed class FightScreen : IScreen
     private int _leaveArmed;          // Esc once arms leaving, Esc again leaves
     private string _netProblem = "";
 
+    // watching: someone else's online fight, or a saved replay
+    private readonly WatchFight? _watchFight;
+    private readonly SpectatorSession? _watching;
+    private readonly SpectatorFeed? _feed;      // online P1 sending the fight out to everyone watching
+    private readonly ReplayPlayback? _playback;
+    private readonly (InputButtons P1, InputButtons P2)[]? _playFrames;
+    private int _playFrame;
+    private bool _playPaused;
+
+    // the replay being recorded, and how far the online fight's been written into it
+    private readonly ReplayRecorder? _recorder;
+    private int _recordedUpTo = -1;
+    private bool _replaySaved;
+
     // story = null for a Grudge Match; set when the fight is part of The Protocol
     public FightScreen(CherryForgeGame game, MatchSetup setup, Arena arena, int arenaIndex, StoryFight? story = null,
-        OnlineFight? online = null)
+        OnlineFight? online = null, WatchFight? watch = null, ReplayPlayback? replay = null)
     {
         _online = online;
+        _watchFight = watch;
+        _playback = replay;
         _story = story;
         _game = game;
         _assets = game.Assets;
@@ -81,10 +100,31 @@ public sealed class FightScreen : IScreen
         {
             p1.SimpleInputs = online.P1Simple;
             p2.SimpleInputs = online.P2Simple;
-            _net = new RollbackSession(_match, online.Link, online.LocalPlayer);
+            _net = new RollbackSession(_match, online.Link, online.LocalPlayer, online.Fight);
             _hud.Title = $"{online.P1Name}  VS  {online.P2Name}";
-            _hud.MatchOverHint = "Press Enter for a rematch";
+            _hud.MatchOverHint = online.Tournament ? "Press Enter to go back to the bracket" : "Press Enter for a rematch";
+            if (online.LocalPlayer == 1 && online.Watchers != null)
+                _feed = new SpectatorFeed(online.Fight);
         }
+        if (watch != null)
+        {
+            p1.SimpleInputs = watch.P1Simple;
+            p2.SimpleInputs = watch.P2Simple;
+            _watching = new SpectatorSession(_match, watch.Feed, watch.Match);
+            _hud.Title = $"{watch.P1Name}  VS  {watch.P2Name}";
+            _hud.MatchOverHint = "Back to the room in a moment";
+        }
+        if (replay != null)
+        {
+            p1.SimpleInputs = replay.Replay.P1Simple;
+            p2.SimpleInputs = replay.Replay.P2Simple;
+            _playFrames = replay.Replay.Frames();
+            _hud.Title = $"REPLAY   {replay.Replay.P1Name ?? setup.P1.DisplayName}  VS  {replay.Replay.P2Name ?? setup.P2.DisplayName}";
+            _hud.MatchOverHint = "Enter to watch again, Esc to go back";
+        }
+        // everything else that isn't the story or the Combat Lab gets saved to watch again
+        else if (story == null && !training && watch == null)
+            _recorder = new ReplayRecorder();
 
         var level = settings.Difficulty;
         if (setup.Mode == GameMode.Watch)
@@ -117,6 +157,16 @@ public sealed class FightScreen : IScreen
         if (_net != null)
         {
             UpdateOnline(input);
+            return;
+        }
+        if (_watching != null)
+        {
+            UpdateWatching(input);
+            return;
+        }
+        if (_playFrames != null)
+        {
+            UpdatePlayback(input);
             return;
         }
 
@@ -170,6 +220,7 @@ public sealed class FightScreen : IScreen
             ?? PlayerControls.Read(keys, input.Pad(1), KeyboardLayout.PlayerTwo);
 
         _match.Tick(p1Input, p2Input);
+        _recorder?.Add(p1Input.Held, p2Input.Held);
         _frames?.Observe(_match);
 
         foreach (var matchEvent in _match.Events)
@@ -184,6 +235,8 @@ public sealed class FightScreen : IScreen
         if (_calloutTime > 0)
             _calloutTime--;
 
+        if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60)
+            SaveReplay();
         if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 600))
         {
             if (_story == null)
@@ -228,7 +281,18 @@ public sealed class FightScreen : IScreen
 
         _tick++;
         var local = PlayerControls.Read(input.Keyboard, input.Pad(0), KeyboardLayout.PlayerOne);
-        if (!_net.Advance(local.Held))
+        bool ran = _net.Advance(local.Held);
+
+        // what's now final goes into the replay and out to anyone watching
+        for (int f = _recordedUpTo + 1; f <= _net.FinalFrame; f++)
+        {
+            var (p1, p2) = _net.FinalInputs(f);
+            _recorder?.Add(p1, p2);
+            _recordedUpTo = f;
+        }
+        if (_feed != null && online.Watchers != null)
+            _feed.Send(_net, online.Watchers);
+        if (!ran)
             return; // waiting for them
 
         foreach (var matchEvent in _match.Events)
@@ -243,6 +307,8 @@ public sealed class FightScreen : IScreen
         if (_calloutTime > 0)
             _calloutTime--;
 
+        if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60)
+            SaveReplay();
         if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 60 && (input.Confirm || _match.PhaseTime > 480))
             BackToLobby();
     }
@@ -250,16 +316,152 @@ public sealed class FightScreen : IScreen
     private void BackToLobby()
     {
         var online = _online!;
-        online.Lobby.FightOver(_net!.LobbyMessages);
+        online.Lobby.FightOver(_net!.LobbyMessages, Winner(), online.LocalPlayer);
         _game.ShowScreen(online.Lobby);
+    }
+
+    // 1 or 2 once someone's won the match, 0 before then
+    private int Winner() =>
+        _match.MatchWinner == null ? 0 : _match.MatchWinner == _match.P1 ? 1 : 2;
+
+    // Watching someone else's online fight: their P1 sends both players' final inputs and this plays them a
+    // little behind. Back to the room when they leave the fight, or a few seconds after it's over.
+    private void UpdateWatching(InputState input)
+    {
+        var watch = _watchFight!;
+        if (input.Back)
+        {
+            watch.Lobby.WatchOver(_watching!.LobbyMessages);
+            _game.ShowScreen(watch.Lobby);
+            return;
+        }
+        if (input.Pressed(Keys.F1))
+            _showDebug = !_showDebug;
+        _tick++;
+
+        bool gone = !watch.Feed.PeerPresent || _watching!.FeedLeft;
+        if (gone && _match.Phase != MatchPhase.MatchOver)
+            _netProblem = watch.Feed.Connected ? "THE FIGHT WAS STOPPED" : "LOST THE CONNECTION";
+        if (gone && (_netProblem.Length > 0 || _match.PhaseTime > 120) && (input.Confirm || _tick % 180 == 0 || _match.Phase == MatchPhase.MatchOver))
+        {
+            watch.Lobby.WatchOver(_watching!.LobbyMessages);
+            _game.ShowScreen(watch.Lobby);
+            return;
+        }
+
+        if (_watching!.Advance() > 0)
+            AfterTicks();
+        if (_match.Phase == MatchPhase.MatchOver && _match.PhaseTime > 300)
+        {
+            watch.Lobby.WatchOver(_watching.LobbyMessages);
+            _game.ShowScreen(watch.Lobby);
+        }
+    }
+
+    // A saved replay: the inputs go straight in. Space pauses (Right steps a frame while paused), holding
+    // Right plays it four times as fast.
+    private void UpdatePlayback(InputState input)
+    {
+        var playback = _playback!;
+        if (input.Back)
+        {
+            _game.ShowScreen(playback.Back);
+            return;
+        }
+        if (input.Pressed(Keys.F1))
+            _showDebug = !_showDebug;
+        if (input.Pressed(Keys.Space) || input.Pressed(0, Buttons.Start))
+            _playPaused = !_playPaused;
+
+        var frames = _playFrames!;
+        if (_playFrame >= frames.Length && input.Confirm)
+        {
+            _game.ShowScreen(new FightScreen(_game, _setup, _arena, _arenaIndex, replay: playback));
+            return;
+        }
+
+        bool fast = input.Keyboard.IsKeyDown(Keys.Right) || input.Pad(0).IsButtonDown(Buttons.RightShoulder);
+        int steps = _playPaused ? (input.MenuRight ? 1 : 0) : fast ? 4 : 1;
+        int ran = 0;
+        for (int i = 0; i < steps && _playFrame < frames.Length; i++, ran++)
+        {
+            var (p1, p2) = frames[_playFrame++];
+            _match.Tick(new FighterInput(p1), new FighterInput(p2));
+        }
+        if (ran > 0)
+        {
+            _tick++;
+            AfterTicks();
+        }
+    }
+
+    // sounds, sparks and effects for the newest tick, when the fight's being fed from somewhere else
+    private void AfterTicks()
+    {
+        foreach (var matchEvent in _match.Events)
+            HandleEvent(matchEvent);
+        BurnVictim();
+        _sparks.Gore = _assets.FighterRenderer.Gore;
+        _sparks.Update();
+        _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
+        if (_shake > 0)
+            _shake--;
+        if (_calloutTime > 0)
+            _calloutTime--;
+    }
+
+    // Saves the finished fight to watch again. Once per fight, and never one that was barely started.
+    private void SaveReplay()
+    {
+        if (_replaySaved || _recorder == null || _recorder.Count < 60)
+            return;
+        _replaySaved = true;
+        var replay = _recorder.Finish(new Replay
+        {
+            Mode = _online != null ? (_online.Tournament ? "TOURNAMENT" : "LIVE FIRE") : _setup.Mode switch
+            {
+                GameMode.VsHuman => "VERSUS",
+                GameMode.Watch => "WATCH",
+                GameMode.Survival => "SURVIVAL",
+                _ => "GRUDGE MATCH"
+            },
+            P1 = _setup.P1.Id,
+            P2 = _setup.P2.Id,
+            P1Palette = _setup.P1Palette,
+            P2Palette = _setup.P2Palette,
+            P1Simple = _match.P1.SimpleInputs,
+            P2Simple = _match.P2.SimpleInputs,
+            P1Name = _online?.P1Name,
+            P2Name = _online?.P2Name,
+            Arena = _arena.Id,
+            Winner = Winner()
+        });
+        try
+        {
+            replay.Save(ReplaysScreen.Folder);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // not being able to save a replay should never get in the way of the game
+        }
     }
 
     // the online readout: a warning if something's wrong, and with F1 the netcode's numbers
     private void DrawNetStatus(SpriteBatch batch)
     {
-        var net = _net!;
         var small = _assets.SmallFont;
         var at = new Vector2(CherryForgeGame.CanvasWidth / 2f, 132);
+        if (_watching != null)
+        {
+            if (_netProblem.Length > 0)
+                ComicText.Extruded(batch, _assets.BigFont, _netProblem, new Vector2(at.X, 300), Color.White, new Color(110, 6, 12), 0.6f, depth: 5, ink: 3);
+            else
+                ComicText.Inked(batch, small, _watching.Received == 0 ? "WAITING FOR THE FIGHT..." : "WATCHING", at, ForgeColours.Steel * 0.8f, 0.9f);
+            if (_showDebug)
+                small.DrawCentred(batch, $"frame {_watching.Frame}   buffered {_watching.Behind}", at + new Vector2(0, 26), ForgeColours.Steel * 0.7f, 0.75f);
+            return;
+        }
+        var net = _net!;
         if (_netProblem.Length > 0)
             ComicText.Extruded(batch, _assets.BigFont, _netProblem, new Vector2(at.X, 300), Color.White, new Color(110, 6, 12), 0.6f, depth: 5, ink: 3);
         else if (net.Desynced)
@@ -271,6 +473,17 @@ public sealed class FightScreen : IScreen
         if (_showDebug)
             small.DrawCentred(batch, $"frame {net.Frame}   ahead {net.FramesAhead}   rolled back {net.RolledBackFrames}   waited {net.StalledTicks}",
                 at + new Vector2(0, 52), ForgeColours.Steel * 0.7f, 0.75f);
+    }
+
+    private void DrawPlayback(SpriteBatch batch)
+    {
+        var small = _assets.SmallFont;
+        var frames = _playFrames!;
+        var at = new Vector2(CherryForgeGame.CanvasWidth / 2f, 132);
+        string state = _playFrame >= frames.Length ? "END OF REPLAY" : _playPaused ? "PAUSED" : "REPLAY";
+        int seconds = _playFrame / 60, total = frames.Length / 60;
+        ComicText.Inked(batch, small, $"{state}   {seconds / 60}:{seconds % 60:00} / {total / 60}:{total % 60:00}", at, ForgeColours.Steel, 0.9f);
+        small.DrawCentred(batch, "Space pause   Right step / hold to speed up   Esc back", at + new Vector2(0, 26), ForgeColours.Steel * 0.6f, 0.75f);
     }
 
     private void Restart()
@@ -665,8 +878,10 @@ public sealed class FightScreen : IScreen
             ComicText.Extruded(batch, _assets.BigFont, _callout, centre, new Color(245, 236, 220) * fade, new Color(110, 6, 12) * fade,
                 0.7f * pop, depth: 6, ink: 3);
         }
-        if (_net != null)
+        if (_net != null || _watching != null)
             DrawNetStatus(batch);
+        if (_playFrames != null)
+            DrawPlayback(batch);
         if (_labPanel != null && _dummy != null && _frames != null && !_paused)
             _labPanel.Draw(batch, _match, _dummy.Mode, _showDebug, _frames);
         DrawFooter(batch);

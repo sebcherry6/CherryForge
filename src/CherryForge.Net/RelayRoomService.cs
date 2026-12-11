@@ -24,30 +24,26 @@ public sealed class RelayRoomService : IRoomService
         // the WebSocket runs on its own tasks
     }
 
-    public async Task<RoomConnection> HostAsync(string name, bool isPublic, CancellationToken token)
+    public async Task<RoomConnection> HostAsync(string name, RoomOptions options, CancellationToken token)
     {
         using var client = new RoomClient(_server);
-        var code = await Reach(() => client.CreateRoomAsync(name, isPublic, token)).ConfigureAwait(false);
-        var link = await Reach(() => WebSocketLink.ConnectAsync(client.SocketFor(code, host: true, name), token)).ConfigureAwait(false);
-        return new RoomConnection(code, link, Host: true);
+        var code = await Reach(() => client.CreateRoomAsync(name, options, token)).ConfigureAwait(false);
+        var room = await Reach(() => RoomSocket.ConnectAsync(client.SocketFor(code, host: true, name), token)).ConfigureAwait(false);
+        return new RoomConnection(code, room, options);
     }
 
     public async Task<RoomConnection> JoinAsync(string code, string name, CancellationToken token)
     {
         code = RoomCodes.Clean(code);
         using var client = new RoomClient(_server);
-        var link = await Reach(() => WebSocketLink.ConnectAsync(client.SocketFor(code, host: false, name), token)).ConfigureAwait(false);
-
-        // the server says straight away if the code's wrong or the room's full
-        for (int i = 0; i < 30 && link.Connected && !link.PeerPresent && link.Error == null; i++)
-            await Task.Delay(100, token).ConfigureAwait(false);
-        if (link.Error != null || !link.PeerPresent)
-        {
-            var reason = link.Error ?? "Nobody's in that room";
-            link.Dispose();
-            throw new RoomException(reason);
-        }
-        return new RoomConnection(code, link, Host: false);
+        // the list says what kind of room it is; a private room isn't on it, so it's taken as a duel
+        // until the host's hello says otherwise
+        var info = (await Reach(() => client.ListRoomsAsync(token)).ConfigureAwait(false)).FirstOrDefault(r => r.Code == code);
+        var room = await Reach(() => RoomSocket.ConnectAsync(client.SocketFor(code, host: false, name), token)).ConfigureAwait(false);
+        var options = info == null
+            ? RoomOptions.Duel(false)
+            : new RoomOptions(true, info.Tournament, info.MaxPlayers);
+        return new RoomConnection(code, room, options);
     }
 
     public async Task<IReadOnlyList<RoomInfo>> ListAsync(CancellationToken token)
