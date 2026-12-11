@@ -16,8 +16,9 @@ Safe to run again: everything it adds is replaced, nothing else changes.
 import importlib
 import json
 import os
+import sys
 
-from greybox import ROOT, add_to_fighter, compact, mix, pose, through
+from greybox import ROOT, add_to_fighter, compact, mix, pose, skeleton, through
 
 FIGHTERS = {
     # id: (greybox module, ki colour)
@@ -55,14 +56,26 @@ def ki_animations():
     }
 
 
-def ki_moves(colour):
+def hands(p, body):
+    """Where the two fists meet in a pose, in the fighter's pixels from their feet (x forward, y down),
+    pushed out by a fist's width so it's the palms, not the knuckles."""
+    s = skeleton(p, body)
+    x = (s["f_fist"][0] + s["b_fist"][0]) / 2 + body.width["fist"]
+    y = (s["f_fist"][1] + s["b_fist"][1]) / 2
+    return [round(x), -round(y)]
+
+
+def ki_moves(colour, body):
     colour = list(colour)
+    # the shot comes out of the palms in the pose that throws it, and gathers between them before that
+    blast_from, beam_from = hands(KI_THRUST, body), hands(KI_HOLD, body)
+    gather = hands(KI_GATHER, body)
     return {
         "ki-blast": {
             "animation": "ki-blast", "stance": "stand", "physics": "stand", "velocity": [0, 0],
             "projectile": {
-                "frame": 3, "offset": [200, -300], "velocity": [21, 0], "life": 110,
-                "energy": {"colour": colour, "size": 34, "kind": "orb"},
+                "frame": 3, "offset": blast_from, "velocity": [21, 0], "life": 110,
+                "energy": {"colour": colour, "size": 34, "kind": "orb", "gather": gather},
                 "box": [-34, -34, 34, 34],
                 "hit": {"damage": 70, "chip": 10, "guard": "MA", "pause": [6, 10], "strength": "hard",
                         "hitTime": 18, "groundVelocity": [-9, 0], "airVelocity": [-5, -7]}
@@ -71,8 +84,8 @@ def ki_moves(colour):
         "ki-beam": {
             "animation": "ki-beam", "stance": "stand", "physics": "stand", "velocity": [0, 0], "superPause": 10,
             "projectile": {
-                "frame": 3, "offset": [210, -300], "velocity": [24, 0], "life": 70,
-                "energy": {"colour": colour, "size": 50, "kind": "beam"},
+                "frame": 3, "offset": beam_from, "velocity": [24, 0], "life": 52,
+                "energy": {"colour": colour, "size": 50, "kind": "beam", "gather": gather},
                 "box": [-70, -50, 70, 50],
                 "hits": 6, "every": 5,
                 "hit": {"damage": 36, "chip": 6, "guard": "MA", "pause": [3, 5], "strength": "hard",
@@ -187,10 +200,27 @@ def meltdown_cinematic(fighter, meltdown, forge_art):
     }
 
 
+# --json: only rewrite the ki moves' numbers in fighter.json, without redrawing any sprites
+JSON_ONLY = "--json" in sys.argv
+
+
+def patch_ki_moves(folder, moves):
+    path = os.path.join(ROOT, "content", "fighters", folder, "fighter.json")
+    with open(path, encoding="utf-8") as f:
+        fighter = json.load(f)
+    fighter["moves"].update(moves)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(compact(fighter) + "\n")
+    print(f"{folder}: ki moves from {moves['ki-beam']['projectile']['offset']}")
+
+
 def main():
     for folder, (module_name, colour) in FIGHTERS.items():
         module = importlib.import_module(module_name)
-        add_to_fighter(folder, module.BODY, ki_animations(), ki_moves(colour), KI_SPECIALS)
+        if JSON_ONLY:
+            patch_ki_moves(folder, ki_moves(colour, module.BODY))
+            continue
+        add_to_fighter(folder, module.BODY, ki_animations(), ki_moves(colour, module.BODY), KI_SPECIALS)
 
         path = os.path.join(ROOT, "content", "fighters", folder, "fighter.json")
         with open(path, encoding="utf-8") as f:

@@ -25,6 +25,15 @@ public sealed class FightFx
     private readonly Dictionary<Projectile, Trail> _trails = new();
     private readonly List<Burst> _bursts = new();
     private readonly Dictionary<Fighter, Ghosts> _ghosts = new();
+    private readonly List<Scorch> _scorches = new();
+
+    // the floor cracking where someone's powering up: it spreads the longer they keep at it, and stays a while
+    private sealed class Scorch
+    {
+        public Fighter Owner = null!;
+        public float X, Strength;
+        public int Seed, Idle;
+    }
 
     // ---- the camera -----------------------------------------------------------------------------------
 
@@ -59,6 +68,16 @@ public sealed class FightFx
     public bool InCinematic { get; private set; }
 
     private uint _ticks;   // counts ticks, so the shake's the same for every pass drawn in one frame
+
+    // the two fighters, kept rather than made into a new array every frame
+    private readonly Fighter[] _pair = new Fighter[2];
+
+    private Fighter[] Pair(Match match)
+    {
+        _pair[0] = match.P1;
+        _pair[1] = match.P2;
+        return _pair;
+    }
 
     private sealed class Mote
     {
@@ -122,6 +141,7 @@ public sealed class FightFx
         _trails.Clear();
         _bursts.Clear();
         _ghosts.Clear();
+        _scorches.Clear();
     }
 
     // ---- things the fight screen tells it about -------------------------------------------------------
@@ -316,7 +336,7 @@ public sealed class FightFx
 
     private void UpdateKi(Match match)
     {
-        foreach (var fighter in new[] { match.P1, match.P2 })
+        foreach (var fighter in Pair(match))
         {
             // a bar filling up: a ring of light bursts off them
             int bars = fighter.Ki / Fighter.KiPerBar;
@@ -327,6 +347,15 @@ public sealed class FightFx
                 _punch = Math.Max(_punch, 0.03f);
             }
             _lastKiBars[fighter.PlayerNumber] = bars;
+
+            var scorch = _scorches.LastOrDefault(sc => sc.Owner == fighter);
+            if (fighter.IsCharging)
+            {
+                if (scorch == null || MathF.Abs(scorch.X - fighter.X.ToFloat()) > 8)
+                    _scorches.Add(scorch = new Scorch { Owner = fighter, X = fighter.X.ToFloat(), Seed = _random.Next() });
+                scorch.Strength = Math.Min(1f, scorch.Strength + 0.012f);
+                scorch.Idle = 0;
+            }
 
             if (!fighter.IsCharging)
                 continue;
@@ -381,6 +410,13 @@ public sealed class FightFx
 
     private void UpdateMotes()
     {
+        foreach (var scorch in _scorches)
+            if (++scorch.Idle > 400)
+                scorch.Strength -= 0.01f;
+        _scorches.RemoveAll(sc => sc.Strength <= 0);
+        if (_scorches.Count > 6)
+            _scorches.RemoveAt(0);
+
         foreach (var mote in _motes)
         {
             mote.Age++;
@@ -399,7 +435,10 @@ public sealed class FightFx
     public void DrawAuras(SpriteBatch batch, Primitives primitives, Match match, StageDefinition stage,
         float cameraX, float cameraY, long tick)
     {
-        foreach (var fighter in new[] { match.P1, match.P2 })
+        foreach (var fighter in Pair(match))
+            DrawGathering(batch, primitives, fighter, stage, cameraX, cameraY, tick);
+
+        foreach (var fighter in Pair(match))
         {
             if (!fighter.IsCharging)
                 continue;
@@ -467,9 +506,79 @@ public sealed class FightFx
         }
     }
 
-    // normal blending, under the fighters: the stones and dust (they're solid, not light)
+    // the shot building up between the hands before it's thrown: a ball that swells and crackles, with
+    // light being sucked into it from all round
+    private void DrawGathering(SpriteBatch batch, Primitives primitives, Fighter fighter, StageDefinition stage,
+        float cameraX, float cameraY, long tick)
+    {
+        if (fighter.State != FighterState.Attack || fighter.ActiveState?.Projectile is not { Energy: { Gather: { } gather } energy } shot)
+            return;
+        if (fighter.FrameIndex + 1 >= shot.Frame)
+            return;
+
+        float scale = fighter.Scale.ToFloat();
+        var at = Screen(stage, cameraX, cameraY,
+            fighter.X.ToFloat() + gather[0] * scale * fighter.Facing, fighter.Y.ToFloat() + gather[1] * scale);
+        var colour = new Color(energy.R, energy.G, energy.B);
+        float build = Math.Min(1f, fighter.StateTime / (energy.IsBeam ? 26f : 12f));
+        float size = energy.Size * scale * (0.3f + 0.9f * build);
+        float flicker = 0.85f + 0.15f * MathF.Sin(tick * 1.7f);
+
+        primitives.Dot(batch, at, size * 3f, colour * (0.3f * build), soft: true);
+        primitives.Dot(batch, at, size * 1.4f * flicker, colour * 0.9f, soft: true);
+        primitives.Dot(batch, at, size * 0.6f, Color.White, soft: true);
+        // streaks of light drawn in towards it
+        uint seed = (uint)(tick / 3);
+        for (int i = 0; i < 8; i++)
+        {
+            float angle = Hash(seed, i) * MathF.Tau;
+            float phase = ((tick + i * 5) % 15) / 15f;
+            var dir = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            float reach = size * (5f - phase * 4f);
+            primitives.StreakLine(batch, at + dir * reach, at + dir * (reach - size * 1.5f), colour * (phase * build), 2f);
+        }
+        // and a crackle round its edge
+        if (tick % 3 == 0)
+        {
+            float a = Hash(seed, 99) * MathF.Tau;
+            var edge = at + new Vector2(MathF.Cos(a), MathF.Sin(a)) * size * 1.3f;
+            primitives.Line(batch, at, edge, Color.White * build, 1f);
+        }
+    }
+
+    // the light a ki shot throws back on whoever's firing it - the fight screen draws it as a glow over them
+    public Color? FiringGlow(Fighter fighter, IReadOnlyList<Projectile> projectiles, long tick)
+    {
+        if (fighter.State != FighterState.Attack || fighter.ActiveState?.Projectile is not { Energy: { } energy })
+            return null;
+        bool beaming = projectiles.Any(p => p.Owner == fighter.PlayerNumber && p.Definition.Energy is { IsBeam: true });
+        float amount = beaming ? 0.35f + 0.08f * MathF.Sin(tick * 0.9f) : 0.2f;
+        return new Color(energy.R, energy.G, energy.B) * amount;
+    }
+
+    // normal blending, under the fighters: cracks in the floor, and the stones and dust (they're solid, not light)
     public void DrawGrit(SpriteBatch batch, Primitives primitives, StageDefinition stage, float cameraX, float cameraY)
     {
+        foreach (var scorch in _scorches)
+        {
+            // a burnt patch, and cracks running out from it along the floor (flattened, it's lying down)
+            var centre = Screen(stage, cameraX, cameraY, scorch.X, 1);
+            DrawEllipse(batch, primitives, centre, 34 * scorch.Strength + 8, 5 * scorch.Strength + 1, new Color(8, 5, 5) * (0.6f * scorch.Strength));
+            uint seed = (uint)scorch.Seed;
+            for (int i = 0; i < 7; i++)
+            {
+                float side = Hash(seed, i) < 0.5f ? -1 : 1;
+                var from = centre;
+                float reach = (20 + Hash(seed, i + 20) * 40) * scorch.Strength;
+                for (int s = 0; s < 4; s++)
+                {
+                    var to = from + new Vector2(side * reach / 4, (Hash(seed, i * 7 + s) - 0.5f) * 3);
+                    primitives.Line(batch, from, to, new Color(4, 2, 2) * (0.9f * scorch.Strength), 1.2f - s * 0.2f);
+                    from = to;
+                }
+            }
+        }
+
         foreach (var mote in _motes)
         {
             float fade = 1f - mote.Age / (float)mote.Life;
@@ -492,6 +601,20 @@ public sealed class FightFx
         {
             if (projectile.Definition.Energy is not { } energy)
                 continue;
+
+            // a beam low enough tears the floor up as it goes
+            if (energy.IsBeam && projectile.Y.ToFloat() > -90 && _random.Next(2) == 0)
+            {
+                var owner = projectile.Owner == 1 ? match.P1 : match.P2;
+                float along = projectile.StartX.ToFloat() + (projectile.X.ToFloat() - projectile.StartX.ToFloat()) * _random.NextSingle();
+                _motes.Add(new Mote
+                {
+                    Owner = owner, Kind = MoteKind.Dust,
+                    X = along, Y = -2,
+                    VelX = projectile.Facing * (0.5f + _random.NextSingle()), VelY = -0.3f - _random.NextSingle() * 0.5f,
+                    Size = 5 + _random.NextSingle() * 5, Life = 20 + _random.Next(14)
+                });
+            }
             if (!_trails.TryGetValue(projectile, out var trail))
             {
                 _trails[projectile] = trail = new Trail
@@ -584,9 +707,17 @@ public sealed class FightFx
                     SpriteEffects.None, 0f);
             }
 
-            // the hands it's pouring out of, and the light it throws along the floor
-            primitives.Dot(batch, start, size * 2.2f * wobble, colour * 0.6f, soft: true);
-            primitives.Dot(batch, start, size * 1.0f, Color.White * 0.9f, soft: true);
+            // the hands it's pouring out of: a ball of it held there, flaring forward and back
+            primitives.Dot(batch, start, size * 3.0f * wobble, colour * 0.45f, soft: true);
+            primitives.Dot(batch, start, size * 1.6f * wobble, colour, soft: true);
+            primitives.Dot(batch, start, size * 0.9f, Color.White, soft: true);
+            float dirX = left ? -1 : 1;
+            for (int i = 0; i < 5; i++)
+            {
+                float spread = (i - 2) * 0.22f + 0.05f * MathF.Sin(tick * 0.9f + i);
+                var flare = new Vector2(MathF.Cos(spread) * dirX, MathF.Sin(spread));
+                primitives.StreakLine(batch, start - flare * size * 1.2f, start + flare * size * (2.6f + (i % 2)), hot * 0.6f, size * 0.5f);
+            }
             var floorStart = Screen(stage, cameraX, cameraY, projectile.StartX.ToFloat(), 0);
             DrawBand(batch, primitives.SoftCircle, new Vector2(Math.Min(floorStart.X, floor.X), floor.Y), MathF.Abs(floor.X - floorStart.X),
                 size * 1.4f, colour * (0.35f * near), null);
@@ -605,6 +736,21 @@ public sealed class FightFx
                 }
             }
             DrawEllipse(batch, primitives, floor, size * 2.2f, size * 0.45f, colour * (0.5f * near));
+        }
+
+        // a beam's head pushes a cone of light in front of it
+        if (energy.IsBeam)
+        {
+            float dirX = projectile.Facing;
+            for (int i = 0; i < 6; i++)
+            {
+                float spread = (i - 2.5f) * 0.18f;
+                var ray = new Vector2(MathF.Cos(spread) * dirX, MathF.Sin(spread));
+                float reach = size * (2.4f + 0.8f * MathF.Sin(tick * 1.1f + i * 1.7f));
+                primitives.StreakLine(batch, head, head + ray * reach, colour * 0.7f, size * 0.6f);
+            }
+            if (tick % 6 == 0)
+                primitives.RingAt(batch, head, size * 2.2f, hot * 0.5f, 1.2f);
         }
 
         // the head: a big soft glow, a bright ball, wisps of energy whipping round it, a white core
@@ -633,7 +779,7 @@ public sealed class FightFx
 
     private void UpdateGhosts(Match match)
     {
-        foreach (var fighter in new[] { match.P1, match.P2 })
+        foreach (var fighter in Pair(match))
         {
             if (!_ghosts.TryGetValue(fighter, out var ghosts))
                 _ghosts[fighter] = ghosts = new Ghosts();

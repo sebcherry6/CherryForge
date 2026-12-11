@@ -84,6 +84,7 @@ public static class FighterJson
     public const string Colour = "colour";
     public const string Size = "size";
     public const string Kind = "kind";
+    public const string Gather = "gather";
     public const string Box = "box";
     public const string Every = "every";
     public const string Cinematic = "cinematic";

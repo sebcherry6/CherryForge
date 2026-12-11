@@ -494,6 +494,8 @@ public sealed class FightScreen : IScreen
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
             else if (fighter.IsBuffed)
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
+            else if (_fx.FiringGlow(fighter, _match.Projectiles, _tick) is { } kiLight)
+                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, kiLight);
             else if (fighter.IsCharging)
                 fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, _fx.KiColour(fighter.Character) * (0.35f + 0.15f * MathF.Sin(_tick * 0.8f)));
             else if (fighter.Overheated)

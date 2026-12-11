@@ -115,7 +115,8 @@ and the bar climbs. You can't block while you're doing it, so do it from a dista
 | ↓ → + Forge | **Ki Blast** - a ball of ki from both hands | 1 bar |
 | ↓ ← → + Forge | **Ki Beam** - a beam that keeps hitting everything in its path, and knocks them down at the end | 3 bars |
 
-Every fighter has both, in their own colour. Two blasts that meet cancel out; a beam goes straight
+Every fighter has both, in their own colour. The ki builds up between your hands before it's thrown, and
+a beam pours out of them for as long as you hold the pose - get hit and it cuts off. Two blasts that meet cancel out; a beam goes straight
 through a blast. With simple inputs on, **Forge + ↑** fires the biggest one you can pay for, and holding
 **Forge + ↓** after the down special powers you up.
 

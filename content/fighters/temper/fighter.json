@@ -1894,10 +1894,10 @@
       "velocity": [0, 0],
       "projectile": {
         "frame": 3,
-        "offset": [200, -300],
+        "offset": [183, -256],
         "velocity": [21, 0],
-        "life": 130,
-        "energy": { "colour": [255, 150, 70], "size": 34, "kind": "orb" },
+        "life": 110,
+        "energy": { "colour": [255, 150, 70], "size": 34, "kind": "orb", "gather": [-11, -194] },
         "box": [-34, -34, 34, 34],
         "hit": {
           "damage": 70,
@@ -1919,10 +1919,10 @@
       "superPause": 10,
       "projectile": {
         "frame": 3,
-        "offset": [210, -300],
+        "offset": [190, -257],
         "velocity": [24, 0],
-        "life": 70,
-        "energy": { "colour": [255, 150, 70], "size": 50, "kind": "beam" },
+        "life": 52,
+        "energy": { "colour": [255, 150, 70], "size": 50, "kind": "beam", "gather": [-11, -194] },
         "box": [-70, -50, 70, 50],
         "hits": 6,
         "every": 5,

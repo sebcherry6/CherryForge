@@ -344,9 +344,13 @@ public static class NativeCharacterLoader
         if (shot.TryGetProperty(FighterJson.Energy, out var e) && e.ValueKind == JsonValueKind.Object)
         {
             var colour = Json.Floats(e, FighterJson.Colour, 3, 255);
+            var gather = Json.Floats(e, FighterJson.Gather, 2, float.NaN);
             energy = new EnergyLook((byte)Math.Clamp(colour[0], 0, 255), (byte)Math.Clamp(colour[1], 0, 255),
                 (byte)Math.Clamp(colour[2], 0, 255), Json.Float(e, FighterJson.Size, 30),
-                Json.Text(e, FighterJson.Kind, "orb").ToLowerInvariant());
+                Json.Text(e, FighterJson.Kind, "orb").ToLowerInvariant())
+            {
+                Gather = float.IsNaN(gather[0]) ? null : gather
+            };
         }
         var box = Json.Floats(shot, FighterJson.Box, 4, float.NaN);
 

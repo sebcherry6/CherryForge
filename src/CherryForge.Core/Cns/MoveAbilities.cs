@@ -43,6 +43,10 @@ public sealed record ProjectileDefinition(int Frame, int Animation, float Offset
 public sealed record EnergyLook(byte R, byte G, byte B, float Size, string Kind)
 {
     public bool IsBeam => Kind == "beam";
+
+    // where the ki gathers between the hands before it's thrown (fighter's pixels from the feet), for the
+    // glow that builds up there. Null = nowhere in particular.
+    public float[]? Gather { get; init; }
 }
 
 // A Heartfire or Meltdown that turns into a scripted sequence when it lands: the fight stops, the camera
