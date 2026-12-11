@@ -11,7 +11,7 @@ namespace CherryForge.Desktop.Screens;
 // Modes that aren't built yet are listed (so you can see what's coming) but greyed out.
 public sealed class MainMenuScreen : IScreen
 {
-    private enum ItemKind { Mode, Story, Endings, ComingSoon, LiveFire, Replays, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
+    private enum ItemKind { Mode, Story, Endings, ComingSoon, LiveFire, Replays, Music, Sound, Gore, Difficulty, P1Inputs, P2Inputs, Quit }
 
     private sealed record Item(string Label, string Detail, ItemKind Kind, GameMode Mode = GameMode.VsCpu);
 
@@ -30,6 +30,8 @@ public sealed class MainMenuScreen : IScreen
         new("P1 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P1Inputs),
         new("P2 INPUTS", "Simple: Forge + a direction does your specials, no motions", ItemKind.P2Inputs),
         new("GORE", "Meltdowns in full, or a flash and a fade", ItemKind.Gore),
+        new("MUSIC", "Left/Right: how loud the music is", ItemKind.Music),
+        new("SOUND", "Left/Right: how loud the fights are", ItemKind.Sound),
         new("QUIT", "", ItemKind.Quit)
     };
 
@@ -88,19 +90,24 @@ public sealed class MainMenuScreen : IScreen
         bool sideways = input.MenuLeft || input.MenuRight;
         if (item.Kind == ItemKind.Gore && sideways)
             _game.ToggleGore();
+        if (item.Kind is ItemKind.Music or ItemKind.Sound && sideways)
+        {
+            _game.ChangeVolume(item.Kind == ItemKind.Music, input.MenuRight ? 1 : -1);
+            _assets.Sounds.Play(item.Kind == ItemKind.Sound ? "hit_light" : "ui_move", 0.6f);
+        }
         if (item.Kind == ItemKind.Difficulty && sideways)
             _game.CycleDifficulty(input.MenuRight ? 1 : -1);
         if (item.Kind is ItemKind.P1Inputs or ItemKind.P2Inputs && sideways)
             _game.ToggleSimpleInputs(item.Kind == ItemKind.P1Inputs ? 1 : 2);
         if (sideways && item.Kind is ItemKind.Difficulty or ItemKind.P1Inputs or ItemKind.P2Inputs)
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
 
         // Left/Right on The Protocol picks the chapter, out of the ones you've reached
         if (item.Kind == ItemKind.Story && (input.MenuLeft || input.MenuRight))
         {
             int unlocked = _game.StoryChaptersUnlocked;
             _chapter = (_chapter + (input.MenuRight ? 1 : -1) + unlocked) % unlocked;
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
         }
 
         if (input.Confirm)
@@ -293,11 +300,14 @@ public sealed class MainMenuScreen : IScreen
     {
         float slide = _slide.Length > i ? _slide[i] : 0;
         float x = 54 + slide * 26 + (i == _selected ? shake : 0);
-        float y = 168 + i * 35;
+        float y = 162 + i * 31;
         // the slab's edge leans, so the panels get a little narrower down the screen
         float width = 420 - i * 3 + slide * 20;
         return (x, y, width);
     }
+
+    // 0-10 as a little meter
+    private static string Bar(int level) => level == 0 ? "OFF" : new string('|', level) + new string('.', 10 - level);
 
     private bool Greyed(Item item) =>
         item.Kind == ItemKind.ComingSoon || (item.Kind == ItemKind.Story && _assets.Story == null)
@@ -306,6 +316,8 @@ public sealed class MainMenuScreen : IScreen
     private string Label(Item item) => item.Kind switch
     {
         ItemKind.Gore => $"GORE   {(_game.Settings.Gore ? "ON" : "OFF")}",
+        ItemKind.Music => $"MUSIC   <  {Bar(_game.Settings.MusicVolume)}  >",
+        ItemKind.Sound => $"SOUND   <  {Bar(_game.Settings.SoundVolume)}  >",
         ItemKind.Difficulty => $"DIFFICULTY   <  {_game.Settings.Difficulty.ToString().ToUpperInvariant()}  >",
         ItemKind.P1Inputs => $"P1 INPUTS   {(_game.Settings.P1SimpleInputs ? "SIMPLE" : "CLASSIC")}",
         ItemKind.P2Inputs => $"P2 INPUTS   {(_game.Settings.P2SimpleInputs ? "SIMPLE" : "CLASSIC")}",

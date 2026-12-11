@@ -360,6 +360,16 @@ computers can't connect directly, Epic passes the fight through its own servers.
 **Your name** on the Live Fire menu sets what other players see. Both players need the same
 version of the game.
 
+### Sound and music
+
+Every arena has its own music, and the menus have theirs. **MUSIC** and **SOUND** on the main menu set
+how loud each is (Left/Right). Hits come from where they land, left or right, and the music dips under
+the big cinematic moments.
+
+All of it is original and made for the game. Want your own? Drop an `.ogg` with the arena's name into
+`content/music`, or your own hit sounds and voice lines into a fighter's `sounds` folder - see the notes
+in those folders for the names.
+
 ### Replays
 
 Every finished fight is saved (outside the story and the Combat Lab), including online fights and

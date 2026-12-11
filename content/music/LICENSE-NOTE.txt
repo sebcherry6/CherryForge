@@ -1,0 +1,6 @@
+Original music made for CherryForge by tools/make_audio.py - synthesised from scratch, no samples.
+Free to use and replace.
+
+menu.ogg plays on every menu, <arena id>.ogg in that arena's fights (fight.ogg for any arena without its
+own), and victory.ogg once at the end of a fight. Swap any of them for a real recording with the same name
+(Ogg Vorbis, any sample rate, mono or stereo). Loops should end where they start - the game loops them.

@@ -50,7 +50,7 @@ public sealed class ArenaSelectScreen : IScreen
     {
         _arena = arena;
         _tick = 0;
-        _assets.Sounds.Play("swing", 0.25f);
+        _assets.Sounds.Play("ui_move", 0.45f);
     }
 
     public void Draw(SpriteBatch batch)

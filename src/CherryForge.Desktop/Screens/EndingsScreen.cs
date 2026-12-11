@@ -60,7 +60,7 @@ public sealed class EndingsScreen : IScreen
         if (input.MenuUp || p1.Up)
             _selected = OnCredits ? Math.Max(0, (Rows - 1) * Columns) : Math.Max(_selected % Columns, _selected - Columns);
         if (_selected != before)
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
 
         if (input.Confirm || p1.Confirm)
             Open();

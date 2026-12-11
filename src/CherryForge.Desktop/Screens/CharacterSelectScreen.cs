@@ -168,7 +168,7 @@ public sealed class CharacterSelectScreen : IScreen
         {
             _cursor[side] = cursor;
             _moved[side] = 8;
-            _assets.Sounds.Play("swing", 0.25f, side == 0 ? -0.1f : 0.1f);
+            _assets.Sounds.Play("ui_move", 0.45f, side == 0 ? -0.1f : 0.1f);
         }
 
         if (menu.Confirm)

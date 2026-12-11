@@ -17,7 +17,7 @@ namespace CherryForge.Desktop.Screens;
 // SpectatorSession) and plays back a saved replay. Finished fights outside the story and the Combat Lab
 // are saved as replays.
 // In the Combat Lab (GameMode.Training) P2 is a dummy: F2 changes what it does, F3 keeps both meters full.
-public sealed class FightScreen : IScreen
+public sealed class FightScreen : IScreen, IHasMusic
 {
     private readonly CherryForgeGame _game;
     private readonly Assets _assets;
@@ -512,85 +512,131 @@ public sealed class FightScreen : IScreen
         _showDebug = from._showDebug;
     }
 
+    // the arena's own track (or the shared fight track), then the victory sting once it's over
+    public string? Music => _match.Phase == MatchPhase.MatchOver ? "victory"
+        : _assets.Music.Has(_arena.Id) ? _arena.Id : "fight";
+
+    public bool MusicLoops => _match.Phase != MatchPhase.MatchOver;
+
+    // where a sound sits left to right, from where it happened relative to the camera
+    private float PanAt(float x) => Math.Clamp((x - _match.CameraX.ToFloat()) / 180f, -0.8f, 0.8f);
+
+    // whichever fighter's nearest to where it happened - for sounds that belong to someone (a swing, a jump)
+    private Fighter NearestTo(float x) =>
+        Math.Abs(_match.P1.X.ToFloat() - x) <= Math.Abs(_match.P2.X.ToFloat() - x) ? _match.P1 : _match.P2;
+
+    private Fighter Victim()
+    {
+        var (p1, p2) = (_match.P1, _match.P2);
+        return p1.State is FighterState.HitStun or FighterState.Fall or FighterState.GuardHit or FighterState.Dazed ? p1 : p2;
+    }
+
+    private Fighter Other(Fighter fighter) => fighter == _match.P1 ? _match.P2 : _match.P1;
+
+    // heavies (the z and c normals) and specials get the bigger whoosh
+    private static bool HeavySwing(Fighter fighter) =>
+        fighter.ActiveState is { Number: var n } && (n >= 1000 || (n is >= 200 and < 700 && n % 100 is 20 or 50));
+
+    // a fighter's own sound if they have one (their voice, their impacts), otherwise the shared one
+    private void Play(string name, float volume, float x, Fighter? whose = null, float pitch = 0f) =>
+        _assets.Sounds.Play(name, volume, pitch, PanAt(x), whose?.Character.Id);
+
+    // voices: only fighters with their own recordings say anything (content/fighters/<id>/sounds)
+    private void Voice(string name, Fighter fighter, float volume = 0.9f)
+    {
+        if (_assets.Sounds.Has(fighter.Character.Id + "/" + name))
+            _assets.Sounds.Play(name, volume, 0f, PanAt(fighter.X.ToFloat()), fighter.Character.Id);
+    }
+
     private Character OwnerOf(Projectile projectile) =>
         (projectile.Owner == 1 ? _match.P1 : _match.P2).Character;
 
     private void HandleEvent(MatchEvent e)
     {
-        var sounds = _assets.Sounds;
+        var music = _assets.Music;
         switch (e.Kind)
         {
             case MatchEventKind.Swing:
-                sounds.Play("swing", 0.3f);
+                var swinger = NearestTo(e.X);
+                Play(HeavySwing(swinger) ? "swing_heavy" : "swing", 0.45f, e.X, swinger);
                 break;
             case MatchEventKind.ProjectileFired:
-                sounds.Play("swing", 0.6f, 0.5f);
+                Play("ki_fire", 0.7f, e.X, NearestTo(e.X));
                 break;
             case MatchEventKind.ProjectileClash:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
                 _fx.Clash(e.X, e.Y);
-                sounds.Play("block", 1f, -0.2f);
+                Play("clash", 0.9f, e.X);
                 _shake = Math.Max(_shake, 4);
                 break;
             case MatchEventKind.Hit:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Light, HitDirection());
                 _fx.Hit(heavy: false, HitDirection());
-                sounds.Play("hit_light", 0.8f);
+                Play("hit_light", 0.8f, e.X, Other(Victim()));
                 break;
             case MatchEventKind.HeavyHit:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
                 _fx.Hit(heavy: true, HitDirection());
-                sounds.Play("hit_heavy", 0.9f);
+                Play("hit_heavy", 0.9f, e.X, Other(Victim()));
+                Voice("hurt", Victim());
                 _shake = Math.Max(_shake, 6);
                 break;
             case MatchEventKind.Guard:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
-                sounds.Play("block", 0.7f);
+                Play("block", 0.75f, e.X);
                 break;
             case MatchEventKind.KnockOut:
+                var down = _match.P1.IsKnockedOut ? _match.P1 : _match.P2;
                 _sparks.KnockOutBurst(e.X, e.Y);
-                _fx.KnockOut(_match.P1.IsKnockedOut ? _match.P1 : _match.P2);
-                sounds.Play("ko", 1f);
+                _fx.KnockOut(down);
+                Play("ko", 1f, e.X);
+                Voice("down", down);
+                music.Duck(2.5f, 0.3f);
                 _shake = Math.Max(_shake, 14);
                 break;
             case MatchEventKind.FloorImpact:
+                Play("land", 0.6f, e.X);
                 _shake = Math.Max(_shake, 4);
                 break;
             case MatchEventKind.Fight:
-                sounds.Play("fight", 0.6f);
+                _assets.Sounds.Play("fight", 0.7f);
                 break;
             case MatchEventKind.RoundCall:
                 _sparks.Clear();
                 _fx.Reset();
+                _assets.Sounds.Play("round", 0.6f);
                 break;
             case MatchEventKind.CinematicStart:
-                sounds.Play("hit_heavy", 1f, -0.7f);
-                sounds.Play("fight", 0.8f, -0.6f);
+                Play("cinematic_start", 1f, e.X);
+                music.Duck(4f, 0.25f);
                 _shake = Math.Max(_shake, 10);
                 Callout(CinematicName());
                 break;
             case MatchEventKind.CinematicImpact:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy, HitDirection());
                 _fx.Hit(heavy: true, HitDirection());
-                sounds.Play("hit_heavy", 1f, -0.35f);
-                sounds.Play("ko", 0.5f, 0.3f);
+                Play("cinematic_impact", 1f, e.X);
+                music.Duck(2f, 0.25f);
                 _shake = Math.Max(_shake, 14);
                 break;
             case MatchEventKind.KiCharge:
-                sounds.Play("fight", 0.35f, -0.8f);
+                var charging = NearestTo(e.X);
+                Play("ki_charge", 0.6f, e.X, charging);
+                Voice("ki", charging);
                 break;
             case MatchEventKind.Counter:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
-                sounds.Play("hit_heavy", 1f, 0.3f);
+                Play("counter", 1f, e.X);
                 _shake = Math.Max(_shake, 8);
                 Callout("COUNTER");
                 break;
             case MatchEventKind.StrikeWhileHot:
-                sounds.Play("fight", 0.9f, -0.4f);
+                _assets.Sounds.Play("meltdown", 0.9f);
+                music.Duck(5f, 0.2f);
                 break;
             case MatchEventKind.MeltdownFinish:
-                sounds.Play("ko", 1f, -0.2f);
-                sounds.Play("hit_heavy", 1f, -0.5f);
+                Play("cinematic_impact", 1f, e.X);
+                Play("ko", 0.8f, e.X, pitch: -0.2f);
                 _shake = Math.Max(_shake, 18);
                 if (_match.FinishEffect == "shatter" && _assets.FighterRenderer.Gore && _match.MeltdownVictim is { } victim)
                 {
@@ -599,30 +645,33 @@ public sealed class FightScreen : IScreen
                 }
                 break;
             case MatchEventKind.Grab:
-                sounds.Play("block", 0.9f, -0.5f);
+                Play("grab", 0.9f, e.X);
                 _shake = Math.Max(_shake, 3);
                 break;
             case MatchEventKind.ThrowEscape:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
-                sounds.Play("block", 1f, 0.3f);
+                Play("escape", 1f, e.X);
                 Callout("ESCAPE");
                 break;
             case MatchEventKind.WallBounce:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Heavy);
-                sounds.Play("hit_heavy", 1f, -0.3f);
+                Play("wall_bounce", 1f, e.X);
                 _shake = Math.Max(_shake, 10);
                 break;
             case MatchEventKind.Overheat:
-                sounds.Play("fight", 0.7f, -0.5f);
+                Play("overheat", 0.8f, e.X);
                 Callout("OVERHEAT");
                 break;
             case MatchEventKind.Armour:
                 _sparks.Spawn(e.X, e.Y, SparkKind.Guard);
-                sounds.Play("hit_heavy", 0.8f, -0.4f);
+                Play("armour", 0.9f, e.X);
                 _shake = Math.Max(_shake, 5);
                 break;
             case MatchEventKind.SuperPause:
-                sounds.Play("hit_heavy", 1f, -0.6f);
+                var super = NearestTo(e.X);
+                Play("super", 1f, e.X, super);
+                Voice("special", super);
+                music.Duck(1.5f, 0.35f);
                 _shake = Math.Max(_shake, 6);
                 break;
         }

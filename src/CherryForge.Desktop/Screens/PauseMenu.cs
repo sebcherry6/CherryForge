@@ -50,7 +50,7 @@ public sealed class PauseMenu
             {
                 _page = 1 - _page;
                 _scroll = 0;
-                _assets.Sounds.Play("swing", 0.25f);
+                _assets.Sounds.Play("ui_move", 0.45f);
             }
             else if (input.Keyboard.IsKeyDown(Keys.Down) || input.Keyboard.IsKeyDown(Keys.S))
                 _scroll += 6;
@@ -65,7 +65,7 @@ public sealed class PauseMenu
         if (input.MenuUp || input.MenuDown)
         {
             _selected = (_selected + (input.MenuDown ? 1 : Items.Length - 1)) % Items.Length;
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
         }
 
         if (!input.Confirm)
