@@ -59,6 +59,7 @@ public sealed class CherryForgeGame : Game
         _batch = new SpriteBatch(GraphicsDevice);
         Assets = Assets.Load(GraphicsDevice);
         Assets.FighterRenderer.Gore = Settings.Gore;
+        ApplyVolumes();
         _screen = new IntroScreen(this);
     }
 
@@ -72,6 +73,14 @@ public sealed class CherryForgeGame : Game
             _graphics.ToggleFullScreen();
 
         _screen.Update(_input);
+
+        // the music follows whatever screen's up
+        var music = Assets.Music;
+        if (_screen is IHasMusic scored)
+            music.Want(scored.Music, scored.MusicLoops);
+        else
+            music.Want("menu");
+        music.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
         base.Update(gameTime);
     }
 
@@ -131,6 +140,23 @@ public sealed class CherryForgeGame : Game
         else
             Settings.P2SimpleInputs = !Settings.P2SimpleInputs;
         Settings.Save();
+    }
+
+    // Left/Right on the menu's MUSIC and SOUND rows
+    public void ChangeVolume(bool music, int step)
+    {
+        if (music)
+            Settings.MusicVolume = Math.Clamp(Settings.MusicVolume + step, 0, 10);
+        else
+            Settings.SoundVolume = Math.Clamp(Settings.SoundVolume + step, 0, 10);
+        Settings.Save();
+        ApplyVolumes();
+    }
+
+    private void ApplyVolumes()
+    {
+        Assets.Music.Volume = Settings.MusicVolume / 10f;
+        Assets.Sounds.Volume = Settings.SoundVolume / 10f;
     }
 
     public void ToggleGore()

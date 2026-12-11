@@ -1,2 +1,6 @@
-Original placeholder sound effects made for CherryForge (synthesised, no samples).
+Original sound effects made for CherryForge by tools/make_audio.py - synthesised from scratch, no samples.
 Free to use and replace.
+
+Numbered files are variations of one sound (hit_light_1.wav, hit_light_2.wav ...): the game picks one at
+random each time. A fighter's own sounds go in content/fighters/<id>/sounds/ with the same names, and
+replace the shared ones whenever it's their sound. Voices only play from there: hurt, down, ki, special.

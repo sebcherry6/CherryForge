@@ -48,7 +48,7 @@ public sealed class ReplaysScreen : IScreen
         if (input.MenuUp || input.MenuDown)
         {
             _selected = (_selected + (input.MenuDown ? 1 : -1) + _replays.Count) % _replays.Count;
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
         }
         _top = Math.Clamp(_top, Math.Max(0, _selected - Rows + 1), _selected);
 

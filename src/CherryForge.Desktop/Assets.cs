@@ -28,6 +28,7 @@ public sealed class Assets : IDisposable
     public required BitmapFont BrandFont { get; init; }
     public required BitmapFont BrandSmallFont { get; init; }
     public required SoundBank Sounds { get; init; }
+    public required MusicPlayer Music { get; init; }
     public required WorldView World { get; init; }
     public required StageRenderer StageRenderer { get; init; }
     public required FighterRenderer FighterRenderer { get; init; }
@@ -100,7 +101,10 @@ public sealed class Assets : IDisposable
             BigFont = BitmapFont.Load(device, content.FontPath("metal-mania-64")),
             BrandFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
             BrandSmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
-            Sounds = SoundBank.Load(content.SoundFolder),
+            // shared effects, plus any fighter's own in content/fighters/<id>/sounds
+            Sounds = SoundBank.Load(content.SoundFolder,
+                characters.Select(c => (c.Id, Path.Combine(content.FightersFolder, c.Id, "sounds")))),
+            Music = new MusicPlayer(content.MusicFolder),
             World = world,
             StageRenderer = new StageRenderer(cache),
             FighterRenderer = new FighterRenderer(cache, world, new RigLibrary(device, content.RigsFolder, content.FightersFolder), new RigComposer(device)),
@@ -141,6 +145,7 @@ public sealed class Assets : IDisposable
         BrandFont.Dispose();
         BrandSmallFont.Dispose();
         Sounds.Dispose();
+        Music.Dispose();
         World.Dispose();
         SceneRenderer.Dispose();
         Grade.Dispose();

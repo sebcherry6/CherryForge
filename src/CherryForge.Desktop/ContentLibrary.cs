@@ -26,6 +26,7 @@ public sealed class ContentLibrary
     public string FontPath(string name) => Path.Combine(Root, "fonts", name);
 
     public string SoundFolder => Path.Combine(Root, "sounds");
+    public string MusicFolder => Path.Combine(Root, "music");
 
     public string RosterFile => Path.Combine(Root, "roster.json");
 

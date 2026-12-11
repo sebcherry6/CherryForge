@@ -10,6 +10,15 @@ public interface IScreen
     void Draw(SpriteBatch batch);
 }
 
+// A screen with its own music. Every other screen gets the menu theme.
+public interface IHasMusic
+{
+    // the track's name in content/music (without .ogg), or null for silence
+    string? Music { get; }
+
+    bool MusicLoops => true;
+}
+
 public enum GameMode
 {
     VsCpu,

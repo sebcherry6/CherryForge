@@ -185,7 +185,7 @@ public sealed class LiveFireScreen : IScreen
         if (input.MenuUp || input.MenuDown)
         {
             _selected = (_selected + (input.MenuDown ? 1 : -1) + MenuItems.Length) % MenuItems.Length;
-            _assets.Sounds.Play("swing", 0.25f);
+            _assets.Sounds.Play("ui_move", 0.45f);
         }
         if (input.Back)
         {
@@ -557,7 +557,7 @@ public sealed class LiveFireScreen : IScreen
     private void ChangeFighter(int step)
     {
         _myFighter = (_myFighter + step + _fighters.Count) % _fighters.Count;
-        _assets.Sounds.Play("swing", 0.25f);
+        _assets.Sounds.Play("ui_move", 0.45f);
         SendPick();
     }
 
