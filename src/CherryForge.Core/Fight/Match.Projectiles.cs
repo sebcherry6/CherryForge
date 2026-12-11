@@ -20,11 +20,21 @@ public sealed partial class Match
     // start of each tick: who has one out, and who has one coming at them
     private void UpdateProjectileFlags()
     {
-        foreach (var fighter in new[] { P1, P2 })
+        foreach (var fighter in _both)
         {
             int number = PlayerNumberOf(fighter);
-            fighter.ProjectileOut = _projectiles.Any(p => p.Owner == number && !p.Spent);
-            fighter.ProjectileIncoming = _projectiles.Any(p => p.Owner != number && !p.Spent && IsComingAt(p, fighter));
+            bool mine = false, incoming = false;
+            foreach (var p in _projectiles)
+            {
+                if (p.Spent)
+                    continue;
+                if (p.Owner == number)
+                    mine = true;
+                else if (IsComingAt(p, fighter))
+                    incoming = true;
+            }
+            fighter.ProjectileOut = mine;
+            fighter.ProjectileIncoming = incoming;
         }
     }
 
@@ -62,6 +72,18 @@ public sealed partial class Match
         foreach (var projectile in _projectiles)
         {
             projectile.Update();
+
+            // a beam is only there while it's being poured out: it follows the hands, and the moment its owner
+            // is hit, or lets go, it's gone. It can run off the screen - it's still joined to them.
+            if (projectile.Definition.Energy is { IsBeam: true })
+            {
+                var owner = FighterFor(projectile.Owner)!;
+                if (owner.State != FighterState.Attack || owner.ActiveState?.Number != projectile.FiredFrom)
+                    projectile.Spend();
+                else
+                    projectile.HoldAt(owner);
+                continue;
+            }
             if (Fix.Abs(projectile.X - CameraX) > OffScreen)
                 projectile.Spend();
         }

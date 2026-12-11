@@ -43,6 +43,10 @@ public sealed partial class Match
     public Fighter P1 { get; }
     public Fighter P2 { get; }
 
+    // both of them, for the loops that run every tick (a rollback can run a lot of ticks in one frame, so
+    // they don't allocate a fresh array each time)
+    private readonly Fighter[] _both;
+
     public MatchPhase Phase { get; private set; }
     public int PhaseTime { get; private set; }
     public int RoundNumber { get; private set; }
@@ -79,6 +83,7 @@ public sealed partial class Match
         _bounds = StageBounds.From(stage);
         P1 = p1;
         P2 = p2;
+        _both = new[] { p1, p2 };
         StartRound();
     }
 
@@ -459,7 +464,7 @@ public sealed partial class Match
         P1.ClampX(min, max);
         P2.ClampX(min, max);
 
-        foreach (var fighter in new[] { P1, P2 })
+        foreach (var fighter in _both)
         {
             if (fighter.TryWallBounce(min, max))
                 _events.Add(new MatchEvent(MatchEventKind.WallBounce, fighter.X.ToFloat(), (fighter.Y - 40).ToFloat()));
@@ -517,7 +522,7 @@ public sealed partial class Match
 
     private void UpdateTraining()
     {
-        foreach (var fighter in new[] { P1, P2 })
+        foreach (var fighter in _both)
         {
             if (fighter.IsKnockedOut)
                 fighter.Revive();

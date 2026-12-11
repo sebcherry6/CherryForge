@@ -84,6 +84,43 @@ public class KiAndCinematicTests
         Assert.Equal(Fighter.MaxKi - 3000, match.P1.Ki);
     }
 
+    [Theory]
+    [MemberData(nameof(Playable))]
+    public void Ki_comes_out_of_the_hands_and_gathers_there_first(string id)
+    {
+        var fighter = Load(id);
+        foreach (var name in new[] { "ki-blast", "ki-beam" })
+        {
+            var shot = fighter.States.Values.Single(s => s.Name == name).Projectile!;
+            // in front of them at chest height, where the palms are - not floating somewhere ahead
+            Assert.InRange(shot.OffsetX, 140, 260);
+            Assert.InRange(shot.OffsetY, -320, -220);
+            Assert.NotNull(shot.Energy!.Gather);
+        }
+    }
+
+    [Fact]
+    public void A_beam_stays_in_the_hands_and_stops_when_they_let_go()
+    {
+        var match = NewMatch(Load("temper"), Load("grind"), -150, 150);
+        match.P1.SetKi(Fighter.MaxKi);
+
+        bool followed = false;
+        Run(match, 200, Inputs(D, L, R, R | Forge), each: _ =>
+        {
+            foreach (var beam in match.Projectiles.Where(p => p.Definition.Energy is { IsBeam: true }))
+            {
+                var hands = match.P1.X + Numerics.Fix.FromFloat(beam.Definition.OffsetX) * match.P1.Scale * match.P1.Facing;
+                Assert.Equal(hands, beam.StartX);
+                followed = true;
+            }
+        });
+
+        Assert.True(followed, "the beam never came out");
+        Assert.NotEqual(FighterState.Attack, match.P1.State);
+        Assert.DoesNotContain(match.Projectiles, p => p.Definition.Energy is { IsBeam: true });
+    }
+
     [Fact]
     public void A_blast_meets_a_beam_and_the_beam_wins()
     {

@@ -92,7 +92,7 @@ public sealed partial class Match
 
         // the Combat Lab's full meters stay full through it
         if (Rules.Training && FullMeters)
-            foreach (var fighter in new[] { P1, P2 })
+            foreach (var fighter in _both)
             {
                 fighter.SetPower(fighter.MaxPower);
                 fighter.SetKi(Fighter.MaxKi);

@@ -297,7 +297,8 @@ colour, with a `box` (in the fighter's pixels, round where it is, x forward) for
   "animation": "ki-beam", "stance": "stand", "physics": "stand", "velocity": [0, 0], "superPause": 14,
   "projectile": {
     "frame": 3, "offset": [210, -300], "velocity": [24, 0], "life": 70,
-    "energy": { "colour": [90, 200, 255], "size": 50, "kind": "beam" },   // "orb" or "beam"
+    "energy": { "colour": [90, 200, 255], "size": 50, "kind": "beam",    // "orb" or "beam"
+                "gather": [-11, -194] },  // where it builds up between the hands before it's thrown
     "box": [-70, -50, 70, 50],
     "hits": 6, "every": 5,          // six hits, one every five ticks while it's touching them
     "hit": { "damage": 36, "chip": 6, "guard": "MA", "pause": [3, 5], "strength": "hard", "knockdown": true }
@@ -305,8 +306,10 @@ colour, with a `box` (in the fighter's pixels, round where it is, x forward) for
 }
 ```
 
-An `orb` is a ball that flies on its own. A `beam` stays joined to the hands that fired it, and everything
-from there to its head is solid, so anyone it passes through stays in it and keeps getting hit. Only the
+Set the `offset` to where the palms are on the firing frame, so it comes straight out of the hands.
+An `orb` is a ball that flies on its own. A `beam` stays joined to the hands that fired it - it follows
+them, and the moment its owner is hit or the move ends, it's gone - and everything from there to its head
+is solid, so anyone it passes through stays in it and keeps getting hit. Only the
 last of its `hits` knocks them down. When two projectiles meet, each loses one hit - two blasts cancel
 out, but a beam pushes straight through a blast and keeps going.
 

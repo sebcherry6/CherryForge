@@ -25,9 +25,13 @@ public sealed class Projectile
     public int HitsLeft { get; private set; }
     public int Cooldown { get; private set; }
 
-    // where it was fired from - a beam is drawn all the way back to here
-    public Fix StartX { get; }
-    public Fix StartY { get; }
+    // where it was fired from - a beam is drawn all the way back to here, and follows the hands that are
+    // still pouring it out
+    public Fix StartX { get; private set; }
+    public Fix StartY { get; private set; }
+
+    // the move that fired it (its state number) - a beam only lasts as long as its owner keeps that up
+    public int FiredFrom { get; }
     public int Age { get; private set; }
 
     public AirAction? Animation { get; private set; }
@@ -38,8 +42,9 @@ public sealed class Projectile
 
     internal Projectile(int owner, ProjectileDefinition definition, AirAction? animation,
         Fix x, Fix y, Fix velX, Fix velY, int facing, Fix scale, int timeLeft, int frameIndex = 0, int frameTick = 0, bool spent = false,
-        int? hitsLeft = null, int cooldown = 0, Fix? startX = null, Fix? startY = null, int age = 0)
+        int? hitsLeft = null, int cooldown = 0, Fix? startX = null, Fix? startY = null, int age = 0, int firedFrom = -1)
     {
+        FiredFrom = firedFrom;
         HitsLeft = hitsLeft ?? definition.Hits;
         Cooldown = cooldown;
         StartX = startX ?? x;
@@ -69,7 +74,14 @@ public sealed class Projectile
             fighter.Y + Fix.FromFloat(definition.OffsetY) * scale,
             Fix.FromFloat(definition.VelocityX) * scale * fighter.Facing,
             Fix.FromFloat(definition.VelocityY) * scale,
-            fighter.Facing, scale, definition.Life);
+            fighter.Facing, scale, definition.Life, firedFrom: fighter.ActiveState?.Number ?? -1);
+    }
+
+    // a beam's back end stays in the hands of whoever's firing it
+    internal void HoldAt(Fighter fighter)
+    {
+        StartX = fighter.X + Fix.FromFloat(Definition.OffsetX) * Scale * fighter.Facing;
+        StartY = fighter.Y + Fix.FromFloat(Definition.OffsetY) * Scale;
     }
 
     internal void Update()
@@ -151,13 +163,14 @@ public sealed class Projectile
             Cooldown = Cooldown,
             StartX = StartX,
             StartY = StartY,
-            Age = Age
+            Age = Age,
+            FiredFrom = FiredFrom
         };
 
     internal static Projectile Restore(ProjectileSnapshot s, Fighter owner) =>
         new(s.Owner, s.Definition, owner.Character.FindAnimation(s.Definition.Animation),
             s.X, s.Y, s.VelX, s.VelY, s.Facing, s.Scale, s.TimeLeft, s.FrameIndex, s.FrameTick, s.Spent,
-            s.HitsLeft, s.Cooldown, s.StartX, s.StartY, s.Age);
+            s.HitsLeft, s.Cooldown, s.StartX, s.StartY, s.Age, s.FiredFrom);
 
     internal void AddTo(ref StateHash hash)
     {
@@ -174,6 +187,8 @@ public sealed class Projectile
         hash.Add(HitsLeft);
         hash.Add(Cooldown);
         hash.Add(Age);
+        hash.Add(FiredFrom);
+        hash.Add(StartX.Raw);
     }
 }
 
@@ -185,4 +200,5 @@ public sealed record ProjectileSnapshot(int Owner, ProjectileDefinition Definiti
     public Fix StartX { get; init; }
     public Fix StartY { get; init; }
     public int Age { get; init; }
+    public int FiredFrom { get; init; } = -1;
 }
