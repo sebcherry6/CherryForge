@@ -3,6 +3,8 @@ using CherryForge.Desktop.Settings;
 using CherryForge.Desktop.Screens;
 using CherryForge.Desktop.Story;
 using CherryForge.Desktop.Survival;
+using CherryForge.Eos;
+using CherryForge.Net;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -26,6 +28,12 @@ public sealed class CherryForgeGame : Game
     private int _lastArena;
     private GameMode _lastMode = GameMode.VsCpu;
     private MatchSetup? _lastSetup;
+
+    // Live Fire: Epic Online Services, started the first time it's needed (it can only start once a run),
+    // and the room server, made again whenever its address changes
+    private IRoomService? _epic;
+    private string? _epicProblem;
+    private RelayRoomService? _relay;
 
     public Assets Assets { get; private set; } = null!;
     public GameSettings Settings { get; } = GameSettings.Load();
@@ -57,6 +65,8 @@ public sealed class CherryForgeGame : Game
     protected override void Update(GameTime gameTime)
     {
         _input.Update();
+        // Epic does all its work in here, fights included
+        _epic?.Update();
 
         if (_input.Pressed(Keys.F11))
             _graphics.ToggleFullScreen();
@@ -73,10 +83,39 @@ public sealed class CherryForgeGame : Game
 
     protected override void UnloadContent()
     {
+        _epic?.Dispose();
+        _epic = null;
         Assets?.Dispose();
         _batch?.Dispose();
         base.UnloadContent();
     }
+
+    // where Live Fire rooms come from, as the settings say. Epic if it can start, otherwise the room
+    // server - and problem says why Epic couldn't.
+    public IRoomService LiveFireRooms(out string? problem)
+    {
+        problem = null;
+        if (Settings.LiveFireNetwork == LiveFireNetwork.Epic)
+        {
+            if (_epic == null && _epicProblem == null)
+            {
+                _epic = EosRooms.TryCreate(AppContext.BaseDirectory, "1", out var why);
+                if (_epic == null)
+                    _epicProblem = why;
+            }
+            if (_epic != null)
+                return _epic;
+            problem = _epicProblem;
+        }
+        if (_relay == null || _relayAddress != Settings.LiveFireServer)
+        {
+            _relay = new RelayRoomService(Settings.LiveFireServer);
+            _relayAddress = Settings.LiveFireServer;
+        }
+        return _relay;
+    }
+
+    private string? _relayAddress;
 
     public void CycleDifficulty(int step)
     {

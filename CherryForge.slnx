@@ -5,6 +5,7 @@
     <Project Path="src/CherryForge.Viewer/CherryForge.Viewer.csproj" />
     <Project Path="src/CherryForge.Editor/CherryForge.Editor.csproj" />
     <Project Path="src/CherryForge.Net/CherryForge.Net.csproj" />
+    <Project Path="src/CherryForge.Eos/CherryForge.Eos.csproj" />
     <Project Path="src/CherryForge.Server/CherryForge.Server.csproj" />
   </Folder>
   <Folder Name="/tests/">

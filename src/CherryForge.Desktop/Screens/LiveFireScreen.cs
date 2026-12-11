@@ -1,6 +1,7 @@
 using CherryForge.Core.Characters;
 using CherryForge.Desktop.Graphics;
 using CherryForge.Desktop.Input;
+using CherryForge.Desktop.Settings;
 using CherryForge.Net;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,23 +12,25 @@ namespace CherryForge.Desktop.Screens;
 // Live Fire: fighting someone over the internet.
 //
 //   1. The menu: host a room (public, or private with just a code), join one with a code, pick from the
-//      open rooms, or change your name and the server.
+//      open rooms, or change your name and the network.
 //   2. Waiting: the host sees their room code, big, to read out to a friend.
 //   3. The lobby: both pick a fighter, the host picks the arena, both lock in, and the fight starts on both
 //      machines at once. After the fight it comes back here for a rematch.
 //
-// The host is always P1. All the talking goes through the room server (CherryForge.Server); the fight
-// itself runs on both machines with rollback (RollbackSession).
+// The host is always P1. Rooms come from an IRoomService: Epic Online Services normally (online, and
+// crossplay whichever store the game came from), or a room server (CherryForge.Server) on your own
+// network. The fight itself runs on both machines with rollback (RollbackSession).
 public sealed class LiveFireScreen : IScreen
 {
     private enum Stage { Menu, Typing, Working, Rooms, Waiting, Lobby }
     private enum Field { Code, Name, Server }
+    private enum Item { HostPublic, HostPrivate, JoinCode, OpenRooms, Name, Network, Server, Back }
 
     private const int Version = 1;
 
     private static readonly string[] MenuItems =
     {
-        "HOST A PUBLIC ROOM", "HOST A PRIVATE ROOM", "JOIN WITH A CODE", "OPEN ROOMS", "YOUR NAME", "SERVER", "BACK"
+        "HOST A PUBLIC ROOM", "HOST A PRIVATE ROOM", "JOIN WITH A CODE", "OPEN ROOMS", "YOUR NAME", "NETWORK", "SERVER", "BACK"
     };
 
     private readonly CherryForgeGame _game;
@@ -44,15 +47,17 @@ public sealed class LiveFireScreen : IScreen
     private Field _field;
     private string _typed = "";
 
-    // talking to the server in the background
+    // where rooms come from (Epic Online Services, or a room server), and the job talking to it
+    private IRoomService _service;
     private Task? _work;
+    private Action? _finish;          // what to do with the job's result, run on the game's thread
     private CancellationTokenSource? _cancel;
     private string _workingOn = "";
     private IReadOnlyList<RoomInfo> _rooms = Array.Empty<RoomInfo>();
     private int _roomPick;
 
     // the room we're in
-    private WebSocketLink? _link;
+    private INetLink? _link;
     private string _code = "";
     private bool _host;
 
@@ -73,6 +78,16 @@ public sealed class LiveFireScreen : IScreen
         _game = game;
         _assets = game.Assets;
         _fighters = _assets.Roster.Where(r => r.Character != null).ToList();
+        _service = PickService();
+    }
+
+    // the network the settings ask for; says so if Epic couldn't start and the room server's standing in
+    private IRoomService PickService()
+    {
+        var service = _game.LiveFireRooms(out var problem);
+        if (problem != null)
+            Say($"{problem} - using the room server");
+        return service;
     }
 
     private string MyName => string.IsNullOrWhiteSpace(_game.Settings.PlayerName) ? "Fighter" : _game.Settings.PlayerName;
@@ -118,76 +133,68 @@ public sealed class LiveFireScreen : IScreen
             return;
 
         _assets.Sounds.Play("hit_heavy", 0.5f);
-        switch (_selected)
+        switch ((Item)_selected)
         {
-            case 0: Host(isPublic: true); break;
-            case 1: Host(isPublic: false); break;
-            case 2: StartTyping(Field.Code, ""); break;
-            case 3: Run("Finding open rooms", async token =>
-                    {
-                        using var client = Client();
-                        _rooms = await client.ListRoomsAsync(token);
-                        _roomPick = 0;
-                        _stage = Stage.Rooms;
-                    });
+            case Item.HostPublic: Host(isPublic: true); break;
+            case Item.HostPrivate: Host(isPublic: false); break;
+            case Item.JoinCode: StartTyping(Field.Code, ""); break;
+            case Item.OpenRooms:
+                Run("Finding open rooms", token => _service.ListAsync(token), rooms =>
+                {
+                    _rooms = rooms;
+                    _roomPick = 0;
+                    _stage = Stage.Rooms;
+                });
                 break;
-            case 4: StartTyping(Field.Name, _game.Settings.PlayerName); break;
-            case 5: StartTyping(Field.Server, _game.Settings.LiveFireServer); break;
-            case 6: _game.ShowMainMenu(); break;
+            case Item.Name: StartTyping(Field.Name, _game.Settings.PlayerName); break;
+            case Item.Network:
+                _game.Settings.LiveFireNetwork = _game.Settings.LiveFireNetwork == LiveFireNetwork.Epic
+                    ? LiveFireNetwork.RoomServer
+                    : LiveFireNetwork.Epic;
+                _game.Settings.Save();
+                _service = PickService();
+                break;
+            case Item.Server: StartTyping(Field.Server, _game.Settings.LiveFireServer); break;
+            case Item.Back: _game.ShowMainMenu(); break;
         }
     }
 
-    private RoomClient Client()
-    {
-        var address = _game.Settings.LiveFireServer.Trim();
-        if (!address.Contains("://"))
-            address = "http://" + address;
-        if (!address.EndsWith('/'))
-            address += "/";
-        return new RoomClient(new Uri(address));
-    }
-
-    private void Host(bool isPublic) => Run("Making a room", async token =>
-    {
-        using var client = Client();
-        var code = await client.CreateRoomAsync(MyName, isPublic, token);
-        await Connect(client, code, host: true, token);
-        _stage = Stage.Waiting;
-    });
-
-    private void Join(string code) => Run($"Joining room {code}", async token =>
-    {
-        using var client = Client();
-        await Connect(client, code, host: false, token);
-        // the server says straight away if the code's wrong or the room's full
-        for (int i = 0; i < 30 && _link!.Connected && !_link.PeerPresent && _link.Error == null; i++)
-            await Task.Delay(100, token);
-        if (_link!.Error != null || !_link.PeerPresent)
+    private void Host(bool isPublic) =>
+        Run("Making a room", token => _service.HostAsync(MyName, isPublic, token), room =>
         {
-            var reason = _link.Error ?? "Nobody's in that room";
-            CloseLink();
-            throw new InvalidOperationException(reason);
-        }
-        EnterLobby();
-    });
+            Enter(room);
+            _stage = room.Link.PeerPresent ? Stage.Lobby : Stage.Waiting;
+            if (_stage == Stage.Lobby)
+                EnterLobby();
+        });
 
-    private async Task Connect(RoomClient client, string code, bool host, CancellationToken token)
+    private void Join(string code) =>
+        Run($"Joining room {code}", token => _service.JoinAsync(code, MyName, token), room =>
+        {
+            Enter(room);
+            EnterLobby();
+        });
+
+    private void Enter(RoomConnection room)
     {
         CloseLink();
-        _link = await WebSocketLink.ConnectAsync(client.SocketFor(code, host, MyName), token);
-        _code = code.ToUpperInvariant();
-        _host = host;
+        _link = room.Link;
+        _code = room.Code;
+        _host = room.Host;
     }
 
-    // runs some talking-to-the-server in the background; Working shows a spinner until it's done
-    private void Run(string what, Func<CancellationToken, Task> job)
+    // talks to the network in the background; Working shows a spinner until it's done, then finish runs
+    // here on the game's thread
+    private void Run<T>(string what, Func<CancellationToken, Task<T>> job, Action<T> finish)
     {
         _cancel?.Cancel();
-        _cancel = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        _cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var token = _cancel.Token;
         _workingOn = what;
         _stage = Stage.Working;
-        _work = Task.Run(() => job(token), token);
+        var work = Task.Run(() => job(token), token);
+        _work = work;
+        _finish = () => finish(work.Result);
     }
 
     private void UpdateWorking(InputState input)
@@ -202,19 +209,23 @@ public sealed class LiveFireScreen : IScreen
         if (_work is not { IsCompleted: true } work)
             return;
         _work = null;
+        var finish = _finish;
+        _finish = null;
         if (work.IsFaulted || work.IsCanceled)
         {
             var problem = work.Exception?.GetBaseException();
             Say(problem switch
             {
-                HttpRequestException or System.Net.WebSockets.WebSocketException => $"Can't reach the server at {_game.Settings.LiveFireServer}",
-                InvalidOperationException e => e.Message,
-                null => "That took too long - is the server running?",
+                RoomException e => e.Message,
+                null or OperationCanceledException => _game.Settings.LiveFireNetwork == LiveFireNetwork.Epic
+                    ? "Epic didn't answer in time - are you online?"
+                    : "That took too long - is the room server running?",
                 _ => problem.Message
             });
             _stage = Stage.Menu;
+            return;
         }
-        // on success the job has already moved us on
+        finish?.Invoke();
     }
 
     private void StartTyping(Field field, string start)
@@ -264,6 +275,7 @@ public sealed class LiveFireScreen : IScreen
             case Field.Server:
                 _game.Settings.LiveFireServer = _typed.Trim().Length > 0 ? _typed.Trim() : "http://localhost:5180";
                 _game.Settings.Save();
+                _service = PickService();
                 _stage = Stage.Menu;
                 break;
         }
@@ -289,7 +301,7 @@ public sealed class LiveFireScreen : IScreen
         if (input.Back || _link is not { Connected: true })
         {
             if (_link is { Connected: false })
-                Say("Lost the connection to the server");
+                Say(_link.Error ?? "Lost the connection");
             CloseLink();
             _stage = Stage.Menu;
             return;
@@ -375,7 +387,7 @@ public sealed class LiveFireScreen : IScreen
             return;
         if (_link is not { Connected: true } link || !link.PeerPresent)
         {
-            Say(_link is { Connected: true } ? $"{_theirName} left the room" : "Lost the connection to the server");
+            Say(_link is { Connected: true } ? $"{_theirName} left the room" : _link?.Error ?? "Lost the connection");
             if (_host && _link is { Connected: true })
             {
                 // the host keeps the room open for someone else
@@ -477,7 +489,7 @@ public sealed class LiveFireScreen : IScreen
 
     private void CloseLink()
     {
-        _link?.Dispose();
+        (_link as IDisposable)?.Dispose();
         _link = null;
     }
 
@@ -577,10 +589,12 @@ public sealed class LiveFireScreen : IScreen
                 for (int i = 0; i < MenuItems.Length; i++)
                 {
                     bool on = i == _selected;
-                    string label = i switch
+                    bool epic = _game.Settings.LiveFireNetwork == LiveFireNetwork.Epic;
+                    string label = (Item)i switch
                     {
-                        4 => $"YOUR NAME   {MyName}",
-                        5 => $"SERVER   {_game.Settings.LiveFireServer}",
+                        Item.Name => $"YOUR NAME   {MyName}",
+                        Item.Network => $"NETWORK   {_service.Name}",
+                        Item.Server => epic ? "ROOM SERVER   (not used with Epic)" : $"ROOM SERVER   {_game.Settings.LiveFireServer}",
                         _ => MenuItems[i]
                     };
                     var at = new Vector2(w / 2 + (on ? 12 : 0), 170 + i * 56);

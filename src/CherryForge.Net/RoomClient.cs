@@ -42,5 +42,3 @@ public sealed class RoomClient : IDisposable
 
     private sealed record CreateRoom(string Name, bool Public);
 }
-
-public sealed record RoomInfo(string Code, string? Name, int Players);
