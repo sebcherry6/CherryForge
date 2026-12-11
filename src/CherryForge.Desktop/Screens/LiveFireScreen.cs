@@ -11,8 +11,9 @@ namespace CherryForge.Desktop.Screens;
 
 // Live Fire: fighting people over the internet.
 //
-//   1. The menu: host a duel or a tournament (public, or private with just a code), join one with a code,
-//      pick from the open rooms, or change your name and the network.
+//   1. The menu: Quick Match (find or make a ranked duel), host a duel or a tournament (public, or private
+//      with just a code), join one with a code, pick from the open rooms, see the rankings, or change your
+//      name and the network.
 //   2. A duel room: two players pick fighters, the host picks the arena, both lock in and the fight starts
 //      on both machines at once. Afterwards it's back here for a rematch.
 //   3. A tournament room: up to eight players. The host picks double or single elimination and starts it;
@@ -26,7 +27,7 @@ public sealed class LiveFireScreen : IScreen
 {
     private enum Stage { Menu, Typing, Working, Rooms, Room }
     private enum Field { Code, Name, Server }
-    private enum Item { HostDuel, HostTournament, Privacy, JoinCode, OpenRooms, Name, Network, Server, Back }
+    private enum Item { QuickMatch, HostDuel, HostTournament, Privacy, JoinCode, OpenRooms, Rankings, Name, Network, Server, Back }
     private enum Phase { Lobby, Running, Finished }
 
     private const int Version = 2;
@@ -36,9 +37,12 @@ public sealed class LiveFireScreen : IScreen
 
     private static readonly string[] MenuItems =
     {
-        "HOST A DUEL", "HOST A TOURNAMENT", "ROOMS ARE", "JOIN WITH A CODE", "OPEN ROOMS", "YOUR NAME", "NETWORK",
-        "ROOM SERVER", "BACK"
+        "QUICK MATCH", "HOST A DUEL", "HOST A TOURNAMENT", "ROOMS ARE", "JOIN WITH A CODE", "OPEN ROOMS", "RANKINGS",
+        "YOUR NAME", "NETWORK", "ROOM SERVER", "BACK"
     };
+
+    // waiting alone in a quick-match room, how often to look for someone else waiting
+    private const int QuickScanEvery = 300;
 
     // what each player in the room has told us
     private sealed class Player
@@ -48,6 +52,7 @@ public sealed class LiveFireScreen : IScreen
         public bool Simple;
         public bool Ready;
         public bool InFight;
+        public int Rating;
     }
 
     private readonly CherryForgeGame _game;
@@ -78,6 +83,9 @@ public sealed class LiveFireScreen : IScreen
     private INetRoom? _room;
     private string _code = "";
     private bool _tournament;
+    private bool _ranked;
+    private Task<IReadOnlyList<RoomInfo>>? _scan;
+    private Task<PlayerRecord?>? _sync;
     private readonly Dictionary<string, Player> _players = new();
     private bool _helloSent;
 
@@ -109,6 +117,29 @@ public sealed class LiveFireScreen : IScreen
         _assets = game.Assets;
         _fighters = _assets.Roster.Where(r => r.Character != null).ToList();
         _service = PickService();
+        SyncRecord();
+    }
+
+    // Epic's copy of your record replaces this PC's once it's fetched
+    private void SyncRecord()
+    {
+        if (_service.Rankings is { } rankings)
+            _sync = Task.Run(() => rankings.MineAsync(MyName, new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token));
+    }
+
+    private void TakeSyncedRecord()
+    {
+        if (_sync is not { IsCompleted: true } sync)
+            return;
+        _sync = null;
+        if (sync.IsCompletedSuccessfully && sync.Result is { } record)
+        {
+            var settings = _game.Settings;
+            settings.OnlineWins = record.Wins;
+            settings.OnlineLosses = record.Losses;
+            settings.OnlineRating = record.Rating;
+            settings.Save();
+        }
     }
 
     private string MyName => string.IsNullOrWhiteSpace(_game.Settings.PlayerName) ? "Fighter" : _game.Settings.PlayerName;
@@ -137,6 +168,7 @@ public sealed class LiveFireScreen : IScreen
         _tick++;
         if (_messageTime > 0)
             _messageTime--;
+        TakeSyncedRecord();
 
         switch (_stage)
         {
@@ -168,6 +200,12 @@ public sealed class LiveFireScreen : IScreen
         _assets.Sounds.Play("hit_heavy", 0.5f);
         switch ((Item)_selected)
         {
+            case Item.QuickMatch:
+                Run("Looking for an opponent", token => QuickMatch.FindAsync(_service, MyName, token), Enter);
+                break;
+            case Item.Rankings:
+                _game.ShowScreen(new RankingsScreen(_game, _service, this));
+                break;
             case Item.HostDuel: Host(RoomOptions.Duel(!_private)); break;
             case Item.HostTournament: Host(RoomOptions.Bracket(!_private)); break;
             case Item.Privacy: _private = !_private; break;
@@ -187,6 +225,7 @@ public sealed class LiveFireScreen : IScreen
                     : LiveFireNetwork.Epic;
                 _game.Settings.Save();
                 _service = PickService();
+                SyncRecord();
                 break;
             case Item.Server: StartTyping(Field.Server, _game.Settings.LiveFireServer); break;
             case Item.Back: _game.ShowMainMenu(); break;
@@ -205,6 +244,8 @@ public sealed class LiveFireScreen : IScreen
         _room = connection.Room;
         _code = connection.Code;
         _tournament = connection.Options.Tournament;
+        _ranked = connection.Options.Ranked && !_tournament;
+        _scan = null;
         _stage = Stage.Room;
         _players.Clear();
         _players[_room.MyId] = new Player { Name = MyName };
@@ -378,9 +419,32 @@ public sealed class LiveFireScreen : IScreen
             UpdateTournamentControls(input);
         else
             UpdateDuelControls(input);
+        if (_ranked && IsHost && room.Members.Count == 0)
+            LookForSomeoneElseWaiting();
 
         if (IsHost)
             RunTheRoom();
+    }
+
+    // Two players can each make a quick-match room at the same moment and both sit waiting. Every few
+    // seconds the one with the later code checks for that and moves to the other's room.
+    private void LookForSomeoneElseWaiting()
+    {
+        if (_scan == null)
+        {
+            if (_tick % QuickScanEvery == 0)
+                _scan = Task.Run(() => _service.ListAsync(new CancellationTokenSource(TimeSpan.FromSeconds(10)).Token));
+            return;
+        }
+        if (!_scan.IsCompleted)
+            return;
+        var scan = _scan;
+        _scan = null;
+        if (scan.IsCompletedSuccessfully && QuickMatch.ShouldMove(scan.Result, _code) is { } other)
+        {
+            CloseRoom();
+            Join(other.Code);
+        }
     }
 
     // keeps the player list in step with who's actually in the room. True if the room's gone.
@@ -436,6 +500,7 @@ public sealed class LiveFireScreen : IScreen
                 player.Ready = message.Ready;
                 player.Simple = message.Simple;
                 player.InFight = message.InFight;
+                player.Rating = message.Rating;
                 break;
             case "room" when fromHost:
                 _tournament = message.Tournament;
@@ -469,7 +534,8 @@ public sealed class LiveFireScreen : IScreen
         Ready = _players.TryGetValue(_room!.MyId, out var me) && me.Ready,
         Simple = _game.Settings.P1SimpleInputs,
         InFight = _away,
-        Fight = _lastFight
+        Fight = _lastFight,
+        Rating = _game.Settings.OnlineRating
     };
 
     private void SendPick() => _room?.Broadcast(Packets.Lobby(PickMessage()));
@@ -752,7 +818,39 @@ public sealed class LiveFireScreen : IScreen
                     _room.Send(_room.HostId, Packets.Lobby(message));
             }
         }
+        // your record: every online fight counts, and ranked duels move your rating
+        bool? won = winner switch
+        {
+            0 when !opponentHere => true,
+            0 when !theyLeft => false,
+            0 => true,
+            _ => winner == localPlayer
+        };
+        if (opponent != null && won is { } iWon)
+            RecordFight(iWon, opponent);
+
         Back(opponent, lefts);
+    }
+
+    private void RecordFight(bool won, string opponent)
+    {
+        var settings = _game.Settings;
+        if (won)
+            settings.OnlineWins++;
+        else
+            settings.OnlineLosses++;
+        int? rating = null;
+        if (_ranked)
+        {
+            int theirs = _players.TryGetValue(opponent, out var them) && them.Rating > 0 ? them.Rating : Net.Rating.Start;
+            int before = settings.OnlineRating;
+            settings.OnlineRating = Net.Rating.After(before, theirs, won);
+            rating = settings.OnlineRating;
+            int change = settings.OnlineRating - before;
+            Say($"RATING {settings.OnlineRating}  ({(change >= 0 ? "+" : "")}{change})");
+        }
+        settings.Save();
+        _service.Rankings?.Record(won, rating);
     }
 
     // back here after watching
@@ -810,7 +908,7 @@ public sealed class LiveFireScreen : IScreen
         comic.Flush();
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: canvas);
-        string title = _stage != Stage.Room ? "LIVE FIRE" : _tournament ? "TOURNAMENT" : "DUEL";
+        string title = _stage != Stage.Room ? "LIVE FIRE" : _tournament ? "TOURNAMENT" : _ranked ? "RANKED DUEL" : "DUEL";
         ComicText.Extruded(batch, big, title, new Vector2(w / 2, 62), ForgeColours.Steel, new Color(110, 6, 12), 0.62f, depth: 5, ink: 3);
         DrawWords(batch, small, big, w, h);
         if (_messageTime > 0)
@@ -841,7 +939,7 @@ public sealed class LiveFireScreen : IScreen
                 for (int i = 0; i < MenuItems.Length; i++)
                 {
                     bool on = i == _selected;
-                    comic.Panel(w / 2 - 250 + (on ? 12 : 0), 124 + i * 52, 500, 38, 12, on ? lit : new Color(30, 24, 28),
+                    comic.Panel(w / 2 - 250 + (on ? 12 : 0), 116 + i * 46, 500, 34, 12, on ? lit : new Color(30, 24, 28),
                         border: on ? 3 : 2, shadow: on ? 7 : 4);
                 }
                 break;
@@ -899,13 +997,14 @@ public sealed class LiveFireScreen : IScreen
                     bool on = i == _selected;
                     string label = (Item)i switch
                     {
+                        Item.QuickMatch => $"QUICK MATCH   (RANKED - YOU'RE {_game.Settings.OnlineRating})",
                         Item.Privacy => _private ? "ROOMS ARE   PRIVATE (CODE ONLY)" : "ROOMS ARE   PUBLIC",
                         Item.Name => $"YOUR NAME   {MyName}",
                         Item.Network => $"NETWORK   {_service.Name}",
                         Item.Server => epic ? "ROOM SERVER   (not used with Epic)" : $"ROOM SERVER   {_game.Settings.LiveFireServer}",
                         _ => MenuItems[i]
                     };
-                    var at = new Vector2(w / 2 + (on ? 12 : 0), 143 + i * 52);
+                    var at = new Vector2(w / 2 + (on ? 12 : 0), 133 + i * 46);
                     if (on)
                         ComicText.Extruded(batch, small, label, at, new Color(245, 236, 220), new Color(40, 0, 4), 1.05f, depth: 2, ink: 2);
                     else
@@ -929,7 +1028,7 @@ public sealed class LiveFireScreen : IScreen
                 for (int i = 0; i < Math.Min(_rooms.Count, 9); i++)
                 {
                     var room = _rooms[i];
-                    string kind = room.Tournament ? "TOURNAMENT" : "DUEL";
+                    string kind = room.Tournament ? "TOURNAMENT" : room.Ranked ? "RANKED DUEL" : "DUEL";
                     ComicText.Inked(batch, small, $"{room.Code}   {room.Name ?? "?"}   {kind}   {room.Players}/{room.MaxPlayers}",
                         new Vector2(w / 2 + (i == _roomPick ? 12 : 0), 150 + i * 52), ForgeColours.Steel, 1f);
                 }
@@ -951,8 +1050,10 @@ public sealed class LiveFireScreen : IScreen
         if (p2 == null)
         {
             ComicText.Extruded(batch, big, _code, new Vector2(w / 2, 330), Color.White, new Color(110, 6, 12), 1.4f, depth: 8, ink: 4);
-            ComicText.Inked(batch, small, (_private ? "Give your opponent the code" : "Give your opponent the code, or they'll find it in Open rooms")
-                + ". Waiting for them" + new string('.', (int)(_tick / 15 % 4)), new Vector2(w / 2, 440), ForgeColours.Steel * 0.9f, 1f);
+            string waiting = _ranked
+                ? "Waiting for an opponent"
+                : (_private ? "Give your opponent the code" : "Give your opponent the code, or they'll find it in Open rooms") + ". Waiting for them";
+            ComicText.Inked(batch, small, waiting + new string('.', (int)(_tick / 15 % 4)), new Vector2(w / 2, 440), ForgeColours.Steel * 0.9f, 1f);
             return;
         }
         ComicText.Extruded(batch, big, "VS", new Vector2(w / 2, h / 2 - 20), Color.White, new Color(110, 6, 12), 0.9f, depth: 6, ink: 3);
@@ -979,6 +1080,9 @@ public sealed class LiveFireScreen : IScreen
         else
             ComicText.Inked(batch, small, "PICKING...", centre, ForgeColours.Steel * 0.7f, 1.1f);
         ComicText.Inked(batch, small, (player?.Name ?? "?") + (mine ? "  (YOU)" : ""), centre + new Vector2(0, -200), ForgeColours.Steel, 1f);
+        if (_ranked && player != null)
+            ComicText.Inked(batch, small, $"RATING {(mine ? _game.Settings.OnlineRating : player.Rating > 0 ? player.Rating : Net.Rating.Start)}",
+                centre + new Vector2(0, -176), ForgeColours.Steel * 0.8f, 0.85f);
         bool ready = player?.Ready == true;
         if (mine && !ready && _row == 0)
             ComicText.Inked(batch, small, "<                    >", centre + new Vector2(0, 175), ForgeColours.Molten, 1.2f);

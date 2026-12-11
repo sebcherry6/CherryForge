@@ -22,20 +22,24 @@ public interface IRoomService : IDisposable
 
     // public rooms with space in them
     Task<IReadOnlyList<RoomInfo>> ListAsync(CancellationToken token);
+
+    // records and the leaderboard, if this network keeps them (Epic does; a room server doesn't)
+    IRankings? Rankings => null;
 }
 
-// a duel is 2 players; a tournament up to 8
-public sealed record RoomOptions(bool Public, bool Tournament, int MaxPlayers)
+// a duel is 2 players; a tournament up to 8. Ranked duels (what Quick Match makes) move your rating.
+public sealed record RoomOptions(bool Public, bool Tournament, int MaxPlayers, bool Ranked = false)
 {
     public const int MostPlayers = 8;
 
     public static RoomOptions Duel(bool isPublic) => new(isPublic, false, 2);
+    public static RoomOptions RankedDuel() => new(true, false, 2, Ranked: true);
     public static RoomOptions Bracket(bool isPublic, int players = MostPlayers) => new(isPublic, true, Math.Clamp(players, 2, MostPlayers));
 }
 
 public sealed record RoomConnection(string Code, INetRoom Room, RoomOptions Options);
 
-public sealed record RoomInfo(string Code, string? Name, int Players, int MaxPlayers, bool Tournament);
+public sealed record RoomInfo(string Code, string? Name, int Players, int MaxPlayers, bool Tournament, bool Ranked = false);
 
 // something went wrong in a way worth telling the player ("there's no room with that code")
 public sealed class RoomException(string message) : Exception(message);

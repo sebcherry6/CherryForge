@@ -42,7 +42,7 @@ public sealed class RelayRoomService : IRoomService
         var room = await Reach(() => RoomSocket.ConnectAsync(client.SocketFor(code, host: false, name), token)).ConfigureAwait(false);
         var options = info == null
             ? RoomOptions.Duel(false)
-            : new RoomOptions(true, info.Tournament, info.MaxPlayers);
+            : new RoomOptions(true, info.Tournament, info.MaxPlayers, info.Ranked);
         return new RoomConnection(code, room, options);
     }
 

@@ -15,11 +15,11 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
 
     public RoomServerTests(WebApplicationFactory<Program> factory) => _factory = factory;
 
-    private sealed record Room(string Code, string? Name, int Players, int Seats, bool Tournament);
+    private sealed record Room(string Code, string? Name, int Players, int Seats, bool Tournament, bool Ranked);
 
-    private async Task<string> NewRoom(string name = "Seb", bool isPublic = true, int seats = 2, bool tournament = false)
+    private async Task<string> NewRoom(string name = "Seb", bool isPublic = true, int seats = 2, bool tournament = false, bool ranked = false)
     {
-        var response = await _factory.CreateClient().PostAsJsonAsync("/rooms", new { name, @public = isPublic, seats, tournament });
+        var response = await _factory.CreateClient().PostAsJsonAsync("/rooms", new { name, @public = isPublic, seats, tournament, ranked });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<Room>())!.Code;
     }
@@ -112,6 +112,15 @@ public class RoomServerTests : IClassFixture<WebApplicationFactory<Program>>
         await Fill(code, 3);
         var room = (await _factory.CreateClient().GetFromJsonAsync<List<Room>>("/rooms"))!.Single(r => r.Code == code);
         Assert.Equal((3, 8, true), (room.Players, room.Seats, room.Tournament));
+    }
+
+    [Fact]
+    public async Task A_ranked_duel_says_so_in_the_list()
+    {
+        var code = await NewRoom("Quick", ranked: true);
+        await Fill(code, 1);
+        var room = (await _factory.CreateClient().GetFromJsonAsync<List<Room>>("/rooms"))!.Single(r => r.Code == code);
+        Assert.True(room.Ranked);
     }
 
     [Fact]

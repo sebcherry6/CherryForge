@@ -18,7 +18,7 @@ public sealed class RoomClient : IDisposable
 
     public async Task<string> CreateRoomAsync(string name, RoomOptions options, CancellationToken token)
     {
-        var request = new CreateRoom(name, options.Public, options.MaxPlayers, options.Tournament);
+        var request = new CreateRoom(name, options.Public, options.MaxPlayers, options.Tournament, options.Ranked);
         var response = await _http.PostAsJsonAsync("rooms", request, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         var room = await response.Content.ReadFromJsonAsync<ServerRoom>(token).ConfigureAwait(false);
@@ -28,7 +28,7 @@ public sealed class RoomClient : IDisposable
     public async Task<IReadOnlyList<RoomInfo>> ListRoomsAsync(CancellationToken token)
     {
         var rooms = await _http.GetFromJsonAsync<List<ServerRoom>>("rooms", token).ConfigureAwait(false) ?? new();
-        return rooms.Select(r => new RoomInfo(r.Code, r.Name, r.Players, r.Seats, r.Tournament)).ToList();
+        return rooms.Select(r => new RoomInfo(r.Code, r.Name, r.Players, r.Seats, r.Tournament, r.Ranked)).ToList();
     }
 
     // ws:// (or wss:// for an https server) .../rooms/CODE/ws?role=host&name=...
@@ -44,6 +44,6 @@ public sealed class RoomClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    private sealed record CreateRoom(string Name, bool Public, int Seats, bool Tournament);
-    private sealed record ServerRoom(string Code, string? Name, int Players, int Seats, bool Tournament);
+    private sealed record CreateRoom(string Name, bool Public, int Seats, bool Tournament, bool Ranked);
+    private sealed record ServerRoom(string Code, string? Name, int Players, int Seats, bool Tournament, bool Ranked);
 }
