@@ -327,16 +327,25 @@ pressed and quietly corrects itself when their real input arrives. If the connec
 game waits for them for a moment rather than drifting apart. **F1** during an online fight shows the
 connection numbers.
 
-Online play needs a CherryForge room server. **Your name** and **Server** on the Live Fire menu set
-what other players see and which server you use. To run a server yourself:
+Live Fire runs on Epic Online Services, so it works across stores: whichever store you got
+CherryForge from, you can play anyone else who has it. You don't need an Epic account - the game
+signs in anonymously the first time. Nobody has to open ports on their router either; if your two
+computers can't connect directly, Epic passes the fight through its own servers.
+
+**Your name** on the Live Fire menu sets what other players see. Both players need the same
+version of the game.
+
+#### Playing on your own network
+
+**Network** on the Live Fire menu switches between Epic and a CherryForge room server, for playing
+on your own network (or if Epic's ever down). To run a room server:
 
 ```
 dotnet run --project src/CherryForge.Server
 ```
 
-It listens on port 5180. Players on the same network use `http://<your computer's address>:5180`;
-for players elsewhere, the port has to be forwarded on your router or the server hosted online.
-Both players need the same version of the game.
+It listens on port 5180. Set **Room server** to `http://<that computer's address>:5180` in both
+games.
 
 ### Settings
 

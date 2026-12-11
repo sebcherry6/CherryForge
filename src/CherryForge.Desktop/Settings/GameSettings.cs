@@ -22,7 +22,9 @@ public sealed class GameSettings
     // how good the CPU is, everywhere the CPU fights (Grudge Match, Watch and the story)
     public CpuLevel Difficulty { get; set; } = CpuLevel.Normal;
 
-    // Live Fire: the room server to use, and the name the other player sees
+    // Live Fire: Epic Online Services (online, crossplay) or a room server (your own network), the room
+    // server's address, and the name the other player sees
+    public LiveFireNetwork LiveFireNetwork { get; set; } = LiveFireNetwork.Epic;
     public string LiveFireServer { get; set; } = "http://localhost:5180";
     public string PlayerName { get; set; } = "Fighter";
 
@@ -75,4 +77,10 @@ public sealed class GameSettings
             // not being able to save a setting isn't worth crashing over
         }
     }
+}
+
+public enum LiveFireNetwork
+{
+    Epic,
+    RoomServer
 }

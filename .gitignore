@@ -16,6 +16,10 @@ instructions.md
 __pycache__/
 *.pyc
 
+# Epic Online Services: the SDK (Epic's licence - everyone downloads their own) and the game's IDs
+lib/eos/
+eos.json
+
 # test results
 TestResults/
 

@@ -17,10 +17,16 @@
   <ItemGroup>
     <ProjectReference Include="..\CherryForge.Core\CherryForge.Core.csproj" />
     <ProjectReference Include="..\CherryForge.Net\CherryForge.Net.csproj" />
+    <ProjectReference Include="..\CherryForge.Eos\CherryForge.Eos.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="..\Shared\BrandColours.cs" Link="BrandColours.cs" />
+  </ItemGroup>
+
+  <!-- the game's Epic Online Services IDs (gitignored - see eos.example.json) -->
+  <ItemGroup>
+    <None Include="..\..\eos.json" Link="eos.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\eos.json')" />
   </ItemGroup>
 
   <!-- characters, stages, fonts and sounds get copied next to the exe -->

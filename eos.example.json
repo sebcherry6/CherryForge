@@ -1,0 +1,7 @@
+{
+  "ProductId": "from the Developer Portal: Product Settings",
+  "SandboxId": "the Live sandbox",
+  "DeploymentId": "the Live deployment",
+  "ClientId": "the client with the Peer2Peer policy",
+  "ClientSecret": "that client's secret"
+}
