@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "cherryforge.h"
+#include "include/cherryforge.h"
 #include "CFFighter.generated.h"
 
 class UCFAnimationSet;

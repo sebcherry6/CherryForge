@@ -88,7 +88,8 @@ bool ACFFightDirector::StartFight()
 	}
 
 	const FString Content = ContentFolder.IsEmpty() ? FString(CF_REPO_ROOT) / TEXT("content") : ContentFolder;
-	if (Native->OpenContent(TCHAR_TO_UTF8(*Content)) == 0)
+	const FTCHARToUTF8 ContentPath(*Content);
+	if (Native->OpenContent(reinterpret_cast<const char*>(ContentPath.Get())) == 0)
 	{
 		Fail(FString::Printf(TEXT("Couldn't open the content in %s: %s"), *Content, *Native->LastErrorText()));
 		return false;

@@ -13,7 +13,9 @@ public class CherryForge : ModuleRules
 
 		// unreal/CherryForge/Source/CherryForge -> the repo
 		string repo = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", ".."));
-		PublicIncludePaths.Add(Path.Combine(repo, "src", "CherryForge.Native", "include"));
+		// the header goes in as "include/cherryforge.h" - Windows doesn't care about case, so a plain
+		// "cherryforge.h" finds this module's own CherryForge.h first
+		PublicIncludePaths.Add(Path.Combine(repo, "src", "CherryForge.Native"));
 		PublicDefinitions.Add("CF_REPO_ROOT=TEXT(\"" + repo.Replace("\\", "/") + "\")");
 
 		string dll = Path.Combine(repo, "build", "native", "CherryForgeNative.dll");

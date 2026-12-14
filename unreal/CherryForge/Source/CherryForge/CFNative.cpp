@@ -89,5 +89,6 @@ FString FCFNative::LastErrorText() const
 {
 	ANSICHAR Buffer[512] = {};
 	LastError(Buffer, static_cast<int32>(UE_ARRAY_COUNT(Buffer)));
-	return UTF8_TO_TCHAR(Buffer);
+	const FUTF8ToTCHAR Text(Buffer);
+	return FString::ConstructFromPtrSize(Text.Get(), Text.Length());
 }

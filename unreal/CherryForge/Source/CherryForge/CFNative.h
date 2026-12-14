@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "cherryforge.h"
+#include "include/cherryforge.h"
 
 // The fight library (CherryForgeNative.dll). Loaded once, the first time anything asks for it, and kept for
 // the whole run - a .NET native library can't be unloaded and loaded again in the same process.
