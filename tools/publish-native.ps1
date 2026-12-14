@@ -15,4 +15,4 @@ $dll = Join-Path $out "CherryForgeNative.dll"
 if (-not (Test-Path $dll)) { throw "The build finished but $dll isn't there" }
 Write-Host ""
 Write-Host "Built $dll"
-Write-Host "Header: $(Join-Path $out 'cherryforge.h')"
+Write-Host "Header: $(Join-Path $out 'include/cherryforge.h')"
