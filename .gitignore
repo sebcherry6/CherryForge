@@ -1,4 +1,6 @@
 bin/
+# the native fight library for Unreal (tools/publish-native.ps1)
+build/
 obj/
 .vs/
 *.user

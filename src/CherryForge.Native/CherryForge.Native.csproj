@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The fight, compiled to a plain native library (CherryForgeNative.dll) so Unreal can run it.
+       Unreal draws; this decides everything - who's where, what they're doing, who got hit. It's the same
+       deterministic simulation as the MonoGame game, so fights, replays and rollback all agree.
+
+       Build it with tools/publish-native.ps1 (needs Visual Studio's C++ tools for the native linker).
+       The C API is in include/cherryforge.h. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>CherryForgeNative</AssemblyName>
+    <RootNamespace>CherryForge.Native</RootNamespace>
+
+    <!-- published as a native shared library: dotnet publish -r win-x64 -->
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CherryForge.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CherryForge.Core\CherryForge.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the header ships next to the dll for Unreal to include -->
+    <None Include="include\cherryforge.h" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
