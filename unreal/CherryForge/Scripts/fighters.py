@@ -10,6 +10,7 @@
 #
 # Any stage can be run again; it carries on from what's already there.
 
+import math
 import os
 from contextlib import contextmanager
 
@@ -395,34 +396,101 @@ def _asset(path, asset_class, factory):
 
 
 def _mixamo_rig(mesh):
-    rig = _asset(f"{MIXAMO}/IK_Mixamo", unreal.IKRigDefinition, unreal.IKRigDefinitionFactory())
+    path = f"{MIXAMO}/IK_Mixamo"
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    rig = _asset(path, unreal.IKRigDefinition, unreal.IKRigDefinitionFactory())
     controller = unreal.IKRigController.get_controller(rig)
     controller.set_skeletal_mesh(mesh)
-    if not controller.get_retarget_chains():
-        if not controller.apply_auto_generated_retarget_definition():
-            raise RuntimeError("Unreal didn't recognise the Mixamo skeleton, so it couldn't set up the IK rig")
+    if not controller.apply_auto_generated_retarget_definition():
+        raise RuntimeError("Unreal didn't recognise the Mixamo skeleton, so it couldn't set up the IK rig")
+    # Unreal splits Mixamo's legs at the ankle, the MetaHuman's run hip to ball of the foot - make them match
+    for side in ("Left", "Right"):
+        controller.set_retarget_chain_end_bone(f"{side}Leg", f"{side}ToeBase")
+        controller.remove_retarget_chain(f"{side}Foot")
     unreal.EditorAssetLibrary.save_loaded_asset(rig)
     return rig
 
 
+# Mixamo chain -> MetaHuman chain. Done by hand: Unreal's guessing put the MetaHuman's root on Mixamo's
+# right foot and some fingers on the legs. Fingers are left out on purpose - the Mutant only has three on
+# one hand, and the MetaHuman's own relaxed hand looks better than a claw.
+CHAIN_MAP = {"Spine": "Spine", "Neck": "Neck", "Head": "Head",
+             "LeftClavicle": "LeftClavicle", "LeftArm": "LeftArm", "RightClavicle": "RightClavicle",
+             "RightArm": "RightArm", "LeftLeg": "LeftLeg", "RightLeg": "RightLeg"}
+
+
 def _retargeter(source_rig, source_mesh, target_mesh):
     target_rig = unreal.load_asset("/MetaHumanCharacter/Animation/Retargeting/IK_MH_IKRig")
-    retargeter = _asset(f"{MIXAMO}/RTG_Mixamo_To_MetaHuman", unreal.IKRetargeter, unreal.IKRetargetFactory())
+    path = f"{MIXAMO}/RTG_Mixamo_To_MetaHuman"
+    # made fresh each time, so a change here always takes
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    retargeter = _asset(path, unreal.IKRetargeter, unreal.IKRetargetFactory())
     controller = unreal.IKRetargeterController.get_controller(retargeter)
     source, target = unreal.RetargetSourceOrTarget.SOURCE, unreal.RetargetSourceOrTarget.TARGET
     controller.set_ik_rig(source, source_rig)
     controller.set_ik_rig(target, target_rig)
     controller.set_preview_mesh(source, source_mesh)
     controller.set_preview_mesh(target, target_mesh)
-    if controller.get_num_retarget_ops() == 0:
-        controller.add_default_ops()
+    controller.add_default_ops()
+    # no root motion: Mixamo has no root bone, so that op builds one out of the hips - tilt and all - and the
+    # fight pins the root anyway, which left the body leaning and shoved sideways
+    for index in reversed(range(controller.get_num_retarget_ops())):
+        if "root" in str(controller.get_op_name(index)).lower():
+            controller.remove_retarget_op(index)
     controller.assign_ik_rig_to_all_ops(source, source_rig)
     controller.assign_ik_rig_to_all_ops(target, target_rig)
-    controller.auto_map_chains(unreal.AutoMapChainType.FUZZY, True)
+    controller.auto_map_chains(unreal.AutoMapChainType.CLEAR, True)
+    for index in range(controller.get_num_retarget_ops()):
+        op = controller.get_op_name(index)
+        try:
+            controller.get_chain_map(op)
+        except Exception:
+            continue
+        for source_chain, target_chain in CHAIN_MAP.items():
+            controller.set_source_chain(source_chain, target_chain, op)
+        log(f"chains for {op}: {controller.get_chain_map(op)}")
     # Mixamo stands in a T-pose and the MetaHuman in an A-pose - line the arms up so they don't come out wrong
     controller.auto_align_all_bones(source)
+    log("retargeter ops: " + ", ".join(str(controller.get_op_name(i)) for i in range(controller.get_num_retarget_ops())))
     unreal.EditorAssetLibrary.save_loaded_asset(retargeter)
     return retargeter
+
+
+# clips where the fight itself does the going up - the clip mustn't add its own height on top
+AIRBORNE = ("jump", "air_", "hop_back", "firebrick_flight", "firing_line", "fall", "sweep_fall", "thrown", "land")
+
+
+def _soft(value, limit):
+    # squashes anything past the limit smoothly instead of cutting it off
+    return limit * math.tanh(value / limit)
+
+
+def _in_place(sequence, standing_height):
+    # The fight moves the fighters; the clip only poses them. Mixamo clips walk, run and leap about, so pull
+    # the pelvis back over the feet: sideways and forward travel is squashed to a few cm, and in clips
+    # where the fight does the jumping, so is any rise above standing height. Going down (crouching,
+    # lying on the floor) is left alone.
+    library = unreal.AnimationLibrary
+    poses = [library.get_bone_pose_for_frame(sequence, "pelvis", frame, False)
+             for frame in range(library.get_num_frames(sequence) + 1)]
+    positions = [pose.translation for pose in poses]
+    if not positions:
+        return
+    airborne = str(sequence.get_name()).startswith(AIRBORNE)
+    start = positions[0]
+    fixed = []
+    for p in positions:
+        x = start.x + _soft(p.x - start.x, 6.0)
+        y = start.y + _soft(p.y - start.y, 12.0)
+        z = p.z
+        if airborne and z > standing_height:
+            z = standing_height + _soft(z - standing_height, 8.0)
+        fixed.append(unreal.Vector3f(x, y, z))
+    rotations = [unreal.Quat4f(pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w) for pose in poses]
+    scales = [unreal.Vector3f(pose.scale3d.x, pose.scale3d.y, pose.scale3d.z) for pose in poses]
+    sequence.controller.set_bone_track_keys("pelvis", fixed, rotations, scales, True)
 
 
 def animations():
@@ -454,9 +522,16 @@ def animations():
     log(f"animations: retargeted {len(made)} onto the MetaHuman skeleton")
 
     # the fight looks clips up by name, with "-" or "_" both fine
+    stand = unreal.load_asset(f"{ANIMATIONS}/stand")
+    standing_height = unreal.AnimationLibrary.get_bone_pose_for_frame(stand, "pelvis", 0, False).translation.z
+    log(f"animations: standing pelvis height {standing_height:.1f} cm")
     for asset in registry.get_assets_by_path(ANIMATIONS, recursive=False):
         sequence = unreal.load_asset(str(asset.package_name))
         if isinstance(sequence, unreal.AnimSequence):
+            try:
+                _in_place(sequence, standing_height)
+            except Exception as error:
+                log(f"  {sequence.get_name()}: couldn't take the travel out - {error}")
             # the fight moves the fighters itself, so a clip mustn't carry them off somewhere else
             sequence.set_editor_property("enable_root_motion", False)
             sequence.set_editor_property("force_root_lock", True)
@@ -470,11 +545,18 @@ def animations():
         # the MetaHuman idle was only standing in until now
         if "stand" in picks:
             picks.pop("stand")
-        if fighter["id"] == "kiln":
-            for fight_name, clip in KILN_PICKS.items():
-                sequence = unreal.load_asset(f"{ANIMATIONS}/{clip.replace('-', '_')}")
-                if sequence is not None:
-                    picks[fight_name] = sequence
+        chosen = dict(KILN_PICKS) if fighter["id"] == "kiln" else {}
+        # MetaHuman's walk is a relaxed stroll with the arms down, which flicks in and out of the guard every
+        # step - until there are boxing steps in Saved/MixamoFBX, moving keeps the fighter's own guard
+        for walk in ("walk-forward", "walk-back", "run"):
+            if not unreal.EditorAssetLibrary.does_asset_exist(f"{ANIMATIONS}/{walk.replace('-', '_')}"):
+                chosen[walk] = chosen.get("stand", "stand")
+            elif walk in picks:
+                picks.pop(walk)
+        for fight_name, clip in chosen.items():
+            sequence = unreal.load_asset(f"{ANIMATIONS}/{clip.replace('-', '_')}")
+            if sequence is not None:
+                picks[fight_name] = sequence
         look.set_editor_property("animations", picks)
         look.set_editor_property("animation_folder", unreal.DirectoryPath(path=ANIMATIONS))
         unreal.EditorAssetLibrary.save_loaded_asset(look)
