@@ -142,6 +142,14 @@ public sealed class FightSession
 
     public IReadOnlyList<MatchEvent> Events => _match.Events;
 
+    // the fighter.json name of one of a player's animations ("stand", "jab"), "" if they haven't got that number.
+    // Custom animations are numbered in file order when a fighter loads, so Unreal goes by the name instead.
+    public string AnimationName(int player, int number)
+    {
+        var fighter = player == 1 ? _match.P1 : _match.P2;
+        return fighter.Character.FindAnimation(number)?.Name ?? "";
+    }
+
     // Ticks since the animation began, and how long it is. Unreal plays its version of the same animation at
     // exactly this point, so what's drawn always matches the hitboxes.
     internal static (int Time, int Length) AnimationClock(Core.Air.AirAction? animation, int frameIndex, float progress)

@@ -1,6 +1,6 @@
 bin/
 # the native fight library for Unreal (tools/publish-native.ps1)
-build/
+/build/
 obj/
 .vs/
 *.user
@@ -27,3 +27,16 @@ TestResults/
 
 # contact sheets from tools/bake_fighter.py --sheet
 tools/out/
+
+# Unreal: everything it rebuilds itself
+unreal/CherryForge/Binaries/
+unreal/CherryForge/Intermediate/
+unreal/CherryForge/Saved/
+unreal/CherryForge/DerivedDataCache/
+unreal/CherryForge/.vs/
+unreal/CherryForge/*.sln
+unreal/CherryForge/*.slnx
+
+# MetaHumans run to gigabytes each - more than GitHub's free LFS space - so they stay out of git for now.
+# Back that folder up separately.
+unreal/CherryForge/Content/MetaHumans/

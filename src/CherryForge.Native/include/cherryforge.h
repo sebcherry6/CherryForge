@@ -10,6 +10,9 @@
  *     cf_fighter(fight, 2, &p2);
  *     n = cf_events(fight, events, 32);          hits, swings, KOs - for sounds and effects
  *
+ * A fighter's animations come back as numbers; cf_animation_name turns one into its fighter.json name
+ * ("stand", "jab"), which is what Unreal looks its own animations up by. Names never change mid-fight.
+ *
  * Positions are stage units: the classic 320-wide fight space, x = 0 the middle, y = 0 the floor, and up
  * is NEGATIVE y. Nothing here throws; a function that fails returns 0 and cf_last_error says why.
  * Not thread-safe across fights' ticks - call it all from the game thread.
@@ -24,7 +27,7 @@
 extern "C" {
 #endif
 
-#define CF_API_VERSION 1
+#define CF_API_VERSION 2
 
 /* ---- buttons: OR these together for cf_tick ------------------------------------------------------ */
 #define CF_BUTTON_UP     (1 << 0)
@@ -142,6 +145,7 @@ uint32_t cf_checksum(int32_t fight);
 int32_t  cf_save(int32_t fight);
 int32_t  cf_restore(int32_t fight, int32_t slot, int32_t frame);
 void     cf_forget(int32_t fight, int32_t slot);
+int32_t  cf_animation_name(int32_t fight, int32_t player, int32_t anim, char* buffer, int32_t size);
 int32_t  cf_last_error(char* buffer, int32_t size);
 
 #ifdef __cplusplus

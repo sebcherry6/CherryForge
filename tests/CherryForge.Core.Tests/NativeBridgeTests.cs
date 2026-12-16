@@ -1,5 +1,6 @@
 using System.Text;
 using CherryForge.Core.Air;
+using CherryForge.Core.Characters;
 using CherryForge.Core.Fight;
 using CherryForge.Core.Stages;
 using CherryForge.Native;
@@ -123,6 +124,21 @@ public unsafe class NativeBridgeTests
         Assert.Equal((0, 0), FightSession.AnimationClock(null, 0, 0f));
     }
 
+    [Fact]
+    public void Animations_come_back_with_their_fighter_json_names()
+    {
+        var session = NewSession();
+        Assert.Equal("stand", session.AnimationName(1, 0));
+        Assert.Equal("hit-high-hard", session.AnimationName(2, 5002));
+
+        // Temper's own animations are numbered as he loads, but they keep their names
+        int jab = session.Match.P1.Character.Animations.Values.Single(a => a.Name == "jab").Number;
+        Assert.True(jab >= StandardNames.FirstFreeAnimation);
+        Assert.Equal("jab", session.AnimationName(1, jab));
+
+        Assert.Equal("", session.AnimationName(1, 987654));
+    }
+
     // ---- the C API itself, called through the same function pointers Unreal gets ---------------------
 
     private static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text + "\0");
@@ -181,6 +197,38 @@ public unsafe class NativeBridgeTests
         destroy(fight);
         Assert.Equal(0, tick(fight, 0, 0));
         Assert.Contains($"No fight {fight}", LastError());
+    }
+
+    [Fact]
+    public void Through_the_C_api_an_animation_number_gives_its_name()
+    {
+        int fight = Create("temper", "kiln");
+        Assert.True(fight > 0, LastError());
+
+        delegate* unmanaged[Cdecl]<int, int, int, byte*, int, int> name = &Exports.AnimationName;
+        delegate* unmanaged[Cdecl]<int, void> destroy = &Exports.Destroy;
+
+        var buffer = new byte[64];
+        fixed (byte* p = buffer)
+        {
+            int length = name(fight, 1, 0, p, buffer.Length);
+            Assert.Equal("stand", Encoding.UTF8.GetString(buffer, 0, length));
+            Assert.Equal(0, buffer[length]);
+
+            // no buffer just gives the length; a small one gets as much as fits, still terminated
+            Assert.Equal(5, name(fight, 1, 0, null, 0));
+            Assert.Equal(2, name(fight, 1, 0, p, 3));
+            Assert.Equal("st", Encoding.UTF8.GetString(buffer, 0, 2));
+            Assert.Equal(0, buffer[2]);
+
+            Assert.Equal(0, name(fight, 1, 987654, p, buffer.Length));
+            Assert.Contains("987654", LastError());
+            Assert.Equal(0, name(fight, 3, 0, p, buffer.Length));
+            Assert.Contains("no player 3", LastError());
+        }
+
+        destroy(fight);
+        Assert.Equal(0, name(fight, 1, 0, null, 0));
     }
 
     [Fact]
