@@ -1,5 +1,6 @@
 #include "CFFightDirector.h"
 #include "CFFighter.h"
+#include "CFFighterLook.h"
 #include "CFNative.h"
 #include "CherryForge.h"
 #include "Camera/CameraComponent.h"
@@ -54,10 +55,14 @@ void ACFFightDirector::BeginPlay()
 
 	FActorSpawnParameters Spawn;
 	Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	P1 = GetWorld()->SpawnActor<ACFFighter>(P1Class ? *P1Class : ACFFighter::StaticClass(), FTransform::Identity, Spawn);
-	P2 = GetWorld()->SpawnActor<ACFFighter>(P2Class ? *P2Class : ACFFighter::StaticClass(), FTransform::Identity, Spawn);
+	P1 = GetWorld()->SpawnActor<ACFFighter>(ACFFighter::StaticClass(), FTransform::Identity, Spawn);
+	P2 = GetWorld()->SpawnActor<ACFFighter>(ACFFighter::StaticClass(), FTransform::Identity, Spawn);
 	P1->SetPlayer(1, P1Fighter);
 	P2->SetPlayer(2, P2Fighter);
+	P1->SetLook(FindLook(P1Fighter), this);
+	P2->SetLook(FindLook(P2Fighter), this);
+	P1->SetLabelVisible(bShowLabels);
+	P2->SetLabelVisible(bShowLabels);
 
 	if (StartFight())
 	{
@@ -117,6 +122,8 @@ bool ACFFightDirector::StartFight()
 	}
 
 	Error.Reset();
+	P1Names.Reset();
+	P2Names.Reset();
 	Unspent = 0.0;
 	MatchOverFor = 0.f;
 	UE_LOG(LogCherryForge, Log, TEXT("Fight %d: %s vs %s on %s"), Fight, *P1Fighter, *P2Fighter, *Arena);
@@ -219,8 +226,8 @@ void ACFFightDirector::ReadViews()
 	Native->Match(Fight, &Match);
 	Native->Fighter(Fight, 1, &P1View);
 	Native->Fighter(Fight, 2, &P2View);
-	P1->Show(P1View, ToWorld(P1View.x, P1View.y));
-	P2->Show(P2View, ToWorld(P2View.x, P2View.y));
+	P1->Show(P1View, AnimationName(1, P1View.anim), Match.frame, ToWorld(P1View.x, P1View.y));
+	P2->Show(P2View, AnimationName(2, P2View.anim), Match.frame, ToWorld(P2View.x, P2View.y));
 }
 
 void ACFFightDirector::React(const CfEvent& Event)
@@ -405,6 +412,29 @@ void ACFFightDirector::BuildPlaceholderStage()
 		Light->SetLightColor(FLinearColor(0.55f, 0.65f, 1.f));
 		Light->SetCastShadows(false);
 	}
+}
+
+UCFFighterLook* ACFFightDirector::FindLook(const FString& Id) const
+{
+	if (const TObjectPtr<UCFFighterLook>* Picked = Looks.Find(Id); Picked != nullptr && *Picked != nullptr)
+	{
+		return *Picked;
+	}
+	// quietly - a fighter with no Look yet is just the stand-in
+	const FString Path = FString::Printf(TEXT("/Game/Fighters/%s/Look.Look"), *Id);
+	return LoadObject<UCFFighterLook>(nullptr, *Path, {}, LOAD_NoWarn | LOAD_Quiet);
+}
+
+FName ACFFightDirector::AnimationName(int32 Player, int32 Anim)
+{
+	TMap<int32, FName>& Names = Player == 1 ? P1Names : P2Names;
+	if (const FName* Known = Names.Find(Anim))
+	{
+		return *Known;
+	}
+	const FName Found(*FCFNative::Get()->NameOfAnimation(Fight, Player, Anim));
+	Names.Add(Anim, Found);
+	return Found;
 }
 
 APlayerController* ACFFightDirector::LocalController() const

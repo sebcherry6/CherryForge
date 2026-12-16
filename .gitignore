@@ -36,3 +36,7 @@ unreal/CherryForge/DerivedDataCache/
 unreal/CherryForge/.vs/
 unreal/CherryForge/*.sln
 unreal/CherryForge/*.slnx
+
+# MetaHumans run to gigabytes each - more than GitHub's free LFS space - so they stay out of git for now.
+# Back that folder up separately.
+unreal/CherryForge/Content/MetaHumans/

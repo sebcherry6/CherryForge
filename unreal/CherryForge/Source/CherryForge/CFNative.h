@@ -23,6 +23,7 @@ struct CHERRYFORGE_API FCFNative
 	decltype(&cf_save) Save = nullptr;
 	decltype(&cf_restore) Restore = nullptr;
 	decltype(&cf_forget) Forget = nullptr;
+	decltype(&cf_animation_name) AnimationName = nullptr;
 	decltype(&cf_last_error) LastError = nullptr;
 
 	static const FCFNative* Get();
@@ -30,4 +31,7 @@ struct CHERRYFORGE_API FCFNative
 
 	// why the last call into the library failed
 	FString LastErrorText() const;
+
+	// the fighter.json name of one of a player's animations ("stand", "jab"), empty if there's no such one
+	FString NameOfAnimation(int32 Fight, int32 Player, int32 Anim) const;
 };

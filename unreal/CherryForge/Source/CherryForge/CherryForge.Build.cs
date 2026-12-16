@@ -10,6 +10,8 @@ public class CherryForge : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore" });
+		// finding each fighter's animations by folder
+		PrivateDependencyModuleNames.Add("AssetRegistry");
 
 		// unreal/CherryForge/Source/CherryForge -> the repo
 		string repo = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", ".."));

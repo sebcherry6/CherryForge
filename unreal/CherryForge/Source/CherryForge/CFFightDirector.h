@@ -6,6 +6,7 @@
 #include "CFFightDirector.generated.h"
 
 class ACFFighter;
+class UCFFighterLook;
 class APlayerController;
 class UCameraComponent;
 class UMaterialInstanceDynamic;
@@ -61,12 +62,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Look")
 	float CentimetresPerUnit = 2.f;
 
-	// what to spawn for each fighter - a Blueprint child of CFFighter can bring the mesh and animations
+	// each fighter's Look is found at /Game/Fighters/<fighter id>/Look; one listed here (by fighter id) wins,
+	// for trying a Look out without moving it there
 	UPROPERTY(EditAnywhere, Category = "Look")
-	TSubclassOf<ACFFighter> P1Class;
+	TMap<FString, TObjectPtr<UCFFighterLook>> Looks;
 
+	// name, state and animation over real characters too, not just the stand-ins
 	UPROPERTY(EditAnywhere, Category = "Look")
-	TSubclassOf<ACFFighter> P2Class;
+	bool bShowLabels = false;
 
 	// a floor and some light, for testing in an empty level. Turn off in a real arena.
 	UPROPERTY(EditAnywhere, Category = "Look")
@@ -135,6 +138,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> PlaneShape;
 
+	// the fight's names for each player's animation numbers, asked for once each
+	TMap<int32, FName> P1Names;
+	TMap<int32, FName> P2Names;
+
 	bool StartFight();
 	void StopFight();
 	void Step();
@@ -144,6 +151,8 @@ private:
 	void MoveCamera(float DeltaSeconds, bool bSnap);
 	void BuildPlaceholderStage();
 	void Fail(const FString& Why);
+	UCFFighterLook* FindLook(const FString& Id) const;
+	FName AnimationName(int32 Player, int32 Anim);
 
 	APlayerController* LocalController() const;
 	uint16 ReadPlayerOne(const APlayerController* Controller) const;

@@ -10,7 +10,7 @@ namespace CherryForge.Native;
 public static unsafe class Exports
 {
     // goes up whenever a struct or a function in the header changes
-    public const int ApiVersion = 1;
+    public const int ApiVersion = 2;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct CfOptions
@@ -186,11 +186,33 @@ public static unsafe class Exports
     [UnmanagedCallersOnly(EntryPoint = "cf_forget", CallConvs = new[] { typeof(CallConvCdecl) })]
     public static void Forget(int fight, int slot) => Find(fight)?.Forget(slot);
 
+    // the name fighter.json gives one of a player's animations ("jab", "hit-high-hard"), as UTF-8 into the
+    // buffer, so Unreal can find its own animation for it. Returns the length, 0 if there's no such animation.
+    [UnmanagedCallersOnly(EntryPoint = "cf_animation_name", CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static int AnimationName(int fight, int player, int anim, byte* buffer, int size)
+    {
+        var session = Find(fight);
+        if (session == null)
+            return 0;
+        if (player != 1 && player != 2)
+        {
+            _lastError = $"There's no player {player}";
+            return 0;
+        }
+        var name = session.AnimationName(player, anim);
+        if (name.Length == 0)
+            _lastError = $"Player {player} has no animation {anim}";
+        return CopyOut(name, buffer, size);
+    }
+
     // why the last call failed, as UTF-8 into the buffer. Returns the length (without the terminator).
     [UnmanagedCallersOnly(EntryPoint = "cf_last_error", CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static int LastError(byte* buffer, int size)
+    public static int LastError(byte* buffer, int size) => CopyOut(_lastError, buffer, size);
+
+    // text out to C: as much as fits, always terminated. With no buffer it just says how long the text is.
+    private static int CopyOut(string text, byte* buffer, int size)
     {
-        var bytes = Encoding.UTF8.GetBytes(_lastError);
+        var bytes = Encoding.UTF8.GetBytes(text);
         if (buffer == null || size <= 0)
             return bytes.Length;
         int count = Math.Min(bytes.Length, size - 1);

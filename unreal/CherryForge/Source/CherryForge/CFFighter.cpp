@@ -1,10 +1,15 @@
 #include "CFFighter.h"
-#include "CFAnimationSet.h"
+#include "CFAnimInstance.h"
+#include "CFFighterLook.h"
+#include "CherryForge.h"
 #include "Animation/AnimSequence.h"
+#include "AssetRegistry/AssetData.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -14,11 +19,6 @@ ACFFighter::ACFFighter()
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
-
-	Mesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mesh"));
-	Mesh->SetupAttachment(Root);
-	Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -62,63 +62,243 @@ void ACFFighter::SetPlayer(int32 InPlayer, const FString& Name)
 	}
 }
 
-bool ACFFighter::HasCharacter() const
+void ACFFighter::SetLook(UCFFighterLook* InLook, AActor* AnimateAfter)
 {
-	return Mesh->GetSkeletalMeshAsset() != nullptr && Animations != nullptr;
+	Look = InLook;
+	if (Look == nullptr || !Look->Character)
+	{
+		return;
+	}
+
+	FActorSpawnParameters Spawn;
+	Spawn.Owner = this;
+	Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Character = GetWorld()->SpawnActor<AActor>(Look->Character, GetActorTransform(), Spawn);
+	if (Character == nullptr)
+	{
+		UE_LOG(LogCherryForge, Warning, TEXT("%s: couldn't spawn %s"), *FighterName, *GetNameSafe(Look->Character));
+		return;
+	}
+	Character->SetActorEnableCollision(false);
+	Character->AttachToComponent(Root, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	Character->SetActorRelativeRotation(FRotator(0.f, Look->Yaw, 0.f));
+	Character->SetActorRelativeScale3D(FVector(Look->Scale));
+
+	CharacterMesh = FindBody(Character, Look->BodyComponent);
+	if (CharacterMesh != nullptr)
+	{
+		CharacterMesh->SetAnimInstanceClass(UCFAnimInstance::StaticClass());
+		Pose = Cast<UCFAnimInstance>(CharacterMesh->GetAnimInstance());
+	}
+	if (Pose == nullptr)
+	{
+		UE_LOG(LogCherryForge, Warning, TEXT("%s: %s has no skeletal mesh to animate - showing the stand-in"),
+			*FighterName, *GetNameSafe(Look->Character));
+		Character->Destroy();
+		Character = nullptr;
+		CharacterMesh = nullptr;
+		return;
+	}
+
+	// pose this frame's fight, not last frame's
+	if (AnimateAfter != nullptr)
+	{
+		CharacterMesh->AddTickPrerequisiteActor(AnimateAfter);
+	}
+	GatherAnimations();
 }
 
-void ACFFighter::Show(const CfFighterView& View, const FVector& WorldPosition)
+bool ACFFighter::HasCharacter() const
+{
+	return Pose != nullptr;
+}
+
+USkeletalMeshComponent* ACFFighter::FindBody(AActor* Actor, FName Preferred)
+{
+	TArray<USkeletalMeshComponent*> Meshes;
+	Actor->GetComponents<USkeletalMeshComponent>(Meshes);
+	for (USkeletalMeshComponent* Candidate : Meshes)
+	{
+		if (!Preferred.IsNone() && Candidate->GetFName() == Preferred)
+		{
+			return Candidate;
+		}
+	}
+	// otherwise the one the others follow
+	for (USkeletalMeshComponent* Candidate : Meshes)
+	{
+		if (!Candidate->LeaderPoseComponent.IsValid() && Candidate->GetSkeletalMeshAsset() != nullptr)
+		{
+			return Candidate;
+		}
+	}
+	return nullptr;
+}
+
+void ACFFighter::GatherAnimations()
+{
+	Library.Reset();
+	Chosen.Reset();
+
+	// every animation in the Look's folder, by asset name - walk_forward counts as walk-forward, and names
+	// don't care about capitals
+	const FString Folder = Look->AnimationPath();
+	TArray<FAssetData> Assets;
+	IAssetRegistry::GetChecked().GetAssetsByPath(FName(*Folder), Assets, true);
+	for (const FAssetData& Asset : Assets)
+	{
+		if (!Asset.IsInstanceOf(UAnimSequence::StaticClass()))
+		{
+			continue;
+		}
+		if (UAnimSequence* Sequence = Cast<UAnimSequence>(Asset.GetAsset()))
+		{
+			Library.Add(FName(*Asset.AssetName.ToString().Replace(TEXT("_"), TEXT("-"))), Sequence);
+		}
+	}
+
+	// the ones picked by hand win
+	for (const TPair<FName, TObjectPtr<UAnimSequence>>& Picked : Look->Animations)
+	{
+		if (Picked.Value != nullptr)
+		{
+			Library.Add(Picked.Key, Picked.Value);
+		}
+	}
+
+	if (Library.Num() == 0)
+	{
+		UE_LOG(LogCherryForge, Warning, TEXT("%s has no animations yet - put some in %s, named after the fight's (stand, walk-forward, punch...)"),
+			*FighterName, *Folder);
+	}
+	else
+	{
+		UE_LOG(LogCherryForge, Log, TEXT("%s: %d animations from %s"), *FighterName, Library.Num(), *Folder);
+	}
+}
+
+UAnimSequence* ACFFighter::ChooseAnimation(FName Name, int32 Move)
+{
+	if (const TObjectPtr<UAnimSequence>* Known = Chosen.Find(Name))
+	{
+		return *Known;
+	}
+
+	// the animation itself, or whatever stands in for it
+	auto Lookup = [this](FName Wanted) -> UAnimSequence*
+	{
+		for (int32 Step = 0; Step < 8 && !Wanted.IsNone(); ++Step)
+		{
+			if (const TObjectPtr<UAnimSequence>* Found = Library.Find(Wanted))
+			{
+				return *Found;
+			}
+			const FName* Instead = Look->Substitutes.Find(Wanted);
+			Wanted = Instead != nullptr ? *Instead : NAME_None;
+		}
+		return nullptr;
+	};
+
+	UAnimSequence* Clip = Lookup(Name);
+	if (Clip == nullptr)
+	{
+		Clip = Lookup(UCFFighterLook::GeneralName(Move));
+	}
+	if (Clip == nullptr)
+	{
+		Clip = Look->Fallback;
+	}
+	if (Clip == nullptr)
+	{
+		Clip = Lookup(TEXT("stand"));
+	}
+	Chosen.Add(Name, Clip);
+	return Clip;
+}
+
+void ACFFighter::Show(const CfFighterView& View, FName Animation, int32 Frame, const FVector& WorldPosition)
 {
 	SetActorLocation(WorldPosition);
 	// the fight runs left to right along the world's Y axis: facing right looks down +Y, facing left down -Y
 	SetActorRotation(FRotator(0.f, View.facing >= 0 ? 90.f : -90.f, 0.f));
 
 	const bool bCharacter = HasCharacter();
-	Mesh->SetVisibility(bCharacter);
 	Body->SetVisibility(!bCharacter);
 	Head->SetVisibility(!bCharacter);
 	Arm->SetVisibility(!bCharacter);
 
 	if (bCharacter)
 	{
-		ShowCharacter(View);
+		ShowCharacter(View, Animation, Frame);
 	}
 	else
 	{
 		ShowStandIn(View);
 	}
 
-	FString Text = FString::Printf(TEXT("%s\n%s"), *FighterName, *StateName(View.state));
-	if (View.move >= 0)
+	const bool bLabel = bLabelWanted || !bCharacter;
+	Label->SetVisibility(bLabel);
+	if (bLabel)
 	{
-		Text += FString::Printf(TEXT("  move %d"), View.move);
+		FString Text = FString::Printf(TEXT("%s\n%s"), *FighterName, *StateName(View.state));
+		if (!Animation.IsNone())
+		{
+			Text += TEXT("  ") + Animation.ToString();
+		}
+		Label->SetText(FText::FromString(Text));
+		// readable whichever way the fighter faces
+		Label->SetWorldRotation(FRotator(0.f, 180.f, 0.f));
 	}
-	Label->SetText(FText::FromString(Text));
-	// the label stays readable whichever way the fighter faces
-	Label->SetWorldRotation(FRotator(0.f, 180.f, 0.f));
 }
 
-void ACFFighter::ShowCharacter(const CfFighterView& View)
+void ACFFighter::ShowCharacter(const CfFighterView& View, FName Animation, int32 Frame)
 {
-	UAnimSequence* Animation = Animations->Find(View.anim);
-	if (Animation == nullptr)
+	UAnimSequence* Clip = ChooseAnimation(Animation, View.move);
+	const bool bOwnSpeed = Look->OwnSpeed.Contains(Animation);
+
+	// where we are in it: loops at their own pace from when the fight state began; everything else at the
+	// same point as the fight's version, stretched to fit, or plain seconds if the fight's holds forever
+	float Seconds = 0.f;
+	if (Clip != nullptr)
 	{
-		return;
-	}
-	if (View.anim != ShownAnimation || Mesh->GetSingleNodeInstance() == nullptr)
-	{
-		Mesh->PlayAnimation(Animation, false);
-		Mesh->SetPlayRate(0.f); // the fight sets the time, not the clock
-		ShownAnimation = View.anim;
+		const float Length = Clip->GetPlayLength();
+		if (bOwnSpeed)
+		{
+			Seconds = Length > 0.f ? FMath::Fmod(View.stateTime / 60.f, Length) : 0.f;
+		}
+		else if (View.animLength > 0)
+		{
+			Seconds = Length * FMath::Clamp(static_cast<float>(View.animTime) / View.animLength, 0.f, 1.f);
+		}
+		else
+		{
+			Seconds = FMath::Min(View.animTime / 60.f, Length);
+		}
 	}
 
-	// the same point through the animation as the fight's: stretched to fit if the Unreal one is a different
-	// length, plain seconds if the fight's version holds forever
-	const float Length = Animation->GetPlayLength();
-	const float Seconds = View.animLength > 0
-		? Length * FMath::Clamp(static_cast<float>(View.animTime) / View.animLength, 0.f, 1.f)
-		: FMath::Min(View.animTime / 60.f, Length);
-	Mesh->SetPosition(Seconds, false);
+	// a new animation - or the same one starting over - blends in from whatever was showing
+	const bool bStartedOver = Animation == ShownName && !bOwnSpeed && View.animTime < ShownAnimTime;
+	if (Animation != ShownName || bStartedOver)
+	{
+		FromClip = ShownClip;
+		FromSeconds = ShownSeconds;
+		BlendStart = Frame;
+		ShownName = Animation;
+	}
+	// a fresh match counts frames from 0 again
+	if (Frame < BlendStart)
+	{
+		BlendStart = Frame;
+	}
+	ShownClip = Clip;
+	ShownSeconds = Seconds;
+	ShownAnimTime = View.animTime;
+
+	const int32 Ticks = Look->BlendTicks;
+	const float Blend = Ticks <= 0 || FromClip == nullptr
+		? 1.f
+		: FMath::Clamp(static_cast<float>(Frame - BlendStart) / Ticks, 0.f, 1.f);
+	Pose->ShowPose(Clip, Seconds, FromClip, FromSeconds, Blend);
 }
 
 void ACFFighter::ShowStandIn(const CfFighterView& View)
@@ -155,6 +335,17 @@ void ACFFighter::ShowStandIn(const CfFighterView& View)
 	Arm->SetVisibility(bAttacking && !bDown);
 	Arm->SetRelativeScale3D(FVector(0.7f, 0.12f, 0.12f));
 	Arm->SetRelativeLocation(FVector(45.f, 0.f, ArmHeight));
+}
+
+void ACFFighter::EndPlay(const EEndPlayReason::Type Reason)
+{
+	// the character's a separate actor riding along; it goes when the fighter does
+	if (Reason == EEndPlayReason::Destroyed && Character != nullptr)
+	{
+		Character->Destroy();
+		Character = nullptr;
+	}
+	Super::EndPlay(Reason);
 }
 
 FString ACFFighter::StateName(int32 State)

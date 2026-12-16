@@ -55,6 +55,7 @@ namespace
 			BindExport(Dll, TEXT("cf_save"), Native.Save) &&
 			BindExport(Dll, TEXT("cf_restore"), Native.Restore) &&
 			BindExport(Dll, TEXT("cf_forget"), Native.Forget) &&
+			BindExport(Dll, TEXT("cf_animation_name"), Native.AnimationName) &&
 			BindExport(Dll, TEXT("cf_last_error"), Native.LastError);
 		if (!bAll)
 		{
@@ -89,6 +90,17 @@ FString FCFNative::LastErrorText() const
 {
 	ANSICHAR Buffer[512] = {};
 	LastError(Buffer, static_cast<int32>(UE_ARRAY_COUNT(Buffer)));
+	const FUTF8ToTCHAR Text(Buffer);
+	return FString::ConstructFromPtrSize(Text.Get(), Text.Length());
+}
+
+FString FCFNative::NameOfAnimation(int32 Fight, int32 Player, int32 Anim) const
+{
+	ANSICHAR Buffer[128] = {};
+	if (AnimationName(Fight, Player, Anim, Buffer, static_cast<int32>(UE_ARRAY_COUNT(Buffer))) <= 0)
+	{
+		return FString();
+	}
 	const FUTF8ToTCHAR Text(Buffer);
 	return FString::ConstructFromPtrSize(Text.Get(), Text.Length());
 }

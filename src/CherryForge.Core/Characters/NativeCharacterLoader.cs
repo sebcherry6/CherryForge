@@ -201,7 +201,7 @@ public static class NativeCharacterLoader
                 continue;
 
             int loopStart = (int)Json.Float(item.Value, FighterJson.LoopStart, 0);
-            animations[number] = new AirAction(number, frames, loopStart < frames.Count ? loopStart : 0);
+            animations[number] = new AirAction(number, frames, loopStart < frames.Count ? loopStart : 0) { Name = item.Name };
         }
 
         return animations;
