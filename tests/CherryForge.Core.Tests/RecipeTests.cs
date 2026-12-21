@@ -128,8 +128,19 @@ public class RecipeTests
 
     private static ArenaDefinition HeartChamber() => ArenaDefinition.Load(TestContent.PathTo("arenas", "heart-chamber"));
 
+    // a scene texture is either a recipe or one of the shared baked surfaces in content/textures
+    // (tools/make_arena_textures.py) - never a one-off image in the arena's own folder
+    private static void IsRecipeOrSharedTexture(string folder, string texture)
+    {
+        bool recipe = texture.EndsWith(Recipe.Extension, StringComparison.OrdinalIgnoreCase);
+        bool shared = texture.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                      && Path.GetFullPath(Path.GetDirectoryName(texture)!) == Path.GetFullPath(TestContent.PathTo("textures"));
+        Assert.True(recipe || shared, $"{folder}: {texture} is neither a recipe nor a shared texture");
+        Assert.True(File.Exists(texture), $"{folder}: {texture} is missing");
+    }
+
     [Fact]
-    public void The_heart_chamber_is_built_in_3d_from_recipes_alone()
+    public void The_heart_chamber_is_built_in_3d_from_recipes_and_shared_textures()
     {
         var arena = HeartChamber();
         var scene = arena.Scene;
@@ -137,9 +148,9 @@ public class RecipeTests
         Assert.True(scene!.Shapes.Count >= 20);
         Assert.Contains(scene.Shapes, s => s.Kind == SceneShapeKind.Diamond);
 
-        // no image files: every texture and layer is a recipe
+        // no image files of its own: every texture is a recipe or a shared surface, every layer a recipe
         foreach (var material in scene.Materials.Values)
-            Assert.EndsWith(Recipe.Extension, material.Texture);
+            IsRecipeOrSharedTexture("heart-chamber", material.Texture);
         foreach (var layer in arena.Layers)
             Assert.EndsWith(Recipe.Extension, layer.Image);
         Assert.Empty(Directory.GetFiles(TestContent.PathTo("arenas", "heart-chamber"), "*.png", SearchOption.AllDirectories));
@@ -211,7 +222,7 @@ public class RecipeTests
 
     [Theory]
     [MemberData(nameof(AllArenasTests.Arenas), MemberType = typeof(AllArenasTests))]
-    public void Every_arena_is_built_in_3d_from_recipes(string folder)
+    public void Every_arena_is_built_in_3d_from_recipes_and_shared_textures(string folder)
     {
         var arena = ArenaDefinition.Load(TestContent.PathTo("arenas", folder));
         var scene = arena.Scene;
@@ -219,10 +230,7 @@ public class RecipeTests
         Assert.True(scene!.Shapes.Count >= 20, $"{folder} only has {scene.Shapes.Count} shapes");
         Assert.All(scene.Shapes, s => Assert.True(scene.Materials.ContainsKey(s.Material), $"{folder}: {s.Material}"));
         foreach (var material in scene.Materials.Values)
-        {
-            Assert.EndsWith(Recipe.Extension, material.Texture);
-            Assert.True(File.Exists(material.Texture), $"{folder}: {material.Texture} is missing");
-        }
+            IsRecipeOrSharedTexture(folder, material.Texture);
         foreach (var layer in arena.Layers)
             Assert.EndsWith(Recipe.Extension, layer.Image);
 
