@@ -1,5 +1,5 @@
 {
-  "about": "Maren Holt - undefeated cage fighter. MMA kit, auburn crop.",
+  "about": "Maren Holt - undefeated cage fighter, and the only one who knows she was built, not born. MMA kit, auburn crop, panel seams.",
   "macro": {
     "gender": 0.0,
     "age": 0.45,
@@ -11,9 +11,9 @@
     "asian": 0.15
   },
   "skin": [
-    232,
-    192,
-    162
+    236,
+    206,
+    186
   ],
   "eyes": [
     60,
@@ -107,5 +107,88 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "android",
+  "armour": [
+    {
+      "name": "chrome forearm",
+      "bones": [
+        "ForeArm",
+        "Hand"
+      ],
+      "colour": [
+        176,
+        182,
+        192
+      ],
+      "finish": "metal",
+      "lift": 0.004,
+      "smooth": 1,
+      "side": "right",
+      "t": [
+        0.05,
+        1.3
+      ]
+    }
+  ],
+  "glow": [
+    {
+      "eyes": true,
+      "colour": [
+        120,
+        230,
+        255
+      ]
+    },
+    {
+      "name": "forearm circuits",
+      "bones": [
+        "ForeArm"
+      ],
+      "side": "right",
+      "t": [
+        0.05,
+        0.95
+      ],
+      "pattern": "circuit",
+      "colour": [
+        90,
+        210,
+        255
+      ],
+      "lift": 0.008,
+      "count": 26,
+      "width": 2
+    },
+    {
+      "name": "neck ring",
+      "bones": [
+        "Neck"
+      ],
+      "t": [
+        0.1,
+        0.22
+      ],
+      "pattern": "fill",
+      "colour": [
+        70,
+        170,
+        230
+      ],
+      "strength": 0.8
+    }
+  ],
+  "detail": {
+    "seams": [
+      "Neck",
+      "Arm",
+      "ForeArm",
+      "Hand",
+      "Leg",
+      "Head"
+    ],
+    "grime": 0.15,
+    "scars": 0,
+    "blood": 0.15
+  }
 }

@@ -118,9 +118,9 @@
     "fogRange": [3000, 15000],
     "materials": {
       "pad": {"texture": "../../recipes/helipad.recipe.json", "tile": 1024},
-      "concrete": {"texture": "../../recipes/concrete.recipe.json", "tile": 512, "tint": [120, 120, 130]},
-      "rust": {"texture": "../../recipes/rust.recipe.json", "tile": 512, "tint": [150, 150, 165]},
-      "girder": {"texture": "../../recipes/girder.recipe.json", "tile": 256},
+      "concrete": {"texture": "../../textures/concrete.png", "tile": 512, "tint": [120, 120, 130]},
+      "rust": {"texture": "../../textures/rust.png", "tile": 512, "tint": [150, 150, 165]},
+      "girder": {"texture": "../../textures/girder.png", "tile": 256},
       "city": {"texture": "../../recipes/city.recipe.json", "tile": 900, "tint": [50, 50, 60], "emissive": [230, 190, 150]},
       "city-far": {"texture": "../../recipes/city.recipe.json", "tile": 1400, "tint": [40, 40, 50], "emissive": [180, 150, 130]},
       "beacon": {"texture": "../../recipes/beacon.recipe.json", "tile": 64, "tint": [200, 30, 40], "emissive": [255, 40, 50], "pulse": 0.85},

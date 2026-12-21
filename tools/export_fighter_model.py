@@ -181,7 +181,9 @@ class Character:
         return parts
 
     def height(self):
-        ys = [v[0].y for part in self.parts for v in part["vertices"]]
+        # the body's own height: horns, antennae and swords sticking out don't make the fighter shrink to fit
+        body = [part for part in self.parts if part["name"] == "Body"] or self.parts
+        ys = [v[0].y for part in body for v in part["vertices"]]
         return max(ys) - min(ys)
 
 
@@ -196,15 +198,22 @@ class Clip:
         self.version = CACHE_VERSION
 
 
-def bake(character, path, name, fist):
+def bake(character, path, name, fist, paired=None):
     # Each bone's turn away from its own character's T-pose is put onto the same bone of ours from our
     # T-pose. Every Mixamo character is bound in a T-pose, so this works whoever the clip was made on.
+    # paired = (start, grab, peak, land, end) frames: half of a paired throw (Mixamo's Shoulder Throw), cut
+    # to the part from just before the grab to lying on the floor, with those moments marked - the game
+    # plays the two halves on the fight's clock, the thrower's through the move and the thrown one's through
+    # being held, flying and landing.
     source = load(path)
     scene = bpy.context.scene
     action = source.animation_data.action if source.animation_data else None
     if action is None:
         raise RuntimeError(f"{path} has no animation")
     start, end = int(action.frame_range[0]), int(action.frame_range[1])
+    if paired is not None:
+        moments = paired
+        start, end = max(start, moments[0]), min(end, moments[4])
     fps = scene.render.fps / scene.render.fps_base
 
     world = source.matrix_world
@@ -254,7 +263,9 @@ def bake(character, path, name, fist):
 
     # when the blow lands: the striking limb furthest out in front of the hips
     contact = -1.0
-    if not name.startswith(NOT_BLOWS):
+    if paired is not None:
+        found = {k: (moments[i + 1] - start) / fps for i, k in enumerate(("grab", "peak", "land"))}
+    elif not name.startswith(NOT_BLOWS):
         reach = [max(w[character.index[PREFIX + s]].translation.x - w[0].translation.x for s in STRIKERS)
                  for w in frames]
         best = max(range(len(reach)), key=lambda k: reach[k])
@@ -265,12 +276,18 @@ def bake(character, path, name, fist):
     # sideways travel squashed to a few cm) and, where the fight does the jumping, take out any rise above
     # standing height. Going down - crouching, lying on the floor - is left alone.
     first = frames[0][0].translation.copy()
+    home = first.copy()
     standing = character.to_game(character.rest[0]).translation.y
+    if paired is not None:
+        # half of a paired throw stands wherever the pair was placed: measured from the moment of the grab,
+        # and brought back over our own feet
+        home = frames[min(len(frames) - 1, paired[1] - start)][0].translation.copy()
+        first = character.to_game(character.rest[0]).translation.copy()
     airborne = name.startswith(AIRBORNE)
     for worlds in frames:
         hips = worlds[0].translation
-        x = first.x + soft(hips.x - first.x, 0.12)
-        z = first.z + soft(hips.z - first.z, 0.06)
+        x = first.x + soft(hips.x - home.x, 0.12)
+        z = first.z + soft(hips.z - home.z, 0.06)
         y = hips.y
         if airborne and y > standing:
             y = standing + soft(y - standing, 0.08)
@@ -463,6 +480,11 @@ def main():
     parser.add_argument("--fist", default="guard-stand")
     parser.add_argument("--cache", default=None, help="folder for baked clips (shared between fighters on one skin)")
     parser.add_argument("--budget", type=float, default=0, help="stop baking after this many seconds (0 = no limit)")
+    parser.add_argument("--paired", nargs=2, default=None, metavar=("THROWER", "THROWN"),
+                        help="a paired throw: the thrower's and the thrown one's halves, baked as throw and thrown")
+    parser.add_argument("--paired-frames", nargs=5, type=int, default=[62, 70, 85, 103, 140],
+                        metavar=("START", "GRAB", "PEAK", "LAND", "END"),
+                        help="the paired throw's frames: where to start, the grab, the lift's peak, the slam, the end")
     args = parser.parse_args(argv)
 
     character = Character(args.skin, os.path.dirname(os.path.abspath(args.out)))
@@ -481,6 +503,14 @@ def main():
                 own.add(fight_name)
             else:
                 log(f"{fight_name}: {move['what']} isn't downloaded yet - using the shared clip")
+    # a paired throw replaces any other throw clip: the game plays its two halves together
+    paired = {}
+    if args.paired:
+        for fight_name in ("throw", "throw-back", "thrown"):
+            sources.pop(fight_name, None)
+            own.discard(fight_name)
+        paired = {"throw": args.paired[0], "thrown": args.paired[1]}
+        sources.update(paired)
     files = sorted(sources)
     if args.only:
         files = [f for f in files if f in args.only]
@@ -494,10 +524,11 @@ def main():
     for name in files:
         source = sources[name]
         cached = os.path.join(cache, name + ".pickle")
+        label = os.path.basename(source) + (f" home {args.paired_frames}" if name in paired else "")
         if os.path.exists(cached) and os.path.getmtime(cached) >= os.path.getmtime(source):
             with open(cached, "rb") as f:
                 clip = pickle.load(f)
-            if getattr(clip, "version", 1) == CACHE_VERSION and getattr(clip, "source", "") == os.path.basename(source):
+            if getattr(clip, "version", 1) == CACHE_VERSION and getattr(clip, "source", "") == label:
                 clips.append(clip)
                 continue
         if args.budget and time.time() - started > args.budget:
@@ -507,7 +538,8 @@ def main():
             fist_file = sources.get(args.fist, os.path.join(args.clips, args.fist + ".fbx"))
             fist = fist_from(character, fist_file) if os.path.exists(fist_file) else {}
         try:
-            clip, _ = bake(character, source, name, fist)
+            clip, _ = bake(character, source, name, fist, args.paired_frames if name in paired else None)
+            clip.source = label
             with open(cached, "wb") as f:
                 pickle.dump(clip, f)
             clips.append(clip)

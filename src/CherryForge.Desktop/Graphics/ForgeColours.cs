@@ -3,12 +3,14 @@ using Microsoft.Xna.Framework;
 
 namespace CherryForge.Desktop.Graphics;
 
-// CherryForge's own palette - dark industrial, lit by molten metal.
+// CherryForge's own palette - dark sci-fi metal: cold gunmetal and steel, lit by molten accents and blood red.
 // WebCherry's colours (BrandColours) are only used for the studio mark and the cherry itself.
 public static class ForgeColours
 {
-    public static readonly Color Obsidian = new(0x0D, 0x0B, 0x0D); // #0D0B0D backgrounds - near black
-    public static readonly Color Steel = new(0xCF, 0xC6, 0xBA);    // #CFC6BA text - bone, not white
+    public static readonly Color Obsidian = new(0x09, 0x0A, 0x0D); // #090A0D backgrounds - near black, a touch cold
+    public static readonly Color Steel = new(0xCE, 0xD4, 0xDA);    // #CED4DA text - cold steel, not white
+    public static readonly Color Gunmetal = new(0x32, 0x37, 0x3F); // #32373F plates and housings
+    public static readonly Color Signal = new(0x3C, 0xA0, 0xFF);   // #3CA0FF readouts and screens
     public static readonly Color Molten = new(0xE4, 0x45, 0x1F);   // #E4451F accents, energy, the Forge Meter
     public static readonly Color Ember = new(0xFF, 0x8A, 0x3D);    // #FF8A3D highlights and sparks
     public static readonly Color Heat = new(0xFF, 0xD8, 0x9A);     // #FFD89A the white-hot core of a spark

@@ -1,5 +1,5 @@
 {
-  "about": "Ilya Fen - Cindrex maintenance engineer. Overalls, tool belt, prepared for anything.",
+  "about": "Solder - a Cindrex maintenance frame that rebuilt itself from scrap. Struts, pistons, one amber eye.",
   "macro": {
     "gender": 1.0,
     "age": 0.58,
@@ -11,9 +11,9 @@
     "asian": 0.1
   },
   "skin": [
-    214,
-    174,
-    146
+    70,
+    70,
+    72
   ],
   "eyes": [
     80,
@@ -21,56 +21,38 @@
     50
   ],
   "hair": {
-    "style": "buzz",
-    "colour": [
-      78,
-      54,
-      36
-    ],
-    "beard": [
-      80,
-      58,
-      40
-    ],
-    "line": 0.915
+    "style": "bald",
+    "brows": [
+      60,
+      60,
+      62
+    ]
   },
   "outfit": [
     {
-      "name": "undershirt",
+      "name": "frame",
       "colour": [
-        90,
-        92,
-        96
+        58,
+        58,
+        60
       ],
-      "bones": [
-        "Spine1",
-        "Spine2",
-        "Shoulder",
-        "Arm"
-      ],
-      "z": [
-        0.6,
-        0.86
-      ]
+      "kind": "hard"
     },
     {
-      "name": "overalls",
+      "name": "hazard paint",
       "colour": [
+        196,
         150,
-        84,
-        32
+        40
       ],
       "bones": [
-        "Hips",
-        "UpLeg",
-        "Leg",
-        "Spine",
-        "Spine1"
+        "UpLeg"
       ],
-      "z": [
-        0,
-        0.75
-      ]
+      "t": [
+        0.2,
+        0.5
+      ],
+      "kind": "hard"
     },
     {
       "name": "tool belt",
@@ -91,45 +73,379 @@
       "kind": "hard"
     },
     {
-      "name": "gloves",
+      "name": "hands",
       "colour": [
-        60,
-        60,
-        62
+        40,
+        40,
+        42
       ],
       "bones": [
         "Hand*"
       ],
       "kind": "hard"
+    }
+  ],
+  "kind": "robot",
+  "morph": {
+    "frame": 0.55,
+    "frame_torso": 0.25
+  },
+  "armour": [
+    {
+      "name": "head casing",
+      "bones": [
+        "Head"
+      ],
+      "colour": [
+        176,
+        138,
+        44
+      ],
+      "finish": "painted",
+      "lift": 0.02,
+      "smooth": 12,
+      "z": [
+        0.86,
+        1.1
+      ]
     },
     {
-      "name": "boots",
-      "colour": [
-        36,
-        30,
-        26
+      "name": "chest cage",
+      "bones": [
+        "Spine1",
+        "Spine2"
       ],
+      "colour": [
+        184,
+        142,
+        40
+      ],
+      "finish": "painted",
+      "lift": 0.024,
+      "smooth": 3,
+      "facing": "front",
+      "z": [
+        0.64,
+        0.82
+      ],
+      "bands": 3
+    },
+    {
+      "name": "back cage",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        70,
+        70,
+        74
+      ],
+      "finish": "rust",
+      "lift": 0.022,
+      "smooth": 3,
+      "facing": "back",
+      "z": [
+        0.62,
+        0.82
+      ],
+      "bands": 2
+    },
+    {
+      "name": "shoulder caps",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        184,
+        142,
+        40
+      ],
+      "finish": "painted",
+      "lift": 0.022,
+      "smooth": 3,
+      "t": [
+        -0.3,
+        0.2
+      ]
+    },
+    {
+      "name": "forearm plates",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        80,
+        80,
+        84
+      ],
+      "finish": "rust",
+      "lift": 0.012,
+      "smooth": 2,
+      "t": [
+        0.3,
+        0.75
+      ],
+      "facing": "out"
+    },
+    {
+      "name": "shin plates",
       "bones": [
         "Leg"
       ],
-      "t": [
-        0.78,
-        2
+      "colour": [
+        184,
+        142,
+        40
       ],
-      "kind": "hard"
+      "finish": "painted",
+      "lift": 0.014,
+      "smooth": 2,
+      "t": [
+        0.15,
+        0.7
+      ],
+      "facing": "front"
+    }
+  ],
+  "bits": [
+    {
+      "shape": "sphere",
+      "bone": [
+        "ForeArm",
+        "Leg",
+        "Arm"
+      ],
+      "both": true,
+      "along": 0.0,
+      "size": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "colour": [
+        44,
+        44,
+        46
+      ]
     },
     {
-      "name": "boots",
+      "shape": "cylinder",
+      "bone": [
+        "ForeArm"
+      ],
+      "both": true,
+      "along": 0.1,
+      "offset": [
+        0,
+        0.03,
+        0.0
+      ],
+      "size": [
+        0.009,
+        0.2,
+        0.009
+      ],
       "colour": [
-        36,
+        150,
+        150,
+        156
+      ]
+    },
+    {
+      "shape": "cylinder",
+      "bone": [
+        "Leg"
+      ],
+      "both": true,
+      "along": 0.12,
+      "offset": [
+        0,
+        0.045,
+        0.0
+      ],
+      "size": [
+        0.012,
+        0.3,
+        0.012
+      ],
+      "colour": [
+        150,
+        150,
+        156
+      ]
+    },
+    {
+      "shape": "cylinder",
+      "bone": [
+        "UpLeg"
+      ],
+      "both": true,
+      "along": 0.15,
+      "offset": [
+        0.0,
+        -0.04,
+        0.0
+      ],
+      "size": [
+        0.014,
+        0.3,
+        0.014
+      ],
+      "colour": [
+        120,
+        120,
+        126
+      ]
+    },
+    {
+      "shape": "cylinder",
+      "bone": "Head",
+      "along": 0.45,
+      "offset": [
+        0.03,
+        -0.12,
+        -0.005
+      ],
+      "size": [
+        0.022,
+        0.03,
+        0.022
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
         30,
-        26
+        30,
+        32
+      ]
+    },
+    {
+      "shape": "disc",
+      "bone": "Head",
+      "along": 0.45,
+      "offset": [
+        0.03,
+        -0.1365,
+        -0.005
       ],
-      "bones": [
-        "Foot",
-        "ToeBase"
+      "size": [
+        0.017
       ],
-      "kind": "hard"
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        255,
+        170,
+        40
+      ],
+      "glow": true
+    },
+    {
+      "shape": "cylinder",
+      "bone": "Head",
+      "along": 0.6,
+      "offset": [
+        -0.07,
+        0.02,
+        0.02
+      ],
+      "size": [
+        0.004,
+        0.12,
+        0.004
+      ],
+      "dir": [
+        -0.2,
+        0.2,
+        1
+      ],
+      "colour": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "shape": "sphere",
+      "bone": "Head",
+      "along": 0.6,
+      "offset": [
+        -0.08,
+        0.035,
+        0.08
+      ],
+      "size": [
+        0.007,
+        0.007,
+        0.007
+      ],
+      "colour": [
+        255,
+        170,
+        40
+      ],
+      "glow": true
+    },
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.17,
+        0
+      ],
+      "size": [
+        0.17,
+        0.2,
+        0.07
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        60,
+        60,
+        64
+      ]
+    },
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.208,
+        0
+      ],
+      "size": [
+        0.1,
+        0.012,
+        0.004
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        255,
+        170,
+        40
+      ],
+      "glow": true
     }
-  ]
+  ],
+  "detail": {
+    "grime": 0.7
+  }
 }

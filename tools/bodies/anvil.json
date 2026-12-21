@@ -130,5 +130,106 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "human",
+  "armour": [
+    {
+      "name": "championship belt",
+      "bones": [
+        "Hips",
+        "Spine"
+      ],
+      "colour": [
+        176,
+        136,
+        62
+      ],
+      "finish": "metal",
+      "lift": 0.024,
+      "smooth": 3,
+      "z": [
+        0.53,
+        0.6
+      ]
+    },
+    {
+      "name": "knee pads",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        30,
+        30,
+        32
+      ],
+      "finish": "leather",
+      "lift": 0.022,
+      "smooth": 3,
+      "t": [
+        -0.08,
+        0.2
+      ],
+      "facing": [
+        "front",
+        "out",
+        "in"
+      ]
+    }
+  ],
+  "bits": [
+    {
+      "shape": "box",
+      "bone": "Hips",
+      "along": 0.75,
+      "offset": [
+        0,
+        -0.175,
+        -0.01
+      ],
+      "size": [
+        0.2,
+        0.11,
+        0.03
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        200,
+        160,
+        70
+      ]
+    },
+    {
+      "shape": "disc",
+      "bone": "Hips",
+      "along": 0.75,
+      "offset": [
+        0,
+        -0.192,
+        -0.01
+      ],
+      "size": [
+        0.032
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        255,
+        60,
+        40
+      ],
+      "glow": true
+    }
+  ],
+  "detail": {
+    "grime": 0.4,
+    "scars": 7,
+    "blood": 0.35
+  }
 }

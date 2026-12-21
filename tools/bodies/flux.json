@@ -1,5 +1,5 @@
 {
-  "about": "Subject 00 - walked out of sub-level nine. Gaunt, pale, the Heart glowing through the seams.",
+  "about": "Subject 00 - walked out of sub-level nine. Not human, never was: a long skull, chitin, and the Heart glowing through its veins.",
   "macro": {
     "gender": 0.5,
     "age": 0.4,
@@ -10,14 +10,14 @@
     "caucasian": 1.0
   },
   "skin": [
-    168,
-    172,
-    182
+    150,
+    160,
+    172
   ],
   "eyes": [
-    200,
-    240,
-    255
+    10,
+    10,
+    14
   ],
   "hair": {
     "style": "bald",
@@ -29,88 +29,232 @@
   },
   "outfit": [
     {
-      "name": "bodysuit",
+      "name": "wrap",
       "colour": [
-        36,
-        38,
-        44
+        26,
+        26,
+        30
       ],
       "bones": [
         "Hips",
         "UpLeg",
-        "Leg",
+        "Spine"
+      ],
+      "z": [
+        0.44,
+        0.6
+      ]
+    }
+  ],
+  "kind": "alien",
+  "morph": {
+    "skull": 0.7
+  },
+  "armour": [
+    {
+      "name": "shoulder chitin",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        46,
+        48,
+        62
+      ],
+      "finish": "chitin",
+      "lift": 0.018,
+      "smooth": 3,
+      "t": [
+        -0.3,
+        0.3
+      ],
+      "facing": [
+        "out",
+        "back"
+      ],
+      "bands": 2
+    },
+    {
+      "name": "ribs",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        46,
+        48,
+        62
+      ],
+      "finish": "chitin",
+      "lift": 0.012,
+      "smooth": 2,
+      "facing": "front",
+      "z": [
+        0.64,
+        0.76
+      ],
+      "bands": 4
+    },
+    {
+      "name": "forearm chitin",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        46,
+        48,
+        62
+      ],
+      "finish": "chitin",
+      "lift": 0.012,
+      "smooth": 2,
+      "t": [
+        0.1,
+        0.8
+      ],
+      "facing": "out"
+    },
+    {
+      "name": "shin chitin",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        46,
+        48,
+        62
+      ],
+      "finish": "chitin",
+      "lift": 0.012,
+      "smooth": 2,
+      "t": [
+        0.1,
+        0.8
+      ],
+      "facing": "front"
+    }
+  ],
+  "glow": [
+    {
+      "eyes": true,
+      "colour": [
+        80,
+        225,
+        255
+      ],
+      "iris": 0.5
+    },
+    {
+      "name": "veins",
+      "bones": [
         "Spine",
         "Spine1",
         "Spine2",
-        "Shoulder",
+        "Neck",
         "Arm",
-        "ForeArm"
-      ],
-      "z": [
-        0.06,
-        0.84
-      ]
-    },
-    {
-      "name": "seam",
-      "colour": [
-        90,
-        230,
-        255
-      ],
-      "bones": [
-        "Spine2"
-      ],
-      "z": [
-        0.745,
-        0.755
-      ]
-    },
-    {
-      "name": "seam",
-      "colour": [
-        90,
-        230,
-        255
-      ],
-      "bones": [
-        "ForeArm"
-      ],
-      "t": [
-        0.86,
-        0.92
-      ]
-    },
-    {
-      "name": "seam",
-      "colour": [
-        90,
-        230,
-        255
-      ],
-      "bones": [
         "UpLeg"
       ],
-      "t": [
-        0.5,
-        0.53
-      ]
-    },
-    {
-      "name": "heart",
+      "pattern": "veins",
       "colour": [
-        150,
+        80,
+        225,
+        255
+      ],
+      "count": 90,
+      "width": 2,
+      "strength": 0.9
+    }
+  ],
+  "bits": [
+    {
+      "shape": "disc",
+      "bone": "Spine2",
+      "along": 0.45,
+      "offset": [
+        0,
+        -0.118,
+        0
+      ],
+      "size": [
+        0.03
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        170,
         245,
         255
       ],
-      "bones": [
+      "glow": true
+    },
+    {
+      "shape": "spike",
+      "bone": [
+        "Spine",
+        "Spine1",
         "Spine2"
       ],
-      "z": [
-        0.72,
-        0.745
+      "along": 0.4,
+      "offset": [
+        0,
+        0.115,
+        0
       ],
-      "side": ""
+      "size": [
+        0.014,
+        0.07,
+        0.014
+      ],
+      "dir": [
+        0,
+        0.7,
+        0.7
+      ],
+      "colour": [
+        40,
+        42,
+        56
+      ]
+    },
+    {
+      "shape": "spike",
+      "bone": "ForeArm",
+      "both": true,
+      "along": 0.25,
+      "offset": [
+        0.03,
+        0.02,
+        0.0
+      ],
+      "size": [
+        0.01,
+        0.05,
+        0.01
+      ],
+      "dir": [
+        0.4,
+        0.6,
+        0.2
+      ],
+      "colour": [
+        40,
+        42,
+        56
+      ],
+      "count": 3,
+      "along_step": 0.2
     }
-  ]
+  ],
+  "detail": {
+    "veins": 0.7,
+    "vein_colour": [
+      60,
+      70,
+      110
+    ],
+    "grime": 0.2
+  }
 }

@@ -171,6 +171,9 @@ public sealed class MainMenuScreen : IScreen
         return chamber ?? _assets.Arenas[_assets.FindArena("forge-floor")];
     }
 
+    // the console leans back into the room, swung on its left edge
+    private const float ConsoleYaw = -0.18f;
+
     public void Draw(SpriteBatch batch)
     {
         var device = _game.GraphicsDevice;
@@ -196,113 +199,107 @@ public sealed class MainMenuScreen : IScreen
 
         var transform = _game.CanvasTransform();
         var comic = _assets.Comic;
+        var metal = _assets.Metal;
         var small = _assets.SmallFont;
         var big = _assets.BigFont;
+        float w = CherryForgeGame.CanvasWidth;
         float h = CherryForgeGame.CanvasHeight;
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+
+        // the room falls away into the dark behind the console, and down the right edge; light shafts behind the logo
         comic.Begin(transform);
+        var dark = Color.Black * 0.78f;
+        comic.Quad(new(0, 0), new(760, 0), new(760, h), new(0, h), dark, Color.Transparent, Color.Transparent, dark);
+        comic.Quad(new(w - 300, 0), new(w, 0), new(w, h), new(w - 300, h), Color.Transparent, Color.Black * 0.6f, Color.Black * 0.6f, Color.Transparent);
+        comic.SpeedLines(new Vector2(92, 84), 50, 330, 36, _tick * 0.002f, ForgeColours.Blood * 0.5f);
+        comic.Flush();
 
-        // a dark slab down the left for the menu, cut on a slant like a comic panel, dotted towards its edge
-        float w = CherryForgeGame.CanvasWidth;
-        var slab = new Color(8, 5, 7) * 0.94f;
-        // the right of the screen sinks into black and blood-red at the edges
-        comic.Quad(new(w - 260, 0), new(w, 0), new(w, h), new(w - 160, h), Color.Black * 0.55f);
-        comic.Quad(new(0, 0), new(640, 0), new(560, h), new(0, h), new Color(90, 6, 10));
-        comic.Quad(new(0, 0), new(628, 0), new(548, h), new(0, h), slab);
-        comic.Halftone(0, 0, 540, h, 14, 4.2f, 0, ForgeColours.Blood * 0.30f);
-        // claw marks gouged down the slab
-        for (int i = 0; i < 3; i++)
-        {
-            float x = 470 + i * 26;
-            comic.Quad(new(x, 300), new(x + 8, 300), new(x - 40, h - 70), new(x - 46, h - 70), ForgeColours.Gore);
-        }
-
-        // the title: speed lines and a starburst behind the logo, then a slanted caption under it
-        float spin = _tick * 0.002f;
-        comic.SpeedLines(new Vector2(92, 84), 60, 330, 36, spin, ForgeColours.Blood * 0.5f);
-        comic.Burst(new Vector2(92, 84), 46, 64, 12, -spin * 3, ForgeColours.Blood);
-        comic.Panel(150, 116, 238, 26, 8, new Color(52, 10, 12), border: 2, shadow: 4);
-
-        // the items: slanted panels; the chosen one slides out, burns molten and gets a burst at its end
+        // ---- the console: a gunmetal slab with a button for each item ----
         float shake = _nope > 0 ? MathF.Sin(_nope * 1.8f) * 6 : 0;
+        var red = new Color(255, 40, 48);
+        metal.Begin(transform);
+        metal.World = CanvasCamera.Tilt(new Vector2(40, 400), ConsoleYaw, 0f);
+        metal.Prism(MetalUi.Chamfered(40, 156, 500, 500, 18), 18, 5, MetalUi.GunmetalDark);
         for (int i = 0; i < Items.Length; i++)
         {
+            var item = Items[i];
             var (x, y, width) = ItemBox(i, shake);
             bool selected = i == _selected;
-            float throb = 0.5f + 0.5f * MathF.Sin(_tick * 0.15f);
-            var fill = selected ? Color.Lerp(ForgeColours.Blood, new Color(170, 18, 24), throb)
-                : Greyed(Items[i]) ? new Color(18, 14, 16) : new Color(30, 24, 28);
-            comic.Panel(x, y, width, 28, 9, fill, border: selected ? 3 : 2, shadow: selected ? 7 : 4);
+            float slide = _slide[i];
+            // the chosen button comes out of the console towards you
+            float z = -18 - 10 * slide;
+            var plate = Greyed(item) ? new Color(30, 32, 37) : Color.Lerp(new Color(44, 48, 55), new Color(70, 76, 86), slide);
+            metal.Prism(new[] { new Vector2(x + 6, y), new Vector2(x + width, y), new Vector2(x + width - 6, y + 24), new Vector2(x, y + 24) },
+                6, 2, plate, z);
             if (selected)
             {
-                comic.Burst(new Vector2(x + width + 20, y + 14), 10, 18, 8, _tick * 0.05f, ForgeColours.Molten, border: 3);
-                // the swipe: a bright cut racing across the panel when you land on it
+                // a red light down its front edge and along its foot, and a lamp at the far end
+                float throb = 0.8f + 0.2f * MathF.Sin(_tick * 0.15f);
+                var strip = new[] { new Vector2(x + 10, y + 4), new Vector2(x + 13, y + 4), new Vector2(x + 9, y + 20), new Vector2(x + 6, y + 20) };
+                metal.Fill(strip, z - 6.4f, red * throb);
+                metal.Halo(strip, z - 6.5f, 10, red * (0.5f * throb));
+                metal.Fill(new[] { new Vector2(x + 16, y + 22), new Vector2(x + width - 12, y + 22), new Vector2(x + width - 12.3f, y + 23),
+                    new Vector2(x + 15.7f, y + 23) }, z - 6.4f, red * (0.8f * throb));
+                var lamp = MetalUi.Hexagon(new Vector2(x + width - 22, y + 12), 5);
+                metal.Fill(lamp, z - 6.4f, red);
+                metal.Halo(lamp, z - 6.5f, 9, red * 0.5f);
+                // the swipe: a bright cut racing across the button when you land on it
                 if (_slash > 0)
                 {
                     float t = 1f - _slash / 12f;
                     float tip = x + width * Math.Min(1f, t * 1.6f);
-                    comic.Quad(new(x, y + 20), new(tip, y + 6), new(tip, y + 9), new(x, y + 24), new Color(255, 210, 190) * (1 - t));
+                    metal.Fill(new[] { new Vector2(x + 8, y + 6), new Vector2(tip, y + 6), new Vector2(tip - 4, y + 18), new Vector2(x + 4, y + 18) },
+                        z - 6.45f, new Color(255, 220, 210) * (0.35f * (1 - t)));
                 }
             }
+            var label = Label(item);
+            var words = Greyed(item) ? ForgeColours.Steel * 0.28f
+                : selected ? new Color(240, 244, 248) : new Color(170, 178, 188);
+            metal.Text(small, label, new Vector2(x + 22, y + 1), selected ? 0.9f : 0.85f, words, z - 6.3f);
         }
 
-        // what the chosen item does, in a paper caption box beside it
+        // what the chosen item does, on a readout screen
+        metal.World = Matrix.Identity;
         var chosen = Items[_selected];
         if (chosen.Detail.Length > 0)
         {
-            var (x, y, width) = ItemBox(_selected, shake);
-            var size = small.Measure(chosen.Detail, 0.66f);
-            comic.Panel(x + width + 48, y + 1, size.X + 24, 26, 6, new Color(52, 10, 12), border: 2, shadow: 5);
+            metal.Prism(MetalUi.Chamfered(660, 588, 580, 52, 10), 10, 3, MetalUi.GunmetalDark);
+            float glass = metal.Well(MetalUi.Chamfered(670, 596, 560, 36, 6), -10, 4, 2, MetalUi.Wall, new Color(6, 10, 16));
+            metal.Text(small, chosen.Detail, new Vector2(684, 602), 0.8f, new Color(120, 200, 255), glass - 0.1f);
+            metal.Text(small, chosen.Detail, new Vector2(684, 602), 0.8f, new Color(40, 120, 255) * 0.4f, glass - 0.2f, glow: true);
         }
 
         // footer
-        comic.Panel(32, h - 44, 830, 26, 6, new Color(14, 8, 10) * 0.95f, border: 2, shadow: 3);
+        metal.Prism(MetalUi.Chamfered(32, h - 44, w - 64, 28, 6), 8, 2.5f, MetalUi.GunmetalDark);
+        metal.Text(small, "Up/Down choose   Enter select   Left/Right change a setting or chapter   Esc quit   F11 fullscreen",
+            new Vector2(52, h - 42), 0.72f, new Color(140, 150, 162), -8.3f);
+        metal.Flush();
+
         // lightning now and then, lighting the whole room up for a moment
         if (_lightning > 0)
+        {
+            comic.Begin(transform);
             comic.Quad(new(0, 0), new(w, 0), new(w, h), new(0, h), new Color(190, 180, 255) * (0.10f * _lightning / 7f));
-        comic.Flush();
+            comic.Flush();
+        }
 
-        // ---- the words, on top of all that ----
+        // ---- the title, in chrome ----
         BrandLogo.Draw(batch, _assets.Primitives, new Vector2(92, 84), 46);
-        ComicText.ExtrudedLeft(batch, big, "CHERRYFORGE", new Vector2(168, 36), ForgeColours.Steel, new Color(110, 6, 12), 0.82f, depth: 6, ink: 3);
-        small.DrawCentred(batch, "WEBCHERRY PRESENTS", new Vector2(273, 129), ForgeColours.Steel * 0.9f, 0.62f);
-
-        for (int i = 0; i < Items.Length; i++)
-        {
-            var item = Items[i];
-            var (x, y, _) = ItemBox(i, shake);
-            bool selected = i == _selected;
-            var label = Label(item);
-            var at = new Vector2(x + 18, y + 3);
-            if (Greyed(item))
-                small.Draw(batch, label, at, ForgeColours.Steel * 0.28f, 0.9f);
-            else if (selected)
-                ComicText.ExtrudedLeft(batch, small, label, at, new Color(245, 236, 220), new Color(40, 0, 4), 0.92f, depth: 2, ink: 2);
-            else
-                ComicText.InkedLeft(batch, small, label, at, ForgeColours.Steel * 0.85f, 0.88f, ink: 1.5f);
-        }
-
-        if (chosen.Detail.Length > 0)
-        {
-            var (x, y, width) = ItemBox(_selected, shake);
-            small.Draw(batch, chosen.Detail, new Vector2(x + width + 62, y + 6), ForgeColours.Steel, 0.66f);
-        }
-
-        small.Draw(batch, "Up/Down choose   Enter select   Left/Right change a setting or chapter   Esc quit   F11 fullscreen",
-            new Vector2(52, h - 40), ForgeColours.Steel * 0.6f, 0.7f);
+        ComicText.ExtrudedLeft(batch, big, "CHERRYFORGE", new Vector2(160, 46), ForgeColours.Steel, new Color(200, 10, 20), 1.25f, depth: 6, ink: 3);
+        small.Draw(batch, "WEBCHERRY  PRESENTS", new Vector2(166, 116), ForgeColours.Steel * 0.75f, 0.66f);
 
         batch.End();
     }
 
-    // where item i's panel sits: x, y, width. The chosen one slides out to the right.
+    // where item i's button sits on the console: x, y, width. The chosen one slides out to the right.
     private (float X, float Y, float Width) ItemBox(int i, float shake)
     {
         float slide = _slide.Length > i ? _slide[i] : 0;
-        float x = 54 + slide * 26 + (i == _selected ? shake : 0);
-        float y = 162 + i * 31;
-        // the slab's edge leans, so the panels get a little narrower down the screen
-        float width = 420 - i * 3 + slide * 20;
+        float x = 62 + slide * 18 + (i == _selected ? shake : 0);
+        float y = 172 + i * 29;
+        // the buttons step in a little down the console
+        float width = 440 - i * 2 + slide * 10;
         return (x, y, width);
     }
 

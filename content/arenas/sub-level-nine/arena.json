@@ -115,11 +115,11 @@
     "fog": [10, 14, 18],
     "fogRange": [2200, 7000],
     "materials": {
-      "tile": {"texture": "../../recipes/labtile.recipe.json", "tile": 512},
-      "wall": {"texture": "../../recipes/labtile.recipe.json", "tile": 768, "tint": [130, 140, 140]},
+      "tile": {"texture": "../../textures/labtile.png", "tile": 512},
+      "wall": {"texture": "../../textures/labtile.png", "tile": 768, "tint": [130, 140, 140]},
       "tank": {"texture": "../../recipes/tank.recipe.json", "tile": 700, "tint": [200, 120, 130], "emissive": [200, 30, 60], "pulse": 0.25, "scroll": [0.0, -0.12]},
-      "steel": {"texture": "../../recipes/girder.recipe.json", "tile": 256, "tint": [170, 180, 190]},
-      "rust": {"texture": "../../recipes/rust.recipe.json", "tile": 512, "tint": [140, 150, 160]},
+      "steel": {"texture": "../../textures/girder.png", "tile": 256, "tint": [170, 180, 190]},
+      "rust": {"texture": "../../textures/rust.png", "tile": 512, "tint": [140, 150, 160]},
       "strip": {"texture": "../../recipes/striplight.recipe.json", "tile": 300, "tint": [220, 240, 255], "emissive": [220, 240, 255], "pulse": 0.7},
       "chain": {"texture": "../../recipes/girder.recipe.json", "tile": 64}
     },

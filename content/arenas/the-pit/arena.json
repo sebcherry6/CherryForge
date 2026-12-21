@@ -107,9 +107,9 @@
     "fogRange": [2000, 6000],
     "materials": {
       "ring": {"texture": "../../recipes/ring.recipe.json", "tile": 2600},
-      "concrete": {"texture": "../../recipes/concrete.recipe.json", "tile": 512, "tint": [150, 140, 130]},
-      "brick": {"texture": "../../recipes/brick.recipe.json", "tile": 900, "tint": [130, 100, 90]},
-      "girder": {"texture": "../../recipes/girder.recipe.json", "tile": 256},
+      "concrete": {"texture": "../../textures/concrete.png", "tile": 512, "tint": [150, 140, 130]},
+      "brick": {"texture": "../../textures/brick.png", "tile": 900, "tint": [130, 100, 90]},
+      "girder": {"texture": "../../textures/girder.png", "tile": 256},
       "crowd": {"texture": "../../recipes/crowd.recipe.json", "tile": 600, "tint": [230, 200, 180]},
       "bulb": {"texture": "../../recipes/bulb.recipe.json", "tile": 64, "tint": [255, 220, 160], "emissive": [255, 220, 150], "pulse": 0.1},
       "chain": {"texture": "../../recipes/girder.recipe.json", "tile": 64}

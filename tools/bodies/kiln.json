@@ -144,5 +144,146 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "human",
+  "armour": [
+    {
+      "name": "heat gauntlets",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        118,
+        70,
+        42
+      ],
+      "finish": "rust",
+      "lift": 0.016,
+      "smooth": 2,
+      "t": [
+        0.35,
+        1.2
+      ],
+      "trim": [
+        255,
+        90,
+        20
+      ],
+      "trim_width": 0.003
+    },
+    {
+      "name": "gauntlet hands",
+      "bones": [
+        "Hand"
+      ],
+      "colour": [
+        118,
+        70,
+        42
+      ],
+      "finish": "rust",
+      "lift": 0.008,
+      "smooth": 1
+    },
+    {
+      "name": "apron",
+      "bones": [
+        "Spine",
+        "Spine1",
+        "Hips",
+        "UpLeg"
+      ],
+      "colour": [
+        66,
+        48,
+        34
+      ],
+      "finish": "leather",
+      "lift": 0.022,
+      "smooth": 4,
+      "facing": "front",
+      "z": [
+        0.36,
+        0.74
+      ]
+    },
+    {
+      "name": "shoulder guard",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        92,
+        60,
+        40
+      ],
+      "finish": "rust",
+      "lift": 0.026,
+      "smooth": 3,
+      "side": "left",
+      "t": [
+        -0.35,
+        0.3
+      ],
+      "bands": 2
+    }
+  ],
+  "bits": [
+    {
+      "shape": "cylinder",
+      "bone": "Head",
+      "along": 0.55,
+      "offset": [
+        0.036,
+        -0.085,
+        0.0
+      ],
+      "size": [
+        0.024,
+        0.02,
+        0.024
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        40,
+        36,
+        32
+      ],
+      "mirror": true
+    },
+    {
+      "shape": "disc",
+      "bone": "Head",
+      "along": 0.55,
+      "offset": [
+        0.036,
+        -0.096,
+        0.0
+      ],
+      "size": [
+        0.018
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        255,
+        140,
+        40
+      ],
+      "glow": true,
+      "mirror": true
+    }
+  ],
+  "detail": {
+    "grime": 0.8,
+    "scars": 3,
+    "blood": 0.1
+  }
 }

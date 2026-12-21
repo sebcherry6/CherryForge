@@ -1,5 +1,5 @@
 {
-  "about": "Commander Brask's security troops. Full armour, red visor.",
+  "about": "Cindrex security unit - Commander Brask's machines. Full plate, red visor, no mercy in the code.",
   "macro": {
     "gender": 1.0,
     "age": 0.5,
@@ -190,5 +190,421 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "robot",
+  "armour": [
+    {
+      "name": "helmet",
+      "bones": [
+        "Head"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.024,
+      "smooth": 10,
+      "z": [
+        0.86,
+        1.1
+      ]
+    },
+    {
+      "name": "chest",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.03,
+      "smooth": 4,
+      "facing": "front",
+      "z": [
+        0.64,
+        0.83
+      ],
+      "trim": [
+        255,
+        36,
+        30
+      ]
+    },
+    {
+      "name": "back",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.028,
+      "smooth": 4,
+      "facing": "back",
+      "z": [
+        0.62,
+        0.82
+      ]
+    },
+    {
+      "name": "abdomen",
+      "bones": [
+        "Spine",
+        "Hips"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.02,
+      "smooth": 2,
+      "facing": [
+        "front",
+        "out"
+      ],
+      "z": [
+        0.52,
+        0.64
+      ],
+      "bands": 3
+    },
+    {
+      "name": "pauldrons",
+      "bones": [
+        "Arm",
+        "Shoulder"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.042,
+      "smooth": 4,
+      "t": [
+        -0.5,
+        0.36
+      ],
+      "trim": [
+        255,
+        36,
+        30
+      ],
+      "bands": 2
+    },
+    {
+      "name": "upper arms",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.016,
+      "smooth": 2,
+      "t": [
+        0.4,
+        0.92
+      ]
+    },
+    {
+      "name": "forearms",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.02,
+      "smooth": 3,
+      "t": [
+        0.1,
+        0.9
+      ]
+    },
+    {
+      "name": "gauntlets",
+      "bones": [
+        "Hand"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.008,
+      "smooth": 1
+    },
+    {
+      "name": "thighs",
+      "bones": [
+        "UpLeg"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.022,
+      "smooth": 3,
+      "t": [
+        0.12,
+        0.8
+      ],
+      "facing": [
+        "front",
+        "out"
+      ]
+    },
+    {
+      "name": "knees",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.026,
+      "smooth": 3,
+      "t": [
+        -0.08,
+        0.12
+      ],
+      "facing": "front"
+    },
+    {
+      "name": "shins",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        64,
+        68,
+        76
+      ],
+      "finish": "painted",
+      "lift": 0.02,
+      "smooth": 3,
+      "t": [
+        0.14,
+        0.84
+      ]
+    },
+    {
+      "name": "boots",
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.012,
+      "smooth": 2
+    }
+  ],
+  "bits": [
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.17,
+        0
+      ],
+      "size": [
+        0.17,
+        0.2,
+        0.07
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ]
+    },
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.208,
+        0
+      ],
+      "size": [
+        0.1,
+        0.012,
+        0.004
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        255,
+        36,
+        30
+      ],
+      "glow": true
+    },
+    {
+      "shape": "disc",
+      "bone": "Spine2",
+      "along": 0.35,
+      "offset": [
+        0,
+        -0.175,
+        0
+      ],
+      "size": [
+        0.028
+      ],
+      "dir": [
+        0,
+        -1,
+        0
+      ],
+      "colour": [
+        255,
+        36,
+        30
+      ],
+      "glow": true
+    },
+    {
+      "shape": "box",
+      "bone": "Head",
+      "along": 0.44,
+      "offset": [
+        0,
+        -0.128,
+        0
+      ],
+      "size": [
+        0.13,
+        0.03,
+        0.02
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        20,
+        20,
+        22
+      ]
+    },
+    {
+      "shape": "box",
+      "bone": "Head",
+      "along": 0.44,
+      "offset": [
+        0,
+        -0.139,
+        0
+      ],
+      "size": [
+        0.11,
+        0.012,
+        0.004
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        255,
+        36,
+        30
+      ],
+      "glow": true
+    },
+    {
+      "shape": "cylinder",
+      "bone": "Head",
+      "along": 0.7,
+      "offset": [
+        0.07,
+        0.03,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.14,
+        0.004
+      ],
+      "dir": [
+        0.1,
+        0.3,
+        1
+      ],
+      "colour": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "shape": "sphere",
+      "bone": "Head",
+      "along": 0.7,
+      "offset": [
+        0.076,
+        0.05,
+        0.068
+      ],
+      "size": [
+        0.007,
+        0.007,
+        0.007
+      ],
+      "colour": [
+        255,
+        36,
+        30
+      ],
+      "glow": true
+    }
+  ],
+  "detail": {
+    "grime": 0.3
+  }
 }

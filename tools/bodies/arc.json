@@ -1,5 +1,5 @@
 {
-  "about": "Tess Okoro - rooftop courier, nerves wired into the grid. Fast and light.",
+  "about": "Tess Okoro - rooftop courier rebuilt as an android after the fall that should have killed her. Her nerves are wired into the grid.",
   "macro": {
     "gender": 0.0,
     "age": 0.38,
@@ -171,5 +171,154 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "android",
+  "armour": [
+    {
+      "name": "shoulder shells",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        222,
+        226,
+        232
+      ],
+      "finish": "plastic",
+      "lift": 0.02,
+      "smooth": 3,
+      "t": [
+        -0.3,
+        0.26
+      ],
+      "facing": [
+        "out",
+        "front",
+        "back"
+      ],
+      "trim": [
+        90,
+        170,
+        255
+      ],
+      "trim_width": 0.003
+    },
+    {
+      "name": "knee shells",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        222,
+        226,
+        232
+      ],
+      "finish": "plastic",
+      "lift": 0.016,
+      "smooth": 3,
+      "t": [
+        -0.06,
+        0.14
+      ],
+      "facing": "front"
+    }
+  ],
+  "glow": [
+    {
+      "eyes": true,
+      "colour": [
+        150,
+        210,
+        255
+      ]
+    },
+    {
+      "name": "arm circuits",
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.82,
+        1.2
+      ],
+      "pattern": "circuit",
+      "colour": [
+        90,
+        170,
+        255
+      ],
+      "count": 18,
+      "width": 2
+    },
+    {
+      "name": "neck lines",
+      "bones": [
+        "Neck"
+      ],
+      "pattern": "circuit",
+      "colour": [
+        90,
+        170,
+        255
+      ],
+      "count": 14,
+      "width": 2
+    },
+    {
+      "name": "leg lines",
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.2,
+        0.75
+      ],
+      "facing": "out",
+      "pattern": "lines",
+      "colour": [
+        90,
+        170,
+        255
+      ],
+      "width": 2
+    }
+  ],
+  "bits": [
+    {
+      "shape": "disc",
+      "bone": "Neck",
+      "along": 0.4,
+      "offset": [
+        0,
+        0.055,
+        0
+      ],
+      "size": [
+        0.014
+      ],
+      "dir": [
+        0,
+        1,
+        0
+      ],
+      "colour": [
+        90,
+        170,
+        255
+      ],
+      "glow": true
+    }
+  ],
+  "detail": {
+    "seams": [
+      "Neck",
+      "Shoulder",
+      "Arm",
+      "ForeArm",
+      "Hand",
+      "Head"
+    ],
+    "grime": 0.2,
+    "blood": 0.1
+  }
 }

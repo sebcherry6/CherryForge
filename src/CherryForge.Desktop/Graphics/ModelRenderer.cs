@@ -58,6 +58,10 @@ public sealed class ModelRenderer : IDisposable
     private const float GuardPace = 0.5f;
     // while a blow's hitbox is out the fist stays out, just drifting on
     private const float ActiveDrift = 0.3f;
+    // Throws are Mixamo's paired Shoulder Throw, cut to the grab-to-slam part (the exporter's --paired): both
+    // halves run this much faster than they were made, which brings the slam round to about when the fight
+    // drops the one thrown on the floor.
+    private const float ThrowPace = 1.8f;
 
     // which rule turns the fight's time into a moment of the clip
     private enum Timing
@@ -71,7 +75,10 @@ public sealed class ModelRenderer : IDisposable
         Lead,       // getting into something (jump-start, crouching, getting up): finished as the fight's is
         Land,       // touching down: the jump's own landing, from the moment its feet met the floor
         Strike,     // a blow or a projectile: the fist (foot, blast) all the way out on the tick it lands
-        Reaction    // everything else (hits, throws, intros): from where it starts moving, at its own pace
+        Throw,      // throwing: the grab on the move's grab frame, then the lift and the slam at ThrowPace
+        Thrown,     // being thrown: held, lifted, flown through the air and slammed down - one clip from the
+                    // grab to lying on the floor, whatever the fight calls each part of it
+        Reaction    // everything else (hits, intros): from where it starts moving, at its own pace
     }
 
     // what to show for an animation the model hasn't got - followed until one turns up
@@ -123,6 +130,13 @@ public sealed class ModelRenderer : IDisposable
         // a walk's place in its stride; where a landing picks its clip up
         public float Stride;
         public float LandFrom;
+        // being thrown: where in the clip they were let go (-1 while still held), ticks since they hit the
+        // floor, the clip time last shown, and how far the model's still catching up to where the fight moved
+        // them (a throw over the shoulder puts them behind the thrower in one tick)
+        public float ThrowRelease = -1f;
+        public int Grounded;
+        public float ThrowSeconds;
+        public float Carry;
 
         // in the air: ticks flown, how far through the flight (0 takeoff, 1 landing), and the fall's pull
         public int Flight;
@@ -168,9 +182,16 @@ public sealed class ModelRenderer : IDisposable
     // loads the fighter's model ahead of time (the fight screen does this before the first frame)
     public void Preload(Fighter fighter) => ModelFor(fighter);
 
-    private FighterModel? ModelFor(Fighter fighter)
+    // the same by the fighter's id - true if they've got a model (the fighter select loads one a frame)
+    public bool Preload(string id) => ModelFor(id) != null;
+
+    // already loaded? (so the select screen knows who's still to come)
+    public bool IsLoaded(string id) => _models.ContainsKey(id);
+
+    private FighterModel? ModelFor(Fighter fighter) => ModelFor(fighter.Character.Id);
+
+    private FighterModel? ModelFor(string id)
     {
-        var id = fighter.Character.Id;
         if (!_models.TryGetValue(id, out var model))
         {
             model = FighterModel.Load(_device, Path.Combine(_fightersFolder, id, "model", "fighter.cfm"));
@@ -194,12 +215,54 @@ public sealed class ModelRenderer : IDisposable
 
         _device.BlendState = BlendState.Opaque;
         _device.DepthStencilState = DepthStencilState.Default;
+        DrawParts(model, shade, tick);
+    }
+
+    // The body's parts: the solid ones first (metal ones shinier), then anything that glows - eyes, seams,
+    // visors - added on over them in its own light, black in its texture showing nothing.
+    private void DrawParts(FighterModel model, Vector3 shade, long tick)
+    {
+        var specular = _effect.SpecularColor;
+        var blend = _device.BlendState;
+        bool glows = false;
         foreach (var part in model.Parts)
         {
+            if (part.Kind == FighterModel.PartKind.Glow)
+            {
+                glows = true;
+                continue;
+            }
+            bool metal = part.Kind == FighterModel.PartKind.Metal;
             _effect.Texture = part.Texture ?? _white;
             _effect.DiffuseColor = part.Colour * shade;
+            _effect.SpecularColor = metal ? new Vector3(0.55f) : specular;
+            _effect.SpecularPower = metal ? 32f : 24f;
             DrawPart(part);
         }
+        _effect.SpecularColor = specular;
+        _effect.SpecularPower = 24f;
+        if (!glows)
+            return;
+
+        var depth = _device.DepthStencilState;
+        _device.BlendState = BlendState.Additive;
+        _device.DepthStencilState = DepthStencilState.DepthRead;
+        _effect.SpecularColor = Vector3.Zero;
+        // a slow breath in the light, so it reads as alive rather than painted on
+        float breath = 0.88f + 0.12f * MathF.Sin(tick * 0.07f);
+        foreach (var part in model.Parts)
+        {
+            if (part.Kind != FighterModel.PartKind.Glow)
+                continue;
+            _effect.Texture = part.Texture ?? _white;
+            _effect.DiffuseColor = Vector3.Zero;
+            _effect.EmissiveColor = part.Colour * shade * breath;
+            DrawPart(part);
+        }
+        _effect.EmissiveColor = Vector3.Zero;
+        _effect.SpecularColor = specular;
+        _device.BlendState = blend;
+        _device.DepthStencilState = depth;
     }
 
     // a dark copy flattened onto the floor, under the light, fading as they go up
@@ -246,6 +309,103 @@ public sealed class ModelRenderer : IDisposable
         }
     }
 
+    // ---- out of a fight: the fighter select ------------------------------------------------------------
+
+    // a pose per fighter for drawing them outside a fight
+    private sealed class Showcase
+    {
+        public readonly Vector3[] Positions;
+        public readonly Quaternion[] Rotations;
+        public readonly Matrix[] Worlds;
+        public readonly Matrix[] Skin;
+
+        public Showcase(int bones)
+        {
+            Positions = new Vector3[bones];
+            Rotations = new Quaternion[bones];
+            Worlds = new Matrix[bones];
+            Skin = new Matrix[bones];
+        }
+    }
+
+    private readonly Dictionary<string, Showcase> _showcases = new(StringComparer.OrdinalIgnoreCase);
+
+    // Draws a fighter on the canvas outside a fight, with the canvas camera (CanvasCamera): "clip" (or the
+    // nearest one they've got) at "seconds", feet at "feet" (canvas pixels, z towards you below 0),
+    // "height" pixels tall, turned "yaw" (0 = facing right, a little less turns them towards you).
+    // "rim" lights their outline from behind; "only" keeps them inside a box on the canvas (a card).
+    public bool DrawShowcase(string id, string clip, float seconds, bool loop, Matrix canvasTransform, Vector3 feet,
+        float height, float yaw, Color rim, Color tint, Rectangle? only = null)
+    {
+        var model = ModelFor(id);
+        if (model == null || model.Height <= 0f)
+            return false;
+        var found = Find(model, clip);
+        if (found == null)
+            return false;
+        if (!_showcases.TryGetValue(id, out var pose))
+        {
+            pose = new Showcase(model.BoneCount);
+            _showcases[id] = pose;
+        }
+        model.Sample(found, seconds, loop, pose.Positions, pose.Rotations);
+        model.Skin(pose.Positions, pose.Rotations, pose.Worlds, pose.Skin);
+
+        var oldViewport = _device.Viewport;
+        var area = CanvasCamera.AreaOf(canvasTransform);
+        _device.Viewport = new Viewport(area);
+        _device.RasterizerState = RasterizerState.CullNone;
+        // a clean depth buffer: they stand in front of whatever panel is behind them
+        _device.Clear(ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
+        if (only is { } box)
+        {
+            float scale = canvasTransform.M11;
+            _device.ScissorRectangle = new Rectangle(
+                area.X + (int)MathF.Floor(box.X * scale), area.Y + (int)MathF.Floor(box.Y * scale),
+                (int)MathF.Ceiling(box.Width * scale), (int)MathF.Ceiling(box.Height * scale));
+            _device.RasterizerState = Scissored;
+        }
+
+        // model space has y up and faces the scene camera down -z; the canvas has y down and its eye at -z -
+        // half a turn about x swaps both without mirroring them
+        float size = height / model.Height;
+        _effect.World = Matrix.CreateScale(size) * Matrix.CreateRotationY(yaw) * Matrix.CreateRotationX(MathHelper.Pi)
+                        * Matrix.CreateTranslation(feet);
+        _effect.View = CanvasCamera.View;
+        _effect.Projection = CanvasCamera.Projection;
+        _effect.SetBoneTransforms(pose.Skin);
+
+        // a warm key light from the top left in front, the rim colour from behind, a little cold light from below
+        _effect.FogEnabled = false;
+        _effect.AmbientLightColor = new Vector3(0.14f, 0.15f, 0.18f);
+        _effect.EmissiveColor = Vector3.Zero;
+        _effect.SpecularColor = new Vector3(0.22f);
+        Light(_effect.DirectionalLight0, new Vector3(0.45f, 0.6f, 0.65f), new Vector3(0.95f, 0.92f, 0.88f), new Vector3(0.4f));
+        var edge = rim.ToVector3();
+        Light(_effect.DirectionalLight1, new Vector3(yaw > -MathHelper.PiOver2 ? -0.55f : 0.55f, 0.3f, -0.78f), edge * 1.3f, edge);
+        Light(_effect.DirectionalLight2, new Vector3(0.1f, -0.75f, 0.65f), new Vector3(0.1f, 0.12f, 0.16f), Vector3.Zero);
+        _effect.Alpha = tint.A / 255f;
+        var shade = tint.A > 0 ? new Vector3(tint.R, tint.G, tint.B) / tint.A : Vector3.Zero;
+
+        _device.BlendState = tint.A < 255 ? BlendState.AlphaBlend : BlendState.Opaque;
+        _device.DepthStencilState = DepthStencilState.Default;
+        _device.SamplerStates[0] = SamplerState.LinearClamp;
+        DrawParts(model, shade, (long)(seconds * 60f));
+        _device.Viewport = oldViewport;
+        _device.RasterizerState = RasterizerState.CullNone;
+        return true;
+    }
+
+    private static readonly RasterizerState Scissored = new() { CullMode = CullMode.None, ScissorTestEnable = true };
+
+    private static void Light(DirectionalLight light, Vector3 direction, Vector3 diffuse, Vector3 specular)
+    {
+        light.Enabled = true;
+        light.Direction = Vector3.Normalize(direction);
+        light.DiffuseColor = diffuse;
+        light.SpecularColor = specular;
+    }
+
     // ---- posing --------------------------------------------------------------------------------------
 
     // works out the fighter's pose for this tick (once, however many times they're drawn)
@@ -273,8 +433,14 @@ public sealed class ModelRenderer : IDisposable
         state.FightState = fighter.State;
         state.StateTime = fighter.StateTime;
         float x = fighter.X.ToFloat();
-        float moved = MathF.Abs(x - state.LastX);
+        float jumped = x - state.LastX;
+        float moved = MathF.Abs(jumped);
         state.LastX = x;
+        // thrown over the shoulder the fight puts them on the far side in one go: the model glides across
+        // instead of popping through the thrower
+        if (state.Timing == Timing.Thrown && moved > 25f)
+            state.Carry -= jumped;
+        state.Carry = MathF.Abs(state.Carry) < 0.5f ? 0f : state.Carry * MathF.Pow(0.78f, advanced);
 
         // turning round swings through facing the camera rather than flipping
         float wanted = fighter.Facing > 0 ? 0f : -MathF.PI;
@@ -289,6 +455,10 @@ public sealed class ModelRenderer : IDisposable
 
         // which animation, and how far into it the fight is
         var name = fighter.Animation?.Name is { Length: > 0 } n ? n : "stand";
+        // thrown: the thrown clip carries on through the fall, the bounce and lying there, until they get up
+        if (state.Timing == Timing.Thrown && (name is "fall" or "bounce" or "lie-down") && state.Clip is { } held
+            && held.Marker("land") > 0f)
+            name = "thrown";
         var (ticks, length, strike, activeEnd) = FightClock(fighter);
         var timing = TimingOf(name, strike);
         // the same move or hit again from the start (a fall carries on through a juggle instead)
@@ -300,6 +470,18 @@ public sealed class ModelRenderer : IDisposable
         state.AnimClock += advanced;
         if (fighter.CurrentFrame is { Time: < 0 })
             state.HoldTicks += advanced;
+        if (state.Timing == Timing.Thrown)
+        {
+            if (state.ThrowRelease < 0f && fighter.State != FighterState.Thrown)
+            {
+                // let go of: from here the clip follows their flight
+                state.ThrowRelease = state.ThrowSeconds;
+                state.Flight = 0;
+                state.FlightProgress = 0f;
+            }
+            else if (state.ThrowRelease >= 0f && !fighter.IsAirborne)
+                state.Grounded += advanced;
+        }
         Fly(fighter, state, advanced, reentered);
 
         var clip = state.Clip;
@@ -417,6 +599,8 @@ public sealed class ModelRenderer : IDisposable
         "lie-down" => Timing.Lie,
         "jump-start" or "stand-to-crouch" or "crouch-to-stand" or "get-up" => Timing.Lead,
         "land" => Timing.Land,
+        "throw" or "throw-back" => Timing.Throw,
+        "thrown" => Timing.Thrown,
         _ => strike >= 0 ? Timing.Strike : Timing.Reaction
     };
 
@@ -465,6 +649,12 @@ public sealed class ModelRenderer : IDisposable
         state.Timing = timing;
         state.Clip = clip;
         state.LandFrom = landFrom;
+        if (timing == Timing.Thrown)
+        {
+            state.ThrowRelease = -1f;
+            state.Grounded = 0;
+            state.ThrowSeconds = clip != null ? Math.Max(0f, clip.Marker("grab")) : 0f;
+        }
     }
 
     // How far through their time in the air they are, from where they are and how fast they're going: the
@@ -481,7 +671,7 @@ public sealed class ModelRenderer : IDisposable
         state.VelY = velY;
         state.WasAirborne = airborne;
 
-        if (state.Timing is not (Timing.Air or Timing.Fall))
+        if (state.Timing is not (Timing.Air or Timing.Fall) && !(state.Timing == Timing.Thrown && state.ThrowRelease >= 0f))
             return;
         state.Flight += advanced;
         float progress;
@@ -627,6 +817,26 @@ public sealed class ModelRenderer : IDisposable
             case Timing.Lie when down >= 0f:
                 return clip.Length;
 
+            case Timing.Throw when clip.Marker("grab") >= 0f:
+                return Math.Min(Math.Max(0f, clip.Marker("grab") - 0.1f) + ticks / 60f * ThrowPace, clip.Length);
+
+            case Timing.Thrown when clip.Marker("land") > clip.Marker("grab"):
+            {
+                float grab = Math.Max(0f, clip.Marker("grab")), land = clip.Marker("land");
+                float t;
+                if (state.ThrowRelease < 0f)
+                    // held: lifted from the grab at the thrower's pace
+                    t = Math.Min(grab + state.AnimClock / 60f * ThrowPace, land - 0.05f);
+                else if (fighter.IsAirborne)
+                    // flying: the rest of the way to the slam, over the flight
+                    t = state.ThrowRelease + (land - state.ThrowRelease) * state.FlightProgress;
+                else
+                    // down: the slam, then lying there
+                    t = Math.Min(land + state.Grounded / 60f, clip.Length);
+                state.ThrowSeconds = t;
+                return t;
+            }
+
             case Timing.Lead:
             {
                 // ends exactly where the next thing starts: the jump's takeoff, or where the clip stops moving
@@ -700,6 +910,7 @@ public sealed class ModelRenderer : IDisposable
         float x = fighter.X.ToFloat() + stage.LocalWidth / 2f - ArenaDefinition.ScreenWidth / 2f;
         if (fighter.IsShaking)
             x += (tick & 2) == 0 ? 1 : -1;
+        x += state.Carry;
         float y = -fighter.Y.ToFloat();
         return Matrix.CreateScale(state.Scale, state.Scale * squash, state.Scale)
                * Matrix.CreateRotationY(state.Yaw)

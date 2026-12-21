@@ -1,9 +1,11 @@
 These atlases were baked with tools/make_fonts.py from three fonts, all licensed under the
-SIL Open Font License 1.1:
+SIL Open Font License 1.1 (the full licences are in the OFL-*.txt files next to this one):
 
 - Inter (Inter Bold and Inter Display Bold) - the WebCherry brand font, used on the studio card.
-  Its arrows and symbols also fill in the ones the other two fonts don't have.
-- Barlow Condensed Bold, by Jeremy Tribby - menus, the HUD and all the smaller text.
-- Metal Mania, by Open Window - the big titles and callouts.
+  Its arrows and symbols also fill in the ones Rajdhani doesn't have.
+- Rajdhani Bold, by the Indian Type Foundry - menus, the HUD and all the smaller text.
+- Orbitron Black, by Matt McInerney and The League of Moveable Type - the big titles, the timer and
+  the callouts. orbitron-metal-64 is the same letters rendered in brushed chrome.
 
-Each font is a PNG (white glyphs on transparent) plus a .txt with the glyph positions.
+Each font is a PNG (white glyphs on transparent, or the chrome ones in colour) plus a .txt with the
+glyph positions. The .txt's first line ends in a size (thousandths) the game draws it at.
