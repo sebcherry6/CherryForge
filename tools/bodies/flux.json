@@ -1,0 +1,116 @@
+{
+  "about": "Subject 00 - walked out of sub-level nine. Gaunt, pale, the Heart glowing through the seams.",
+  "macro": {
+    "gender": 0.5,
+    "age": 0.4,
+    "muscle": 0.45,
+    "weight": 0.1,
+    "height": 0.68,
+    "proportions": 0.3,
+    "caucasian": 1.0
+  },
+  "skin": [
+    168,
+    172,
+    182
+  ],
+  "eyes": [
+    200,
+    240,
+    255
+  ],
+  "hair": {
+    "style": "bald",
+    "brows": [
+      150,
+      152,
+      160
+    ]
+  },
+  "outfit": [
+    {
+      "name": "bodysuit",
+      "colour": [
+        36,
+        38,
+        44
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "Shoulder",
+        "Arm",
+        "ForeArm"
+      ],
+      "z": [
+        0.06,
+        0.84
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        90,
+        230,
+        255
+      ],
+      "bones": [
+        "Spine2"
+      ],
+      "z": [
+        0.745,
+        0.755
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        90,
+        230,
+        255
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.86,
+        0.92
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        90,
+        230,
+        255
+      ],
+      "bones": [
+        "UpLeg"
+      ],
+      "t": [
+        0.5,
+        0.53
+      ]
+    },
+    {
+      "name": "heart",
+      "colour": [
+        150,
+        245,
+        255
+      ],
+      "bones": [
+        "Spine2"
+      ],
+      "z": [
+        0.72,
+        0.745
+      ],
+      "side": ""
+    }
+  ]
+}

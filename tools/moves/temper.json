@@ -1,0 +1,26 @@
+{
+  "fighter": "temper",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "fall": {
+      "mixamo": "c9cdb40b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Dying Falling Backward"
+    },
+    "get-up": {
+      "mixamo": "c9ca7e66-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Kip Up To Standing"
+    },
+    "guard-stand": {
+      "mixamo": "c9c71e73-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Blocking The Chest Area With Both Arms"
+    },
+    "intro": {
+      "mixamo": "c9c63c12-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Fight Idle Thai Chi To Open Stance"
+    },
+    "stand": {
+      "mixamo": "c9c63b43-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Fight Idle Empty Stance"
+    }
+  }
+}

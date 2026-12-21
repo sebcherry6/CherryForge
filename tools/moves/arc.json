@@ -1,0 +1,182 @@
+{
+  "fighter": "arc",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "air-elbow": {
+      "mixamo": "c9cadf65-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Illegal Cross Elbow"
+    },
+    "air-knee": {
+      "mixamo": "c9ca9a5a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Jumping Knee Followed By A Punch"
+    },
+    "blackout": {
+      "mixamo": "c9c7a617-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Back Flip To Uppercut Combo"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-kick": {
+      "mixamo": "c9c6436d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Front Leg Sweep"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "elbow": {
+      "mixamo": "c9c61b83-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Elbow Punch"
+    },
+    "fall": {
+      "mixamo": "c9cdb4c8-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Dying Flying Backward"
+    },
+    "flashover": {
+      "mixamo": "c9ca9f2f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Front Flip To Kick"
+    },
+    "get-up": {
+      "mixamo": "c9ca9df3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Sliding Corkscrew To Kip Up"
+    },
+    "ground-fault": {
+      "mixamo": "c9c8d041-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roll Kick Landing On Hands And Knees"
+    },
+    "grounded": {
+      "mixamo": "c9cab4d0-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hand Stand Kick With Both Feet To Kip Up"
+    },
+    "guard-stand": {
+      "mixamo": "c9c7f658-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Blocking With Arm"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c5f9cb-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hook With The Lead Hand"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9cb01c1-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit From A Left Punch"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cb033b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Light Hit From A Left Punch"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cb04b8-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Medium Hit From A Right Punch"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9caf951-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Ribs"
+    },
+    "hit-low-light": {
+      "mixamo": "c9cafd3d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Hit In The Stomach"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cafbc3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Hit In The Side"
+    },
+    "intro": {
+      "mixamo": "c9cac896-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Swing Backflip To Crouched Land"
+    },
+    "jab": {
+      "mixamo": "c9c5f7e1-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Jab Punch"
+    },
+    "jump-forward": {
+      "mixamo": "c9cd217e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Ninja Running Jump"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "lightning-rod": {
+      "mixamo": "c9cab62f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Evading Projectiles With A Jump Spin"
+    },
+    "live-wire": {
+      "mixamo": "c9cd423b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Flying Sidekick From A Run"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c70794-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Showing Frustration After A Loss"
+    },
+    "low-jab": {
+      "mixamo": "c9cb1594-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Body Jab"
+    },
+    "low-kick": {
+      "mixamo": "c9cd28fc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Low Kick"
+    },
+    "low-sweep": {
+      "mixamo": "c9c7abe7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "360 Leg Sweep Kick"
+    },
+    "overcurrent": {
+      "mixamo": "c9cab378-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Butterfly Twirl Kick"
+    },
+    "rising-palm": {
+      "mixamo": "c9c7aa9c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Uppercut Jab And Open Palm Strike Combo"
+    },
+    "rising-punch": {
+      "mixamo": "c9c9c626-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Left Uppercut Punch"
+    },
+    "roundhouse": {
+      "mixamo": "c9c7fc2e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "A Roundhouse Kick To The Side Of An Opponent"
+    },
+    "run": {
+      "mixamo": "c9cd1b5d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Ninja Run"
+    },
+    "snap-kick": {
+      "mixamo": "c9c6205d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Front Snap Kick With The Lead Foot Advancing"
+    },
+    "spin-kick": {
+      "mixamo": "c9caafaa-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Spinning Flip Kick"
+    },
+    "stand": {
+      "mixamo": "c9cd013a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Ninja Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "taunt": {
+      "mixamo": "c9c911f9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Turning Head To The Side In A Cocky Manner"
+    },
+    "walk-back": {
+      "mixamo": "c9cd191c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Ninja Walk Backward"
+    },
+    "walk-forward": {
+      "mixamo": "c9cd044a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Ninja Sneak Walk"
+    },
+    "win": {
+      "mixamo": "c9c6cbcb-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Ecstatic Jumping With Both Legs And Arms"
+    }
+  }
+}

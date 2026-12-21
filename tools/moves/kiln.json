@@ -1,0 +1,110 @@
+{
+  "fighter": "kiln",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "air-forearm": {
+      "mixamo": "c9cadf65-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Illegal Cross Elbow"
+    },
+    "air-smash": {
+      "mixamo": "c9c713dd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Overhead Two-Hand Attack"
+    },
+    "bulwark": {
+      "mixamo": "460d707b-f0f0-4cea-9db1-c2eda13d8c1f",
+      "what": "Blocking With Both Arms Out"
+    },
+    "club": {
+      "mixamo": "c9c93c1d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Attacking With Left Hand"
+    },
+    "fall": {
+      "mixamo": "c9c93d98-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Dying Falling Onto Back"
+    },
+    "firebrick": {
+      "mixamo": "c9c7a014-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Conjuring Magic And Throwing"
+    },
+    "firing-line": {
+      "mixamo": "3a2c5c31-fe8a-4eb1-98c7-ad6cbb95b547",
+      "what": "Two Handed Casting Spell Towards Ground"
+    },
+    "glaze": {
+      "mixamo": "dd02f795-4bff-4bfa-9658-b6b7dd10817f",
+      "what": "Two Handed Casting Spell Forwards Sustained"
+    },
+    "hammer": {
+      "mixamo": "c9c713dd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Overhead Two-Hand Attack"
+    },
+    "heave": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "hit-high-hard": {
+      "mixamo": "7c05dc7e-088a-48f8-a456-5722c6e9b853",
+      "what": "Large Hit Reaction From The Front"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9cafc81-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Stomach"
+    },
+    "kiln-door": {
+      "mixamo": "c9c95db7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Jump Attack To Idle"
+    },
+    "kiln-lock": {
+      "mixamo": "c9c67ec5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Superhuman One Hand Choke Lift"
+    },
+    "lose-time-over": {
+      "mixamo": "c9cd946f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Big Vegas Defeat Idle"
+    },
+    "low-palm": {
+      "mixamo": "c9c7aa9c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Uppercut Jab And Open Palm Strike Combo"
+    },
+    "low-stomp": {
+      "mixamo": "c9cca5cc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hard Floor Stomp"
+    },
+    "run": {
+      "mixamo": "c9c93cdc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Running"
+    },
+    "shove": {
+      "mixamo": "60e72547-b769-4191-a071-f9869d22828e",
+      "what": "Two Handed Casting Spell Pull In Blast Out"
+    },
+    "stand": {
+      "mixamo": "c9c93f13-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Breathing Idle"
+    },
+    "stoke": {
+      "mixamo": "2779e73d-cd1a-40f7-bc69-22421dba1960",
+      "what": "Two Handed Casting Spell Pull Up And Clap Hands"
+    },
+    "stomp-kick": {
+      "mixamo": "c9c63f53-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Thrust Kick With The Rear Foot"
+    },
+    "taunt": {
+      "mixamo": "c9ccb4c2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Roaring"
+    },
+    "walk-back": {
+      "mixamo": "c9cbef68-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Walking Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "c9c93a8c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Brutal Walk"
+    },
+    "win": {
+      "mixamo": "c9cd953a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Big Vegas Victory Idle"
+    }
+  }
+}

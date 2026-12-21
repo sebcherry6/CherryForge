@@ -1,0 +1,170 @@
+{
+  "fighter": "quench",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "air-light-kick": {
+      "mixamo": "c9cd423b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Flying Sidekick From A Run"
+    },
+    "body-kick": {
+      "mixamo": "c9cd385b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Medium Kick"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "cold-snap": {
+      "mixamo": "c9cd2845-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Spinning Back Kick"
+    },
+    "cold-snap-kick": {
+      "mixamo": "c9c62610-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Spinning Back Kick Advancing"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-kick": {
+      "mixamo": "c9c6436d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Front Leg Sweep"
+    },
+    "crouch-light-kick": {
+      "mixamo": "c9cd28fc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Low Kick"
+    },
+    "crouch-light-punch": {
+      "mixamo": "c9cb144f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Body Jab"
+    },
+    "crouch-punch": {
+      "mixamo": "c9cb1672-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mid Body Jab"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "fall": {
+      "mixamo": "c9cacc74-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Getting Hit And Flipping Backwards"
+    },
+    "flash-freeze": {
+      "mixamo": "c9c62882-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Butterfly Kick Advancing"
+    },
+    "get-up": {
+      "mixamo": "c9ca7e66-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Kip Up To Standing"
+    },
+    "guard-stand": {
+      "mixamo": "460d707b-f0f0-4cea-9db1-c2eda13d8c1f",
+      "what": "Blocking With Both Arms Out"
+    },
+    "hard-water": {
+      "mixamo": "c9c72d42-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Flying Bicycle Kick"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c5f9cb-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hook With The Lead Hand"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9cb516e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit To The Head From A Left Punch"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cb52f3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Light Hit To The Head From A Left Punch"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cb027f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Medium Hit From A Left Punch"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9caf951-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Ribs"
+    },
+    "hit-low-light": {
+      "mixamo": "c9cafbc3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Hit In The Side"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cafaf6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Side"
+    },
+    "intro": {
+      "mixamo": "c9c6b803-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Ready To Combat To Defensive Idle"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "light-kick": {
+      "mixamo": "c9cd28fc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Low Kick"
+    },
+    "light-punch": {
+      "mixamo": "c9cb19f9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Med Head Jab"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c71abe-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Covering Face In Shame After Defeat"
+    },
+    "low-sweep": {
+      "mixamo": "c9c7abe7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "360 Leg Sweep Kick"
+    },
+    "medium-punch": {
+      "mixamo": "c9caec94-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Jab Cross"
+    },
+    "quenched": {
+      "mixamo": "c9c71cfd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Flying Hurricane Kick"
+    },
+    "rising-heel": {
+      "mixamo": "c9c626e0-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Aerial 360 Degree Front Side Rotation Kick With Rear Foot"
+    },
+    "rising-punch": {
+      "mixamo": "c9c9c626-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Left Uppercut Punch"
+    },
+    "roundhouse": {
+      "mixamo": "c9cd3af5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Roundhouse Kick"
+    },
+    "stand": {
+      "mixamo": "c9ca582c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Bouncing Fight Idle With Guard Up"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "steam-kick": {
+      "mixamo": "c9c63db2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With Front Foot Advancing"
+    },
+    "taunt": {
+      "mixamo": "c9c70cc1-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Taunting Pointing At Wrist"
+    },
+    "walk-back": {
+      "mixamo": "c9cadb92-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Boxing Step Backward"
+    },
+    "walk-forward": {
+      "mixamo": "c9cb1b52-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Medium Boxing Step Forward"
+    },
+    "win": {
+      "mixamo": "c9c714c2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Celebrating After A Win"
+    }
+  }
+}

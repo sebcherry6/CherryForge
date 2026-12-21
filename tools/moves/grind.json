@@ -1,0 +1,174 @@
+{
+  "fighter": "grind",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "air-hammer": {
+      "mixamo": "c9c713dd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Overhead Two-Hand Attack"
+    },
+    "air-hook": {
+      "mixamo": "c9c7fb71-b96c-11e4-a802-0aaa78deedf9",
+      "what": "A Hook Punch"
+    },
+    "body-shop": {
+      "mixamo": "c9cb0e71-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Hook Punch To The Body"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "cross": {
+      "mixamo": "c9c7084d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Back Hand Cross"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-kick": {
+      "mixamo": "c9c7090b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Body Punch To The Knee"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "fall": {
+      "mixamo": "c9ca7f74-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Knocked Down From A Punch"
+    },
+    "get-up": {
+      "mixamo": "c9c6d314-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Up From Back"
+    },
+    "guard-crouch": {
+      "mixamo": "c9caf317-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Low Center Block"
+    },
+    "guard-hit-stand": {
+      "mixamo": "03aca155-0078-40a3-a52b-04d3eaa7287d",
+      "what": "Block Reaction"
+    },
+    "guard-stand": {
+      "mixamo": "c9caee1d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "High Center Block"
+    },
+    "haymaker": {
+      "mixamo": "c9cb11ba-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Hook Punch To The Head"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c70b4b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Back Hand Hook"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9cb0870-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Getting Rocked By A Big Uppercut"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cb0575-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Light Hit From A Right Punch"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cb06f7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Medium Hit From A Straight Punch"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9cafc81-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Stomach"
+    },
+    "hit-low-light": {
+      "mixamo": "c9cb0034-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Body Hit By A Straight Punch"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cafdf9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Hit To The Body By A Straight"
+    },
+    "intro": {
+      "mixamo": "c9c7253f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Warm Up Exercise"
+    },
+    "jab": {
+      "mixamo": "c9cb1733-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Head Jab"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "knuckle-furnace": {
+      "mixamo": "c9c7f1df-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Quad Punch Combo"
+    },
+    "last-round": {
+      "mixamo": "c9caf5b4-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Eight Punch Combo"
+    },
+    "lead-hook": {
+      "mixamo": "c9cb1308-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mid Hook Punch To The Head"
+    },
+    "lights-out": {
+      "mixamo": "c9c7a268-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Various Punches To A Punching Bag"
+    },
+    "lose-time-over": {
+      "mixamo": "c9cb3878-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Defeat From A Boxing Loss"
+    },
+    "low-hook": {
+      "mixamo": "c9cb0db7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Hook Punch To The Body"
+    },
+    "low-jab": {
+      "mixamo": "c9cb144f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Body Jab"
+    },
+    "overhand": {
+      "mixamo": "c9c5fab8-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hook Punch With The Rear Hand"
+    },
+    "ring-rust": {
+      "mixamo": "c9caf4f2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Four Punch Combo"
+    },
+    "rising-punch": {
+      "mixamo": "c9c71880-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Lead Hand Uppercut"
+    },
+    "roundhouse": {
+      "mixamo": "c9c70c09-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Illegal Knee"
+    },
+    "stand": {
+      "mixamo": "c9cadd1a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Bouncing Boxing Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "taunt": {
+      "mixamo": "c9cb3946-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Taunt"
+    },
+    "uppercut": {
+      "mixamo": "c9c70319-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Back Hand Uppercut"
+    },
+    "walk-back": {
+      "mixamo": "c9cadc5e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Medium Boxing Step Backward"
+    },
+    "walk-forward": {
+      "mixamo": "c9c720b7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Advancing Forward"
+    },
+    "win": {
+      "mixamo": "c9cb3a87-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Victory From A Boxing Win"
+    }
+  }
+}

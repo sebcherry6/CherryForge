@@ -1,0 +1,135 @@
+{
+  "about": "Ilya Fen - Cindrex maintenance engineer. Overalls, tool belt, prepared for anything.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.58,
+    "muscle": 0.45,
+    "weight": 0.52,
+    "height": 0.5,
+    "proportions": 0.5,
+    "caucasian": 0.9,
+    "asian": 0.1
+  },
+  "skin": [
+    214,
+    174,
+    146
+  ],
+  "eyes": [
+    80,
+    70,
+    50
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      78,
+      54,
+      36
+    ],
+    "beard": [
+      80,
+      58,
+      40
+    ],
+    "line": 0.915
+  },
+  "outfit": [
+    {
+      "name": "undershirt",
+      "colour": [
+        90,
+        92,
+        96
+      ],
+      "bones": [
+        "Spine1",
+        "Spine2",
+        "Shoulder",
+        "Arm"
+      ],
+      "z": [
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "name": "overalls",
+      "colour": [
+        150,
+        84,
+        32
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine",
+        "Spine1"
+      ],
+      "z": [
+        0,
+        0.75
+      ]
+    },
+    {
+      "name": "tool belt",
+      "colour": [
+        52,
+        40,
+        30
+      ],
+      "bones": [
+        "Hips",
+        "Spine",
+        "UpLeg"
+      ],
+      "z": [
+        0.55,
+        0.585
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "gloves",
+      "colour": [
+        60,
+        60,
+        62
+      ],
+      "bones": [
+        "Hand*"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        36,
+        30,
+        26
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.78,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        36,
+        30,
+        26
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "about": "Tess Okoro - rooftop courier, nerves wired into the grid. Fast and light.",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.38,
+    "muscle": 0.6,
+    "weight": 0.3,
+    "height": 0.5,
+    "proportions": 0.8,
+    "african": 0.8,
+    "caucasian": 0.2
+  },
+  "skin": [
+    112,
+    76,
+    58
+  ],
+  "eyes": [
+    40,
+    25,
+    18
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      18,
+      14,
+      14
+    ],
+    "line": 0.9
+  },
+  "outfit": [
+    {
+      "name": "leggings",
+      "colour": [
+        20,
+        20,
+        24
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine"
+      ],
+      "z": [
+        0,
+        0.6
+      ]
+    },
+    {
+      "name": "jacket",
+      "colour": [
+        232,
+        196,
+        40
+      ],
+      "bones": [
+        "Spine1",
+        "Spine2",
+        "Shoulder",
+        "Arm"
+      ],
+      "z": [
+        0.68,
+        0.86
+      ]
+    },
+    {
+      "name": "sleeves",
+      "colour": [
+        232,
+        196,
+        40
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        -1,
+        0.8
+      ]
+    },
+    {
+      "name": "collar",
+      "colour": [
+        30,
+        30,
+        34
+      ],
+      "bones": [
+        "Spine2",
+        "Shoulder"
+      ],
+      "z": [
+        0.8,
+        0.84
+      ]
+    },
+    {
+      "name": "wire",
+      "colour": [
+        60,
+        220,
+        255
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.82,
+        0.86
+      ]
+    },
+    {
+      "name": "wire",
+      "colour": [
+        60,
+        220,
+        255
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.3,
+        0.33
+      ]
+    },
+    {
+      "name": "wire",
+      "colour": [
+        60,
+        220,
+        255
+      ],
+      "bones": [
+        "Neck"
+      ],
+      "t": [
+        0.2,
+        0.32
+      ]
+    },
+    {
+      "name": "sneakers",
+      "colour": [
+        236,
+        236,
+        236
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "sneakers",
+      "colour": [
+        236,
+        236,
+        236
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.88,
+        2
+      ],
+      "kind": "hard"
+    }
+  ]
+}

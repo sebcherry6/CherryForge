@@ -1,0 +1,111 @@
+{
+  "about": "Maren Holt - undefeated cage fighter. MMA kit, auburn crop.",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.45,
+    "muscle": 0.72,
+    "weight": 0.42,
+    "height": 0.55,
+    "proportions": 0.75,
+    "caucasian": 0.85,
+    "asian": 0.15
+  },
+  "skin": [
+    232,
+    192,
+    162
+  ],
+  "eyes": [
+    60,
+    100,
+    70
+  ],
+  "hair": {
+    "style": "cap",
+    "colour": [
+      118,
+      48,
+      28
+    ],
+    "length": "medium"
+  },
+  "outfit": [
+    {
+      "name": "sports top",
+      "colour": [
+        24,
+        24,
+        28
+      ],
+      "bones": [
+        "Spine1",
+        "Spine2",
+        "Shoulder"
+      ],
+      "z": [
+        0.64,
+        0.83
+      ]
+    },
+    {
+      "name": "shorts",
+      "colour": [
+        55,
+        58,
+        66
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Spine"
+      ],
+      "z": [
+        0.44,
+        0.6
+      ]
+    },
+    {
+      "name": "shorts trim",
+      "colour": [
+        90,
+        130,
+        170
+      ],
+      "bones": [
+        "UpLeg"
+      ],
+      "z": [
+        0.44,
+        0.46
+      ]
+    },
+    {
+      "name": "gloves",
+      "colour": [
+        22,
+        22,
+        24
+      ],
+      "bones": [
+        "Hand*"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "gloves",
+      "colour": [
+        22,
+        22,
+        24
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.88,
+        2
+      ],
+      "kind": "hard"
+    }
+  ]
+}

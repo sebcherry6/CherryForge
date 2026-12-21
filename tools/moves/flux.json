@@ -1,0 +1,134 @@
+{
+  "fighter": "flux",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "arrhythmia": {
+      "mixamo": "2779e73d-cd1a-40f7-bc69-22421dba1960",
+      "what": "Two Handed Casting Spell Pull Up And Clap Hands"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "dazed": {
+      "mixamo": "c9c6dab7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Scratching Idle"
+    },
+    "fall": {
+      "mixamo": "c9cbda5a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Getting Hit And Falling Onto Back"
+    },
+    "feedback": {
+      "mixamo": "60e72547-b769-4191-a071-f9869d22828e",
+      "what": "Two Handed Casting Spell Pull In Blast Out"
+    },
+    "flatline": {
+      "mixamo": "c9c80157-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Casting A Ressurection Or Summon Spell"
+    },
+    "get-up": {
+      "mixamo": "c9c6b165-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Laying On Back To Standing Up"
+    },
+    "heart-shard": {
+      "mixamo": "a3d120fd-c26a-46c7-a4a0-59c1c5d8157c",
+      "what": "One Handed Casting Spell Fowards"
+    },
+    "heavy-punch": {
+      "mixamo": "c9cbd7ad-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Swipe Attack"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9c68ad5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Reaction Hit Stumble Back"
+    },
+    "hit-high-light": {
+      "mixamo": "c9c68a0f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Reaction Hit Flinches"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9c68a0f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Reaction Hit Flinches"
+    },
+    "intro": {
+      "mixamo": "c9c685de-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Transition Ready To Alert"
+    },
+    "ki-beam": {
+      "mixamo": "dd02f795-4bff-4bfa-9658-b6b7dd10817f",
+      "what": "Two Handed Casting Spell Forwards Sustained"
+    },
+    "ki-blast": {
+      "mixamo": "6e2dad1a-2725-4df2-adb9-20dd3007ca8c",
+      "what": "Two Handed Casting Spell Fowards"
+    },
+    "light-kick": {
+      "mixamo": "c9c682be-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Snap Kick With Rear Foot"
+    },
+    "light-punch": {
+      "mixamo": "c9c67f8b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Jab Punch Attack Right Arm"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c6b693-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie In Agony"
+    },
+    "medium-kick": {
+      "mixamo": "c9c684c5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Thrust Kick With Rear Foot"
+    },
+    "medium-punch": {
+      "mixamo": "c9c68115-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Attack With Right Hand"
+    },
+    "overclock": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "phase-back": {
+      "mixamo": "c9c8f3f4-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Jumping Backwards Dodge"
+    },
+    "phase-step": {
+      "mixamo": "c9cab62f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Evading Projectiles With A Jump Spin"
+    },
+    "run": {
+      "mixamo": "c9cbd905-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Running"
+    },
+    "stand": {
+      "mixamo": "c9c6b467-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Upright Twitching Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "taunt": {
+      "mixamo": "c9ccbc37-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Screaming"
+    },
+    "walk-back": {
+      "mixamo": "c9cbef68-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Walking Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "c9c61776-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Creeping Zombie Walk"
+    },
+    "win": {
+      "mixamo": "c9c6b3ad-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Twitching Idle"
+    }
+  }
+}

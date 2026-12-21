@@ -1,0 +1,124 @@
+{
+  "about": "Silvan Roth - counter kickboxer, lean and patient. Muay Thai kit in ice blue.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.48,
+    "muscle": 0.72,
+    "weight": 0.35,
+    "height": 0.7,
+    "proportions": 0.8,
+    "caucasian": 0.6,
+    "asian": 0.4
+  },
+  "skin": [
+    222,
+    186,
+    152
+  ],
+  "eyes": [
+    40,
+    30,
+    25
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      30,
+      26,
+      24
+    ],
+    "line": 0.895
+  },
+  "outfit": [
+    {
+      "name": "shorts",
+      "colour": [
+        70,
+        150,
+        205
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Spine"
+      ],
+      "z": [
+        0.43,
+        0.585
+      ]
+    },
+    {
+      "name": "band",
+      "colour": [
+        230,
+        235,
+        240
+      ],
+      "bones": [
+        "Hips",
+        "Spine",
+        "UpLeg"
+      ],
+      "z": [
+        0.56,
+        0.6
+      ]
+    },
+    {
+      "name": "wraps",
+      "colour": [
+        150,
+        190,
+        215
+      ],
+      "bones": [
+        "Hand*"
+      ]
+    },
+    {
+      "name": "wraps",
+      "colour": [
+        150,
+        190,
+        215
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "ankle supports",
+      "colour": [
+        225,
+        230,
+        235
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.82,
+        2
+      ]
+    },
+    {
+      "name": "ankle supports",
+      "colour": [
+        225,
+        230,
+        235
+      ],
+      "bones": [
+        "Foot"
+      ],
+      "t": [
+        -1,
+        0.45
+      ]
+    }
+  ]
+}
