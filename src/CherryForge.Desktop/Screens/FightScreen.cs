@@ -89,6 +89,9 @@ public sealed class FightScreen : IScreen, IHasMusic
         var p2 = new Fighter(setup.P2, playerNumber: 2, paletteNumber: setup.P2Palette);
         bool training = setup.Mode == GameMode.Training;
         _match = new Match(arena.Stage, p1, p2, training ? MatchRules.CombatLab : story?.Rules);
+        // load the 3D models now - loading them on the first frame of the fight makes it stutter
+        _assets.Models.Preload(p1);
+        _assets.Models.Preload(p2);
 
         // simple inputs only matter for a person's side; the CPU types motions
         var settings = game.Settings;
@@ -206,6 +209,9 @@ public sealed class FightScreen : IScreen, IHasMusic
         // live rigs (lit by the arena) or the baked sprites - to compare the two
         if (input.Pressed(Keys.F4))
             _assets.FighterRenderer.LiveRigs = !_assets.FighterRenderer.LiveRigs;
+        // 3D models or sprites, for fighters that have a model
+        if (input.Pressed(Keys.F6))
+            _assets.Models.Enabled = !_assets.Models.Enabled;
         if (_dummy != null && input.Pressed(Keys.F2))
             _dummy.Mode = (DummyMode)(((int)_dummy.Mode + 1) % Enum.GetValues<DummyMode>().Length);
         if (_dummy != null && input.Pressed(Keys.F3))
@@ -776,6 +782,8 @@ public sealed class FightScreen : IScreen, IHasMusic
         world.Fit(area);
         var transform = world.Transform;
         var fighters = _assets.FighterRenderer;
+        var models = _assets.Models;
+        var arena = _arena.Native;
 
         // fighters with a rig are posed and lit live first - each into its own target, so before the world's
         fighters.Prepare(batch, _match.P1, _arena.Native, _tick);
@@ -808,6 +816,11 @@ public sealed class FightScreen : IScreen, IHasMusic
         {
             if (VictimLook(fighter) == null)
                 continue;
+            if (models.Draws(fighter))
+            {
+                models.DrawShadow(fighter, stage, arena, cameraX, cameraY, _tick);
+                continue;
+            }
             batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
             fighters.DrawShadow(batch, fighter, stage, cameraX, cameraY);
             batch.End();
@@ -816,7 +829,7 @@ public sealed class FightScreen : IScreen, IHasMusic
         // afterimages trailing behind anyone moving fast
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         foreach (var fighter in new[] { back, front })
-            if (VictimLook(fighter) != null)
+            if (VictimLook(fighter) != null && !models.Draws(fighter))
                 _fx.DrawAfterimages(batch, fighters, fighter, stage, cameraX, cameraY);
         batch.End();
         foreach (var fighter in new[] { back, front })
@@ -824,6 +837,11 @@ public sealed class FightScreen : IScreen, IHasMusic
             if (VictimLook(fighter) is not { } look)
                 continue; // burned, melted or shattered away
 
+            if (models.Draws(fighter))
+            {
+                models.Draw(fighter, stage, arena, cameraX, cameraY, _tick, look.Tint == Color.White ? null : look.Tint, look.Squash);
+                continue;
+            }
             batch.Begin(samplerState: FighterRenderer.SamplerFor(fighter), transformMatrix: transform);
             fighters.Draw(batch, fighter, stage, cameraX, cameraY, _tick,
                 look.Tint == Color.White ? null : look.Tint, look.Squash);
@@ -851,19 +869,26 @@ public sealed class FightScreen : IScreen, IHasMusic
         }
 
         // glows on top of the fighters: a pulsing burn while buffed, a bright flash for a super pause
+        void Glow(Fighter who, Color colour)
+        {
+            if (models.Draws(who))
+                models.DrawGlow(who, stage, arena, cameraX, cameraY, _tick, colour);
+            else
+                fighters.DrawGlow(batch, who, stage, cameraX, cameraY, colour);
+        }
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
         foreach (var fighter in new[] { back, front })
         {
             if (fighter == superPauseOwner)
-                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
+                Glow(fighter, ForgeColours.Molten * (0.45f + 0.2f * MathF.Sin(_tick * 0.6f)));
             else if (fighter.IsBuffed)
-                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
+                Glow(fighter, ForgeColours.Molten * (0.18f + 0.1f * MathF.Sin(_tick * 0.25f)));
             else if (_fx.FiringGlow(fighter, _match.Projectiles, _tick) is { } kiLight)
-                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, kiLight);
+                Glow(fighter, kiLight);
             else if (fighter.IsCharging)
-                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, _fx.KiColour(fighter.Character) * (0.35f + 0.15f * MathF.Sin(_tick * 0.8f)));
+                Glow(fighter, _fx.KiColour(fighter.Character) * (0.35f + 0.15f * MathF.Sin(_tick * 0.8f)));
             else if (fighter.Overheated)
-                fighters.DrawGlow(batch, fighter, stage, cameraX, cameraY, ForgeColours.Ember * (0.1f + 0.06f * MathF.Sin(_tick * 0.35f)));
+                Glow(fighter, ForgeColours.Ember * (0.1f + 0.06f * MathF.Sin(_tick * 0.35f)));
         }
         _fx.DrawAuras(batch, _assets.Primitives, _match, stage, cameraX, cameraY, _tick);
         _fx.DrawWorldGlows(batch, _assets.Primitives, stage, cameraX, cameraY);

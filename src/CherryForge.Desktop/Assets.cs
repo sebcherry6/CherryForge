@@ -34,6 +34,8 @@ public sealed class Assets : IDisposable
     public required FighterRenderer FighterRenderer { get; init; }
     public required ArenaRenderer ArenaRenderer { get; init; }
     public required SceneRenderer SceneRenderer { get; init; }
+    // fighters drawn as 3D models in the arena (content/fighters/<id>/model), where they have one
+    public required ModelRenderer Models { get; init; }
     public required ComicUi Comic { get; init; }
     public required FilmGrade Grade { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
@@ -110,6 +112,7 @@ public sealed class Assets : IDisposable
             FighterRenderer = new FighterRenderer(cache, world, new RigLibrary(device, content.RigsFolder, content.FightersFolder), new RigComposer(device)),
             ArenaRenderer = new ArenaRenderer(cache, primitives),
             SceneRenderer = new SceneRenderer(device, cache),
+            Models = new ModelRenderer(device, content.FightersFolder),
             Comic = new ComicUi(device),
             Grade = new FilmGrade(device),
             Characters = characters,
@@ -148,6 +151,7 @@ public sealed class Assets : IDisposable
         Music.Dispose();
         World.Dispose();
         SceneRenderer.Dispose();
+        Models.Dispose();
         Grade.Dispose();
         Comic.Dispose();
     }

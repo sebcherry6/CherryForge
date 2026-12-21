@@ -60,22 +60,15 @@ public sealed class SceneRenderer : IDisposable
         _device.BlendState = BlendState.Opaque;
         _device.SamplerStates[0] = SamplerState.LinearWrap;
 
-        // looking straight ahead from Eye, with the lens shifted so the screen shows the fight plane from
-        // Height - 120 to Height + 120 - exactly what a flat arena shows - however high the camera really is
-        var camera = scene.Camera(cameraX, cameraY, arena.Stage.ZOffset);
-        var eye = new Vector3(camera.X, camera.Eye, camera.Distance);
-        _effect.View = Matrix.CreateLookAt(eye, new Vector3(camera.X, camera.Eye, 0), Vector3.Up);
-        const float near = 2f;
-        float k = near / camera.Distance;
-        float halfWidth = ArenaDefinition.ScreenWidth / 2f, halfHeight = ArenaDefinition.ScreenHeight / 2f;
-        float below = camera.Height - halfHeight - camera.Eye, above = camera.Height + halfHeight - camera.Eye;
-        _effect.Projection = Matrix.CreatePerspectiveOffCenter(-halfWidth * k, halfWidth * k, below * k, above * k, near, 20000f);
+        var (view, projection) = CameraFor(arena.Stage, arena, cameraX, cameraY);
+        _effect.View = view;
+        _effect.Projection = projection;
 
         _effect.FogEnabled = scene.FogEnd > scene.FogStart;
         _effect.FogColor = new Vector3(scene.FogColour.R, scene.FogColour.G, scene.FogColour.B) / 255f;
         _effect.FogStart = scene.FogStart;
         _effect.FogEnd = scene.FogEnd;
-        Light(arena, tick);
+        ApplyLights(_effect, arena, tick);
 
         float seconds = tick / 60f;
         foreach (var mesh in built.Meshes)
@@ -133,12 +126,36 @@ public sealed class SceneRenderer : IDisposable
         }
     }
 
+    // The camera for the fight in 3D - the arena's scene, and the 3D fighters standing in it. Looking straight
+    // ahead from Eye, with the lens shifted so the screen shows the fight plane from Height - 120 to
+    // Height + 120 - exactly what a flat arena shows - however high the camera really is. An arena without a
+    // scene gets a plain camera at a middling distance, so 3D fighters still stand where its sprites would.
+    public static (Matrix View, Matrix Projection) CameraFor(StageDefinition stage, ArenaDefinition? arena, float cameraX, float cameraY)
+    {
+        var camera = arena?.Scene is { } scene
+            ? scene.Camera(cameraX, cameraY, stage.ZOffset)
+            : PlainCamera(cameraX, cameraY, stage.ZOffset);
+        var eye = new Vector3(camera.X, camera.Eye, camera.Distance);
+        var view = Matrix.CreateLookAt(eye, new Vector3(camera.X, camera.Eye, 0), Vector3.Up);
+        const float near = 2f;
+        float k = near / camera.Distance;
+        float halfWidth = ArenaDefinition.ScreenWidth / 2f, halfHeight = ArenaDefinition.ScreenHeight / 2f;
+        float below = camera.Height - halfHeight - camera.Eye, above = camera.Height + halfHeight - camera.Eye;
+        return (view, Matrix.CreatePerspectiveOffCenter(-halfWidth * k, halfWidth * k, below * k, above * k, near, 20000f));
+    }
+
+    private static (float X, float Height, float Eye, float Distance) PlainCamera(float cameraX, float cameraY, float zOffset)
+    {
+        float height = zOffset - cameraY - ArenaDefinition.ScreenHeight / 2f;
+        return (cameraX, height, height, 400f);
+    }
+
     // the arena's first three lights, as lights shining in from where they are towards the middle of the stage
-    private void Light(ArenaDefinition arena, long tick)
+    public static void ApplyLights(IEffectLights effect, ArenaDefinition arena, long tick)
     {
         var a = arena.Ambient;
-        _effect.AmbientLightColor = new Vector3(a.R, a.G, a.B) / 255f * 0.55f;
-        var slots = new[] { _effect.DirectionalLight0, _effect.DirectionalLight1, _effect.DirectionalLight2 };
+        effect.AmbientLightColor = new Vector3(a.R, a.G, a.B) / 255f * 0.55f;
+        var slots = new[] { effect.DirectionalLight0, effect.DirectionalLight1, effect.DirectionalLight2 };
         for (int i = 0; i < slots.Length; i++)
         {
             if (i >= arena.Lights.Count)

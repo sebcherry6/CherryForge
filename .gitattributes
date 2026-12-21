@@ -31,3 +31,4 @@
 *.snd binary
 *.act binary
 *.ico binary
+*.cfm filter=lfs diff=lfs merge=lfs -text
