@@ -1,0 +1,102 @@
+{
+  "fighter": "cindrex-enforcer",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "baton-jab": {
+      "mixamo": "206eb090-d72e-4e45-8b72-d0c85c653795",
+      "what": "Left To Right Attack With Torch"
+    },
+    "baton-swing": {
+      "mixamo": "27285e81-ea46-448c-8ee2-fc2cccccddba",
+      "what": "Two Hit Combo Attack With Torch"
+    },
+    "butt-strike": {
+      "mixamo": "c9ced9ca-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Two Hit Combo Attack With Axe"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "fall": {
+      "mixamo": "e13a58d8-0104-45a5-9837-03fc3c307632",
+      "what": "Death Falling Backwards"
+    },
+    "front-kick": {
+      "mixamo": "c9ced674-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Kick With Right Foot Holding Axe"
+    },
+    "get-up": {
+      "mixamo": "c9c6d314-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Up From Back"
+    },
+    "heavy-punch": {
+      "mixamo": "37425bc0-64ff-4207-b32d-9942fccb1025",
+      "what": "Two Hit Combo Attack With Torch"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9ceddf6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hit Reaction From The Right With Axe"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cedd30-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hit Reaction From The Left With Axe"
+    },
+    "intro": {
+      "mixamo": "1129449a-6a47-4278-abaf-6e7d67ca9963",
+      "what": "Equipping Torch And Lighting With Right Hand"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "low-poke": {
+      "mixamo": "c9ced897-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Kick With Right Foot Holding Axe"
+    },
+    "roundhouse": {
+      "mixamo": "c9c5fba3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With The Rear Foot"
+    },
+    "run": {
+      "mixamo": "b5b82299-62da-49dd-ac55-9fde07ae45d8",
+      "what": "Running Forwards With Torch"
+    },
+    "stand": {
+      "mixamo": "e8c2c8c3-6aec-46d8-a6ff-14bc248f7694",
+      "what": "Standing Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "stun-shot": {
+      "mixamo": "a3d120fd-c26a-46c7-a4a0-59c1c5d8157c",
+      "what": "One Handed Casting Spell Fowards"
+    },
+    "taunt": {
+      "mixamo": "c9cee1d2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Banging Axe On Chest"
+    },
+    "walk-back": {
+      "mixamo": "c9cbef68-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Walking Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "0d90567f-2d0e-4f9a-8e41-f4a53dc0d418",
+      "what": "Walking Forward With Torch"
+    },
+    "win": {
+      "mixamo": "c9cee10b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Battlecry With Axe"
+    }
+  }
+}

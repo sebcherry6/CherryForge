@@ -1,0 +1,150 @@
+{
+  "about": "Kade Vorhal - ex-Cindrex security, balanced martial artist. Tactical gear with ember trim.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.5,
+    "muscle": 0.72,
+    "weight": 0.5,
+    "height": 0.6,
+    "proportions": 0.75,
+    "caucasian": 0.6,
+    "asian": 0.25,
+    "african": 0.15
+  },
+  "skin": [
+    208,
+    164,
+    134
+  ],
+  "eyes": [
+    70,
+    92,
+    112
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      45,
+      32,
+      24
+    ],
+    "line": 0.9
+  },
+  "outfit": [
+    {
+      "name": "trousers",
+      "colour": [
+        44,
+        46,
+        50
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine"
+      ],
+      "z": [
+        0,
+        0.585
+      ]
+    },
+    {
+      "name": "top",
+      "colour": [
+        30,
+        32,
+        36
+      ],
+      "bones": [
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "Shoulder"
+      ],
+      "z": [
+        0.56,
+        0.86
+      ]
+    },
+    {
+      "name": "belt",
+      "colour": [
+        200,
+        92,
+        30
+      ],
+      "bones": [
+        "Hips",
+        "Spine",
+        "UpLeg"
+      ],
+      "z": [
+        0.565,
+        0.595
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "wraps",
+      "colour": [
+        190,
+        80,
+        28
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.72,
+        2
+      ]
+    },
+    {
+      "name": "gloves",
+      "colour": [
+        26,
+        26,
+        28
+      ],
+      "bones": [
+        "Hand",
+        "HandThumb1",
+        "HandIndex1",
+        "HandMiddle1",
+        "HandRing1",
+        "HandPinky1"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        24,
+        24,
+        26
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.74,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        24,
+        24,
+        26
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    }
+  ]
+}

@@ -8,12 +8,17 @@
 # moved onto this character here. --alias saves a clip under another fight name as well (Kiln's own stance),
 # --drop leaves clips out (spares that were only there to be aliased).
 #
+# --moves tools/moves/<fighter>.json --library <folder> gives a fighter their own animations: the move list
+# says which Mixamo animation plays each fight animation, and the library folder holds them downloaded as
+# mx_<mixamo id>.fbx. Anything the list doesn't name comes from --clips as usual.
+#
 # What ends up in the file, all in the game's 3D axes (x the way the fighter faces, y up, z towards the camera)
 # and in metres: the mesh with its skin weights, the skeleton, and every animation baked to each bone's
 # position and rotation 30 times a second. The game just plays those back - no curves, no retargeting at
 # runtime. Layout is in src/CherryForge.Desktop/Graphics/FighterModel.cs, which reads it.
 
 import argparse
+import json
 import math
 import os
 import pickle
@@ -39,7 +44,7 @@ OPEN_HANDS = ("ki-", "throw", "thrown", "fall", "lie-down", "get-up", "bounce", 
 
 FORMAT_VERSION = 2
 # bumped whenever bake() keeps something new, so clips cached by an older version get baked again
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 # the joints that touch the floor when standing - for telling when a clip leaves the ground
 FEET = ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")
 # what moves when a clip is really doing something - for trimming the standing about at either end
@@ -56,7 +61,11 @@ def fresh():
 
 def load(path):
     fresh()
-    bpy.ops.import_scene.fbx(filepath=path)
+    if path.endswith(".blend"):
+        # a body made by build_fighter_body.py
+        bpy.ops.wm.open_mainfile(filepath=path)
+    else:
+        bpy.ops.import_scene.fbx(filepath=path)
     armatures = [o for o in bpy.data.objects if o.type == "ARMATURE"]
     if not armatures:
         raise RuntimeError(f"{path} has no skeleton in it")
@@ -179,8 +188,9 @@ class Character:
 class Clip:
     """One animation, moved onto the character and baked in the game's axes."""
 
-    def __init__(self, name, frames, fps, contact, travel, markers=None):
+    def __init__(self, name, frames, fps, contact, travel, markers=None, source=""):
         self.name, self.frames, self.fps, self.contact, self.travel = name, frames, fps, contact, travel
+        self.source = source
         # moments in the clip the game lines the fight up with, in seconds (see markers())
         self.markers = markers or {}
         self.version = CACHE_VERSION
@@ -283,7 +293,7 @@ def bake(character, path, name, fist):
         + (f", walks {travel:.2f} m/s" if travel > 0 else "") + ("" if has_fingers else " (fists added)"))
     if found:
         log(f"{name}: " + ", ".join(f"{k} {v:.2f}s" for k, v in found.items()))
-    return Clip(name, baked, fps, contact, travel, found), frames
+    return Clip(name, baked, fps, contact, travel, found, os.path.basename(path)), frames
 
 
 def markers(character, frames, fps):
@@ -306,6 +316,17 @@ def markers(character, frames, fps):
     if busy:
         found["in"] = max(0, busy[0] - 2) / fps
         found["out"] = min(n - 1, busy[-1] + 1) / fps
+
+    # does it loop (ends the way it starts), and its peak: the frame furthest from how it starts (a block's
+    # guard all the way up), both measured on the hands, feet and head against the hips
+    def shape(f):
+        hips = at(f, "Hips")
+        return [at(f, b) - hips for b in ("Head", "LeftHand", "RightHand", "LeftFoot", "RightFoot")]
+    first = shape(0)
+    apart = [sum((a - b).length for a, b in zip(shape(f), first)) / 5 for f in range(n)]
+    if apart[-1] < 0.03:
+        found["loop"] = 1.0
+    found["hold"] = max(range(n), key=lambda f: apart[f]) / fps
 
     # off the floor: the lowest foot joint well clear of where it sits when standing. The floor is taken from
     # the skeleton at rest, or from the clip itself if its feet go lower (most clips are mostly on the ground).
@@ -437,6 +458,8 @@ def main():
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--alias", nargs="*", default=[])
     parser.add_argument("--drop", nargs="*", default=[], help="clips to leave out of the file (after aliasing)")
+    parser.add_argument("--moves", default=None, help="the fighter's move list (tools/moves/<fighter>.json)")
+    parser.add_argument("--library", default=None, help="folder of downloaded mx_<mixamo id>.fbx animations")
     parser.add_argument("--fist", default="guard-stand")
     parser.add_argument("--cache", default=None, help="folder for baked clips (shared between fighters on one skin)")
     parser.add_argument("--budget", type=float, default=0, help="stop baking after this many seconds (0 = no limit)")
@@ -445,9 +468,22 @@ def main():
     character = Character(args.skin, os.path.dirname(os.path.abspath(args.out)))
     log(f"{args.skin}: {len(character.names)} bones, {character.height():.2f} m tall")
 
-    files = sorted(f for f in os.listdir(args.clips) if f.endswith(".fbx") and not f.startswith("_"))
+    # fight name -> source file: the shared clips, with the fighter's own move list on top
+    sources = {f[:-4]: os.path.join(args.clips, f) for f in os.listdir(args.clips)
+               if f.endswith(".fbx") and not f.startswith("_")}
+    own = set()
+    if args.moves:
+        moves = json.load(open(args.moves))["clips"]
+        for fight_name, move in moves.items():
+            path = os.path.join(args.library or "", f"mx_{move['mixamo']}.fbx")
+            if os.path.exists(path):
+                sources[fight_name] = path
+                own.add(fight_name)
+            else:
+                log(f"{fight_name}: {move['what']} isn't downloaded yet - using the shared clip")
+    files = sorted(sources)
     if args.only:
-        files = [f for f in files if f[:-4] in args.only]
+        files = [f for f in files if f in args.only]
     # Each baked clip is kept in a cache beside the output, so a long export can be run in goes (--budget
     # seconds at a time) and a re-export only bakes clips that changed.
     cache = args.cache or os.path.join(os.path.dirname(os.path.abspath(args.out)), ".bake")
@@ -455,21 +491,20 @@ def main():
     started = time.time()
     fist = None
     clips = []
-    for file in files:
-        name = file[:-4]
-        source = os.path.join(args.clips, file)
+    for name in files:
+        source = sources[name]
         cached = os.path.join(cache, name + ".pickle")
         if os.path.exists(cached) and os.path.getmtime(cached) >= os.path.getmtime(source):
             with open(cached, "rb") as f:
                 clip = pickle.load(f)
-            if getattr(clip, "version", 1) == CACHE_VERSION:
+            if getattr(clip, "version", 1) == CACHE_VERSION and getattr(clip, "source", "") == os.path.basename(source):
                 clips.append(clip)
                 continue
         if args.budget and time.time() - started > args.budget:
             log("out of time for this go - run it again to carry on")
             sys.exit(2)
         if fist is None:
-            fist_file = os.path.join(args.clips, args.fist + ".fbx")
+            fist_file = sources.get(args.fist, os.path.join(args.clips, args.fist + ".fbx"))
             fist = fist_from(character, fist_file) if os.path.exists(fist_file) else {}
         try:
             clip, _ = bake(character, source, name, fist)
@@ -481,6 +516,9 @@ def main():
     by_name = {c.name: c for c in clips}
     for alias in args.alias:
         fight_name, clip_name = alias.split("=", 1)
+        # the fighter's own animation always wins over a shared stand-in
+        if fight_name in own:
+            continue
         if clip_name in by_name:
             c = by_name[clip_name]
             clips = [x for x in clips if x.name != fight_name] + [

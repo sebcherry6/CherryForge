@@ -1,0 +1,18 @@
+{
+  "about": "Dez Malloy - nine years undefeated in the pits. Heavy, thick-armed brawling boxer.",
+  "macro": {"gender": 1.0, "age": 0.55, "muscle": 0.85, "weight": 0.62, "height": 0.55, "proportions": 0.7,
+            "african": 0.85, "caucasian": 0.15},
+  "skin": [104, 70, 50],
+  "eyes": [38, 24, 16],
+  "hair": {"style": "bald", "brows": [26, 18, 14]},
+  "outfit": [
+    {"name": "trunks", "colour": [160, 26, 28], "bones": ["Hips", "UpLeg", "Spine"], "z": [0.40, 0.585]},
+    {"name": "waistband", "colour": [232, 226, 214], "bones": ["Hips", "Spine", "UpLeg"], "z": [0.56, 0.6]},
+    {"name": "trunk stripe", "colour": [232, 226, 214], "bones": ["UpLeg"], "z": [0.40, 0.415]},
+    {"name": "wraps", "colour": [228, 222, 208], "bones": ["Hand*"]},
+    {"name": "wraps", "colour": [228, 222, 208], "bones": ["ForeArm"], "t": [0.72, 2]},
+    {"name": "socks", "colour": [238, 238, 236], "bones": ["Leg"], "t": [0.7, 2]},
+    {"name": "boots", "colour": [26, 26, 28], "bones": ["Leg"], "t": [0.8, 2], "kind": "hard"},
+    {"name": "boots", "colour": [26, 26, 28], "bones": ["Foot", "ToeBase"], "kind": "hard"}
+  ]
+}

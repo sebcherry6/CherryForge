@@ -1,0 +1,122 @@
+{
+  "fighter": "crucible",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "crucible-grip": {
+      "mixamo": "c9c67ec5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Superhuman One Hand Choke Lift"
+    },
+    "eruption": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "fall": {
+      "mixamo": "c9c93d98-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Dying Falling Onto Back"
+    },
+    "get-up": {
+      "mixamo": "c9c6b165-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Laying On Back To Standing Up"
+    },
+    "heat-death": {
+      "mixamo": "dd02f795-4bff-4bfa-9658-b6b7dd10817f",
+      "what": "Two Handed Casting Spell Forwards Sustained"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c713dd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Overhead Two-Hand Attack"
+    },
+    "hit-high-hard": {
+      "mixamo": "7c05dc7e-088a-48f8-a456-5722c6e9b853",
+      "what": "Large Hit Reaction From The Front"
+    },
+    "intro": {
+      "mixamo": "c9ccb4c2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Roaring"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "light-kick": {
+      "mixamo": "c9c63f53-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Thrust Kick With The Rear Foot"
+    },
+    "light-punch": {
+      "mixamo": "c9ccb404-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Quick Left Handed Punch"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c6b693-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie In Agony"
+    },
+    "medium-kick": {
+      "mixamo": "c9cca5cc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hard Floor Stomp"
+    },
+    "medium-punch": {
+      "mixamo": "c9c93c1d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Attacking With Left Hand"
+    },
+    "molten-core": {
+      "mixamo": "c9c95db7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Jump Attack To Idle"
+    },
+    "pour": {
+      "mixamo": "3a2c5c31-fe8a-4eb1-98c7-ad6cbb95b547",
+      "what": "Two Handed Casting Spell Towards Ground"
+    },
+    "roundhouse": {
+      "mixamo": "c9c5fba3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With The Rear Foot"
+    },
+    "run": {
+      "mixamo": "c9c93cdc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Running"
+    },
+    "slag": {
+      "mixamo": "c9c80157-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Casting A Ressurection Or Summon Spell"
+    },
+    "smelt": {
+      "mixamo": "60e72547-b769-4191-a071-f9869d22828e",
+      "what": "Two Handed Casting Spell Pull In Blast Out"
+    },
+    "stand": {
+      "mixamo": "c9c93e57-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Stretching Idle With Breathing"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "taunt": {
+      "mixamo": "c9c94c6f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Flexing Muscles From Standing Idle"
+    },
+    "walk-back": {
+      "mixamo": "c9cbef68-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Walking Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "c9c60a8c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Brutal Walk"
+    },
+    "win": {
+      "mixamo": "c9c79f59-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Belting Out A Load Roar"
+    }
+  }
+}

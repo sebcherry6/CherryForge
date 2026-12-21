@@ -1,0 +1,166 @@
+{
+  "fighter": "alloy",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-kick": {
+      "mixamo": "c9c64507-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Back Leg Sweep"
+    },
+    "crouch-light-kick": {
+      "mixamo": "c9cd28fc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Low Kick"
+    },
+    "crouch-light-punch": {
+      "mixamo": "c9cb144f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Body Jab"
+    },
+    "crouch-punch": {
+      "mixamo": "c9cb1594-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Body Jab"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "double-leg": {
+      "mixamo": "c9cd05cf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Takedown To Standing Mma Idle"
+    },
+    "fall": {
+      "mixamo": "c9c725f7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Knocked Out Falling To Back"
+    },
+    "get-up": {
+      "mixamo": "c9c7276e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Getting Up From Back"
+    },
+    "ground-game": {
+      "mixamo": "c9cd0754-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Takedown To Ground And Pound"
+    },
+    "guard-stand": {
+      "mixamo": "c9caee1d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "High Center Block"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c717c6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Lead Hand Hook"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9cb56e9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit To The Head From A Straight Punch"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cb5867-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Light Hit To The Head From A Straight Punch"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cb57a9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Medium Hit To The Head From A Straight Punch"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9caf698-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Kidneys"
+    },
+    "hit-low-light": {
+      "mixamo": "c9cafd3d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Hit In The Stomach"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cb0034-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Body Hit By A Straight Punch"
+    },
+    "intro": {
+      "mixamo": "c9c72bad-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Warrior Stretching Idle"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "leg-kick": {
+      "mixamo": "c9cd385b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Medium Kick"
+    },
+    "light-kick": {
+      "mixamo": "c9c61f91-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Front Snap Kick With The Lead Foot"
+    },
+    "light-punch": {
+      "mixamo": "c9cb1868-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Head Jab"
+    },
+    "lose-time-over": {
+      "mixamo": "c9cd985f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Aj Defeat Idle"
+    },
+    "low-sweep": {
+      "mixamo": "c9c6429a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "360 Degrees Front Leg Sweep"
+    },
+    "medium-kick": {
+      "mixamo": "c9cd278a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Side Kick"
+    },
+    "medium-punch": {
+      "mixamo": "c9cae4da-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Jab Cross Medium"
+    },
+    "rising-punch": {
+      "mixamo": "c9c71880-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Boxing Lead Hand Uppercut"
+    },
+    "roundhouse": {
+      "mixamo": "c9cd39f5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma High Kick"
+    },
+    "run": {
+      "mixamo": "c9ccfb22-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Female Run Forward"
+    },
+    "stand": {
+      "mixamo": "c9cd050b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mma Standing Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "superman-punch": {
+      "mixamo": "c9ca9a5a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Jumping Knee Followed By A Punch"
+    },
+    "tap-out": {
+      "mixamo": "c9c7a3e0-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Grab Attacker Then Twist Arm And Kick Head"
+    },
+    "taunt": {
+      "mixamo": "c9c71b7f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Taunting Throwing Arms Back"
+    },
+    "title-shot": {
+      "mixamo": "c9c7a323-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Triple Knee Jabs To Uppercut Combo"
+    },
+    "walk-back": {
+      "mixamo": "c9cb4f35-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Long Boxing Step Backward"
+    },
+    "walk-forward": {
+      "mixamo": "c9cb50af-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Boxing Step Forward"
+    },
+    "win": {
+      "mixamo": "c9cd9927-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Aj Victory Idle"
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "about": "The Heart's champion, made of every fighter who lost. Slag skin, molten seams, iron plates.",
+  "scale": 1.08,
+  "macro": {
+    "gender": 1.0,
+    "age": 0.5,
+    "muscle": 1.0,
+    "weight": 0.7,
+    "height": 1.0,
+    "proportions": 0.3,
+    "african": 0.5,
+    "caucasian": 0.5
+  },
+  "skin": [
+    58,
+    48,
+    44
+  ],
+  "eyes": [
+    255,
+    150,
+    40
+  ],
+  "hair": {
+    "style": "bald",
+    "brows": [
+      30,
+      24,
+      22
+    ]
+  },
+  "outfit": [
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "bones": [
+        "Spine1"
+      ],
+      "t": [
+        0.45,
+        0.52
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "bones": [
+        "Arm"
+      ],
+      "t": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.3,
+        0.35
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "bones": [
+        "UpLeg"
+      ],
+      "t": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "seam",
+      "colour": [
+        255,
+        150,
+        50
+      ],
+      "bones": [
+        "Neck"
+      ],
+      "t": [
+        0.3,
+        0.4
+      ]
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Spine"
+      ],
+      "z": [
+        0.48,
+        0.6
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "Shoulder"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.6,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "Hand*"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.7,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "iron",
+      "colour": [
+        40,
+        38,
+        40
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    }
+  ]
+}

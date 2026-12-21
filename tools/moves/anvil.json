@@ -1,0 +1,166 @@
+{
+  "fighter": "anvil",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "cast-iron": {
+      "mixamo": "c9cab0fc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Lucha Libre Style Aerial Shoulder Throw"
+    },
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-kick": {
+      "mixamo": "c9cca5cc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hard Floor Stomp"
+    },
+    "crouch-light-kick": {
+      "mixamo": "c9ccae10-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Stomping Foot On Ground"
+    },
+    "crouch-light-punch": {
+      "mixamo": "c9cb144f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Short Body Jab"
+    },
+    "crouch-punch": {
+      "mixamo": "c9c7090b-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Body Punch To The Knee"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "fall": {
+      "mixamo": "c9c93d98-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Dying Falling Onto Back"
+    },
+    "final-weld": {
+      "mixamo": "c9c7a9d4-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Hell Slammer Attacker"
+    },
+    "forge-press": {
+      "mixamo": "c9ca9b8a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Grabbing And Slamming Someone To The Ground"
+    },
+    "get-up": {
+      "mixamo": "c9c6d314-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Up From Back"
+    },
+    "guard-stand": {
+      "mixamo": "c9c72233-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Blocking Body With Arms"
+    },
+    "hammerlock": {
+      "mixamo": "c9c7a3e0-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Grab Attacker Then Twist Arm And Kick Head"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c713dd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Zombie Overhead Two-Hand Attack"
+    },
+    "hit-high-hard": {
+      "mixamo": "7c05dc7e-088a-48f8-a456-5722c6e9b853",
+      "what": "Large Hit Reaction From The Front"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cb5616-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Light Hit To The Head From A Right Punch"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cb546f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Medium Hit To The Head From A Right Punch"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9cafc81-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Stomach"
+    },
+    "hit-low-light": {
+      "mixamo": "c9c89ed9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receive Punch To The Body"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cafaf6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Receiving A Big Hit In The Side"
+    },
+    "intro": {
+      "mixamo": "c9c94c6f-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Flexing Muscles From Standing Idle"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "light-kick": {
+      "mixamo": "c9c63f53-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Thrust Kick With The Rear Foot"
+    },
+    "light-punch": {
+      "mixamo": "c9ccb404-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Quick Left Handed Punch"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c70794-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Showing Frustration After A Loss"
+    },
+    "low-sweep": {
+      "mixamo": "c9c64438-b96c-11e4-a802-0aaa78deedf9",
+      "what": "360 Degrees Back Leg Sweep"
+    },
+    "medium-kick": {
+      "mixamo": "c9c63e81-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Thrust Kick With The Lead Foot"
+    },
+    "medium-punch": {
+      "mixamo": "c9c93c1d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Attacking With Left Hand"
+    },
+    "rising-punch": {
+      "mixamo": "c9c9c626-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Left Uppercut Punch"
+    },
+    "roundhouse": {
+      "mixamo": "c9c5fba3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With The Rear Foot"
+    },
+    "run": {
+      "mixamo": "c9c610bc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Weighted Run"
+    },
+    "shoulder-block": {
+      "mixamo": "c9cc27cd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Running To Tackle"
+    },
+    "stand": {
+      "mixamo": "c9cd22ff-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Orc Standing Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "strike-the-anvil": {
+      "mixamo": "c9c95db7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Mutant Jump Attack To Idle"
+    },
+    "taunt": {
+      "mixamo": "c9c706d2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Flexing Muscles"
+    },
+    "walk-back": {
+      "mixamo": "c9c633f6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Walk Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "c9cd254a-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Orc Walk Forward"
+    },
+    "win": {
+      "mixamo": "c9c66dfd-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Cheering With Two Fists Pump"
+    }
+  }
+}

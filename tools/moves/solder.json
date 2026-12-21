@@ -1,0 +1,114 @@
+{
+  "fighter": "solder",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "charge": {
+      "mixamo": "beb8aa59-89e9-451b-902c-2af4296114c8",
+      "what": "Two Handed Casting Spell Upward Pull"
+    },
+    "cold-joint": {
+      "mixamo": "dd02f795-4bff-4bfa-9658-b6b7dd10817f",
+      "what": "Two Handed Casting Spell Forwards Sustained"
+    },
+    "crouch": {
+      "mixamo": "c284106c-698e-40df-acb0-f89e764e5ba0",
+      "what": "Crouch Idle"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9c8f0d9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Into Fighting Stance From Crouching"
+    },
+    "fall": {
+      "mixamo": "c9cdb348-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Dying Falling Backward"
+    },
+    "flashpoint": {
+      "mixamo": "c9c7a014-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Conjuring Magic And Throwing"
+    },
+    "get-up": {
+      "mixamo": "c9c6d314-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Standing Up From Back"
+    },
+    "heavy-punch": {
+      "mixamo": "c9c61df2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Knife Stab With The Rear Hand And Reverse Grip"
+    },
+    "intro": {
+      "mixamo": "8272e524-2315-468a-96df-5a2d1297fd7a",
+      "what": "Equipping Torch"
+    },
+    "ki-blast": {
+      "mixamo": "c9c69cbf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Street Fighter Hadouken"
+    },
+    "lance-jab": {
+      "mixamo": "c9c61c53-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Knife Stab With Lead Hand And Fore Grip"
+    },
+    "light-kick": {
+      "mixamo": "c9c623a5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Front Snap Kick With The Rear Foot Retreating"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c71abe-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Covering Face In Shame After Defeat"
+    },
+    "medium-kick": {
+      "mixamo": "c9c63e81-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Thrust Kick With The Lead Foot"
+    },
+    "medium-punch": {
+      "mixamo": "c9c61d25-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Knife Stab With The Rear Hand And Fore Grip"
+    },
+    "meltwork": {
+      "mixamo": "c9c9e530-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Sneaking Up From Behind And Strangling"
+    },
+    "roundhouse": {
+      "mixamo": "c9c5fba3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With The Rear Foot"
+    },
+    "run": {
+      "mixamo": "c9c99715-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Running With Intention"
+    },
+    "spark-mine": {
+      "mixamo": "c9c86b60-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Throwing Grenade While Crouched"
+    },
+    "stand": {
+      "mixamo": "c9c61ec1-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Knife On The Rear Hand, Reverse Grip"
+    },
+    "stand-to-crouch": {
+      "mixamo": "a0db410a-4b07-46db-be54-c30cc0498452",
+      "what": "Transition From Standing Idle To Crouch Idle"
+    },
+    "taunt": {
+      "mixamo": "c9c6ec22-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Laughing Standing"
+    },
+    "tin-spit": {
+      "mixamo": "a3d120fd-c26a-46c7-a4a0-59c1c5d8157c",
+      "what": "One Handed Casting Spell Fowards"
+    },
+    "tripwire": {
+      "mixamo": "c9c6436d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Front Leg Sweep"
+    },
+    "walk-back": {
+      "mixamo": "c9cef0de-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Walking Backwards"
+    },
+    "walk-forward": {
+      "mixamo": "c9cd223d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Male Ninja Sneak Walk"
+    },
+    "win": {
+      "mixamo": "c9c693bf-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Pointing Behind With Thumb"
+    }
+  }
+}

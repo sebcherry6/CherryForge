@@ -1,0 +1,134 @@
+{
+  "about": "Abel Dane - foundry wrestling champion. Huge, bearded, singlet and boots.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.55,
+    "muscle": 0.95,
+    "weight": 0.88,
+    "height": 0.72,
+    "proportions": 0.35,
+    "caucasian": 0.7,
+    "african": 0.3
+  },
+  "skin": [
+    190,
+    145,
+    115
+  ],
+  "eyes": [
+    50,
+    40,
+    32
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      35,
+      28,
+      24
+    ],
+    "line": 0.91,
+    "beard": [
+      38,
+      30,
+      26
+    ]
+  },
+  "outfit": [
+    {
+      "name": "singlet",
+      "colour": [
+        40,
+        70,
+        52
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Spine",
+        "Spine1",
+        "Spine2"
+      ],
+      "z": [
+        0.45,
+        0.77
+      ]
+    },
+    {
+      "name": "singlet trim",
+      "colour": [
+        180,
+        150,
+        60
+      ],
+      "bones": [
+        "UpLeg"
+      ],
+      "z": [
+        0.45,
+        0.47
+      ]
+    },
+    {
+      "name": "knee pads",
+      "colour": [
+        70,
+        70,
+        74
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        -1,
+        0.22
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "knee pads",
+      "colour": [
+        70,
+        70,
+        74
+      ],
+      "bones": [
+        "UpLeg"
+      ],
+      "t": [
+        0.86,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        110,
+        40,
+        30
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.55,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        110,
+        40,
+        30
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    }
+  ]
+}

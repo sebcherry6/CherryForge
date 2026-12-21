@@ -35,9 +35,16 @@ public sealed class ModelRenderer : IDisposable
         StencilPass = StencilOperation.Increment
     };
 
-    // ticks to ease from one animation into the next, and quicker into a hit so blows snap the head back
+    // Roughly how many ticks it takes to settle into a new animation, and quicker into a hit so blows snap
+    // the head back. The old pose isn't faded out from a standstill: the body carries on at the speed it was
+    // moving and a spring pulls it into the new animation (what fighting games call inertialization), so
+    // one move flows into the next instead of snapping.
     private const int BlendTicks = 6;
-    private const int HitBlendTicks = 2;
+    private const int HitBlendTicks = 3;
+    // back into a stance, a walk or a guard nothing's waiting on, so the body can take its time
+    private const int SettleTicks = 9;
+    // fastest a bone is allowed to carry on turning (radians a tick) or moving (metres a tick) into a blend
+    private const float MaxTurnSpeed = 0.5f, MaxShiftSpeed = 0.08f;
     // ticks to swing round when the fighter turns
     private const int TurnTicks = 6;
 
@@ -104,9 +111,14 @@ public sealed class ModelRenderer : IDisposable
         public int AnimClock;
         public int HoldTicks;
 
-        // easing from the old pose
-        public long BlendStart;
-        public int Blend = BlendTicks;
+        // easing out of the old pose: how far each bone still is from the new animation (a turn as axis x
+        // angle, a shift in metres), how fast that's changing, and how quickly it dies away
+        public bool Switched;
+        public float Halflife = BlendTicks / 3f;
+        public Vector3[] OffsetTurn = Array.Empty<Vector3>();
+        public Vector3[] TurnSpeed = Array.Empty<Vector3>();
+        public Vector3[] OffsetShift = Array.Empty<Vector3>();
+        public Vector3[] ShiftSpeed = Array.Empty<Vector3>();
 
         // a walk's place in its stride; where a landing picks its clip up
         public float Stride;
@@ -122,10 +134,11 @@ public sealed class ModelRenderer : IDisposable
         public float Yaw;
         public bool Turned;
         public float Scale;
+        // the pose on show, and the one before it (for how fast each bone is moving)
         public Vector3[] Positions = Array.Empty<Vector3>();
         public Quaternion[] Rotations = Array.Empty<Quaternion>();
-        public Vector3[] FromPositions = Array.Empty<Vector3>();
-        public Quaternion[] FromRotations = Array.Empty<Quaternion>();
+        public Vector3[] PrevPositions = Array.Empty<Vector3>();
+        public Quaternion[] PrevRotations = Array.Empty<Quaternion>();
         public Vector3[] Target = Array.Empty<Vector3>();
         public Quaternion[] TargetRotations = Array.Empty<Quaternion>();
         public Matrix[] Worlds = Array.Empty<Matrix>();
@@ -280,9 +293,9 @@ public sealed class ModelRenderer : IDisposable
         var timing = TimingOf(name, strike);
         // the same move or hit again from the start (a fall carries on through a juggle instead)
         bool restarted = name == state.Name && reentered
-                         && timing is Timing.Strike or Timing.Reaction or Timing.Lead or Timing.Land;
+                         && (timing is Timing.Strike or Timing.Reaction or Timing.Lead or Timing.Land);
         if (name != state.Name || restarted)
-            Start(model, state, name, timing, strike, length, tick);
+            Start(model, state, name, timing, strike, length);
 
         state.AnimClock += advanced;
         if (fighter.CurrentFrame is { Time: < 0 })
@@ -303,7 +316,7 @@ public sealed class ModelRenderer : IDisposable
             }
             else
                 seconds = ClipTime(fighter, state, clip, ticks + state.HoldTicks, length, strike, activeEnd);
-            model.Sample(clip, seconds, timing is Timing.Loop or Timing.Guard, state.Target, state.TargetRotations);
+            model.Sample(clip, seconds, (timing is Timing.Loop or Timing.Guard) && Loops(clip), state.Target, state.TargetRotations);
         }
         else
         {
@@ -312,16 +325,85 @@ public sealed class ModelRenderer : IDisposable
             Array.Copy(state.Rotations, state.TargetRotations, model.BoneCount);
         }
 
-        // eased blend from the old pose into the new (on screen ticks, so a hit's pose shows through hit stop)
-        float t = state.Blend <= 0 ? 1f : Math.Clamp((tick - state.BlendStart) / (float)state.Blend, 0f, 1f);
-        t = t * t * (3f - 2f * t);
+        // ease out of the old pose (on screen ticks, so a hit's pose still shows through hit stop)
+        if (state.Switched)
+        {
+            BeginBlend(model, state);
+            state.Switched = false;
+        }
+        Settle(model, state, elapsed);
         for (int i = 0; i < model.BoneCount; i++)
         {
-            state.Positions[i] = Vector3.Lerp(state.FromPositions[i], state.Target[i], t);
-            state.Rotations[i] = Quaternion.Slerp(state.FromRotations[i], state.TargetRotations[i], t);
+            state.PrevPositions[i] = state.Positions[i];
+            state.PrevRotations[i] = state.Rotations[i];
+            state.Positions[i] = state.Target[i] + state.OffsetShift[i];
+            state.Rotations[i] = Exp(state.OffsetTurn[i]) * state.TargetRotations[i];
         }
         model.Skin(state.Positions, state.Rotations, state.Worlds, state.Skin);
         return true;
+    }
+
+    // a new animation's first pose is in Target: take how far each bone is from it, and how fast it was
+    // already moving, as the offset the spring then eases away
+    private static void BeginBlend(FighterModel model, State state)
+    {
+        for (int i = 0; i < model.BoneCount; i++)
+        {
+            state.OffsetTurn[i] = Log(state.Rotations[i] * Quaternion.Inverse(state.TargetRotations[i]));
+            state.TurnSpeed[i] = Limit(Log(state.Rotations[i] * Quaternion.Inverse(state.PrevRotations[i])), MaxTurnSpeed);
+            state.OffsetShift[i] = state.Positions[i] - state.Target[i];
+            state.ShiftSpeed[i] = Limit(state.Positions[i] - state.PrevPositions[i], MaxShiftSpeed);
+        }
+    }
+
+    // The offsets die away like a critically damped spring: smooth, no overshoot, and starting at the speed
+    // the body already had. Halflife is the ticks it takes to get halfway.
+    private static void Settle(FighterModel model, State state, int elapsed)
+    {
+        if (elapsed <= 0)
+            return;
+        float y = 2f * MathF.Log(2f) / state.Halflife;
+        float decay = MathF.Exp(-y * elapsed);
+        for (int i = 0; i < model.BoneCount; i++)
+        {
+            Spring(ref state.OffsetTurn[i], ref state.TurnSpeed[i], y, decay, elapsed);
+            Spring(ref state.OffsetShift[i], ref state.ShiftSpeed[i], y, decay, elapsed);
+        }
+    }
+
+    private static void Spring(ref Vector3 offset, ref Vector3 speed, float y, float decay, int dt)
+    {
+        var j1 = speed + offset * y;
+        offset = decay * (offset + j1 * dt);
+        speed = decay * (speed - j1 * (y * dt));
+    }
+
+    // a turn as a single vector (axis x angle), the short way round, and back
+    private static Vector3 Log(Quaternion q)
+    {
+        if (q.W < 0f)
+            q = new Quaternion(-q.X, -q.Y, -q.Z, -q.W);
+        var v = new Vector3(q.X, q.Y, q.Z);
+        float s = v.Length();
+        return s < 1e-6f ? v * 2f : v * (2f * MathF.Atan2(s, q.W) / s);
+    }
+
+    private static Quaternion Exp(Vector3 turn)
+    {
+        float angle = turn.Length();
+        if (angle < 1e-6f)
+        {
+            var small = new Quaternion(turn * 0.5f, 1f);
+            small.Normalize();
+            return small;
+        }
+        return new Quaternion(turn * (MathF.Sin(angle * 0.5f) / angle), MathF.Cos(angle * 0.5f));
+    }
+
+    private static Vector3 Limit(Vector3 v, float max)
+    {
+        float length = v.Length();
+        return length > max ? v * (max / length) : v;
     }
 
     private static Timing TimingOf(string name, int strike) => name switch
@@ -339,7 +421,7 @@ public sealed class ModelRenderer : IDisposable
     };
 
     // a new animation: pick its clip and ease into it
-    private static void Start(FighterModel model, State state, string name, Timing timing, int strike, int length, long tick)
+    private static void Start(FighterModel model, State state, string name, Timing timing, int strike, int length)
     {
         // springing up uses the jump's own crouch, so it flows straight into the jump
         var clip = name == "jump-start" ? Find(model, "jump-up") : Find(model, name);
@@ -348,7 +430,7 @@ public sealed class ModelRenderer : IDisposable
         float landFrom = 0f;
         if (timing == Timing.Land)
         {
-            if (state.Clip is { } previous && state.Timing is Timing.Air or Timing.Strike && previous.Marker("touchdown") > 0f)
+            if (state.Clip is { } previous && (state.Timing is Timing.Air or Timing.Strike) && previous.Marker("touchdown") > 0f)
             {
                 clip = previous;
                 landFrom = previous.Marker("touchdown");
@@ -358,19 +440,19 @@ public sealed class ModelRenderer : IDisposable
         }
 
         // a stance going on in the same clip (stand, turn, stand) just keeps going
-        bool carryOn = clip == state.Clip && timing is Timing.Loop or Timing.Guard && state.Timing is Timing.Loop or Timing.Guard;
+        bool carryOn = clip == state.Clip && (timing is Timing.Loop or Timing.Guard) && (state.Timing is Timing.Loop or Timing.Guard);
         if (!carryOn)
         {
-            Array.Copy(state.Positions, state.FromPositions, model.BoneCount);
-            Array.Copy(state.Rotations, state.FromRotations, model.BoneCount);
-            state.BlendStart = tick;
-            state.Blend = name.StartsWith("hit-") || name.StartsWith("guard-hit") ? HitBlendTicks : BlendTicks;
-            // a quick attack has to be fully in its own pose by the tick it lands, or the punch shows up late;
-            // a quick step (crouching, landing) has to be in it by the time it's over
+            int ticks = name.StartsWith("hit-") || name.StartsWith("guard-hit") ? HitBlendTicks
+                : (timing is Timing.Loop or Timing.Guard) ? SettleTicks : BlendTicks;
+            // a quick attack has to be (nearly) in its own pose by the tick it lands, or the punch shows up
+            // late; a quick step (crouching, landing) has to be in it by the time it's over
             if (strike >= 0)
-                state.Blend = Math.Min(state.Blend, strike);
+                ticks = Math.Min(ticks, Math.Max(strike, 2));
             if (timing is Timing.Lead or Timing.Land && length > 0)
-                state.Blend = Math.Min(state.Blend, length);
+                ticks = Math.Min(ticks, Math.Max(length, 2));
+            state.Halflife = Math.Max(ticks / 3f, 0.5f);
+            state.Switched = true;
             state.AnimClock = 0;
         }
         if (timing is Timing.Air or Timing.Fall)
@@ -423,8 +505,12 @@ public sealed class ModelRenderer : IDisposable
         int n = model.BoneCount;
         state.Positions = new Vector3[n];
         state.Rotations = new Quaternion[n];
-        state.FromPositions = new Vector3[n];
-        state.FromRotations = new Quaternion[n];
+        state.PrevPositions = new Vector3[n];
+        state.PrevRotations = new Quaternion[n];
+        state.OffsetTurn = new Vector3[n];
+        state.TurnSpeed = new Vector3[n];
+        state.OffsetShift = new Vector3[n];
+        state.ShiftSpeed = new Vector3[n];
         state.Target = new Vector3[n];
         state.TargetRotations = new Quaternion[n];
         state.Worlds = new Matrix[n];
@@ -434,16 +520,11 @@ public sealed class ModelRenderer : IDisposable
         // start in the stance, not crumpled at the origin
         var stand = Find(model, "stand");
         if (stand != null)
-        {
             model.Sample(stand, 0f, true, state.Positions, state.Rotations);
-            Array.Copy(state.Positions, state.FromPositions, n);
-            Array.Copy(state.Rotations, state.FromRotations, n);
-        }
         else
-        {
-            for (int i = 0; i < n; i++)
-                state.Rotations[i] = state.FromRotations[i] = Quaternion.Identity;
-        }
+            Array.Fill(state.Rotations, Quaternion.Identity);
+        Array.Copy(state.Positions, state.PrevPositions, n);
+        Array.Copy(state.Rotations, state.PrevRotations, n);
 
         // as tall as the fighter's sprite: the top of their standing hurtbox, in stage units
         float spriteHeight = 0f;
@@ -527,8 +608,12 @@ public sealed class ModelRenderer : IDisposable
             case Timing.Loop:
                 return state.AnimClock / 60f;
 
-            case Timing.Guard:
+            case Timing.Guard when Loops(clip):
                 return state.AnimClock / 60f * GuardPace;
+
+            case Timing.Guard:
+                // a block that isn't a loop: up into the guard, then held there
+                return Math.Min(state.AnimClock / 60f, clip.Marker("hold") > 0f ? clip.Marker("hold") : End(clip));
 
             case Timing.Air when takeoff >= 0f && touchdown > takeoff:
                 return takeoff + (touchdown - takeoff) * state.FlightProgress;
@@ -594,6 +679,9 @@ public sealed class ModelRenderer : IDisposable
             }
         }
     }
+
+    // whether a clip ends the way it starts, so it can go round and round (older files didn't say: they did)
+    private static bool Loops(FighterModel.Clip clip) => clip.Marker("loop") > 0f || clip.Marker("hold") < 0f;
 
     // where the clip stops really moving (or its last frame)
     private static float End(FighterModel.Clip clip)

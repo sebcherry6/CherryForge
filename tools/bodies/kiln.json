@@ -1,0 +1,148 @@
+{
+  "about": "Otto Brennan - forty years on the furnaces. Old, heavy, unhurried. Work clothes and heat gauntlets.",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.82,
+    "muscle": 0.6,
+    "weight": 0.85,
+    "height": 0.62,
+    "proportions": 0.4,
+    "caucasian": 0.9,
+    "african": 0.1
+  },
+  "skin": [
+    196,
+    146,
+    118
+  ],
+  "eyes": [
+    90,
+    90,
+    80
+  ],
+  "hair": {
+    "style": "buzz",
+    "colour": [
+      150,
+      148,
+      142
+    ],
+    "line": 0.925,
+    "beard": [
+      140,
+      136,
+      130
+    ]
+  },
+  "outfit": [
+    {
+      "name": "trousers",
+      "colour": [
+        86,
+        64,
+        44
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine"
+      ],
+      "z": [
+        0,
+        0.6
+      ]
+    },
+    {
+      "name": "singlet",
+      "colour": [
+        72,
+        66,
+        58
+      ],
+      "bones": [
+        "Spine",
+        "Spine1",
+        "Spine2"
+      ],
+      "z": [
+        0.58,
+        0.8
+      ]
+    },
+    {
+      "name": "braces",
+      "colour": [
+        50,
+        36,
+        24
+      ],
+      "bones": [
+        "Spine2",
+        "Shoulder"
+      ],
+      "z": [
+        0.78,
+        0.84
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "gauntlets",
+      "colour": [
+        92,
+        58,
+        32
+      ],
+      "bones": [
+        "Hand*"
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "gauntlets",
+      "colour": [
+        92,
+        58,
+        32
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.45,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        40,
+        34,
+        30
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.7,
+        2
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "boots",
+      "colour": [
+        40,
+        34,
+        30
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ],
+      "kind": "hard"
+    }
+  ]
+}

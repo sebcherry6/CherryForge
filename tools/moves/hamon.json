@@ -1,0 +1,198 @@
+{
+  "fighter": "hamon",
+  "about": "Which Mixamo animation plays each of this fighter's fight animations. Anything not listed uses the shared clips. Files are downloaded as mx_<mixamo id>.fbx.",
+  "clips": {
+    "air-cut": {
+      "mixamo": "c9cc8bd6-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Jump Attack From Run"
+    },
+    "charge": {
+      "mixamo": "c9cc9819-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Powering Up"
+    },
+    "clean-cut": {
+      "mixamo": "c9c76f5c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Person A - Winner"
+    },
+    "crescent": {
+      "mixamo": "c9cc92cb-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Spin Kick"
+    },
+    "crouch": {
+      "mixamo": "c9cc86a5-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouch Idle"
+    },
+    "crouch-to-stand": {
+      "mixamo": "c9cc85e9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouch To Stand"
+    },
+    "edge-line": {
+      "mixamo": "c9cc8d52-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword High Spin Attack From Run"
+    },
+    "fall": {
+      "mixamo": "c9cc9aaa-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Falling Back Death"
+    },
+    "final-edge": {
+      "mixamo": "c9cc8c95-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Low Slide Attack From Run"
+    },
+    "get-up": {
+      "mixamo": "c9c7276e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Getting Up From Back"
+    },
+    "guard-crouch": {
+      "mixamo": "c9cc88df-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Block Idle"
+    },
+    "guard-hit-crouch": {
+      "mixamo": "c9cc8a56-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Blocked Impact"
+    },
+    "guard-hit-stand": {
+      "mixamo": "c9cc82f0-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Blocked Impact"
+    },
+    "guard-stand": {
+      "mixamo": "c9cc815e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Blocking Idle"
+    },
+    "hit-crouch-hard": {
+      "mixamo": "c9cc8b14-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Unblocked Impact"
+    },
+    "hit-crouch-light": {
+      "mixamo": "c9cc8b14-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Unblocked Impact"
+    },
+    "hit-crouch-medium": {
+      "mixamo": "c9cc8b14-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Unblocked Impact"
+    },
+    "hit-high-hard": {
+      "mixamo": "c9cc83b2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Unblocked Impact"
+    },
+    "hit-high-light": {
+      "mixamo": "c9cc8471-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Head Impact"
+    },
+    "hit-high-medium": {
+      "mixamo": "c9cc83b2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Unblocked Impact"
+    },
+    "hit-low-hard": {
+      "mixamo": "c9cc83b2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Unblocked Impact"
+    },
+    "hit-low-light": {
+      "mixamo": "c9cc83b2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Unblocked Impact"
+    },
+    "hit-low-medium": {
+      "mixamo": "c9cc83b2-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Unblocked Impact"
+    },
+    "intro": {
+      "mixamo": "c9cca50e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Transition From Standing To Drawing A Great Sword"
+    },
+    "jump-up": {
+      "mixamo": "c9cc7cd9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Jump"
+    },
+    "ki-beam": {
+      "mixamo": "c9ccbb15-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Spell Casting With A Two Handed Sword"
+    },
+    "ki-blast": {
+      "mixamo": "c9cc975d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Spell Casting"
+    },
+    "light-kick": {
+      "mixamo": "c9cc93ac-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Side Kick"
+    },
+    "lose-time-over": {
+      "mixamo": "c9c71abe-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Covering Face In Shame After Defeat"
+    },
+    "low-thrust": {
+      "mixamo": "c9cc7f1e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Low Slash"
+    },
+    "medium-kick": {
+      "mixamo": "c9cc679e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Sword And Shield Sparta Kick"
+    },
+    "mirror-cut": {
+      "mixamo": "c9cc7e5c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Combo Slash"
+    },
+    "mirror-guard": {
+      "mixamo": "c9cc8097-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Standing To Block"
+    },
+    "overhead-cut": {
+      "mixamo": "c9cc7d9c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Downward Slash"
+    },
+    "rising-cut": {
+      "mixamo": "c9cc7fdc-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Power Slash"
+    },
+    "roundhouse": {
+      "mixamo": "c9c5fba3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Roundhouse Kick With The Rear Foot"
+    },
+    "run": {
+      "mixamo": "c9cce2a9-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Run"
+    },
+    "shin-cut": {
+      "mixamo": "c9cc8764-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Crouching Slash"
+    },
+    "slash": {
+      "mixamo": "c9c72f80-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Inward Slashing With A Sword Standing Stable"
+    },
+    "stand": {
+      "mixamo": "c9cc7140-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Idle"
+    },
+    "stand-to-crouch": {
+      "mixamo": "c9cc852c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Stand To Crouch"
+    },
+    "taunt": {
+      "mixamo": "c9cc952d-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Strike A Pose Idle"
+    },
+    "thousand-folds": {
+      "mixamo": "c9cdb03e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Two Handed Sword Combo Attack"
+    },
+    "thrust": {
+      "mixamo": "c9c9e16e-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Thrust And Slash With Blade"
+    },
+    "walk-back": {
+      "mixamo": "c9cc73a7-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Backward Walk"
+    },
+    "walk-forward": {
+      "mixamo": "c9cc7257-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Great Sword Walk"
+    },
+    "win": {
+      "mixamo": "c9ccc0b3-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Transition From Idle To Sheathing A Great Sword"
+    },
+    "wind-cut": {
+      "mixamo": "c9c7303c-b96c-11e4-a802-0aaa78deedf9",
+      "what": "Outward Slashing With A Sword Standing Stable"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "about": "Sayo Mibu - last student of a closed sword school. Hakama, obi, katana.",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.45,
+    "muscle": 0.55,
+    "weight": 0.38,
+    "height": 0.6,
+    "proportions": 0.8,
+    "asian": 0.95,
+    "caucasian": 0.05
+  },
+  "skin": [
+    226,
+    196,
+    166
+  ],
+  "eyes": [
+    35,
+    25,
+    20
+  ],
+  "hair": {
+    "style": "cap",
+    "colour": [
+      16,
+      14,
+      16
+    ],
+    "length": "long"
+  },
+  "outfit": [
+    {
+      "name": "hakama",
+      "colour": [
+        30,
+        34,
+        58
+      ],
+      "bones": [
+        "Hips",
+        "UpLeg",
+        "Leg",
+        "Spine"
+      ],
+      "z": [
+        0,
+        0.6
+      ]
+    },
+    {
+      "name": "top",
+      "colour": [
+        214,
+        210,
+        200
+      ],
+      "bones": [
+        "Spine1",
+        "Spine2",
+        "Shoulder",
+        "Arm",
+        "Spine"
+      ],
+      "z": [
+        0.58,
+        0.86
+      ]
+    },
+    {
+      "name": "sleeves",
+      "colour": [
+        214,
+        210,
+        200
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        -1,
+        0.55
+      ]
+    },
+    {
+      "name": "obi",
+      "colour": [
+        22,
+        20,
+        22
+      ],
+      "bones": [
+        "Hips",
+        "Spine",
+        "UpLeg"
+      ],
+      "z": [
+        0.555,
+        0.615
+      ]
+    },
+    {
+      "name": "forearm guards",
+      "colour": [
+        40,
+        40,
+        46
+      ],
+      "bones": [
+        "ForeArm"
+      ],
+      "t": [
+        0.55,
+        0.95
+      ],
+      "kind": "hard"
+    },
+    {
+      "name": "tabi",
+      "colour": [
+        26,
+        24,
+        26
+      ],
+      "bones": [
+        "Foot",
+        "ToeBase"
+      ]
+    },
+    {
+      "name": "tabi",
+      "colour": [
+        26,
+        24,
+        26
+      ],
+      "bones": [
+        "Leg"
+      ],
+      "t": [
+        0.86,
+        2
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "katana",
+      "hand": "Right"
+    }
+  ]
+}
