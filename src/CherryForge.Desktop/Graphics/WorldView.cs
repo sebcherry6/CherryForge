@@ -52,7 +52,7 @@ public sealed class WorldView : IDisposable
 
     // with a depth buffer, for arenas built in 3D
     private RenderTarget2D CreateTarget() =>
-        new(_device, Width * Scale, Height * Scale, false, SurfaceFormat.Color, DepthFormat.Depth24, 0, RenderTargetUsage.DiscardContents);
+        new(_device, Width * Scale, Height * Scale, false, SurfaceFormat.Color, DepthFormat.Depth24Stencil8, 0, RenderTargetUsage.DiscardContents);
 
     public void Dispose() => Target.Dispose();
 }
