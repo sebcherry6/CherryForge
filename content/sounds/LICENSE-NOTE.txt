@@ -1,5 +1,7 @@
-Original sound effects made for CherryForge by tools/make_audio.py - synthesised from scratch, no samples.
-Free to use and replace.
+The fight's sound effects are built by tools/make_sounds.py from Kenney's sound packs (kenney.nl):
+Impact Sounds, Sci-Fi Sounds, Interface Sounds and UI Audio - all Creative Commons Zero (CC0), so free to
+use in anything, credit appreciated. The samples are layered, pitched and processed with ffmpeg; the
+whooshes are made from shaped noise. Thanks, Kenney.
 
 Numbered files are variations of one sound (hit_light_1.wav, hit_light_2.wav ...): the game picks one at
 random each time. A fighter's own sounds go in content/fighters/<id>/sounds/ with the same names, and

@@ -25,6 +25,8 @@ public sealed class Assets : IDisposable
     // brand font - for the studio's own name
     public required BitmapFont SmallFont { get; init; }
     public required BitmapFont BigFont { get; init; }
+    // the big font again in brushed chrome (ComicText swaps it in for titles)
+    public required BitmapFont MetalFont { get; init; }
     public required BitmapFont BrandFont { get; init; }
     public required BitmapFont BrandSmallFont { get; init; }
     public required SoundBank Sounds { get; init; }
@@ -37,6 +39,8 @@ public sealed class Assets : IDisposable
     // fighters drawn as 3D models in the arena (content/fighters/<id>/model), where they have one
     public required ModelRenderer Models { get; init; }
     public required ComicUi Comic { get; init; }
+    // the 3D gunmetal panels of the HUD and menus
+    public required MetalUi Metal { get; init; }
     public required FilmGrade Grade { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
 
@@ -94,13 +98,14 @@ public sealed class Assets : IDisposable
         var world = new WorldView(device);
         var primitives = new Primitives(device);
 
-        return new Assets
+        var assets = new Assets
         {
             Content = content,
             Primitives = primitives,
             Sprites = cache,
-            SmallFont = BitmapFont.Load(device, content.FontPath("barlow-condensed-bold-22")),
-            BigFont = BitmapFont.Load(device, content.FontPath("metal-mania-64")),
+            SmallFont = BitmapFont.Load(device, content.FontPath("rajdhani-bold-24")),
+            BigFont = BitmapFont.Load(device, content.FontPath("orbitron-black-64")),
+            MetalFont = BitmapFont.Load(device, content.FontPath("orbitron-metal-64")),
             BrandFont = BitmapFont.Load(device, content.FontPath("inter-display-bold-64")),
             BrandSmallFont = BitmapFont.Load(device, content.FontPath("inter-bold-20")),
             // shared effects, plus any fighter's own in content/fighters/<id>/sounds
@@ -114,6 +119,7 @@ public sealed class Assets : IDisposable
             SceneRenderer = new SceneRenderer(device, cache),
             Models = new ModelRenderer(device, content.FightersFolder),
             Comic = new ComicUi(device),
+            Metal = new MetalUi(device),
             Grade = new FilmGrade(device),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
@@ -124,6 +130,9 @@ public sealed class Assets : IDisposable
             Credits = File.Exists(content.CreditsFile) ? CreditsDefinition.Load(content.CreditsFile) : null,
             Arenas = arenas
         };
+        // big titles come out in chrome
+        ComicText.UseChrome(assets.BigFont, assets.MetalFont);
+        return assets;
     }
 
     // layer 0 = behind the fighters, 1 = in front, whichever kind of arena it is
@@ -145,6 +154,7 @@ public sealed class Assets : IDisposable
         Sprites.Dispose();
         SmallFont.Dispose();
         BigFont.Dispose();
+        MetalFont.Dispose();
         BrandFont.Dispose();
         BrandSmallFont.Dispose();
         Sounds.Dispose();
@@ -154,6 +164,7 @@ public sealed class Assets : IDisposable
         Models.Dispose();
         Grade.Dispose();
         Comic.Dispose();
+        Metal.Dispose();
     }
 
     // an arena's .recipe.json layers and scene textures, swapped for their cached PNGs

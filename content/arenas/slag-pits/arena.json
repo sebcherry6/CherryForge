@@ -127,12 +127,12 @@
     "fog": [44, 22, 14],
     "fogRange": [2600, 9500],
     "materials": {
-      "slag": {"texture": "../../recipes/slag.recipe.json", "tile": 768},
-      "rock": {"texture": "../../recipes/slag.recipe.json", "tile": 1600, "tint": [130, 110, 100]},
+      "slag": {"texture": "../../textures/slag.png", "tile": 768},
+      "rock": {"texture": "../../textures/slag.png", "tile": 1600, "tint": [130, 110, 100]},
       "molten": {"texture": "../../recipes/molten.recipe.json", "tile": 900, "tint": [255, 190, 150], "emissive": [255, 150, 70], "pulse": 0.2, "scroll": [0.03, 0.01]},
       "pool": {"texture": "../../recipes/molten.recipe.json", "tile": 600, "tint": [255, 190, 150], "emissive": [255, 130, 50], "pulse": 0.3, "scroll": [0.0, 0.02]},
-      "girder": {"texture": "../../recipes/girder.recipe.json", "tile": 256},
-      "rust": {"texture": "../../recipes/rust.recipe.json", "tile": 512},
+      "girder": {"texture": "../../textures/girder.png", "tile": 256},
+      "rust": {"texture": "../../textures/rust.png", "tile": 512},
       "chain": {"texture": "../../recipes/girder.recipe.json", "tile": 64, "tint": [120, 110, 110]}
     },
     "shapes": [

@@ -146,5 +146,241 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "human",
+  "armour": [
+    {
+      "name": "chest plate",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        50,
+        54,
+        60
+      ],
+      "finish": "painted",
+      "lift": 0.026,
+      "smooth": 4,
+      "facing": "front",
+      "z": [
+        0.665,
+        0.83
+      ],
+      "trim": [
+        255,
+        110,
+        30
+      ]
+    },
+    {
+      "name": "abdomen bands",
+      "bones": [
+        "Spine",
+        "Spine1"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.018,
+      "smooth": 2,
+      "facing": "front",
+      "z": [
+        0.585,
+        0.665
+      ],
+      "bands": 3
+    },
+    {
+      "name": "back plate",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        50,
+        54,
+        60
+      ],
+      "finish": "painted",
+      "lift": 0.024,
+      "smooth": 4,
+      "facing": "back",
+      "z": [
+        0.67,
+        0.82
+      ]
+    },
+    {
+      "name": "pauldrons",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        50,
+        54,
+        60
+      ],
+      "finish": "painted",
+      "lift": 0.034,
+      "smooth": 4,
+      "t": [
+        -0.35,
+        0.3
+      ],
+      "trim": [
+        255,
+        110,
+        30
+      ]
+    },
+    {
+      "name": "forearm guards",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.016,
+      "smooth": 2,
+      "t": [
+        0.15,
+        0.72
+      ],
+      "facing": [
+        "out",
+        "front"
+      ]
+    },
+    {
+      "name": "knee pads",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        50,
+        54,
+        60
+      ],
+      "finish": "painted",
+      "lift": 0.022,
+      "smooth": 3,
+      "t": [
+        -0.07,
+        0.16
+      ],
+      "facing": "front"
+    },
+    {
+      "name": "shin guards",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ],
+      "finish": "metal",
+      "lift": 0.016,
+      "smooth": 2,
+      "t": [
+        0.18,
+        0.72
+      ],
+      "facing": "front"
+    }
+  ],
+  "bits": [
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.17,
+        0
+      ],
+      "size": [
+        0.17,
+        0.2,
+        0.07
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        36,
+        39,
+        44
+      ]
+    },
+    {
+      "shape": "box",
+      "bone": "Spine2",
+      "along": 0.2,
+      "offset": [
+        0,
+        0.208,
+        0
+      ],
+      "size": [
+        0.1,
+        0.012,
+        0.004
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        255,
+        110,
+        30
+      ],
+      "glow": true
+    },
+    {
+      "shape": "box",
+      "bone": "Hips",
+      "along": 0.6,
+      "offset": [
+        0.17,
+        -0.02,
+        -0.02
+      ],
+      "size": [
+        0.05,
+        0.07,
+        0.07
+      ],
+      "dir": [
+        0,
+        0,
+        1
+      ],
+      "colour": [
+        40,
+        40,
+        42
+      ],
+      "mirror": true
+    }
+  ],
+  "detail": {
+    "grime": 0.5,
+    "scars": 5,
+    "blood": 0.25
+  }
 }

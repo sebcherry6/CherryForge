@@ -120,5 +120,79 @@
         0.45
       ]
     }
-  ]
+  ],
+  "kind": "human",
+  "armour": [
+    {
+      "name": "shin guards",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        208,
+        226,
+        238
+      ],
+      "finish": "plastic",
+      "lift": 0.016,
+      "smooth": 3,
+      "t": [
+        0.08,
+        0.82
+      ],
+      "facing": [
+        "front",
+        "out"
+      ],
+      "trim": [
+        130,
+        220,
+        255
+      ],
+      "trim_width": 0.003
+    },
+    {
+      "name": "forearm guards",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        208,
+        226,
+        238
+      ],
+      "finish": "plastic",
+      "lift": 0.012,
+      "smooth": 2,
+      "t": [
+        0.2,
+        0.75
+      ],
+      "facing": "out"
+    }
+  ],
+  "bits": [
+    {
+      "shape": "ring",
+      "bone": "Arm",
+      "both": true,
+      "along": 0.42,
+      "size": [
+        0.054,
+        0.014,
+        0.0
+      ],
+      "colour": [
+        130,
+        220,
+        255
+      ],
+      "glow": true
+    }
+  ],
+  "detail": {
+    "grime": 0.3,
+    "scars": 3,
+    "blood": 0.15
+  }
 }

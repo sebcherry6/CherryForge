@@ -111,8 +111,8 @@
     "fog": [38, 14, 12],
     "fogRange": [3200, 9600],
     "materials": {
-      "floor": {"texture": "recipes/floor.recipe.json", "tile": 512},
-      "wall": {"texture": "recipes/wall.recipe.json", "tile": 1024},
+      "floor": {"texture": "../../textures/deckplate.png", "tile": 512},
+      "wall": {"texture": "../../textures/panels.png", "tile": 1024},
       "steel": {"texture": "recipes/steel.recipe.json", "tile": 512},
       "grate": {"texture": "recipes/grate.recipe.json", "tile": 256},
       "molten": {"texture": "recipes/molten.recipe.json", "tile": 768, "tint": [255, 200, 160], "emissive": [255, 170, 90], "pulse": 0.15},

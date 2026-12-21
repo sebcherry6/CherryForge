@@ -31,6 +31,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import body_gear as gear  # noqa: E402  (next to this file)
+
 PREFIX = "mixamorig:"
 TEXTURE = 1024
 
@@ -639,6 +642,9 @@ def main():
         if g in groups:
             eye_centres.append(p[[v for i in groups[g] for v in faces[i][1]]].mean(axis=0))
 
+    # robots' frames and aliens' skulls: the body's shape changed before anything's painted or built on it
+    gear.morph(spec, p, weights, heads, eye_centres)
+
     # each vertex's place in the texture
     vertex_uv = {}
     for i in range(len(faces)):
@@ -665,6 +671,11 @@ def main():
             stroke.append(tuple(vertex_uv[nearest]))
         brows.append(stroke)
     texture = paint(spec, args.data, p, uvs, faces, body, dominant, heads, height, eye_centres, eye_boxes, brows)
+    eyes = [i for g in ("helper-l-eye", "helper-r-eye") for i in groups.get(g, [])]
+    described = gear.Body(p, uvs, faces, body, weights, dominant, heads, height, eye_centres)
+    described.eye_faces = eyes
+    described.eye_boxes = eye_boxes
+    texture = gear.paint_details(spec, texture, described)
     folder = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(folder, exist_ok=True)
     texture_path = os.path.join(folder, f"{name}-skin.png")
@@ -674,7 +685,6 @@ def main():
 
     skin = material("Skin", (255, 255, 255), image, 0.55)
     # the eyes go in the same mesh: same texture, one less thing to draw
-    eyes = [i for g in ("helper-l-eye", "helper-r-eye") for i in groups.get(g, [])]
     meshes = [make_object("Body", p, uvs, faces, body + eyes, weights, arm, skin)]
     hair = spec.get("hair", {})
     if hair.get("style") == "cap" and "helper-hair" in groups:
@@ -698,9 +708,24 @@ def main():
             meshes.append(make_object("Tights", p, uvs, faces, keep, weights, arm,
                                       material("Tights", tights["colour"], None, 0.8)))
 
+    # armour, glowing bits and hard parts, built on the body before it goes into the T-pose with it
+    kit = gear.Gear(spec, described, arm, folder, name)
+    extras = kit.build()
+    meshes += extras
+
     into_tpose(arm, meshes, directions, knuckles)
     for prop in spec.get("props", []):
         add_prop(arm, prop["kind"], prop.get("hand", "Right"))
+
+    # the armour and glow textures, painted now the pieces exist, then shading baked into the skin and armour
+    armour = next((o for o in extras if o.name == "Armour"), None)
+    if armour is not None:
+        gear.set_pixels(kit.armour_image, kit.paint_armour())
+    if any(o.name == "Glow-skin" for o in extras):
+        gear.set_pixels(kit.glow_image, kit.paint_glow())
+    glows = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Glow")]
+    gear.bake_shading([(meshes[0], image, spec.get("shading", 0.6)),
+                       (armour, getattr(kit, "armour_image", None), 0.75)], hide=glows)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.out))
     log(f"wrote {args.out}")
 

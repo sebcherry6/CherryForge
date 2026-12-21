@@ -1,5 +1,5 @@
 {
-  "about": "The Heart's champion, made of every fighter who lost. Slag skin, molten seams, iron plates.",
+  "about": "The Heart's champion, grown from every fighter who lost. Slag hide split by molten cracks, iron bolted into the flesh, horns.",
   "scale": 1.08,
   "macro": {
     "gender": 1.0,
@@ -207,5 +207,215 @@
       ],
       "kind": "hard"
     }
-  ]
+  ],
+  "kind": "alien",
+  "morph": {
+    "skull": 0.35
+  },
+  "armour": [
+    {
+      "name": "iron shoulders",
+      "bones": [
+        "Arm",
+        "Shoulder"
+      ],
+      "colour": [
+        92,
+        82,
+        76
+      ],
+      "finish": "rust",
+      "lift": 0.04,
+      "smooth": 3,
+      "t": [
+        -0.4,
+        0.34
+      ],
+      "bands": 2
+    },
+    {
+      "name": "iron chest",
+      "bones": [
+        "Spine2"
+      ],
+      "colour": [
+        86,
+        78,
+        74
+      ],
+      "finish": "rust",
+      "lift": 0.022,
+      "smooth": 3,
+      "facing": "front",
+      "z": [
+        0.7,
+        0.82
+      ]
+    },
+    {
+      "name": "iron forearms",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        80,
+        74,
+        70
+      ],
+      "finish": "rust",
+      "lift": 0.018,
+      "smooth": 2,
+      "t": [
+        0.25,
+        0.85
+      ]
+    },
+    {
+      "name": "iron shins",
+      "bones": [
+        "Leg"
+      ],
+      "colour": [
+        80,
+        74,
+        70
+      ],
+      "finish": "rust",
+      "lift": 0.018,
+      "smooth": 2,
+      "t": [
+        0.15,
+        0.8
+      ],
+      "facing": [
+        "front",
+        "out"
+      ]
+    }
+  ],
+  "glow": [
+    {
+      "eyes": true,
+      "colour": [
+        255,
+        150,
+        40
+      ]
+    },
+    {
+      "name": "molten cracks",
+      "bones": [
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "Neck",
+        "Arm",
+        "ForeArm",
+        "UpLeg",
+        "Leg",
+        "Hips",
+        "Head"
+      ],
+      "pattern": "cracks",
+      "colour": [
+        255,
+        120,
+        30
+      ],
+      "count": 160,
+      "width": 3
+    }
+  ],
+  "bits": [
+    {
+      "shape": "cone",
+      "bone": "Head",
+      "along": 0.5,
+      "offset": [
+        0.055,
+        -0.01,
+        0.06
+      ],
+      "size": [
+        0.022,
+        0.13,
+        0.022
+      ],
+      "dir": [
+        0.5,
+        0.5,
+        0.7
+      ],
+      "colour": [
+        44,
+        38,
+        36
+      ],
+      "mirror": true
+    },
+    {
+      "shape": "spike",
+      "bone": "Arm",
+      "both": true,
+      "along": 0.05,
+      "offset": [
+        0.0,
+        0.0,
+        0.09
+      ],
+      "size": [
+        0.02,
+        0.1,
+        0.02
+      ],
+      "dir": [
+        0.2,
+        0.1,
+        1.0
+      ],
+      "colour": [
+        70,
+        62,
+        58
+      ],
+      "count": 3,
+      "step": [
+        0.0,
+        0.035,
+        -0.01
+      ]
+    },
+    {
+      "shape": "spike",
+      "bone": [
+        "Spine1",
+        "Spine2"
+      ],
+      "along": 0.5,
+      "offset": [
+        0,
+        0.14,
+        0
+      ],
+      "size": [
+        0.02,
+        0.09,
+        0.02
+      ],
+      "dir": [
+        0,
+        0.7,
+        0.7
+      ],
+      "colour": [
+        60,
+        54,
+        50
+      ]
+    }
+  ],
+  "detail": {
+    "grime": 0.6,
+    "scars": 10
+  }
 }

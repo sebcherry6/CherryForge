@@ -148,5 +148,127 @@
       "kind": "katana",
       "hand": "Right"
     }
-  ]
+  ],
+  "kind": "human",
+  "armour": [
+    {
+      "name": "sode",
+      "bones": [
+        "Arm"
+      ],
+      "colour": [
+        112,
+        18,
+        22
+      ],
+      "finish": "painted",
+      "lift": 0.03,
+      "smooth": 3,
+      "t": [
+        -0.3,
+        0.42
+      ],
+      "facing": [
+        "out",
+        "front",
+        "back"
+      ],
+      "bands": 3
+    },
+    {
+      "name": "kote",
+      "bones": [
+        "ForeArm"
+      ],
+      "colour": [
+        26,
+        24,
+        26
+      ],
+      "finish": "painted",
+      "lift": 0.012,
+      "smooth": 2,
+      "t": [
+        0.2,
+        0.8
+      ],
+      "facing": [
+        "out",
+        "front"
+      ]
+    },
+    {
+      "name": "mempo",
+      "bones": [
+        "Head"
+      ],
+      "colour": [
+        100,
+        16,
+        20
+      ],
+      "finish": "painted",
+      "lift": 0.013,
+      "smooth": 3,
+      "facing": "front",
+      "z": [
+        0.86,
+        0.915
+      ]
+    },
+    {
+      "name": "do",
+      "bones": [
+        "Spine1",
+        "Spine2"
+      ],
+      "colour": [
+        30,
+        26,
+        28
+      ],
+      "finish": "painted",
+      "lift": 0.02,
+      "smooth": 3,
+      "facing": "front",
+      "z": [
+        0.62,
+        0.8
+      ],
+      "bands": 4
+    }
+  ],
+  "bits": [
+    {
+      "shape": "spike",
+      "bone": "Head",
+      "along": 0.3,
+      "offset": [
+        0.045,
+        -0.1,
+        -0.06
+      ],
+      "size": [
+        0.007,
+        0.03,
+        0.007
+      ],
+      "dir": [
+        0.3,
+        -0.2,
+        0.1
+      ],
+      "colour": [
+        230,
+        220,
+        210
+      ],
+      "mirror": true
+    }
+  ],
+  "detail": {
+    "grime": 0.2,
+    "scars": 2,
+    "blood": 0.35
+  }
 }

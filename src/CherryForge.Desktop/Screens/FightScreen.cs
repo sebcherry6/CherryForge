@@ -35,6 +35,8 @@ public sealed class FightScreen : IScreen, IHasMusic
     private readonly FrameDataTracker? _frames;
     private readonly CombatLabPanel? _labPanel;
     private readonly HitSparks _sparks = new();
+    // the arena answering the fight: dust, debris, sparks, steam, stuttering lights (just for show)
+    private readonly ArenaReactions _reactions = new();
     private readonly FightFx _fx = new();
     private readonly HudRenderer _hud;
 
@@ -80,9 +82,10 @@ public sealed class FightScreen : IScreen, IHasMusic
         _game = game;
         _assets = game.Assets;
         _arena = arena;
+        _reactions.SetArena(arena.Id, arena.Stage.CameraBoundRight + 420f);
         _arenaIndex = arenaIndex;
         _setup = setup;
-        _hud = new HudRenderer(_assets.Primitives, _assets.SmallFont, _assets.BigFont, _assets.Comic);
+        _hud = new HudRenderer(_assets.Metal, _assets.SmallFont, _assets.BigFont);
         _hud.KiColour = fighter => _fx.KiColour(fighter.Character);
 
         var p1 = new Fighter(setup.P1, playerNumber: 1, paletteNumber: setup.P1Palette);
@@ -235,6 +238,7 @@ public sealed class FightScreen : IScreen, IHasMusic
         BurnVictim();
         _sparks.Gore = _assets.FighterRenderer.Gore;
         _sparks.Update();
+        _reactions.Update();
         _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
         if (_shake > 0)
             _shake--;
@@ -307,6 +311,7 @@ public sealed class FightScreen : IScreen, IHasMusic
         BurnVictim();
         _sparks.Gore = _assets.FighterRenderer.Gore;
         _sparks.Update();
+        _reactions.Update();
         _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
         if (_shake > 0)
             _shake--;
@@ -409,6 +414,7 @@ public sealed class FightScreen : IScreen, IHasMusic
         BurnVictim();
         _sparks.Gore = _assets.FighterRenderer.Gore;
         _sparks.Update();
+        _reactions.Update();
         _fx.Update(_match, _sparks, _assets.FighterRenderer.Gore);
         if (_shake > 0)
             _shake--;
@@ -559,6 +565,7 @@ public sealed class FightScreen : IScreen, IHasMusic
 
     private void HandleEvent(MatchEvent e)
     {
+        _reactions.React(e);
         var music = _assets.Music;
         switch (e.Kind)
         {
@@ -897,12 +904,22 @@ public sealed class FightScreen : IScreen, IHasMusic
         _assets.DrawArena(batch, _arena, 1, cameraX, cameraY, _tick, transform);
 
         batch.Begin(samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        _reactions.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
         _sparks.DrawBlood(batch, _assets.Primitives, stage, cameraX, cameraY);
         batch.End();
 
         batch.Begin(blendState: BlendState.Additive, samplerState: SamplerState.LinearClamp, transformMatrix: transform);
+        _reactions.DrawSparks(batch, _assets.Primitives, stage, cameraX, cameraY);
         _sparks.Draw(batch, _assets.Primitives, stage, cameraX, cameraY);
         batch.End();
+
+        // the lights stuttering: the room (and everyone in it) dips dark for a moment
+        if (_reactions.Dim > 0f)
+        {
+            batch.Begin();
+            batch.Draw(_assets.Primitives.Pixel, new Rectangle(0, 0, world.Target.Width, world.Target.Height), Color.Black * _reactions.Dim);
+            batch.End();
+        }
 
         if (_showDebug)
         {

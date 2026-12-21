@@ -44,8 +44,13 @@ public sealed class CherryForgeGame : Game
         {
             PreferredBackBufferWidth = CanvasWidth,
             PreferredBackBufferHeight = CanvasHeight,
-            HardwareModeSwitch = false
+            HardwareModeSwitch = false,
+            // the 3D panels of the HUD and menus need a depth buffer, and smoothing along their edges
+            PreferredDepthStencilFormat = Microsoft.Xna.Framework.Graphics.DepthFormat.Depth24Stencil8,
+            PreferMultiSampling = true
         };
+        _graphics.PreparingDeviceSettings += (_, e) =>
+            e.GraphicsDeviceInformation.PresentationParameters.MultiSampleCount = 4;
 
         IsMouseVisible = true;
         Window.TextInput += (_, e) => _input.AddTyped(e.Character);

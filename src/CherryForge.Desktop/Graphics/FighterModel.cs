@@ -56,6 +56,10 @@ public sealed class FighterModel : IDisposable
         public required IndexBuffer Indices { get; init; }
         public required Vector3 Colour { get; init; }
         public Texture2D? Texture { get; init; }
+        // what the part's made of, from its name: a part called Glow... gives off its own light (eyes, seams,
+        // visors - drawn added on, so black in its texture is see-through), Armour... and Prop... are metal and
+        // catch the light
+        public PartKind Kind { get; init; }
 
         public void Dispose()
         {
@@ -93,6 +97,16 @@ public sealed class FighterModel : IDisposable
     public IReadOnlyDictionary<string, Clip> Clips { get; private init; } = new Dictionary<string, Clip>();
 
     // null if it's missing, not a model file or an older version - the fighter just stays a sprite
+    public enum PartKind { Skin, Metal, Glow }
+
+    private static PartKind KindOf(string name) =>
+        name.StartsWith("Glow", StringComparison.OrdinalIgnoreCase) ? PartKind.Glow
+        : name.StartsWith("Armour", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Prop", StringComparison.OrdinalIgnoreCase)
+          || name.StartsWith("Bits", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Katana", StringComparison.OrdinalIgnoreCase)
+          || name.StartsWith("Baton", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Lance", StringComparison.OrdinalIgnoreCase)
+            ? PartKind.Metal
+            : PartKind.Skin;
+
     public static FighterModel? Load(GraphicsDevice device, string path)
     {
         if (!File.Exists(path))
@@ -127,7 +141,7 @@ public sealed class FighterModel : IDisposable
             var parts = new List<Part>(partCount);
             for (int p = 0; p < partCount; p++)
             {
-                Text(); // the part's name - only for reading the file by eye
+                var partName = Text();
                 var colour = new Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
                 var textureFile = Text();
 
@@ -158,7 +172,8 @@ public sealed class FighterModel : IDisposable
                     Indices = indexBuffer,
                     // the file's colours are linear (Blender's); the shader works in screen colours
                     Colour = new Vector3(MathF.Pow(colour.X, 1 / 2.2f), MathF.Pow(colour.Y, 1 / 2.2f), MathF.Pow(colour.Z, 1 / 2.2f)),
-                    Texture = texturePath != null && File.Exists(texturePath) ? TextureLoader.LoadPng(device, texturePath) : null
+                    Texture = texturePath != null && File.Exists(texturePath) ? TextureLoader.LoadPng(device, texturePath) : null,
+                    Kind = KindOf(partName)
                 });
             }
 
