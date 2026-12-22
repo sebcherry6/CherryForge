@@ -23,6 +23,52 @@ public sealed partial class Fighter
     public bool MoveContact { get; private set; }
     public int JuggleCount { get; private set; }
 
+    // ---- combos ----------------------------------------------------------------------------
+    // ComboHits is the counter on screen: hits taken in a row without getting free.
+    // Damage scaling goes by moves rather than hits, so a beam or a three-hit special counts once:
+    // the first two moves of a combo do full damage, then each move after that does 10% less, down to half.
+    public int ComboHits { get; private set; }
+    private int _comboMoves;
+    private int _comboSource;   // the move the last hit came from (Fighter.MoveCount, or minus a projectile's move)
+
+    // How far a hit shoves them back, as a share of the move's own push: a bit less than the moves were made
+    // with, and less again once they're already in a combo, so the next hit in a chain can still reach.
+    // Blocking pushes the full amount.
+    public const int HitPushPercent = 60, ComboPushPercent = 40;
+
+    public const int FullDamageMoves = 2;
+    public const int ScalingPerMove = 10;
+    public const int ScalingFloor = 50;
+
+    public int ComboScalePercent =>
+        Math.Max(ScalingFloor, 100 - ScalingPerMove * Math.Max(0, _comboMoves - FullDamageMoves));
+
+    // still stuck in the combo: being hit, knocked flying or lying there
+    public bool InCombo => ComboHits > 0 && State is FighterState.HitStun or FighterState.Fall or FighterState.Down;
+
+    private void CountComboHit(Fighter attacker, int firedFrom)
+    {
+        if (!InCombo)
+        {
+            ComboHits = 0;
+            _comboMoves = 0;
+            _comboSource = 0;
+        }
+
+        int source = firedFrom != 0 ? -firedFrom : attacker.MoveCount;
+        ComboHits++;
+        if (source != _comboSource || source == 0)
+            _comboMoves++;
+        _comboSource = source;
+    }
+
+    // meter for a hit: the one who landed it gets the most, the one taking it gets half
+    private void ShareMeter(Fighter attacker, int damage)
+    {
+        attacker.GainPower(damage);
+        GainPower(damage / 2);
+    }
+
     public bool IsThreatening => State == FighterState.Attack && ActiveState?.IsAttack == true;
     public bool CanHit => State == FighterState.Attack && ActiveHitDef != null && !_hitDefConnected;
 
@@ -63,8 +109,9 @@ public sealed partial class Fighter
         HitPause = hit.AttackerPause;
     }
 
-    // hitFrom = where the hit came from, when it isn't the attacker themselves (a projectile)
-    internal HitOutcome ReceiveHit(Fighter attacker, HitDefinition hit, Fix? hitFrom = null)
+    // hitFrom = where the hit came from, when it isn't the attacker themselves (a projectile),
+    // firedFrom = the move that fired that projectile
+    internal HitOutcome ReceiveHit(Fighter attacker, HitDefinition hit, Fix? hitFrom = null, int firedFrom = 0)
     {
         if (State is FighterState.GetUp or FighterState.Intro or FighterState.Win)
             return HitOutcome.Missed;
@@ -90,7 +137,7 @@ public sealed partial class Fighter
             return HitOutcome.Guarded;
         }
 
-        TakeHit(attacker, hit, towardAttacker);
+        TakeHit(attacker, hit, towardAttacker, firedFrom);
         return HitOutcome.Hit;
     }
 
@@ -134,20 +181,22 @@ public sealed partial class Fighter
         // push-back is in the attacker's pixels
         VelX = (airborne ? Fix.FromFloat(hit.AirVelocityX) * Fix.Half : Fix.FromFloat(hit.GroundVelocityX)) * attacker.Scale;
         HitPause = hit.DefenderPause;
+        // blocking builds a little meter on both sides
         GainPower(hit.Damage / 4);
+        attacker.GainPower(hit.Damage / 4);
     }
 
-    private void TakeHit(Fighter attacker, HitDefinition hit, int towardAttacker)
+    private void TakeHit(Fighter attacker, HitDefinition hit, int towardAttacker, int firedFrom)
     {
         Facing = towardAttacker;
         bool wasAirborne = IsAirborne || State == FighterState.Fall;
         bool wasDown = State == FighterState.Down;
         bool crouching = IsCrouching;
 
-        int damage = ScaleDamage(hit.Damage, attacker);
+        CountComboHit(attacker, firedFrom);
+        int damage = ScaleDamage(hit.Damage, attacker) * ComboScalePercent / 100;
         Life = Math.Max(0, Life - damage);
-        GainPower(damage);
-        attacker.GainPower(damage / 2);
+        ShareMeter(attacker, damage);
         HitPause = hit.DefenderPause;
 
         if (Life == 0)
@@ -167,7 +216,7 @@ public sealed partial class Fighter
         _stunCrouching = crouching;
         _stunTime = hit.GroundHitTime;
         _slideTime = hit.GroundSlideTime;
-        VelX = Fix.FromFloat(hit.GroundVelocityX) * attacker.Scale;
+        VelX = Fix.FromFloat(hit.GroundVelocityX) * attacker.Scale * (ComboHits > 1 ? ComboPushPercent : HitPushPercent) / 100;
         VelY = Fix.Zero;
         JuggleCount = 0;
     }

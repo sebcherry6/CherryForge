@@ -3,8 +3,8 @@ using CherryForge.Core.Fight;
 
 namespace CherryForge.Core.Characters;
 
-// A combo the move list suggests: steps are move names ("crouch-a"), special names ("Breaker")
-// or "forge" for the Forge button, done one after the other.
+// A combo the move list suggests: steps are move names ("crouch-a"), special names ("Breaker"),
+// "forge" for the Forge button or "jump" for up out of a launcher, done one after the other.
 public sealed record ComboDefinition(string Name, IReadOnlyList<string> Steps, string Note);
 
 public sealed record MoveListEntry(string Name, string Input, string Cost = "", string Note = "");
@@ -27,7 +27,7 @@ public static class MoveList
 
         var ki = specials.Where(m => m.RequiredKi > 0).OrderBy(m => m.RequiredKi).Select(Entry).ToList();
         if (ki.Count > 0)
-            sections.Add(new MoveListSection("KI", ki));
+            sections.Add(new MoveListSection("KI ATTACKS", ki));
 
         var enhanced = specials.Where(m => m.IsEnhanced).Select(Entry).ToList();
         if (enhanced.Count > 0)
@@ -59,13 +59,9 @@ public static class MoveList
         if (move.Commands.Any(c => c.UsesForge && !c.HasMotion))
             inputs.Add("FORGE");
 
-        string cost = move.IsMeltdown ? "" : move.RequiredKi > 0 ? $"{move.RequiredKi / Fighter.KiPerBar} KI" : move.RequiredPower switch
-        {
-            0 => "",
-            >= 3000 => "3 BARS",
-            >= 2000 => "2 BARS",
-            _ => "1 BAR"
-        };
+        // everything is paid for out of the one ki meter, in bars
+        int bars = (move.RequiredPower + move.RequiredKi + Fighter.KiPerBar - 1) / Fighter.KiPerBar;
+        string cost = move.IsMeltdown || bars == 0 ? "" : bars == 1 ? "1 BAR" : $"{bars} BARS";
         string note = move.IsMeltdown ? "In the STRIKE WHILE IT'S HOT window after a KO. Plays out in full"
             : move.RequiredPower >= 3000 && move.Note.Length == 0 ? "Land it and it plays out in full"
             : move.Note.Length > 0 ? move.Note
@@ -111,16 +107,21 @@ public static class MoveList
         if (HasThrow(fighter, 800))
             basics.Add(new MoveListEntry("Throw escape", "LP + LK", "", "Straight away when you're grabbed"));
 
+        // the one meter, and the combo rules - the same for everyone
+        basics.Add(new MoveListEntry("Ki", "", "4 BARS",
+            "One meter. Hits fill it. EX, ki blast, Forge Art 1 bar - ki beam 2 - Heartfire 3"));
+        basics.Add(new MoveListEntry("Power up", "↓ + FORGE  (hold)", "", "Fills your ki fast, but you're wide open while you do it"));
         if (fighter.SpecialMoves.Any(m => m.Commands.Any(c => c.UsesForge)))
-            basics.Add(new MoveListEntry("Forge", "FORGE", "", "Fires the best Forge move your meter can pay for, even mid-combo"));
+            basics.Add(new MoveListEntry("Forge", "FORGE", "", "Fires the best Forge move your ki can pay for, even mid-combo"));
 
-        if (fighter.SpecialMoves.Any(m => m.RequiredKi > 0))
-            basics.Add(new MoveListEntry("Power up", "↓ + FORGE  (hold)", "", "Charges your ki bar. You're wide open while you do it"));
+        basics.Add(new MoveListEntry("Chain", "LP  >  MP  >  HP", "", "A normal that connects goes into a stronger one, even in the air"));
+        basics.Add(new MoveListEntry("Cancel", "Normal  >  special", "", "A normal that connects goes straight into a special"));
+        basics.Add(new MoveListEntry("Super cancel", "Special  >  FORGE", "", "A special that connects goes into your Forge Art or Heartfire"));
+        basics.Add(new MoveListEntry("Launcher", "↓ + HP  >  ↑", "", "Hold ↑ as it hits to jump after them and keep chaining"));
+        basics.Add(new MoveListEntry("Combo damage", "", "", "After two moves, each one in a combo does 10% less, down to half"));
 
         basics.Add(new MoveListEntry("Simple inputs", "FORGE + → / ← / ↓ / ↑", "",
             "Turn on in the main menu: specials without the motions, ↑ for your biggest ki attack"));
-
-        basics.Add(new MoveListEntry("Cancel", "Normal  >  special", "", "A normal that hits can go straight into a special"));
         return basics;
     }
 
@@ -193,11 +194,17 @@ public static class MoveList
         };
     }
 
+    // "jump" is up out of a launcher, and the air normals after it are just their buttons
     private static string ComboInput(Character fighter, ComboDefinition combo) =>
-        string.Join("  >  ", combo.Steps.Select(step =>
+        string.Join("  >  ", combo.Steps.Select((step, i) =>
         {
             if (step.Equals("forge", StringComparison.OrdinalIgnoreCase))
                 return "FORGE";
+            if (step.Equals("jump", StringComparison.OrdinalIgnoreCase))
+                return "↑";
+            if (step.StartsWith("air-", StringComparison.OrdinalIgnoreCase)
+                && combo.Steps.Take(i).Any(s => s.Equals("jump", StringComparison.OrdinalIgnoreCase)))
+                return NormalInput(step).Replace("(jump) ", "");
             var special = fighter.SpecialMoves.FirstOrDefault(m => m.CommandName.Equals(step, StringComparison.OrdinalIgnoreCase));
             if (special != null)
                 return special.Commands.Where(c => c.HasMotion).Select(Input).FirstOrDefault() ?? "FORGE";

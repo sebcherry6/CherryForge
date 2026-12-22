@@ -14,7 +14,10 @@ public sealed partial class Fighter
         Facing = Facing,
         Life = Life,
         Power = Power,
-        Ki = Ki,
+        ComboHits = ComboHits,
+        ComboMoves = _comboMoves,
+        ComboSource = _comboSource,
+        MoveCount = MoveCount,
         State = State,
         StateTime = StateTime,
         ControlEnabled = ControlEnabled,
@@ -56,7 +59,10 @@ public sealed partial class Fighter
         Facing = s.Facing;
         Life = s.Life;
         Power = s.Power;
-        Ki = s.Ki;
+        ComboHits = s.ComboHits;
+        _comboMoves = s.ComboMoves;
+        _comboSource = s.ComboSource;
+        MoveCount = s.MoveCount;
         State = s.State;
         StateTime = s.StateTime;
         ControlEnabled = s.ControlEnabled;
@@ -103,7 +109,10 @@ public sealed partial class Fighter
         hash.Add(Facing);
         hash.Add(Life);
         hash.Add(Power);
-        hash.Add(Ki);
+        hash.Add(ComboHits);
+        hash.Add(_comboMoves);
+        hash.Add(_comboSource);
+        hash.Add(MoveCount);
         hash.Add((int)State);
         hash.Add(StateTime);
         hash.Add(HitPause);

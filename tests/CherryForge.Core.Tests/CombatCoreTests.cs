@@ -70,7 +70,7 @@ public class CombatCoreTests
     public void Without_the_meter_two_punches_is_just_the_normal_special()
     {
         var match = NewMatch();
-        Assert.Equal(0, match.P1.Power);
+        match.P1.SetPower(0);
 
         var started = Run(match, new[] { D, D | R, R, R | InputButtons.X | InputButtons.Y });
 
@@ -124,7 +124,9 @@ public class CombatCoreTests
     [Fact]
     public void Without_simple_inputs_forge_and_a_direction_does_nothing_special()
     {
+        // no ki either, or Forge on its own would fire the Forge Art
         var match = NewMatch();
+        match.P1.SetPower(0);
 
         var started = Run(match, new[] { R, R | InputButtons.Forge });
 

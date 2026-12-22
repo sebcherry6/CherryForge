@@ -60,6 +60,7 @@ public sealed class FightFx
     private Color _energyColour = ForgeColours.Ember;
     private Fighter? _beatAttacker;
     private int _beatIndex = -1;
+    private bool _beatLanded;
     private bool _speedLines;
     private string _shout = "";
     private int _shoutTime;
@@ -185,16 +186,27 @@ public sealed class FightFx
 
         UpdateCamera(match, cinematic);
 
-        if (cinematic is { } c && (c.BeatIndex != _beatIndex || c.Attacker != _beatAttacker))
+        if (cinematic is { } c)
         {
-            _beatIndex = c.BeatIndex;
-            _beatAttacker = c.Attacker;
-            StartBeat(c, sparks, gore);
+            // a new beat winds up straight away, and goes off when its blow lands
+            if (c.BeatIndex != _beatIndex || c.Attacker != _beatAttacker)
+            {
+                _beatIndex = c.BeatIndex;
+                _beatAttacker = c.Attacker;
+                _beatLanded = false;
+                _speedLines = c.Beat.Has("speedlines") || c.Beat.Has("zoom");
+            }
+            if (!_beatLanded && c.BeatTick >= c.Strike)
+            {
+                _beatLanded = true;
+                StartBeat(c, sparks, gore);
+            }
         }
-        else if (cinematic == null)
+        else
         {
             _beatIndex = -1;
             _beatAttacker = null;
+            _beatLanded = false;
             _speedLines = false;
         }
 
@@ -239,9 +251,14 @@ public sealed class FightFx
         var focus = mid;
         if (cinematic is { } c)
         {
-            focus = new Vector2((c.Attacker.X.ToFloat() + c.Victim.X.ToFloat()) / 2,
-                Math.Min(c.Attacker.Y.ToFloat(), c.Victim.Y.ToFloat()) - 45);
-            zoom = c.Beat.Zoom;
+            // Directed: the wind-up framed on whoever's swinging, the blow on whoever it lands on, creeping in
+            // through each beat and crashing in on the hit stop.
+            var attacker = new Vector2(c.Attacker.X.ToFloat(), c.Attacker.Y.ToFloat() - 45);
+            var victim = new Vector2(c.Victim.X.ToFloat(), c.Victim.Y.ToFloat() - 45);
+            bool landed = c.BeatTick >= c.Strike;
+            focus = Vector2.Lerp(attacker, victim, landed ? 0.62f : 0.38f);
+            float progress = c.Beat.Ticks > 0 ? Math.Clamp(c.BeatTick / (float)c.Beat.Ticks, 0f, 1f) : 1f;
+            zoom = c.Beat.Zoom * (0.96f + 0.07f * progress) + (c.Frozen ? 0.08f : 0f);
         }
         else if (match.SuperPauseOwner is { } owner)
         {
@@ -254,14 +271,19 @@ public sealed class FightFx
             zoom = Math.Max(zoom, 1.3f);
         }
 
-        Focus = Vector2.Lerp(Focus == Vector2.Zero ? focus : Focus, focus, 0.16f);
+        // a cinematic whips from one framing to the next
+        Focus = Vector2.Lerp(Focus == Vector2.Zero ? focus : Focus, focus, cinematic != null ? 0.24f : 0.16f);
         zoom += _punch;
         Zoom += (zoom - Zoom) * (zoom > Zoom ? 0.25f : 0.08f);
 
         // tilt: hits knock it off level, cinematic impacts more, and it always settles back
-        float tiltTarget = cinematic is { } ci && (ci.Beat.Has("impact") || ci.Beat.Has("slam"))
-            ? (ci.BeatIndex % 2 == 0 ? 0.03f : -0.03f)
-            : 0f;
+        // a cinematic goes off level one way then the other beat by beat, harder on the big blows and the hit stop
+        float tiltTarget = 0f;
+        if (cinematic is { } ci)
+        {
+            bool heavy = ci.Beat.Has("impact") || ci.Beat.Has("slam") || ci.Beat.Has("xray");
+            tiltTarget = (ci.BeatIndex % 2 == 0 ? 1f : -1f) * (heavy ? 0.045f : 0.018f) * (ci.Frozen ? 1.4f : 1f);
+        }
         _tiltKick *= 0.9f;
         Tilt += (tiltTarget + _tiltKick - Tilt) * 0.2f;
 
@@ -881,6 +903,18 @@ public sealed class FightFx
         var (source, centre, rotation) = Placement(world, transform, stage, cameraX, cameraY, shake);
         batch.Draw(world, area.Center.ToVector2(), source, colour, rotation, centre,
             new Vector2(area.Width / (float)source.Width, area.Height / (float)source.Height), SpriteEffects.None, 0f);
+    }
+
+    // the same, for a smaller copy of the fight (the bloom's glow) - so it sits exactly over it
+    public void BlitCopy(SpriteBatch batch, Texture2D world, Texture2D copy, Rectangle area, Matrix transform, StageDefinition stage,
+        float cameraX, float cameraY, float shake, Color colour)
+    {
+        var (source, _, rotation) = Placement(world, transform, stage, cameraX, cameraY, shake);
+        float k = copy.Width / (float)world.Width;
+        var scaled = new Rectangle((int)(source.X * k), (int)(source.Y * k),
+            Math.Max(1, (int)MathF.Round(source.Width * k)), Math.Max(1, (int)MathF.Round(source.Height * k)));
+        batch.Draw(copy, area.Center.ToVector2(), scaled, colour, rotation, new Vector2(scaled.Width / 2f, scaled.Height / 2f),
+            new Vector2(area.Width / (float)scaled.Width, area.Height / (float)scaled.Height), SpriteEffects.None, 0f);
     }
 
     private (Rectangle Source, Vector2 Centre, float Rotation) Placement(Texture2D world, Matrix transform, StageDefinition stage,

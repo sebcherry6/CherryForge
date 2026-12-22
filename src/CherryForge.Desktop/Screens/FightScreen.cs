@@ -819,6 +819,16 @@ public sealed class FightScreen : IScreen, IHasMusic
 
         // each fighter gets its own batch: pixel-art ones want sharp pixels, hand-drawn ones smooth
         var (back, front) = DrawOrder();
+
+        // 3D fighters show faintly in a shiny floor, under their shadows (not while a super pause darkens it all)
+        if (superPauseOwner == null)
+        {
+            foreach (var fighter in new[] { back, front })
+                if (VictimLook(fighter) != null && models.Draws(fighter))
+                    models.DrawReflection(fighter, stage, arena, cameraX, cameraY, _tick);
+            models.EndReflections();
+        }
+
         foreach (var fighter in new[] { back, front })
         {
             if (VictimLook(fighter) == null)
@@ -931,6 +941,9 @@ public sealed class FightScreen : IScreen, IHasMusic
             batch.End();
         }
 
+        // the glow round everything bright, worked out from the finished fight before going to the screen
+        _assets.Bloom.Prepare(batch, world.Target);
+
         device.SetRenderTarget(null);
         device.Clear(Color.Black);
 
@@ -946,6 +959,16 @@ public sealed class FightScreen : IScreen, IHasMusic
         // the grade: harder contrast, darker and a touch redder, with film grain over the top
         _assets.Grade.Draw(batch, world.Target, area, sampler, _tick,
             drawFight: colour => _fx.Blit(batch, world.Target, area, transform, stage, cameraX, cameraY, shake, colour));
+
+        // and the glow added back over it, through the same camera
+        if (_assets.Bloom.Glow is { } glow)
+        {
+            float strength = _assets.Bloom.Strength * (_fx.InCinematic ? 1.25f : 1f);
+            batch.Begin(blendState: Bloom.Add, samplerState: SamplerState.LinearClamp);
+            _fx.BlitCopy(batch, world.Target, glow, area, transform, stage, cameraX, cameraY, shake,
+                new Color(strength, strength, strength, 1f));
+            batch.End();
+        }
         _fx.DrawScreen(batch, _assets.Primitives, area, _tick);
 
         batch.Begin(samplerState: blitSampler);

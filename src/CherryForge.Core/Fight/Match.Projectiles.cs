@@ -130,7 +130,7 @@ public sealed partial class Match
                 var hit = projectile.Definition.Hit;
                 if (projectile.Definition.Hits > 1 && !projectile.IsLastHit)
                     hit = hit with { Fall = false, GroundHitTime = Math.Max(hit.GroundHitTime, projectile.Definition.Every + 8) };
-                var outcome = defender.ReceiveHit(owner, hit, hitFrom: projectile.X);
+                var outcome = defender.ReceiveHit(owner, hit, hitFrom: projectile.X, firedFrom: projectile.FiredFrom);
                 if (outcome == HitOutcome.Missed)
                     return; // e.g. they're on the floor - it flies on over them
 

@@ -60,11 +60,15 @@ public class MoveListTests
     [Fact]
     public void Combos_are_written_out_step_by_step()
     {
-        var combo = Find(TestContent.Temper.Value, "COMBOS TO TRY", "Low into palm");
-        Assert.Equal("↓ + LK  >  ↓ → + LP", combo.Input);
+        var combo = Find(TestContent.Temper.Value, "COMBOS TO TRY", "Low route");
+        Assert.Equal("↓ + LK  >  ↓ + MK  >  ↓ → + LP", combo.Input);
 
-        var forge = Find(TestContent.Grind.Value, "COMBOS TO TRY", "Furnace");
-        Assert.Equal("MP  >  FORGE", forge.Input);
+        var forge = Find(TestContent.Grind.Value, "COMBOS TO TRY", "Knuckle Furnace finish");
+        Assert.Equal("LP  >  MP  >  ↓ → + LP  >  FORGE", forge.Input);
+
+        // up out of the launcher, then the air chain is just the buttons
+        var launch = Find(TestContent.Temper.Value, "COMBOS TO TRY", "Launch");
+        Assert.Equal("↓ + HP  >  ↑  >  LP  >  MP  >  HP", launch.Input);
     }
 
     [Fact]
@@ -76,7 +80,7 @@ public class MoveListTests
             Assert.NotEmpty(fighter.Combos);
             foreach (var step in fighter.Combos.SelectMany(c => c.Steps))
             {
-                bool known = step == "forge"
+                bool known = step is "forge" or "jump"
                     || fighter.SpecialMoves.Any(m => m.CommandName == step)
                     || fighter.States.Values.Any(s => s.Name == step);
                 Assert.True(known, $"{fighter.Id}: combo step \"{step}\" isn't one of its moves");

@@ -22,7 +22,11 @@ public sealed record CommandSnapshot(
 
 public sealed record FighterSnapshot
 {
-    public int Ki { get; init; } = Fighter.StartingKi;
+    // hits taken in the combo they're in now (for damage scaling) - not required, so older code needn't set it
+    public int ComboHits { get; init; }
+    public int ComboMoves { get; init; }
+    public int ComboSource { get; init; }
+    public int MoveCount { get; init; }
 
     public required Fix X { get; init; }
     public required Fix Y { get; init; }
@@ -72,6 +76,7 @@ public sealed record MatchSnapshot
     public int CinematicMove { get; init; }
     public int CinematicBeat { get; init; }
     public int CinematicTick { get; init; }
+    public int CinematicFreeze { get; init; }
     public Fix AttackerTargetX { get; init; }
     public Fix VictimTargetX { get; init; }
 

@@ -6,14 +6,19 @@ namespace CherryForge.Desktop.Graphics;
 // The fight is drawn into this target, then scaled to the window.
 //
 // The fight itself works in 426x240 stage units (16:9 at the classic MUGEN height), but the target is
-// that times Scale - a whole number picked so the target is at least as tall as the window area.
+// that times Scale - a whole number picked so the target is half as tall again as the window area (see
+// Supersample).
 // Classic pixel-art stages and characters are blown up with sharp pixels, while hand-drawn HD fighters
 // get drawn at (close to) their real size, so their detail actually reaches the screen.
 public sealed class WorldView : IDisposable
 {
     public const int Width = 426;
     public const int Height = 240;
-    private const int MaxScale = 6;
+    private const int MaxScale = 8;
+
+    // Drawn half as big again as the window needs: the fight's camera leans in (a cinematic goes in past 1.6x)
+    // and that keeps the 3D fighters sharp up close, and smooths their edges on the way back down.
+    private const float Supersample = 1.5f;
 
     private readonly GraphicsDevice _device;
 
@@ -33,7 +38,7 @@ public sealed class WorldView : IDisposable
     // call before drawing each frame - remakes the target if the window changed size
     public void Fit(Rectangle area)
     {
-        int scale = Math.Clamp((int)MathF.Ceiling(area.Height / (float)Height), 1, MaxScale);
+        int scale = Math.Clamp((int)MathF.Ceiling(area.Height * Supersample / Height), 1, MaxScale);
         if (scale == Scale)
             return;
 
