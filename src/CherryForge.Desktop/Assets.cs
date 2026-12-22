@@ -42,6 +42,7 @@ public sealed class Assets : IDisposable
     // the 3D gunmetal panels of the HUD and menus
     public required MetalUi Metal { get; init; }
     public required FilmGrade Grade { get; init; }
+    public required Bloom Bloom { get; init; }
     public required IReadOnlyList<Character> Characters { get; init; }
 
     // the character select grid: the launch roster in order (locked where a fighter isn't made yet), then the rest
@@ -121,6 +122,7 @@ public sealed class Assets : IDisposable
             Comic = new ComicUi(device),
             Metal = new MetalUi(device),
             Grade = new FilmGrade(device),
+            Bloom = new Bloom(device),
             Characters = characters,
             Roster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters),
             LabRoster = CherryForge.Core.Characters.Roster.Arrange(content.RosterFile, characters, includeNpcs: true),
@@ -163,6 +165,7 @@ public sealed class Assets : IDisposable
         SceneRenderer.Dispose();
         Models.Dispose();
         Grade.Dispose();
+        Bloom.Dispose();
         Comic.Dispose();
         Metal.Dispose();
     }

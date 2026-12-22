@@ -191,6 +191,7 @@ public sealed partial class Match
         CinematicMove = _cinematicMove,
         CinematicBeat = _cinematicBeat,
         CinematicTick = _cinematicTick,
+        CinematicFreeze = _cinematicFreeze,
         AttackerTargetX = _attackerTargetX,
         VictimTargetX = _victimTargetX,
         Projectiles = _projectiles.Select(p => p.Save()).ToList(),
@@ -229,6 +230,7 @@ public sealed partial class Match
         _cinematicMove = s.CinematicMove;
         _cinematicBeat = s.CinematicBeat;
         _cinematicTick = s.CinematicTick;
+        _cinematicFreeze = s.CinematicFreeze;
         _attackerTargetX = s.AttackerTargetX;
         _victimTargetX = s.VictimTargetX;
         P1.Restore(s.P1);
@@ -261,6 +263,7 @@ public sealed partial class Match
         hash.Add(_cinematicMove);
         hash.Add(_cinematicBeat);
         hash.Add(_cinematicTick);
+        hash.Add(_cinematicFreeze);
         hash.Add(_attackerTargetX.Raw);
         hash.Add(_victimTargetX.Raw);
         hash.Add(_projectiles.Count);
@@ -710,6 +713,7 @@ public sealed partial class Match
         _cinematicOwner = 0;
         _cinematicBeat = 0;
         _cinematicTick = 0;
+        _cinematicFreeze = 0;
         _superPause = 0;
         EndThrow();
         _projectiles.Clear();

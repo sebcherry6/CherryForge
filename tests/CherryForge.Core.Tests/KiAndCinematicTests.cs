@@ -55,7 +55,8 @@ public class KiAndCinematicTests
 
         Assert.Contains("ki-blast", result.P1Moves);
         Assert.True(energy, "no ball of ki came out");
-        Assert.Equal(0, match.P1.Ki);
+        // the bar's gone (landing it builds a little back)
+        Assert.True(match.P1.Ki < Fighter.KiPerBar, $"still had {match.P1.Ki} ki");
     }
 
     [Fact]
@@ -81,7 +82,8 @@ public class KiAndCinematicTests
         int hits = result.Events.Count(e => e is MatchEventKind.Hit or MatchEventKind.HeavyHit);
         Assert.True(hits >= 3, $"the beam only hit {hits} times");
         Assert.True(life - match.P2.Life >= 90, $"the beam only did {life - match.P2.Life}");
-        Assert.Equal(Fighter.MaxKi - 3000, match.P1.Ki);
+        // two bars, and its hits build a little back
+        Assert.InRange(match.P1.Ki, Fighter.MaxKi - 2000, Fighter.MaxKi - 1001);
     }
 
     [Theory]

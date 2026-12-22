@@ -32,7 +32,8 @@ public sealed partial class Fighter
     public int Life { get; private set; }
     public int MaxLife => Constants.Life;
     public int Power { get; private set; }
-    public int MaxPower => Constants.MaxPower;
+    // one meter for everyone: four bars of ki (Fighter.Ki.cs)
+    public int MaxPower => MaxKi;
 
     public FighterState State { get; private set; }
     public int StateTime { get; private set; }
@@ -45,6 +46,9 @@ public sealed partial class Fighter
 
     public bool IsKnockedOut { get; private set; }
     public bool StartedMoveThisTick { get; private set; }
+
+    // how many moves they've started this round - tells one move's hits apart from the next one's
+    public int MoveCount { get; private set; }
 
     // The fight runs in classic 320-wide stage units. A fighter drawn at a bigger size (an HD fighter
     // with "localSize": [1280, 960]) has every distance, speed and box scaled down to fit:
@@ -81,7 +85,11 @@ public sealed partial class Fighter
         HitPause = 0;
         JuggleCount = 0;
         Overheated = false;
-        Ki = StartingKi;
+        SetPower(Math.Max(Power, StartingKi));
+        ComboHits = 0;
+        _comboMoves = 0;
+        _comboSource = 0;
+        MoveCount = 0;
         _wallBounce = false;
         Commands.Clear();
         ClearAbilities();

@@ -97,10 +97,33 @@ public sealed partial class Fighter
         if (ControlEnabled && StateTime <= 2 && !MoveContact && TryUpgradeToEnhanced())
             return;
 
-        // a normal that connected can be cancelled into a special
-        if (MoveContact && ControlEnabled && !IsAirborne && ActiveState?.Number is >= 200 and < 500
-            && TryStartSpecial(inAir: false))
-            return;
+        // The combo rules, the same for everyone. Once a move has hit or been blocked:
+        //   a normal chains into a stronger normal - light into medium into heavy, punches or kicks,
+        //     standing or crouching, and in the air too
+        //   a normal on the ground can go into a special (or anything the meter pays for)
+        //   a special (or its EX) can go into a Forge Art, a ki attack or a Heartfire (a super cancel)
+        //   the launcher (crouching heavy punch) can be jumped out of - hold up and go after them
+        if (MoveContact && ControlEnabled && ActiveState is { } current)
+        {
+            if (IsAirborne)
+            {
+                if (IsAirNormal(current.Number) && TryChain(current.Number, 600))
+                    return;
+            }
+            else
+            {
+                if (IsLauncher && HoldingUp)
+                {
+                    SetState(FighterState.JumpStart, 40, loop: false);
+                    return;
+                }
+                if (IsGroundNormal(current.Number)
+                    && (TryStartSpecial(inAir: false) || TryChain(current.Number, HoldingDown ? 400 : 200)))
+                    return;
+                if (IsSuperCancellable(current.Number) && TryStartSuper())
+                    return;
+            }
+        }
 
         // air attacks hold their last frame until they land
         if (!AnimFinished || IsAirborne)
@@ -228,6 +251,66 @@ public sealed partial class Fighter
         return false;
     }
 
+    // ---- combo rules ----
+
+    // standing and crouching normals: 200-250 and 400-450 in steps of ten
+    private static bool IsGroundNormal(int number) =>
+        number is (>= 200 and <= 250) or (>= 400 and <= 450) && number % 10 == 0;
+
+    private static bool IsAirNormal(int number) => number is >= 600 and <= 650 && number % 10 == 0;
+
+    // a normal whose hit knocks them up into the air
+    private bool IsLauncher =>
+        ActiveState != null && IsGroundNormal(ActiveState.Number)
+        && ActiveHitDef is { Fall: true, AnimType: HitStrength.Up };
+
+    // light (x, a) = 0, medium (y, b) = 1, heavy (z, c) = 2
+    private static int Strength(int number) => number % 100 / 10 % 3;
+
+    // an ordinary special or its EX version - not a Forge Art, a Heartfire, a ki attack or a Meltdown
+    private bool IsSuperCancellable(int number) =>
+        Character.SpecialMoves.Any(m => m.StateNumber == number && m.RequiredKi == 0 && !m.IsMeltdown
+                                        && (m.RequiredPower == 0 || m.IsEnhanced));
+
+    // a normal that connected chains into a stronger one (baseState: 200 standing, 400 crouching, 600 air)
+    private bool TryChain(int current, int baseState)
+    {
+        var pressed = Commands.Pressed | Commands.Buffered(CommandRecognizer.NormalBufferTicks);
+        if (pressed == InputButtons.None)
+            return false;
+        int strength = Strength(current);
+        foreach (var (button, offset) in NormalButtons)
+        {
+            if ((pressed & button) == 0 || Strength(offset) <= strength)
+                continue;
+            if (Character.States.TryGetValue(baseState + offset, out var state))
+            {
+                StartMove(state);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // A special that connected cancels into anything that costs meter. The Forge moves (Heartfire, then Forge
+    // Art) get first go: the special's own motion is still in the input history, so a quarter circle + Forge
+    // ki blast would otherwise come out every time someone just pressed Forge after a fireball-motion special.
+    private bool TryStartSuper()
+    {
+        foreach (bool forgeMoves in new[] { true, false })
+        {
+            foreach (var move in Character.SpecialMoves)
+            {
+                bool wanted = forgeMoves ? move.RequiredPower > 0 && !move.IsEnhanced : move.RequiredKi > 0;
+                if (!wanted || !CanUse(move, inAir: false) || !move.Commands.Any(Commands.Matches))
+                    continue;
+                if (StartSpecial(move, inAir: false))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     // Simple inputs: Forge + a direction does the special whose motion ends that way, no motion needed.
     // Set before the fight (it's a player's setting, so it never changes mid-match).
     public bool SimpleInputs { get; set; }
@@ -250,7 +333,7 @@ public sealed partial class Fighter
 
     // Meltdowns only in the window, and nothing else while it's open
     private bool CanUse(SpecialMove move, bool inAir) =>
-        move.InAir == inAir && Power >= move.RequiredPower && Ki >= move.RequiredKi && move.IsMeltdown == MeltdownAllowed;
+        move.InAir == inAir && Power >= move.RequiredPower + move.RequiredKi && move.IsMeltdown == MeltdownAllowed;
 
     // Forge + forward / back / down: the first free special whose motion ends that way.
     // Forge on its own (or up) is left to the normal Forge button: the best meter move, or the Meltdown.
@@ -358,6 +441,7 @@ public sealed partial class Fighter
         _hitDefConnected = false;
         MoveContact = false;
         StartedMoveThisTick = true;
+        MoveCount++;
 
         if (state.VelSetX is float velX)
             VelX = Fix.FromFloat(velX) * Scale;

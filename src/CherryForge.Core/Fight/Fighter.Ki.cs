@@ -2,22 +2,24 @@ using CherryForge.Core.Numerics;
 
 namespace CherryForge.Core.Fight;
 
-// Ki: the second bar, under the Forge Meter. Fighting doesn't fill it - you have to stop and power up
-// (hold Forge + down on the ground), wide open while you do it. It pays for ki blasts and beams.
-// Part of the fighter's state, so it's in Save/Restore and the checksum.
+// Ki: the one meter, four bars, under the life bar. Landing hits, taking them and blocking build it;
+// powering up (hold Forge + down on the ground) builds it faster, but you're wide open while you do it.
+// It pays for everything: an EX special, a ki blast or a Forge Art costs a bar, a ki beam two, a Heartfire
+// three. It's stored as Power (in Save/Restore and the checksum) - Ki is the same number, read as bars.
+// A fight starts with one bar; between rounds you keep what you had, never less than one.
 public sealed partial class Fighter
 {
     public const int KiPerBar = 1000;
     public const int MaxKi = 4 * KiPerBar;
     public const int StartingKi = KiPerBar;
 
-    // a full bar from empty in a bit under four seconds
-    public const int ChargeRate = 18;
+    // a bar in a bit under two seconds of standing there powering up
+    public const int ChargeRate = 10;
 
-    public int Ki { get; private set; } = StartingKi;
+    public int Ki => Power;
     public bool IsCharging => State == FighterState.Charge;
 
-    internal void SetKi(int ki) => Ki = Math.Clamp(ki, 0, MaxKi);
+    internal void SetKi(int ki) => SetPower(ki);
 
     private bool WantsToCharge =>
         _input.IsHeld(InputButtons.Forge) && HoldingDown && !IsAirborne && !MeltdownAllowed;

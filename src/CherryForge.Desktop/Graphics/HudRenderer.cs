@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace CherryForge.Desktop.Graphics;
 
-// Lifebars, ki, timer, round wins, the Forge Meter and the big ROUND / FIGHT / K.O. calls, built as real 3D
+// Lifebars, ki, timer, round wins, the combo counter and the big ROUND / FIGHT / K.O. calls, built as real 3D
 // gunmetal panels (MetalUi): each side's panel leans back into the screen, swung on the end by the timer.
 // The bars are channels sunk into the metal with light in them, and the lettering sits on the plates.
 //
@@ -26,10 +26,6 @@ public sealed class HudRenderer
 
     // the timer
     private static readonly Vector2 TimerCentre = new(CentreX, 50);
-
-    // P1's Forge Meter, bottom left
-    private const float ForgeTop = 670, ForgeBottom = 706, ForgeInner = 392, ForgeDepth = 12;
-    private static readonly Vector2 ForgePivot = new(ForgeInner, 688);
 
     private static readonly Color Lettering = new(225, 232, 240);
     private static readonly Color Dim = new(150, 160, 172);
@@ -84,8 +80,10 @@ public sealed class HudRenderer
         LifePanel(match, match.P1, _p1Trail, left: true, tick);
         LifePanel(match, match.P2, _p2Trail, left: false, tick);
         Timer(match, tick);
-        ForgeMeter(match.P1, left: true, tick);
-        ForgeMeter(match.P2, left: false, tick);
+        UpdateCombo(match.P1, match.P2);
+        UpdateCombo(match.P2, match.P1);
+        ComboCounter(match.P1, left: true);
+        ComboCounter(match.P2, left: false);
         if (Title.Length > 0)
             TitlePlate();
         var banner = BannerText(match);
@@ -254,7 +252,9 @@ public sealed class HudRenderer
         _metal.Fill(Side(left, V(LifeEdge(amount, m), m), V(inner, m), V(inner, b), V(LifeEdge(amount, b), b)), z, middle, middle, bottom, bottom);
     }
 
-    // ki: a thinner channel under the life bar, filling from the same end, split into its bars
+    // Ki: the one meter, a thinner channel under the life bar, filling from the same end, split into its four
+    // bars. Full bars burn brighter than the one filling, and when the Forge button would fire something the
+    // move's name lights up under the panel.
     private void KiBar(Fighter fighter, bool left, long tick)
     {
         float floor = _metal.Well(Side(left, V(KiOuter, KiTop), V(LifeInner, KiTop), V(LifeInner, KiBottom), V(KiOuter, KiBottom)),
@@ -271,8 +271,20 @@ public sealed class HudRenderer
         {
             float edge = x1 - fraction * (x1 - x0);
             var bar = Side(left, V(edge, KiTop + 2), V(x1, KiTop + 2), V(x1, KiBottom - 2), V(edge, KiBottom - 2));
-            _metal.Fill(bar, floor, light, light, colour, colour);
-            _metal.Halo(bar, floor - 1, charging ? 11 : 7, colour * (charging ? 0.55f : 0.4f));
+            _metal.Fill(bar, floor, colour * 0.75f, colour * 0.75f, colour * 0.5f, colour * 0.5f);
+
+            // the full bars on top of that, hotter, with a white core along the middle
+            int full = fighter.Ki / Fighter.KiPerBar;
+            if (full > 0)
+            {
+                float fullEdge = x1 - full / (float)Fighter.MaxKi * Fighter.KiPerBar * (x1 - x0);
+                var lit = Side(left, V(fullEdge, KiTop + 2), V(x1, KiTop + 2), V(x1, KiBottom - 2), V(fullEdge, KiBottom - 2));
+                _metal.Fill(lit, floor - 0.1f, light, light, colour, colour);
+                float mid = (KiTop + KiBottom) / 2f;
+                _metal.Fill(Side(left, V(fullEdge + 1, mid - 0.8f), V(x1 - 1, mid - 0.8f), V(x1 - 1, mid + 0.8f), V(fullEdge + 1, mid + 0.8f)),
+                    floor - 0.2f, Color.White * 0.7f);
+            }
+            _metal.Halo(bar, floor - 1, charging ? 11 : 7 + full, colour * (charging ? 0.55f : 0.32f + full * 0.05f));
         }
         for (int level = Fighter.KiPerBar; level < Fighter.MaxKi; level += Fighter.KiPerBar)
         {
@@ -287,6 +299,18 @@ public sealed class HudRenderer
             words = Color.Lerp(words, Color.White, pulse);
         _metal.Text(_small, label, V(X(left, KiOuter - 8), 54.5f), 0.62f, words, -PanelDepth - 0.2f,
             left ? MetalUi.Align.Right : MetalUi.Align.Left);
+
+        // what Forge would do right now, under the panel between the name tab and the round lamps
+        var ready = fighter.ControlEnabled ? fighter.ReadyForgeMove : null;
+        if (ready != null)
+        {
+            string name = $"{ready.CommandName.ToUpperInvariant()} READY";
+            float size = Math.Min(0.7f, 200f / Math.Max(1f, _small.Measure(name, 1f).X));
+            float glow = 0.5f + 0.5f * MathF.Sin(tick * 0.2f);
+            var hot = Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, glow);
+            _metal.Text(_small, name, V(X(left, 312), 80), size, hot, -PanelDepth - 0.2f, Outward(left));
+            _metal.Text(_small, name, V(X(left, 312), 80), size, hot * (0.3f + glow * 0.3f), -PanelDepth - 0.3f, Outward(left), glow: true);
+        }
     }
 
     // ---- the timer: a hex housing in the middle, the digits lit inside it ----
@@ -330,55 +354,69 @@ public sealed class HudRenderer
         _metal.Text(_small, Title, V(CentreX, 124), 0.74f, Lettering, -8.3f, MetalUi.Align.Centre);
     }
 
-    // ---- the Forge Meter: the level in a box, and a cell per level ----
+    // ---- the combo counter: on the side of whoever's landing it, with the damage it's done ----
 
-    private void ForgeMeter(Fighter fighter, bool left, long tick)
+    private readonly int[] _comboHits = new int[3];
+    private readonly int[] _comboDamage = new int[3];
+    private readonly int[] _comboStart = new int[3];
+    private readonly int[] _comboFade = new int[3];
+    private readonly float[] _comboPop = new float[3];
+    private readonly bool[] _wasInCombo = new bool[3];
+    private readonly int[] _lifeBefore = { -1, -1, -1 };
+
+    // "attacker" is the one landing it, "victim" the one stuck in it
+    private void UpdateCombo(Fighter attacker, Fighter victim)
     {
-        var accent = left ? P1Accent : P2Accent;
-        var ready = fighter.ControlEnabled ? fighter.ReadyForgeMove : null;
-        float pulse = 0.5f + 0.5f * MathF.Sin(tick * 0.2f);
-        _metal.World = Lean(left, ForgePivot);
+        int a = attacker.PlayerNumber, v = victim.PlayerNumber;
+        if (_lifeBefore[v] < 0)
+            _lifeBefore[v] = victim.Life;
 
-        _metal.Prism(Side(left, V(36, ForgeTop), V(ForgeInner, ForgeTop), V(ForgeInner - 12, ForgeBottom), V(36, ForgeBottom)),
-            ForgeDepth, 3.5f, MetalUi.Gunmetal);
-
-        // the level
-        float box = _metal.Well(Side(left, V(46, 676), V(84, 676), V(84, 700), V(46, 700)), -ForgeDepth, 4, 2, MetalUi.Wall, MetalUi.Recess);
-        var number = ready != null ? Color.Lerp(new Color(255, 200, 120), Color.White, pulse) : new Color(255, 200, 120);
-        _metal.Text(_big, (fighter.Power / 1000).ToString(), V(X(left, 65), 688 - _big.LineHeight * 0.5f / 2f + 1), 0.5f,
-            number, box - 0.1f, MetalUi.Align.Centre);
-
-        // the cells
-        int cells = Math.Max(1, fighter.MaxPower / 1000);
-        const float x0 = 92, x1 = 376, gap = 4;
-        float width = (x1 - x0 - (cells - 1) * gap) / cells;
-        for (int i = 0; i < cells; i++)
+        bool inCombo = victim.InCombo;
+        if (inCombo)
         {
-            float a = x0 + i * (width + gap), b = a + width;
-            float slope = i == cells - 1 ? 5 : 0;
-            float floor = _metal.Well(Side(left, V(a, 678), V(b, 678), V(b - slope, 698), V(a, 698)), -ForgeDepth, 4, 2, MetalUi.Wall, MetalUi.Recess);
-            float filled = Math.Clamp(fighter.Power / 1000f - i, 0f, 1f);
-            if (filled <= 0f)
-                continue;
-            bool full = filled >= 1f;
-            var hot = full ? new Color(255, 150, 50) : new Color(180, 70, 30);
-            var core = full && ready != null ? Color.Lerp(new Color(255, 230, 160), Color.White, pulse) : new Color(255, 230, 160);
-            float right = a + 2 + filled * (width - 4 - (full ? slope : 0));
-            var cell = Side(left, V(a + 2, 680), V(right, 680), V(right, 696), V(a + 2, 696));
-            _metal.Fill(cell, floor, core, core, hot, hot);
-            if (full)
-                _metal.Halo(cell, floor - 1, ready != null ? 8 + pulse * 6 : 8, new Color(255, 140, 40) * (ready != null ? 0.5f : 0.35f));
+            // a new one: start counting the damage from what they had before the first hit
+            if (!_wasInCombo[a])
+            {
+                _comboStart[a] = _lifeBefore[v];
+                _comboHits[a] = 0;
+            }
+            if (victim.ComboHits > _comboHits[a])
+                _comboPop[a] = 1f;
+            _comboHits[a] = victim.ComboHits;
+            _comboDamage[a] = Math.Max(0, _comboStart[a] - victim.Life);
+            _comboFade[a] = 70;
+        }
+        else if (_comboFade[a] > 0)
+        {
+            _comboFade[a]--;
         }
 
-        // the accent line, burning when a Forge move's ready
-        var strip = Side(left, V(40, 703), V(ForgeInner - 14, 703), V(ForgeInner - 14.5f, 704.5f), V(40, 704.5f));
-        var line = ready != null ? Color.Lerp(accent, ForgeColours.Heat, pulse) : accent * 0.8f;
-        _metal.Fill(strip, -ForgeDepth - 0.3f, line);
-        _metal.Halo(strip, -ForgeDepth - 0.4f, ready != null ? 9 : 5, line * 0.35f);
+        _wasInCombo[a] = inCombo;
+        _comboPop[a] *= 0.82f;
+        _lifeBefore[v] = victim.Life;
+    }
 
-        string label = ready != null ? $"{ready.CommandName.ToUpperInvariant()} READY" : "FORGE";
-        var words = ready != null ? Color.Lerp(ForgeColours.Ember, ForgeColours.Heat, pulse) : Dim;
-        _metal.Text(_small, label, V(X(left, 46), 646), 0.8f, words, 0f, Outward(left));
+    private void ComboCounter(Fighter attacker, bool left)
+    {
+        int a = attacker.PlayerNumber;
+        if (_comboHits[a] < 2 || _comboFade[a] <= 0)
+            return;
+
+        _metal.World = Matrix.Identity;
+        float alpha = Math.Min(1f, _comboFade[a] / 20f);
+        var accent = left ? P1Accent : P2Accent;
+        var align = left ? MetalUi.Align.Left : MetalUi.Align.Right;
+        float x = X(left, 54);
+        float scale = 1.05f + _comboPop[a] * 0.35f;
+
+        string hits = _comboHits[a].ToString();
+        var at = V(x, 168 - _comboPop[a] * 8);
+        _metal.Text(_big, hits, at, scale, Color.Lerp(accent, Color.White, 0.55f + _comboPop[a] * 0.45f) * alpha, -2f, align);
+        _metal.Text(_big, hits, at, scale, accent * (0.6f * alpha), -2.1f, align, glow: true);
+
+        float under = 168 + _big.LineHeight * 1.05f + 2;
+        _metal.Text(_small, "HITS", V(x, under), 0.9f, Lettering * alpha, -2f, align);
+        _metal.Text(_small, $"{_comboDamage[a]} DAMAGE", V(x, under + _small.LineHeight * 0.95f), 0.62f, Dim * alpha, -2f, align);
     }
 
     // ---- ROUND 1 / FIGHT! / K.O. ----

@@ -49,7 +49,8 @@ public sealed partial class Fighter
     {
         if (damage <= 0)
             return;
-        Life = Math.Max(canKill ? 0 : Math.Min(Life, 1), Life - ScaleDamage(damage, attacker));
+        // the sequence is part of the combo that started it, so it's scaled the same as the hit that did
+        Life = Math.Max(canKill ? 0 : Math.Min(Life, 1), Life - ScaleDamage(damage, attacker) * ComboScalePercent / 100);
         if (Life == 0)
             IsKnockedOut = true;
         CheckOverheat();

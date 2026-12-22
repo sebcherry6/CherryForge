@@ -20,7 +20,7 @@ public sealed partial class Fighter
     // The meter move the Forge button would fire right now: the first Forge special in priority order
     // (Heartfire before Forge Art) that the meter can pay for. The HUD lights up when there is one.
     public SpecialMove? ReadyForgeMove =>
-        Character.SpecialMoves.FirstOrDefault(m => !m.InAir && m.RequiredPower > 0 && Power >= m.RequiredPower
+        Character.SpecialMoves.FirstOrDefault(m => !m.InAir && m.RequiredPower > 0 && Power >= m.RequiredPower + m.RequiredKi
                                                    && m.Commands.Any(c => c.UsesForge));
 
     // set when a move with a super pause starts; the Match picks it up straight away and freezes the fight
@@ -133,8 +133,7 @@ public sealed partial class Fighter
         Facing = thrower.X >= X ? 1 : -1;
         int damage = ScaleDamage(grab.Damage, thrower);
         Life = Math.Max(0, Life - damage);
-        GainPower(damage);
-        thrower.GainPower(damage / 2);
+        ShareMeter(thrower, damage);
         if (Life == 0)
             IsKnockedOut = true;
         CheckOverheat();
@@ -221,8 +220,7 @@ public sealed partial class Fighter
 
         _armourHits++;
         Life -= damage;
-        GainPower(damage);
-        attacker.GainPower(damage / 2);
+        ShareMeter(attacker, damage);
         HitPause = hit.DefenderPause;
         CheckOverheat();
         return true;

@@ -23,6 +23,7 @@ public sealed class ModelRenderer : IDisposable
     private readonly Texture2D _white;
     private readonly Dictionary<string, FighterModel?> _models = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConditionalWeakTable<Fighter, State> _states = new();
+    private readonly ConditionalWeakTable<FighterModel, PoseLayers> _layers = new();
 
     // the floor shadow: drawn once per pixel (the stencil stops overlapping bits doubling up), not written to depth
     private static readonly DepthStencilState ShadowState = new()
@@ -206,16 +207,31 @@ public sealed class ModelRenderer : IDisposable
         if (!Pose(fighter, tick, out var model, out var state))
             return;
         Begin(stage, arena, cameraX, cameraY, tick);
+        Rim(fighter, arena);
         _effect.World = WorldOf(fighter, stage, state, squash, tick);
         _effect.SetBoneTransforms(state.Skin);
         _effect.Alpha = 1f;
         _effect.EmissiveColor = Vector3.Zero;
-        _effect.SpecularColor = new Vector3(0.18f);
+        _effect.SpecularColor = new Vector3(0.2f);
         var shade = (tint ?? Color.White).ToVector3();
 
         _device.BlendState = BlendState.Opaque;
         _device.DepthStencilState = DepthStencilState.Default;
         DrawParts(model, shade, tick);
+    }
+
+    // A rim light: a cold light from behind their back and a little above, so the edge of their silhouette
+    // catches it and they stand out from the dark arena rather than melting into it. It takes the third
+    // light (the arena's first two still light them from the front).
+    private void Rim(Fighter fighter, ArenaDefinition? arena)
+    {
+        var tint = arena != null ? new Vector3(arena.Ambient.R, arena.Ambient.G, arena.Ambient.B) / 255f : new Vector3(0.5f);
+        var colour = Vector3.Lerp(new Vector3(0.62f, 0.72f, 0.9f), tint, 0.3f) * 1.05f;
+        var light = _effect.DirectionalLight2;
+        light.Enabled = true;
+        light.Direction = Vector3.Normalize(new Vector3(fighter.Facing > 0 ? 0.78f : -0.78f, -0.28f, 0.55f));
+        light.DiffuseColor = colour;
+        light.SpecularColor = colour * 0.6f;
     }
 
     // The body's parts: the solid ones first (metal ones shinier), then anything that glows - eyes, seams,
@@ -235,8 +251,8 @@ public sealed class ModelRenderer : IDisposable
             bool metal = part.Kind == FighterModel.PartKind.Metal;
             _effect.Texture = part.Texture ?? _white;
             _effect.DiffuseColor = part.Colour * shade;
-            _effect.SpecularColor = metal ? new Vector3(0.55f) : specular;
-            _effect.SpecularPower = metal ? 32f : 24f;
+            _effect.SpecularColor = metal ? new Vector3(0.68f) : specular;
+            _effect.SpecularPower = metal ? 44f : 26f;
             DrawPart(part);
         }
         _effect.SpecularColor = specular;
@@ -286,6 +302,66 @@ public sealed class ModelRenderer : IDisposable
             _effect.DiffuseColor = Vector3.Zero;
             DrawPart(part);
         }
+    }
+
+    // ---- the floor reflection ---------------------------------------------------------------------------
+    // The fighter mirrored faintly in the floor, under their shadow: plated metal and tiles shine, concrete a
+    // little, slag and rubber hardly at all. Each pixel's drawn once however many parts overlap there (the
+    // stencil, like the shadow), and it fades out as they leave the floor.
+
+    private static readonly DepthStencilState ReflectionState = new()
+    {
+        DepthBufferEnable = false,
+        DepthBufferWriteEnable = false,
+        StencilEnable = true,
+        StencilFunction = CompareFunction.Equal,
+        ReferenceStencil = 0,
+        StencilPass = StencilOperation.Increment
+    };
+
+    public void DrawReflection(Fighter fighter, StageDefinition stage, ArenaDefinition? arena, float cameraX, float cameraY, long tick)
+    {
+        float shine = FloorShine(arena);
+        if (shine <= 0f || !Pose(fighter, tick, out var model, out var state))
+            return;
+        Begin(stage, arena, cameraX, cameraY, tick);
+        Rim(fighter, arena);
+        _effect.World = WorldOf(fighter, stage, state, 1f, tick) * Matrix.CreateScale(1f, -1f, 1f);
+        _effect.SetBoneTransforms(state.Skin);
+        _effect.EmissiveColor = Vector3.Zero;
+        _effect.SpecularColor = Vector3.Zero;
+        float height = Math.Max(0f, -fighter.Y.ToFloat());
+        _effect.Alpha = shine * Math.Clamp(1f - height / 140f, 0f, 1f);
+
+        _device.BlendState = BlendState.AlphaBlend;
+        _device.DepthStencilState = ReflectionState;
+        DrawParts(model, new Vector3(0.55f), tick);
+        _effect.Alpha = 1f;
+    }
+
+    // the reflections' marks taken back off the stencil, so the shadows can go down over them
+    public void EndReflections() => _device.Clear(ClearOptions.Stencil, Color.Transparent, 0f, 0);
+
+    // how shiny the floor they stand on is, from what it's made of
+    private static float FloorShine(ArenaDefinition? arena)
+    {
+        if (arena?.Scene is not { } scene)
+            return 0f;
+        var floor = scene.Shapes
+            .Where(s => s.Kind == CherryForge.Core.Stages.SceneShapeKind.Plane && Math.Abs(s.Y) < 1f)
+            .OrderByDescending(s => s.SizeX * s.SizeZ)
+            .FirstOrDefault();
+        if (floor == null || !scene.Materials.TryGetValue(floor.Material, out var material))
+            return 0f;
+        string texture = Path.GetFileName(material.Texture).ToLowerInvariant();
+        if (texture.Contains("deck") || texture.Contains("plate") || texture.Contains("tile") || texture.Contains("metal")
+            || texture.Contains("helipad"))
+            return 0.22f;
+        if (texture.Contains("concrete"))
+            return 0.1f;
+        if (texture.Contains("slag") || texture.Contains("rust"))
+            return 0.06f;
+        return 0.12f;
     }
 
     // the fighter's shape glowing in one colour, added on top (buffs, super pauses, ki charging)
@@ -465,7 +541,7 @@ public sealed class ModelRenderer : IDisposable
         bool restarted = name == state.Name && reentered
                          && (timing is Timing.Strike or Timing.Reaction or Timing.Lead or Timing.Land);
         if (name != state.Name || restarted)
-            Start(model, state, name, timing, strike, length);
+            Start(model, state, name, timing, strike, length, NormalSlot(fighter));
 
         state.AnimClock += advanced;
         if (fighter.CurrentFrame is { Time: < 0 })
@@ -499,6 +575,15 @@ public sealed class ModelRenderer : IDisposable
             else
                 seconds = ClipTime(fighter, state, clip, ticks + state.HoldTicks, length, strike, activeEnd);
             model.Sample(clip, seconds, (timing is Timing.Loop or Timing.Guard) && Loops(clip), state.Target, state.TargetRotations);
+
+            // standing clips played crouching or in the air get their legs from the crouch or the jump (a
+            // cinematic going through a crouching or air normal's animation too)
+            var slot = fighter.State == FighterState.Cinematic ? NormalSlot(fighter) : null;
+            if (fighter.IsCrouching || slot?.StartsWith("crouch-") == true)
+                LayersFor(model).Crouch(model, clip, state.Target, state.TargetRotations);
+            else if (((fighter.State == FighterState.Attack && fighter.ActiveState?.Type == 'A') || slot?.StartsWith("air-") == true)
+                     && !clip.Name.StartsWith("air", StringComparison.OrdinalIgnoreCase))
+                LayersFor(model).Air(model, state.Target, state.TargetRotations);
         }
         else
         {
@@ -605,10 +690,11 @@ public sealed class ModelRenderer : IDisposable
     };
 
     // a new animation: pick its clip and ease into it
-    private static void Start(FighterModel model, State state, string name, Timing timing, int strike, int length)
+    private static void Start(FighterModel model, State state, string name, Timing timing, int strike, int length,
+        string? slot)
     {
         // springing up uses the jump's own crouch, so it flows straight into the jump
-        var clip = name == "jump-start" ? Find(model, "jump-up") : Find(model, name);
+        var clip = name == "jump-start" ? Find(model, "jump-up") : ClipFor(model, name, slot);
 
         // landing carries on the jump (or flying kick) they were in, from the moment its feet met the floor
         float landFrom = 0f;
@@ -740,6 +826,97 @@ public sealed class ModelRenderer : IDisposable
         if (model.Clips.TryGetValue("straight", out var punch) && !name.StartsWith("hit"))
             return punch;
         return model.Clips.TryGetValue("stand", out var stand) ? stand : null;
+    }
+
+    private PoseLayers LayersFor(FighterModel model) => _layers.GetValue(model, m => new PoseLayers(m));
+
+    // ---- which clip a normal plays ----------------------------------------------------------------------------
+    // The clips are a shared library, so plenty of moves don't have one of their own. A normal (stand-x ...
+    // air-c) without one gets one by what it is: standing, crouching or in the air, a punch or a kick (from its
+    // name, or else its button) and light, medium or heavy (its button). tools/fit_hitboxes.py fits the boxes
+    // to exactly this, so change both together.
+
+    private static readonly string[] PunchWords =
+        { "jab", "punch", "straight", "cross", "hook", "overhand", "uppercut", "palm", "elbow", "hammer",
+          "shove", "heave", "smash", "forearm", "chop", "cut", "thrust", "club" };
+    private static readonly string[] KickWords = { "kick", "knee", "stomp", "sweep" };
+
+    private static readonly Dictionary<string, string[]> NormalClips = new()
+    {
+        ["stand punch"] = new[] { "jab", "straight", "heavy-punch" },
+        ["stand kick"] = new[] { "front-kick", "high-kick", "roundhouse" },
+        ["crouch punch"] = new[] { "crouch-jab", "jab", "rising-punch" },
+        ["crouch kick"] = new[] { "crouch-light-kick", "front-kick", "sweep" },
+        ["air punch"] = new[] { "jab", "straight", "heavy-punch" },
+        ["air kick"] = new[] { "air-kick", "air-medium-kick", "air-heavy-kick" },
+    };
+
+    // a word in the name with a clip of its own, whatever the button
+    private static readonly (string Word, string Clip)[] NamedClips =
+    {
+        ("uppercut", "rising-punch"), ("hammer", "club"), ("smash", "club"), ("stomp", "stomp-kick"),
+        ("sweep", "sweep"), ("knee", "breaker")
+    };
+
+    // clips there's a better one for
+    private static readonly Dictionary<string, string> Prefer = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["low-sweep"] = "sweep"
+    };
+
+    // "stand-x" and so on while they're doing a normal - or, in a cinematic, playing a normal's animation -
+    // otherwise null
+    private static string? NormalSlot(Fighter fighter)
+    {
+        if (fighter.State == FighterState.Attack)
+            return fighter.ActiveState?.Name is { } move && IsNormal(move) ? move : null;
+        if (fighter.State != FighterState.Cinematic)
+            return null;
+        var byAnim = CinematicSlots.GetValue(fighter.Character, character => character.States.Values
+            .Where(s => IsNormal(s.Name))
+            .GroupBy(s => s.Anim ?? s.Number)
+            .ToDictionary(g => g.Key, g => g.First().Name));
+        return byAnim.TryGetValue(fighter.AnimNumber, out var slot) ? slot : null;
+    }
+
+    private static readonly ConditionalWeakTable<CherryForge.Core.Characters.Character, Dictionary<int, string>> CinematicSlots = new();
+
+    private static bool IsNormal(string move)
+    {
+        var parts = move.Split('-');
+        return parts.Length == 2 && parts[0] is "stand" or "crouch" or "air" && parts[1].Length == 1 && "xyzabc".Contains(parts[1]);
+    }
+
+    private static FighterModel.Clip? ClipFor(FighterModel model, string name, string? slot)
+    {
+        if (model.Clips.TryGetValue(name, out var own))
+            return Prefer.TryGetValue(name, out var better) && model.Clips.TryGetValue(better, out var instead) ? instead : own;
+        if (slot != null && NormalClip(model, name, slot) is { } normal)
+            return normal;
+        return Find(model, name);
+    }
+
+    private static FighterModel.Clip? NormalClip(FighterModel model, string name, string slot)
+    {
+        var parts = slot.Split('-');
+        string stance = parts[0];
+        char button = parts[1][0];
+        bool Has(string[] words) => words.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
+        string kind = Has(PunchWords) ? "punch" : Has(KickWords) ? "kick" : button is 'x' or 'y' or 'z' ? "punch" : "kick";
+
+        foreach (var (word, clip) in NamedClips)
+        {
+            if (!name.Contains(word, StringComparison.OrdinalIgnoreCase) || !model.Clips.ContainsKey(clip))
+                continue;
+            if (stance == "air" && word == "knee")
+                return model.Clips.TryGetValue("air-kick", out var airKick) ? airKick : model.Clips[clip];
+            if (stance == "crouch" && word == "stomp" && model.Clips.TryGetValue("low-stomp", out var low))
+                return low;
+            return model.Clips[clip];
+        }
+
+        string wanted = NormalClips[$"{stance} {kind}"]["xyzabc".IndexOf(button) % 3];
+        return model.Clips.TryGetValue(wanted, out var found) ? found : null;
     }
 
     // Ticks since the fight's animation started, its length (-1 if it holds forever), the tick the blow lands

@@ -8,14 +8,23 @@ namespace CherryForge.Core.Fight;
 // beats - who plays what, where they stand, how much damage each beat does. The game reads Cinematic to
 // close the camera in and throw the flashes, shakes and impact frames on screen.
 //
-// It's all plain state (owner, beat, tick, targets), so it rolls back like everything else.
+// Each beat's blow lands when the attacker's fist (or foot, or ki) actually gets there - the first frame of
+// their animation with a hitbox - not when they start swinging: that's when the victim reacts, the damage
+// goes in and the effects go off. Then everything holds still for a few ticks of hit stop, longer on the
+// big ones, so each blow lands with some weight.
+//
+// It's all plain state (owner, beat, tick, targets, hit stop), so it rolls back like everything else.
 public sealed partial class Match
 {
     private int _cinematicOwner;   // player number, 0 = none running
     private int _cinematicMove;    // the move it came from (its state number)
     private int _cinematicBeat;
     private int _cinematicTick;
+    private int _cinematicFreeze;   // hit stop: ticks the whole sequence holds still on a blow
     private Fix _attackerTargetX, _victimTargetX;
+
+    // hit stop on a blow, on a big one (impact, slam, x-ray) and on the last one
+    private const int CinematicHitStop = 3, CinematicHeavyStop = 7, CinematicFinalStop = 12;
 
     // how close to the walls the pair can be pushed
     private static readonly Fix WallRoom = 24;
@@ -27,8 +36,10 @@ public sealed partial class Match
             if (_cinematicOwner == 0 || CinematicFor(FighterFor(_cinematicOwner)!) is not { } definition)
                 return null;
             var attacker = FighterFor(_cinematicOwner)!;
-            return new CinematicState(attacker, Other(attacker), definition.Beats[_cinematicBeat], _cinematicBeat,
-                _cinematicTick, definition.Beats.Count, Phase == MatchPhase.Meltdown, _cinematicMove);
+            var beat = definition.Beats[_cinematicBeat];
+            return new CinematicState(attacker, Other(attacker), beat, _cinematicBeat,
+                _cinematicTick, definition.Beats.Count, Phase == MatchPhase.Meltdown, _cinematicMove,
+                StrikeTick(attacker, beat), _cinematicFreeze > 0);
         }
     }
 
@@ -48,6 +59,7 @@ public sealed partial class Match
         _cinematicMove = move.Number;
         _cinematicBeat = 0;
         _cinematicTick = 0;
+        _cinematicFreeze = 0;
 
         // any projectiles in the air just fizzle - nothing gets in the way of this
         foreach (var projectile in _projectiles)
@@ -72,10 +84,20 @@ public sealed partial class Match
             return;
         }
 
+        // hit stop: the whole thing holds on the blow
+        if (_cinematicFreeze > 0)
+        {
+            _cinematicFreeze--;
+            UpdateCamera();
+            return;
+        }
+
         var beat = definition.Beats[_cinematicBeat];
         bool last = _cinematicBeat == definition.Beats.Count - 1;
         if (_cinematicTick == 0)
-            BeginBeat(attacker, victim, beat, last);
+            BeginBeat(attacker, victim, beat);
+        if (_cinematicTick == StrikeTick(attacker, beat))
+            Land(attacker, victim, beat, last);
 
         // glide into place over the first few ticks of the beat
         int remaining = beat.Glide - _cinematicTick;
@@ -108,10 +130,9 @@ public sealed partial class Match
         UpdateCamera();
     }
 
-    private void BeginBeat(Fighter attacker, Fighter victim, CinematicBeat beat, bool last)
+    private void BeginBeat(Fighter attacker, Fighter victim, CinematicBeat beat)
     {
         attacker.Act(beat.Attacker);
-        victim.Act(beat.Victim);
 
         // where they're heading: the gap is measured from the attacker, and if that would put the victim
         // through a wall the attacker gives ground instead
@@ -125,16 +146,48 @@ public sealed partial class Match
             _attackerTargetX = Fix.Clamp(victimX - gap, _bounds.Left + WallRoom, _bounds.Right - WallRoom);
         }
 
+    }
+
+    // the blow gets there: the victim reacts, takes the damage, and it all holds a moment
+    private void Land(Fighter attacker, Fighter victim, CinematicBeat beat, bool last)
+    {
+        victim.Act(beat.Victim);
+        bool heavy = beat.Has("impact") || beat.Has("slam") || beat.Has("xray");
         if (beat.Damage > 0)
         {
             victim.TakeCinematicDamage(beat.Damage, attacker, canKill: last);
-            var kind = beat.Has("impact") || beat.Has("slam") || beat.Has("xray")
-                ? MatchEventKind.CinematicImpact
-                : MatchEventKind.HeavyHit;
-            _events.Add(new MatchEvent(kind, ((attacker.X + victim.X) * Fix.Half).ToFloat(), (victim.Y - 50).ToFloat()));
+            _events.Add(new MatchEvent(heavy ? MatchEventKind.CinematicImpact : MatchEventKind.HeavyHit,
+                ((attacker.X + victim.X) * Fix.Half).ToFloat(), (victim.Y - 50).ToFloat()));
+            _cinematicFreeze = last ? CinematicFinalStop : heavy ? CinematicHeavyStop : CinematicHitStop;
         }
         if (beat.Has("energy"))
             _events.Add(new MatchEvent(MatchEventKind.ProjectileFired, victim.X.ToFloat(), (victim.Y - 50).ToFloat()));
+    }
+
+    // The tick in a beat its blow lands: the attacker's first frame with a hitbox, or the frame their ki leaves
+    // their hands. A beat with neither (a leap, a pose) lands straight away.
+    private static int StrikeTick(Fighter attacker, CinematicBeat beat)
+    {
+        if (beat.Attacker < 0 || attacker.Character.FindAnimation(beat.Attacker) is not { } animation)
+            return 0;
+        int shot = -1;
+        if (beat.Has("energy"))
+        {
+            var firing = attacker.Character.States.Values.FirstOrDefault(s => (s.Anim ?? s.Number) == beat.Attacker && s.Projectile != null);
+            if (firing?.Projectile is { } projectile)
+                shot = projectile.Frame - 1;
+        }
+        int ticks = 0;
+        for (int i = 0; i < animation.Frames.Count; i++)
+        {
+            var frame = animation.Frames[i];
+            if (frame.AttackBoxes.Count > 0 || i == shot)
+                return Math.Clamp(ticks, 0, Math.Max(0, beat.Ticks - 1));
+            if (frame.Time < 0)
+                break;
+            ticks += frame.Time;
+        }
+        return 0;
     }
 
     private void EndCinematic(Fighter attacker, Fighter victim, CinematicDefinition definition)
@@ -142,6 +195,7 @@ public sealed partial class Match
         _cinematicOwner = 0;
         _cinematicBeat = 0;
         _cinematicTick = 0;
+        _cinematicFreeze = 0;
         attacker.LeaveCinematic();
 
         // a Meltdown ends with the finish: the effect plays on whatever's left of them
@@ -162,6 +216,7 @@ public sealed partial class Match
     }
 }
 
-// What the game needs to draw a cinematic: who's in it, and the beat that's playing.
+// What the game needs to draw a cinematic: who's in it, the beat that's playing, the tick its blow lands on
+// (Strike) and whether it's holding in hit stop right now.
 public readonly record struct CinematicState(Fighter Attacker, Fighter Victim, CinematicBeat Beat, int BeatIndex,
-    int BeatTick, int BeatCount, bool IsMeltdown, int Move);
+    int BeatTick, int BeatCount, bool IsMeltdown, int Move, int Strike, bool Frozen);
