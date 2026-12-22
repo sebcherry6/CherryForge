@@ -20,7 +20,7 @@ public class HamonAndSolderTests
 
     [Theory]
     [InlineData("hamon", "HAMON", "Sayo Mibu")]
-    [InlineData("solder", "SOLDER", "Ilya Fen")]
+    [InlineData("solder", "SOLDER", "SLD-9")]
     public void They_are_on_the_roster_and_playable(string id, string forgeName, string realName)
     {
         var fighter = Load(id);
